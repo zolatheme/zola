@@ -41,28 +41,6 @@
 	font-weight: 650;
 }
 
-.zola-header-button-preview {
-	box-sizing: border-box;
-}
-
-.zola-header-button-preview__sample {
-	box-sizing: border-box;
-	display: flex;
-	width: 100%;
-	min-height: 34px;
-	align-items: center;
-	justify-content: center;
-	border: 1px solid #dcdcde;
-	border-radius: 0;
-	background: #fff;
-	color: #646970;
-	font-size: 11px;
-	font-weight: 400;
-	line-height: 1.2;
-	text-decoration: none;
-	text-transform: none;
-}
-
 #sub-accordion-section-zola_header_buttons .customize-control {
 	box-sizing: border-box;
 	margin: 0;
@@ -196,15 +174,20 @@
 	min-height: 34px;
 }
 
-#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_1_style_visual_control,
-#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_2_style_visual_control {
-	padding-bottom: 0;
-	border-bottom: 0;
+#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_1_style_visual_control .zola-header-visual-choice__options,
+#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_2_style_visual_control .zola-header-visual-choice__options {
+	grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_1_preview_control,
-#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_2_preview_control {
-	padding-top: 0;
+#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_1_style_visual_control .zola-header-visual-choice__option--link,
+#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_2_style_visual_control .zola-header-visual-choice__option--link {
+	grid-column: 1 / -1;
+	border-top: 1px solid #dcdcde;
+}
+
+#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_1_style_visual_control .zola-header-visual-choice__option--gloss .zola-header-visual-choice__segment,
+#sub-accordion-section-zola_header_buttons #customize-control-zola_header_button_2_style_visual_control .zola-header-visual-choice__option--gloss .zola-header-visual-choice__segment {
+	border-inline-end: 0;
 }
 
 .zola-header-visual-choice {
@@ -1086,6 +1069,32 @@
 #customize-control-zola_dropdown_add_border label,
 #customize-control-zola_dropdown_add_shadow label,
 #customize-control-zola_dropdown_add_arrow label {
+	margin: 0;
+}
+
+#customize-control-zola_dropdown_add_arrow .customize-inside-control-row {
+	display: grid;
+	grid-template-columns: 16px minmax(0, 1fr);
+	align-items: start;
+	column-gap: 8px;
+	row-gap: 2px;
+}
+
+#customize-control-zola_dropdown_add_arrow input[type="checkbox"] {
+	grid-column: 1;
+	grid-row: 1;
+	margin-top: 2px;
+}
+
+#customize-control-zola_dropdown_add_arrow label {
+	grid-column: 2;
+	grid-row: 1;
+	white-space: nowrap;
+}
+
+#customize-control-zola_dropdown_add_arrow .customize-control-description {
+	grid-column: 2;
+	grid-row: 2;
 	margin: 0;
 }
 

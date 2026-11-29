@@ -16,6 +16,7 @@
 	--zola-content-width: 780px;
 	--zola-gutter: clamp(20px, 4vw, 48px);
 	--zola-radius: 4px;
+	--zola-button-radius: 3px;
 	--zola-header-height: 76px;
 	--zola-ease: cubic-bezier(.2, .7, .2, 1);
 }
@@ -991,7 +992,7 @@ body.zola-dropdown-link-style--pill .zola-menu .menu .children li.current-menu-a
 	gap: 10px;
 	padding: 9px 18px;
 	border: 1px solid transparent;
-	border-radius: var(--zola-radius);
+	border-radius: var(--zola-button-radius);
 	background: var(--zola-accent);
 	color: #fff;
 	font: inherit;
@@ -1129,6 +1130,17 @@ body.zola-dropdown-link-style--pill .zola-menu .menu .children li.current-menu-a
 	font-size: 1.0625rem;
 }
 
+.site-header__cta--style-link {
+	min-height: 0;
+	padding: 0;
+	border-color: transparent;
+	border-radius: 0;
+	background: transparent;
+	color: var(--zola-cta-background);
+	box-shadow: none;
+	text-decoration: none;
+}
+
 .site-header__cta:hover {
 	transform: translateY(-1px);
 	border-color: var(--zola-cta-border);
@@ -1139,7 +1151,8 @@ body.zola-dropdown-link-style--pill .zola-menu .menu .children li.current-menu-a
 }
 
 .site-header__cta--style-outline:hover,
-.site-header__cta--style-underline:hover {
+.site-header__cta--style-underline:hover,
+.site-header__cta--style-link:hover {
 	background-color: transparent;
 	color: var(--zola-cta-background);
 }
@@ -1147,6 +1160,14 @@ body.zola-dropdown-link-style--pill .zola-menu .menu .children li.current-menu-a
 .site-header__cta--style-underline:hover {
 	transform: none;
 	box-shadow: none;
+}
+
+.site-header__cta--style-link:hover {
+	transform: none;
+	box-shadow: none;
+	filter: none;
+	text-decoration: underline;
+	text-underline-offset: .2em;
 }
 
 .site-header__cta-icon {
@@ -1815,7 +1836,7 @@ body.zola-home .site-main--full-width {
 	min-height: 44px;
 	padding-inline: 16px;
 	border: 0;
-	border-radius: var(--zola-radius);
+	border-radius: var(--zola-button-radius);
 	background: var(--zola-ink);
 	color: #fff;
 	cursor: pointer;
@@ -1955,7 +1976,7 @@ body.zola-home .site-main--full-width {
 	min-height: 42px;
 	padding: 9px 16px;
 	border: 1px solid var(--zola-ink);
-	border-radius: var(--zola-radius);
+	border-radius: var(--zola-button-radius);
 	background: var(--zola-ink);
 	color: #fff;
 	font-size: .875rem;

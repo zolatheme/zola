@@ -231,7 +231,7 @@ function zola_sanitize_header_button_color( mixed $value ): string {
 }
 
 function zola_sanitize_header_button_style( mixed $value ): string {
-	$styles = array( 'default', 'outline', 'underline', 'shade', 'bevel', 'gloss' );
+	$styles = array( 'default', 'outline', 'underline', 'shade', 'bevel', 'gloss', 'link' );
 	return in_array( $value, $styles, true ) ? $value : 'default';
 }
 
@@ -949,19 +949,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			}
 		}
 	}
-	if ( ! class_exists( 'Zola_Header_Button_Preview_Customize_Control' ) ) {
-		class Zola_Header_Button_Preview_Customize_Control extends WP_Customize_Control {
-			public $type = 'zola-header-button-preview';
-
-			public function render_content(): void {
-				?>
-				<div class="zola-header-button-preview">
-					<span class="zola-header-button-preview__sample"><?php esc_html_e( 'Link', 'zola' ); ?></span>
-				</div>
-				<?php
-			}
-		}
-	}
 	if ( ! class_exists( 'Zola_Header_Visual_Customize_Control' ) ) {
 		class Zola_Header_Visual_Customize_Control extends WP_Customize_Control {
 			public $type = 'zola-header-visual';
@@ -980,7 +967,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 					<div class="zola-header-visual-choice__options">
 						<?php foreach ( $this->choices as $value => $label ) : ?>
 							<label class="zola-header-visual-choice__option zola-header-visual-choice__option--<?php echo esc_attr( sanitize_html_class( $value ) ); ?>" title="<?php echo esc_attr( $label ); ?>">
-								<input type="radio" name="<?php echo esc_attr( $this->id ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( $current_value, $value ); ?> data-zola-visual-choice-input>
+								<input type="radio" name="<?php echo esc_attr( $this->id ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( $current_value, $value ); ?> data-customize-setting-link="<?php echo esc_attr( $setting_id ); ?>" data-zola-visual-choice-input>
 								<?php if ( 'scale' === $this->visual_type ) : ?>
 									<span class="zola-header-visual-choice__segment"><?php echo esc_html( $label ); ?></span>
 								<?php else : ?>
@@ -1797,6 +1784,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 					'shade'     => esc_html__( 'Shade', 'zola' ),
 					'bevel'     => esc_html__( 'Bevel', 'zola' ),
 					'gloss'     => esc_html__( 'Gloss', 'zola' ),
+					'link'      => esc_html__( 'Link', 'zola' ),
 				),
 			),
 			'size' => array(
@@ -1845,7 +1833,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			) ),
 			array( 'kind' => 'visual', 'id' => $button['prefix'] . 'color', 'control' => $visual_controls['color'] ),
 			array( 'kind' => 'visual', 'id' => $button['prefix'] . 'style', 'control' => $visual_controls['style'] ),
-			array( 'kind' => 'preview', 'id' => 'zola_header_button_' . $number . '_preview_control' ),
 			array( 'kind' => 'visual', 'id' => $button['prefix'] . 'size', 'control' => $visual_controls['size'] ),
 			array( 'kind' => 'field', 'id' => $button['prefix'] . 'depth', 'control' => array(
 				'label' => esc_html__( 'Depth', 'zola' ), 'type' => 'range', 'default' => 0, 'sanitize' => 'zola_sanitize_header_button_depth',
@@ -1857,14 +1844,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			) ),
 		);
 		foreach ( $definitions as $definition ) {
-			if ( 'preview' === $definition['kind'] ) {
-				$wp_customize->add_control( new Zola_Header_Button_Preview_Customize_Control( $wp_customize, $definition['id'], array(
-					'settings'      => array(),
-					'section'       => 'zola_header_buttons',
-					'priority'      => $priority++,
-				) ) );
-				continue;
-			}
 			$control = $definition['control'];
 			$control['priority'] = $priority++;
 			if ( 'visual' === $definition['kind'] ) {
