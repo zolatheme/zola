@@ -85,7 +85,8 @@ Actions around the Header/Footer are available: `zola_before_header`, `zola_afte
 - Blog: Grid, List, or Cover cards, adjustable column count, excerpt, metadata, sidebar, pagination, article sharing, and related posts.
 - Portfolio: Supports the archive settings of portfolio plugins that use the `portfolio` or `project` post type; the theme itself does not register the CPT, so project data survives a theme change.
 - WooCommerce: Supports the shop and product gallery with adjustable columns/products per page; Quick View, swatches, side cart, and product filters rely on additional extensions.
-- SEO: Uses the WordPress document title and semantic landmarks; let Yoast SEO, Rank Math, or AIOSEO handle meta, canonical, and schema so markup is not duplicated.
+- SEO: Uses the WordPress document title and semantic landmarks, and prints a basic meta description from the excerpt, page text or tagline (change it with the `zola_meta_description` filter). It stops when a known SEO plugin is active; let Yoast SEO, Rank Math, or AIOSEO handle meta, canonical, and schema so markup is not duplicated.
+- PageSpeed and GTmetrix: To score well on a live site, also set a **Site Icon** and a **Tagline** (Settings → General), turn on page caching and browser caching, and upload WebP or AVIF images. Plugins, ads, trackers and slow hosting lower the score whatever the theme does.
 - LiteSpeed Cache: The theme does not force page cache or lazy-load; the article cover image and the first image of the posts index are set to `fetchpriority="high"`, `loading="eager"`, and `data-no-lazy="1"`. Configure lazy-load so only one system manages it.
 - Supports RTL and `prefers-reduced-motion`; no JavaScript framework or external web fonts.
 
@@ -105,6 +106,7 @@ See the capability table in [FEATURES.md](FEATURES.md).
 - `assets/js/builder-app.js` — the Zola Builder editor (no build step)
 - `inc/builder-elements.php` — the core Zola Builder elements (Section, Row, Column, Text, Button, Image)
 - `inc/site-builder.php` — the page collecting Header and Footer shortcuts
+- `inc/head.php` — meta description and font connection hints
 - `inc/template-tags.php` — Header Builder rendering, logo, and helpers
 - `assets/css/theme.css` — shared theme styles, responsive layouts, animation, and WooCommerce
 - `assets/js/theme.js` — mobile menu, scroll reveal, and theme interactions

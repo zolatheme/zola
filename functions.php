@@ -21,6 +21,7 @@ require_once ZOLA_DIR . '/inc/site-builder.php';
 require_once ZOLA_DIR . '/inc/admin.php';
 require_once ZOLA_DIR . '/inc/blocks.php';
 require_once ZOLA_DIR . '/inc/builder.php';
+require_once ZOLA_DIR . '/inc/head.php';
 
 /** Theme supports and navigation locations. */
 function zola_setup(): void {
@@ -188,6 +189,8 @@ function zola_enqueue_google_fonts( array $settings ): void {
 	}
 	foreach ( $google_weights as $font_key => $font ) {
 		$weights = array_values( array_unique( $font['weights'] ) );
+		// The fonts service rejects weights that are not in ascending order.
+		sort( $weights, SORT_NUMERIC );
 		$url = 'https://fonts.googleapis.com/css2?family=' . rawurlencode( $font['family'] ) . ':wght@' . implode( ';', $weights ) . '&display=swap';
 		wp_enqueue_style( 'zola-google-font-' . $font_key, $url, array(), null );
 	}
@@ -329,6 +332,10 @@ function zola_enqueue_assets(): void {
 		'submenuClose' => __( 'Close submenu', 'zola' ),
 		'copied'      => __( 'Copied', 'zola' ),
 	) );
+
+	if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) {
+		wp_enqueue_script( 'comment-reply' );
+	}
 
 	$inline = zola_css_variables( $typography_settings );
 	$inline .= ':root body .site-main :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){color:var(--zola-headline,var(--zola-text));}';

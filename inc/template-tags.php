@@ -518,6 +518,10 @@ function zola_site_brand( bool $footer = false ): void {
 			if ( $eager ) {
 				$attributes['data-no-lazy']  = '1';
 			}
+			$image = wp_get_attachment_image_src( $attachment_id, 'full' );
+			if ( $image && $image[2] > 0 ) {
+				$attributes['style'] = '--zola-logo-height:' . (int) $image[2] . 'px';
+			}
 
 			return (string) wp_get_attachment_image( $attachment_id, 'full', false, $attributes );
 		};

@@ -64,6 +64,7 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 ## Verify before committing
 - PHP lint: `find . -name '*.php' -not -path './.git/*' -exec php -l {} \;`
 - JS syntax: `node --check assets/js/<file>.js`
+- Speed target (owner): **95–100 in every Lighthouse category, mobile and desktop.** After touching templates, CSS or front-end JS, run `npx lighthouse <url>` (add `--preset=desktop` for desktop; `--chrome-flags="--headless=new --ignore-certificate-errors"` on a local site).
 - If a local WordPress is running, confirm the site returns HTTP 200, and render-test dynamic output through a `wp-load.php` bootstrap (register check + `do_blocks` / `do_shortcode`, including XSS/edge inputs).
 
 ## Git workflow

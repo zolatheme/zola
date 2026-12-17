@@ -373,6 +373,12 @@ function zola_builder_serialize_tree( array $tree ): string {
 
 /* ---------- rendering ---------- */
 
+/** The part of the page width, from 0 to 1, given to the element being rendered. */
+function &zola_builder_width_share(): float {
+	static $share = 1.0;
+	return $share;
+}
+
 /** Render a node. In the editor preview the markup also carries the node's id. */
 function zola_builder_render_node( array $node, bool $preview = false ): string {
 	$tag = $node['tag'];
@@ -388,14 +394,21 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 	}
 
 	if ( $element['container'] ) {
+		$share       =& zola_builder_width_share();
+		$outer_share = $share;
+		if ( 'zola_col' === $tag ) {
+			$share *= (int) zola_builder_parse_atts( $element['options'], $node['atts'] )['span'] / 12;
+		}
 		$inner = '';
 		foreach ( $node['children'] as $child ) {
 			$inner .= zola_builder_render_node( $child, $preview );
 		}
+		$share = $outer_share;
 	} else {
 		$inner = 'text' === ( $element['content']['type'] ?? '' ) ? esc_html( $node['content'] ) : $node['content'];
 	}
 
+	wp_enqueue_style( 'zola-builder' );
 	$html = (string) call_user_func( $element['render'], zola_builder_parse_atts( $element['options'], $node['atts'] ), $inner, $tag );
 	return $preview ? zola_builder_mark_element( $html, $node, $element ) : $html;
 }

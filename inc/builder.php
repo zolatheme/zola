@@ -102,10 +102,16 @@ function zola_builder_register_shortcodes(): void {
 }
 add_action( 'init', 'zola_builder_register_shortcodes', 20 );
 
-/** Load the front-end styles for builder elements. */
+/**
+ * Register the front-end styles, and load them in the head on pages that use
+ * builder elements. Elements rendered anywhere else load them on demand.
+ */
 function zola_builder_enqueue_styles(): void {
 	$file = '/assets/css/builder.css';
-	wp_enqueue_style( 'zola-builder', ZOLA_URI . $file, array( 'zola-components' ), (string) filemtime( ZOLA_DIR . $file ) );
+	wp_register_style( 'zola-builder', ZOLA_URI . $file, array( 'zola-components' ), (string) filemtime( ZOLA_DIR . $file ) );
+	if ( is_singular() && zola_builder_tokenize( (string) get_queried_object()->post_content ) ) {
+		wp_enqueue_style( 'zola-builder' );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'zola_builder_enqueue_styles' );
 

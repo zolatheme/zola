@@ -19,8 +19,8 @@ Zola is a reusable multipurpose theme. It does not ship a fixed business homepag
 | Layouts | Full Width, Canvas, standard page, blog/archive, search, single post and 404 templates | — |
 | WooCommerce | Product grid styling, 2–4 columns, products per page, zoom/lightbox/slider gallery support | Quick View, swatches, wishlist, side cart, filters and checkout builder use WooCommerce extensions |
 | Motion | Scroll reveal, subtle transitions and mobile menu; respects Reduce Motion | — |
-| Speed | Small theme script, responsive WordPress images, eager loading for the lead image, no external font/CDN dependency | LiteSpeed Cache handles page cache and optional CSS/JS/lazy-load optimization |
-| SEO | WordPress title support and semantic landmarks; avoids adding duplicate SEO meta/schema | Yoast, Rank Math or AIOSEO for meta, canonical, structured data and sitemap |
+| Speed | Small theme script, responsive WordPress images sized to their builder column, eager loading for the lead image, builder CSS only where used, no external font/CDN dependency by default | LiteSpeed Cache handles page cache and optional CSS/JS/lazy-load optimization |
+| SEO | WordPress title support, semantic landmarks and a basic meta description that steps aside for SEO plugins | Yoast, Rank Math or AIOSEO for meta, canonical, structured data and sitemap |
 | Extensibility | Header/Footer hooks, child-theme support, WooCommerce and RTL stylesheet | Add-on plugins or child themes provide project-specific features |
 
 Zola is a classic PHP theme. It does not use Full Site Editing templates or block-theme patterns.

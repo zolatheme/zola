@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: Zola Builder เฟส 3 (แก้ไขและบันทึกได้จริง)
+> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: ปรับคะแนน PageSpeed/Lighthouse
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -50,8 +50,10 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - text domain `zola`, ไฟล์ `languages/zola.pot`, รองรับ Polylang/Loco Translate, RTL, `prefers-reduced-motion`
 
 ### Blog / WooCommerce / Performance
+- `comments.php` — รายการคอมเมนต์ ฟอร์มตอบกลับ และสไตล์ของธีม
 - Blog: grid/list/cover cards, sidebar, pagination, related posts, share
 - WooCommerce: `add_theme_support( 'woocommerce' )`, shop wrapper
+- Lighthouse ในเครื่อง (2026-12-18, หน้าแรก/หน้า builder/โพสต์, มือถือ+เดสก์ท็อป): Performance 99–100, Accessibility 100, Best Practices 96 (100 เมื่อมี Site Icon), SEO 100 (หน้าแรก 91 จนกว่าจะใส่ Tagline) — ยังไม่ได้วัดบนเซิร์ฟเวอร์จริง
 - เป็นมิตรกับ LiteSpeed: `fetchpriority`/`loading`/`data-no-lazy` บนภาพแรก
 
 ---
@@ -75,7 +77,6 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ## ❌ ยังไม่ได้ทำ / ช่องว่างที่รู้
 
 ### ในโค้ดธีม
-- [ ] `comments.php` — ตอนนี้ `single.php` เรียก comments แต่ไม่มีไฟล์ของธีม จึงใช้ fallback ของ WordPress (คอมเมนต์ทำงานได้แต่ไม่มีสไตล์); ยังไม่มี comment-reply/CSS
 - [ ] **Breadcrumbs** — มีแค่ hook สำหรับ style ปลั๊กอิน ยังไม่มีตัวสร้างเอง
 - [ ] ทดสอบบล็อกทั้ง 5 ใน **wp-admin จริง** (ตอนนี้ทดสอบผ่าน render + harness เท่านั้น)
 - [ ] จิปาถะ: โลโก้ขาวมองไม่เห็นบน header ขาว, ปุ่ม Create homepage อาจสร้างร่างซ้ำ, primary menu รองรับแค่ depth 2, `screenshot.png`/`logo.png` ไฟล์ใหญ่
@@ -92,5 +93,5 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ## หมายเหตุ git
 - `main` (= `origin/main`) รวม: เอา Elementor ออก, security hardening, บล็อก Gutenberg 5 ตัว และเอกสาร STATUS.md/CLAUDE.md — merge + push แล้ว
-- **Zola Builder เฟส 3** อยู่บน branch `builder-phase-3-editing` (รอ merge เข้า `main`)
+- **Zola Builder เฟส 3** อยู่บน branch `builder-phase-3-editing` และ **งานคะแนนความเร็ว** อยู่บน `performance-scores` ซึ่งต่อจาก branch นั้น (รอ merge เข้า `main`)
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`

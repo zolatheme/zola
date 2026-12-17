@@ -448,7 +448,19 @@ body.admin-bar .site-header--sticky {
 .site-brand--header .custom-logo {
 	width: auto;
 	max-width: 100%;
+	/* A definite height lets the browser reserve the logo's space before it loads. */
+	height: var(--zola-logo-height, auto);
 	max-height: 52px;
+	object-fit: contain;
+	object-position: left center;
+}
+
+[dir="rtl"] .site-brand--header .custom-logo {
+	object-position: right center;
+}
+
+.site-brand--position-center .custom-logo {
+	object-position: center;
 }
 
 .site-brand--has-light-logo .site-brand__logo--light {
@@ -1328,6 +1340,75 @@ body.zola-home .site-main--full-width {
 .single-article__share a:hover,
 .single-article__share button:hover {
 	color: var(--zola-accent);
+}
+
+.comments-area {
+	width: min(100%, var(--zola-content-width));
+	margin-inline: auto;
+	margin-block-start: clamp(40px, 6vw, 72px);
+}
+
+.comments-title,
+.comment-reply-title {
+	font-size: clamp(1.35rem, 2.4vw, 1.75rem);
+}
+
+.comment-list,
+.comment-list .children {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.comment-list .children {
+	padding-inline-start: clamp(16px, 4vw, 40px);
+}
+
+.comment-body {
+	padding-block: 20px;
+	border-block-end: 1px solid var(--zola-border);
+}
+
+.comment-author {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.comment-author .avatar {
+	border-radius: 50%;
+}
+
+.comment-metadata {
+	font-size: .875rem;
+}
+
+.comment-form :is(input:not([type="checkbox"], [type="submit"]), textarea) {
+	width: 100%;
+	min-height: 44px;
+	padding: 10px 12px;
+	border: 1px solid #8b8f97;
+	border-radius: var(--zola-radius);
+	background: transparent;
+	color: inherit;
+	font: inherit;
+}
+
+.comment-form input[type="submit"] {
+	min-height: 44px;
+	padding: 10px 22px;
+	border: 0;
+	border-radius: var(--zola-button-radius);
+	background: var(--zola-accent);
+	color: #fff;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.comment-form label {
+	display: inline-block;
+	margin-block-end: 4px;
 }
 
 .related-posts {

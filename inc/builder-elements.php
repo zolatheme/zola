@@ -166,10 +166,17 @@ function zola_builder_render_image( array $atts, string $inner ): string {
 	$html = '';
 	$id   = absint( $atts['id'] );
 	$alt  = sanitize_text_field( $atts['alt'] );
+	// No loading attribute: WordPress lazy-loads images itself, except the first ones on the page.
 	if ( $id && wp_attachment_is_image( $id ) ) {
-		$html = wp_get_attachment_image( $id, 'large', false, array( 'class' => 'zola-el-image__img', 'alt' => $alt, 'decoding' => 'async', 'loading' => 'lazy' ) );
+		$image = array( 'class' => 'zola-el-image__img', 'alt' => $alt );
+		$share = zola_builder_width_share();
+		if ( $share < 1 ) {
+			// Columns stack below 600px; above that, do not download more than the column needs.
+			$image['sizes'] = sprintf( '(max-width: 600px) 100vw, %dvw', (int) ceil( $share * 100 ) );
+		}
+		$html = wp_get_attachment_image( $id, 'large', false, $image );
 	} elseif ( ! empty( $atts['src'] ) ) {
-		$html = '<img class="zola-el-image__img" src="' . esc_url( $atts['src'] ) . '" alt="' . esc_attr( $alt ) . '" decoding="async" loading="lazy">';
+		$html = '<img class="zola-el-image__img" src="' . esc_url( $atts['src'] ) . '" alt="' . esc_attr( $alt ) . '">';
 	}
 	if ( '' === $html ) {
 		return '';

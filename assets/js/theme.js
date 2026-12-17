@@ -49,6 +49,7 @@
 
 	const menuToggles = Array.from(document.querySelectorAll('.menu-toggle'));
 	const openMenus = new Set();
+	const desktopViewport = window.matchMedia && window.matchMedia('(min-width: 783px)');
 
 	function syncMobileOverlayPosition(menu) {
 		if (!menu.matches('.zola-mobile-menu-overlay')) {
@@ -60,12 +61,22 @@
 		}
 	}
 
+	// Without a visible toggle the menu is always shown, as in the desktop header.
+	function syncMenuVisibility(toggle, menu) {
+		const isClosed = toggle.getClientRects().length > 0 && toggle.getAttribute('aria-expanded') !== 'true';
+		if (isClosed) {
+			menu.setAttribute('aria-hidden', 'true');
+		} else {
+			menu.removeAttribute('aria-hidden');
+		}
+	}
+
 	function setMenuOpen(toggle, menu, isOpen) {
 		if (isOpen) {
 			syncMobileOverlayPosition(menu);
 		}
 		toggle.setAttribute('aria-expanded', String(isOpen));
-		menu.setAttribute('aria-hidden', String(!isOpen));
+		syncMenuVisibility(toggle, menu);
 		menu.classList.toggle('is-open', isOpen);
 		if (menu.matches('.zola-mobile-menu-overlay')) {
 			document.body.classList.toggle('zola-mobile-menu-is-open', isOpen);
@@ -90,7 +101,12 @@
 		if (!menu) {
 			return;
 		}
-		menu.setAttribute('aria-hidden', 'true');
+		syncMenuVisibility(toggle, menu);
+		if (desktopViewport && desktopViewport.addEventListener) {
+			desktopViewport.addEventListener('change', function () {
+				syncMenuVisibility(toggle, menu);
+			});
+		}
 
 		toggle.addEventListener('click', function () {
 			const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
@@ -113,7 +129,6 @@
 		}
 	}
 
-	const desktopViewport = window.matchMedia && window.matchMedia('(min-width: 783px)');
 	window.addEventListener('resize', function () {
 		for (const entry of openMenus) {
 			syncMobileOverlayPosition(entry.menu);
