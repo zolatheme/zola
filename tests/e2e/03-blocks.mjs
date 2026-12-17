@@ -1,4 +1,4 @@
-import { fixture } from '../lib.mjs';
+import { fixture, t } from '../lib.mjs';
 
 // Saved Blocks in the builder, and the button in the block editor.
 export default async function ( ui, check ) {
@@ -8,7 +8,7 @@ export default async function ( ui, check ) {
 	await page.goto( block.builder );
 	await frame.locator( 'template[data-zb-start]' ).waitFor( { state: 'attached' } );
 	await ui.settled();
-	check( 'a saved Block opens with the site around it', 1 === await frame.locator( 'header' ).count() && 0 === await page.locator( '.zb-btn', { hasText: 'View page' } ).count() );
+	check( 'a saved Block opens with the site around it', 1 === await frame.locator( 'header' ).count() && 0 === await page.locator( '.zb-btn', { hasText: t( 'View page' ) } ).count() );
 	await ui.tab( 1 );
 	await page.locator( '[data-template="stats"]' ).click();
 	await ui.settled();
@@ -20,7 +20,7 @@ export default async function ( ui, check ) {
 	const live = await ui.context.newPage();
 	await live.goto( fixture( 'publish', site.page ) );
 	const counters = live.locator( '.zola-counter' );
-	check( 'a Block made in the builder renders where it is used', 1 === await live.locator( '.zola-counter', { hasText: 'Years of experience' } ).count() && ! ( await live.content() ).includes( '[zola_counter' ) );
+	check( 'a Block made in the builder renders where it is used', 1 === await live.locator( '.zola-counter', { hasText: t( 'Years of experience' ) } ).count() && ! ( await live.content() ).includes( '[zola_counter' ) );
 	check( 'its styles load', 'flex' === await counters.first().evaluate( ( node ) => getComputedStyle( node ).display ) );
 	await live.close();
 

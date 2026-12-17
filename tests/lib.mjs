@@ -13,6 +13,16 @@ export function fixture( ...args ) {
 	return execFileSync( process.env.PHP || 'php', [ path.join( dir, 'fixture.php' ), ...args.map( String ) ], { encoding: 'utf8' } );
 }
 
+const translated = new Map();
+
+// The theme's text in the site's language, as the page shows it.
+export function t( text ) {
+	if ( ! translated.has( text ) ) {
+		translated.set( text, fixture( 'translate', text ) );
+	}
+	return translated.get( text );
+}
+
 // BROWSER=webkit or firefox needs `npx playwright-core install <name>` first; chromium uses the installed Chrome.
 export function launch() {
 	const name = process.env.BROWSER || 'chromium';

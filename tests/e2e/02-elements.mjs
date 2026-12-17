@@ -1,4 +1,4 @@
-import { fixture, output } from '../lib.mjs';
+import { fixture, output, t } from '../lib.mjs';
 
 // Every element, per-device options, ready-made sections, saved templates and page templates.
 export default async function ( ui, check ) {
@@ -57,19 +57,19 @@ export default async function ( ui, check ) {
 	check( 'ready-made sections are offered', ( await ready.count() ) >= 9 );
 	await page.locator( '[data-template="pricing"]' ).click();
 	await ui.settled();
-	check( 'a ready-made section is added', 3 === await frame.getByText( 'Choose this plan' ).count() );
+	check( 'a ready-made section is added', 3 === await frame.getByText( t( 'Choose this plan' ) ).count() );
 	await ui.drag( page.locator( '[data-template="hero"]' ), frame.locator( '.zola-el-section' ).first(), 0.1 );
 	check( 'a ready-made section is dropped at the top', 'H1' === await frame.locator( '.zola-el-section' ).first().locator( 'h1' ).evaluate( ( node ) => node.tagName ) );
 
 	// Saving an element for reuse.
 	await frame.locator( '.zola-el-accordion__body .zola-el-text' ).first().click();
-	for ( const level of [ 'Accordion Item', 'Accordion' ] ) {
-		await page.locator( '.zb-actions [aria-label="Select the parent element"]' ).click();
+	for ( const level of [ t( 'Accordion Item' ), t( 'Accordion' ) ] ) {
+		await page.locator( `.zb-actions [aria-label="${ t( 'Select the parent element' ) }"]` ).click();
 		await page.locator( '.zb-inspector__head', { hasText: new RegExp( `^${ level }$` ) } ).waitFor();
 	}
-	check( 'the parent button selects the accordion', 'Accordion' === await page.locator( '.zb-inspector__head' ).textContent() );
+	check( 'the parent button selects the accordion', t( 'Accordion' ) === await page.locator( '.zb-inspector__head' ).textContent() );
 	page.once( 'dialog', ( dialog ) => dialog.accept( 'Test accordion' ) );
-	await page.locator( '.zb-actions [aria-label="Save for reuse"]' ).click();
+	await page.locator( `.zb-actions [aria-label="${ t( 'Save for reuse' ) }"]` ).click();
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).waitFor();
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).click();
 	await ui.settled();

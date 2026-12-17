@@ -27,9 +27,34 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require_once ZOLA_DIR . '/inc/woocommerce.php';
 }
 
+/**
+ * Loads the theme's translations, again whenever the language changes
+ * (switch_to_locale(), language plugins).
+ *
+ * A file in wp-content/languages/themes (from a translation plugin or
+ * WordPress.org) is loaded first, so its strings win. The theme's own file
+ * is loaded after it and fills every string the other file leaves out: an
+ * empty or partial file from a plugin no longer hides the bundled one.
+ *
+ * @param string $locale Locale to load. Default: the current one.
+ */
+function zola_load_textdomain( string $locale = '' ): void {
+	global $wp_textdomain_registry;
+
+	$locale = $locale ? $locale : determine_locale();
+	$wp_textdomain_registry->set_custom_path( 'zola', ZOLA_DIR . '/languages' );
+	unload_textdomain( 'zola', true );
+	foreach ( array( WP_LANG_DIR . '/themes/zola-' . $locale . '.mo', ZOLA_DIR . '/languages/' . $locale . '.mo' ) as $file ) {
+		if ( is_readable( $file ) || is_readable( substr( $file, 0, -3 ) . '.l10n.php' ) ) {
+			load_textdomain( 'zola', $file, $locale );
+		}
+	}
+}
+add_action( 'change_locale', 'zola_load_textdomain' );
+
 /** Theme supports and navigation locations. */
 function zola_setup(): void {
-	load_theme_textdomain( 'zola', ZOLA_DIR . '/languages' );
+	zola_load_textdomain();
 
 	add_theme_support( 'title-tag' );
 	add_theme_support( 'post-thumbnails' );
@@ -65,6 +90,27 @@ function zola_setup(): void {
 	) );
 }
 add_action( 'after_setup_theme', 'zola_setup' );
+
+/**
+ * Translated names for the theme's page templates. WordPress reads them from
+ * the file headers, which the translation tools do not collect.
+ *
+ * @param array<string, string> $templates Template file => name.
+ * @return array<string, string>
+ */
+function zola_page_template_names( array $templates ): array {
+	$names = array(
+		'template-full-width.php' => __( 'Zola Full Width', 'zola' ),
+		'template-canvas.php'     => __( 'Zola Canvas (no header/footer)', 'zola' ),
+	);
+	foreach ( $names as $file => $name ) {
+		if ( isset( $templates[ $file ] ) ) {
+			$templates[ $file ] = $name;
+		}
+	}
+	return $templates;
+}
+add_filter( 'theme_page_templates', 'zola_page_template_names' );
 
 /** Register the optional blog sidebar displayed by the theme layouts. */
 function zola_register_sidebars(): void {

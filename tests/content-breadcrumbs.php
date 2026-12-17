@@ -25,7 +25,7 @@ $crumbs = static function ( string $url ): string {
 $parent = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 1 ) )[0] ?? null;
 if ( $parent ) {
 	$out = $crumbs( add_query_arg( 'page_id', $parent->ID, home_url( '/' ) ) );
-	zola_check( 'breadcrumbs show Home then the page', (bool) preg_match( '~<a itemprop="item" href="[^"]+"><span itemprop="name">Home</span></a>.*aria-current="page"><span itemprop="name">' . preg_quote( esc_html( get_the_title( $parent ) ), '~' ) . '<~s', $out ), $out );
+	zola_check( 'breadcrumbs show Home then the page', (bool) preg_match( '~<a itemprop="item" href="[^"]+"><span itemprop="name">' . preg_quote( esc_html__( 'Home', 'zola' ), '~' ) . '</span></a>.*aria-current="page"><span itemprop="name">' . preg_quote( esc_html( get_the_title( $parent ) ), '~' ) . '<~s', $out ), $out );
 }
 $post = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'numberposts' => 1 ) )[0] ?? null;
 if ( $post ) {
