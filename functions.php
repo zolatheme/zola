@@ -17,6 +17,7 @@ require_once ZOLA_DIR . '/inc/customizer.php';
 require_once ZOLA_DIR . '/inc/cookie-consent.php';
 require_once ZOLA_DIR . '/inc/internationalization.php';
 require_once ZOLA_DIR . '/inc/template-tags.php';
+require_once ZOLA_DIR . '/inc/breadcrumbs.php';
 require_once ZOLA_DIR . '/inc/site-builder.php';
 require_once ZOLA_DIR . '/inc/admin.php';
 require_once ZOLA_DIR . '/inc/blocks.php';

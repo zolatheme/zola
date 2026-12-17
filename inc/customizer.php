@@ -1669,6 +1669,13 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'sanitize'    => 'zola_sanitize_content_width',
 			'input_attrs' => array( 'min' => 560, 'max' => 1100, 'step' => 20 ),
 		),
+		'zola_breadcrumbs' => array(
+			'label'       => esc_html__( 'Show breadcrumbs', 'zola' ),
+			'description' => esc_html__( 'A trail such as Home › Blog › Post above page titles. An SEO plugin’s breadcrumbs are used when it makes them.', 'zola' ),
+			'type'        => 'checkbox',
+			'default'     => false,
+			'sanitize'    => 'wp_validate_boolean',
+		),
 	);
 	foreach ( $layout_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_layout', $setting_id, $control );

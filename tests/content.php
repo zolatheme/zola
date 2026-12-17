@@ -109,7 +109,7 @@ foreach ( zola_builder_get_elements() as $tag => $element ) {
 	zola_check( "$tag: preset round-trips", $plain( $tree( zola_builder_serialize_tree( $nodes ) ) ) === $plain( $nodes ), zola_builder_serialize_tree( $nodes ) );
 }
 
-foreach ( array( 'content-*.php' ) as $pattern ) {
+foreach ( array( 'content-*.php' ) as $pattern ) { // More checks, one file per feature.
 	foreach ( glob( __DIR__ . '/' . $pattern ) as $file ) {
 		require $file;
 	}

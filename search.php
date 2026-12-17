@@ -5,7 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 ?>
 <main id="main-content" class="site-main page-main">
-	<section class="page-intro"><div class="wrap"><p class="eyebrow" data-reveal><?php esc_html_e( 'Search', 'zola' ); ?></p><h1 data-reveal><?php printf( esc_html__( 'Results for “%s”', 'zola' ), esc_html( get_search_query() ) ); ?></h1></div></section>
+	<section class="page-intro"><div class="wrap"><?php zola_breadcrumbs(); ?><p class="eyebrow" data-reveal><?php esc_html_e( 'Search', 'zola' ); ?></p><h1 data-reveal><?php printf( esc_html__( 'Results for “%s”', 'zola' ), esc_html( get_search_query() ) ); ?></h1></div></section>
 	<div class="wrap archive-layout<?php echo zola_blog_sidebar_visible() ? ' archive-layout--with-sidebar' : ''; ?>">
 		<div class="archive-layout__main">
 		<?php if ( have_posts() ) : ?>

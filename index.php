@@ -7,6 +7,7 @@ get_header();
 <main id="main-content" class="site-main page-main">
 	<section class="page-intro page-intro--compact">
 		<div class="wrap">
+			<?php zola_breadcrumbs(); ?>
 			<p class="eyebrow" data-reveal><?php esc_html_e( 'Blog', 'zola' ); ?></p>
 			<h1 data-reveal><?php echo esc_html( is_home() && get_option( 'page_for_posts' ) ? get_the_title( get_option( 'page_for_posts' ) ) : __( 'Latest posts', 'zola' ) ); ?></h1>
 		</div>

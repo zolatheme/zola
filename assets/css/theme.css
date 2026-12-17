@@ -1125,6 +1125,37 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 	color: var(--zola-ink);
 }
 
+.zola-breadcrumbs {
+	margin: 0 0 16px;
+	color: color-mix(in srgb, currentColor 72%, transparent);
+	font-size: .875rem;
+	line-height: 1.5;
+}
+
+.zola-breadcrumbs ol {
+	display: flex;
+	flex-wrap: wrap;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-breadcrumbs li + li::before {
+	content: "›" / "";
+	margin-inline: .5em;
+}
+
+.zola-breadcrumbs a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.zola-breadcrumbs a:hover,
+.zola-breadcrumbs a:focus-visible {
+	color: var(--zola-accent);
+	text-decoration: underline;
+}
+
 .eyebrow {
 	margin: 0 0 16px;
 	color: var(--zola-accent);
