@@ -3,7 +3,7 @@
 > อัปเดต: 2026-12-17 · `main` @ `23edb0d` · เวอร์ชันธีม 1.0.0
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
-> รายการความสามารถแบบตารางอยู่ที่ [FEATURES.md](FEATURES.md) · วิธีใช้งานอยู่ที่ [README.md](README.md)
+> รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
 
 ## ภาพรวม
 
@@ -56,13 +56,18 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ---
 
-## 🔜 กำลังทำต่อ — ชุด Block แบบ Flatsome
+## 🚧 กำลังทำต่อ
 
-- [ ] **Accordion / FAQ** (ตัวถัดไป — ใช้ `<details>` ไม่ต้องใช้ JS)
-- [ ] Tabs
-- [ ] Pricing table
-- [ ] Team member
-- [ ] Gallery / Logo grid
+### 🎯 เป้าหมายหลัก: Zola Builder (page builder ของเราเอง แบบ Flatsome UX Builder)
+ลากวางแก้หน้าเว็บสด (ไม่ใช่แค่ block editor) — เก็บเนื้อหาเป็น shortcode ซ้อนกัน render ผ่าน `do_shortcode`
+
+- [ ] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image)
+- [ ] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" + iframe พรีวิวสด + ต้นไม้ element / ตัวแทรก
+- [ ] **เฟส 3 — Options panel** + ลากวาง + แก้ inline + เรนเดอร์สด + บันทึกลง `post_content`
+- [ ] **เฟส 4 —** element เพิ่ม, responsive, undo/redo, เทมเพลตสำเร็จรูป
+
+### ชุด Block Gutenberg (แทร็กแยก ยังทำต่อได้)
+- [ ] Accordion / FAQ, Tabs, Pricing table, Team member, Gallery / Logo grid
 
 ---
 
