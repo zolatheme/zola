@@ -12,7 +12,12 @@ try {
 	await context.addCookies( site.cookies.map( ( cookie ) => ( { ...cookie, secure: true } ) ) );
 	const page = await context.newPage();
 	const errors = [];
-	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	page.on( 'pageerror', ( error ) => {
+		// WordPress' own admin page transitions stop when the builder, outside wp-admin, opens.
+		if ( ! /ViewTransition opt-in disabled/.test( String( error ) ) ) {
+			errors.push( String( error ) );
+		}
+	} );
 	page.on( 'console', ( message ) => {
 		// The browser logs every HTTP error; some are provoked on purpose.
 		if ( 'error' === message.type() && ! /Failed to load resource/.test( message.text() ) ) {
@@ -43,10 +48,10 @@ try {
 			await ui.settled();
 		},
 		field: ( key ) => page.locator( `.zb-inspector [data-field="${ key }"]` ),
-		async save() {
+		async save( id = site.page ) {
 			await page.locator( '.zb-btn--primary' ).click();
 			await page.waitForFunction( () => document.querySelector( '.zb-btn--primary' ).disabled && ! /…$/.test( document.querySelector( '.zb-status' ).textContent ) );
-			return fixture( 'content', site.page );
+			return fixture( 'content', id );
 		},
 		async undo( times = 1 ) {
 			for ( let i = 0; i < times; i++ ) {

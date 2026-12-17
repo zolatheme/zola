@@ -16,11 +16,43 @@ function zola_builder_is_preview(): bool {
 	static $is_preview = null;
 	if ( null === $is_preview && did_action( 'wp' ) ) {
 		$is_preview = isset( $_GET['zola_builder_preview'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view, gated by capability.
-			&& is_singular()
-			&& zola_builder_user_can_edit( (int) get_queried_object_id() );
+			&& ( zola_builder_preview_block_id() || ( is_singular() && zola_builder_user_can_edit( (int) get_queried_object_id() ) ) );
 	}
 	return (bool) $is_preview;
 }
+
+/** The saved Block being edited, when the preview page is one. */
+function zola_builder_preview_block_id(): int {
+	$id = isset( $_GET['zola_builder_block'] ) ? absint( wp_unslash( $_GET['zola_builder_block'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view, gated by capability.
+	return $id && 'wp_block' === get_post_type( $id ) && zola_builder_user_can_edit( $id ) ? $id : 0;
+}
+
+/**
+ * A saved Block has no page of its own: show it between the site's header and
+ * footer, where a footer or a section built from it would sit.
+ */
+function zola_builder_block_preview_page(): void {
+	if ( ! zola_builder_is_preview() || ! zola_builder_preview_block_id() ) {
+		return;
+	}
+	status_header( 200 );
+	$canvas = zola_builder_preview_canvas_markers();
+	if ( zola_footer_block_id() === zola_builder_preview_block_id() ) {
+		// The footer is edited where it shows, in place of its saved version.
+		get_header();
+		do_action( 'zola_before_footer' );
+		echo '<main id="main-content" class="site-main"></main><footer class="site-footer site-footer--block">' . $canvas . '</footer>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
+		do_action( 'zola_after_footer' );
+		wp_footer();
+		echo '</body></html>';
+		exit;
+	}
+	get_header();
+	echo '<main id="main-content" class="site-main site-main--full-width"><div class="entry-content entry-content--builder">' . $canvas . '</div></main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
+	get_footer();
+	exit;
+}
+add_action( 'template_redirect', 'zola_builder_block_preview_page', 20 );
 
 /** Prepare the preview page: no admin bar, no caching, editor outlines. */
 function zola_builder_setup_preview(): void {
@@ -64,6 +96,11 @@ function zola_builder_preview_canvas( string $content ): string {
 	if ( ! in_the_loop() || ! is_main_query() || get_the_ID() !== get_queried_object_id() ) {
 		return $content;
 	}
+	return zola_builder_preview_canvas_markers();
+}
+
+/** The two markers the editor fills its content between. */
+function zola_builder_preview_canvas_markers(): string {
 	return '<template data-zb-start></template><template data-zb-end></template>';
 }
 

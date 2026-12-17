@@ -1499,7 +1499,7 @@
 					finishInline();
 					refs.iframe.contentWindow.location.reload();
 				} ),
-				el( 'a', { class: 'zb-btn', href: data.viewUrl, target: '_blank', rel: 'noopener', text: t.view } ),
+				data.viewUrl ? el( 'a', { class: 'zb-btn', href: data.viewUrl, target: '_blank', rel: 'noopener', text: t.view } ) : null,
 				el( 'a', { class: 'zb-btn', href: data.editUrl, text: t.exit } ),
 				refs.save,
 			] ),

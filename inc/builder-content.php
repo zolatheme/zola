@@ -549,6 +549,23 @@ function zola_builder_extract_elements( string $content ): string {
 }
 add_filter( 'the_content', 'zola_builder_extract_elements', 1 );
 
+/**
+ * Render builder elements in Shortcode blocks outside page content, such as a
+ * saved Block used as the footer. The block would otherwise add paragraphs to
+ * the markup and leave the shortcodes unrendered.
+ */
+function zola_builder_render_shortcode_block( $output, array $block ) {
+	if ( null !== $output || 'core/shortcode' !== $block['blockName'] || ! zola_builder_tokenize( (string) $block['innerHTML'] ) ) {
+		return $output;
+	}
+	$html = '';
+	foreach ( zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( (string) $block['innerHTML'] ) ) as $node ) {
+		$html .= '' === $node['tag'] ? do_shortcode( wpautop( $node['content'] ) ) : zola_builder_render_node( $node );
+	}
+	return $html;
+}
+add_filter( 'pre_render_block', 'zola_builder_render_shortcode_block', 10, 2 );
+
 /** Put the rendered elements back, once paragraphs and shortcodes are done. */
 function zola_builder_restore_elements( string $content ): string {
 	$slots =& zola_builder_slots();

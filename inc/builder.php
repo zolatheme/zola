@@ -150,6 +150,10 @@ function zola_builder_enqueue_styles(): void {
 	if ( is_singular() ) {
 		zola_builder_enqueue_used( (string) get_queried_object()->post_content );
 	}
+	$footer = function_exists( 'zola_footer_block_id' ) ? zola_footer_block_id() : 0;
+	if ( $footer ) {
+		zola_builder_enqueue_used( (string) get_post_field( 'post_content', $footer ) );
+	}
 }
 add_action( 'wp_enqueue_scripts', 'zola_builder_enqueue_styles' );
 

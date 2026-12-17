@@ -3,6 +3,7 @@
  * Temporary user and page for the browser tests.
  *
  *   php fixture.php create            prints JSON: page id, addresses and login cookies
+ *   php fixture.php block              makes a saved Block, prints its id and builder address
  *   php fixture.php content <page>    prints the page's stored content
  *   php fixture.php append <page> <text>
  *   php fixture.php meta <page> <key>
@@ -73,6 +74,11 @@ switch ( $command ) {
 			'admin'   => admin_url(),
 			'cookies' => $cookies,
 		) );
+		break;
+	case 'block':
+		$author = get_user_by( 'login', ZOLA_TEST_LOGIN );
+		$block  = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Builder test block', 'post_name' => 'zola-builder-test-block', 'post_author' => $author->ID, 'post_content' => '' ) );
+		echo wp_json_encode( array( 'id' => $block, 'builder' => zola_builder_launch_url( $block ), 'edit' => admin_url( 'post.php?action=edit&post=' . $block ) ) );
 		break;
 	case 'content':
 		echo get_post_field( 'post_content', $page, 'raw' );

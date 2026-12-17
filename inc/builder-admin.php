@@ -22,8 +22,9 @@ function zola_builder_user_can_edit( int $post_id ): bool {
 	if ( ! $post || 'trash' === $post->post_status || ! post_type_supports( $post->post_type, 'editor' ) ) {
 		return false;
 	}
-	// The preview needs a page of its own that prints the post's content.
-	if ( ! is_post_type_viewable( $post->post_type ) || (int) get_option( 'page_for_posts' ) === $post_id ) {
+	// The preview needs a page of its own that prints the post's content. Saved Blocks get one from the builder.
+	$viewable = is_post_type_viewable( $post->post_type ) || 'wp_block' === $post->post_type;
+	if ( ! $viewable || (int) get_option( 'page_for_posts' ) === $post_id ) {
 		return false;
 	}
 	return current_user_can( 'edit_post', $post_id );
@@ -95,6 +96,19 @@ function zola_builder_maybe_launch(): void {
 	exit;
 }
 add_action( 'template_redirect', 'zola_builder_maybe_launch' );
+
+/** Add an "Edit with Zola Builder" button to the block editor. */
+function zola_builder_block_editor_button(): void {
+	$post = get_post();
+	if ( ! $post || ! zola_builder_user_can_edit( (int) $post->ID ) ) {
+		return;
+	}
+	$file = '/assets/js/builder-launch.js';
+	wp_enqueue_script( 'zola-builder-launch', ZOLA_URI . $file, array( 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins' ), (string) filemtime( ZOLA_DIR . $file ), true );
+	wp_add_inline_script( 'zola-builder-launch', 'window.zolaBuilderLaunch = ' . wp_json_encode( array( 'url' => zola_builder_launch_url( (int) $post->ID ) ) ) . ';', 'before' );
+	wp_set_script_translations( 'zola-builder-launch', 'zola', ZOLA_DIR . '/languages' );
+}
+add_action( 'enqueue_block_editor_assets', 'zola_builder_block_editor_button' );
 
 /* ---------- shell data ---------- */
 
@@ -238,14 +252,20 @@ function zola_builder_ui_strings(): array {
 /** Output the full-screen builder shell for a post, then the caller exits. */
 function zola_builder_render_shell( int $post_id ): void {
 	$post     = get_post( $post_id );
-	$view_url = 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post );
+	if ( 'wp_block' === $post->post_type ) {
+		$view_url    = '';
+		$preview_url = add_query_arg( array( 'zola_builder_block' => $post_id, 'zola_builder_preview' => '1' ), home_url( '/' ) );
+	} else {
+		$view_url    = 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post );
+		$preview_url = add_query_arg( 'zola_builder_preview', '1', $view_url );
+	}
 	$edit_url = get_edit_post_link( $post_id, 'raw' );
 	$title    = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
 	$data = array(
 		'title'      => $title,
 		'viewUrl'    => $view_url,
-		'previewUrl' => add_query_arg( 'zola_builder_preview', '1', $view_url ),
+		'previewUrl' => $preview_url,
 		'editUrl'    => $edit_url ? $edit_url : home_url( '/' ),
 		'restUrl'    => rest_url( 'zola/v1/builder/' . $post_id ),
 		'nonce'      => wp_create_nonce( 'wp_rest' ),
