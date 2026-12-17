@@ -20,6 +20,7 @@ require_once ZOLA_DIR . '/inc/template-tags.php';
 require_once ZOLA_DIR . '/inc/site-builder.php';
 require_once ZOLA_DIR . '/inc/admin.php';
 require_once ZOLA_DIR . '/inc/blocks.php';
+require_once ZOLA_DIR . '/inc/builder.php';
 
 /** Theme supports and navigation locations. */
 function zola_setup(): void {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-17 22:55+0700\n"
+"POT-Creation-Date: 2026-12-17 23:48+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,7 +57,7 @@ msgstr ""
 msgid "Rated %d out of 5"
 msgstr ""
 
-#: footer.php:19 functions.php:58
+#: footer.php:19 functions.php:59
 msgid "Footer navigation"
 msgstr ""
 
@@ -65,45 +65,45 @@ msgstr ""
 msgid "Back to top"
 msgstr ""
 
-#: functions.php:55 inc/template-tags.php:287
+#: functions.php:56 inc/template-tags.php:287
 msgid "Primary navigation"
 msgstr ""
 
-#: functions.php:56
+#: functions.php:57
 msgid "Secondary navigation"
 msgstr ""
 
-#: functions.php:57
+#: functions.php:58
 msgid "Top Bar navigation"
 msgstr ""
 
-#: functions.php:66 inc/template-tags.php:449
+#: functions.php:67 inc/template-tags.php:449
 msgid "Blog sidebar"
 msgstr ""
 
-#: functions.php:68
+#: functions.php:69
 msgid ""
 "Widgets shown beside blog archives and single posts when enabled in the Blog "
 "Customizer section."
 msgstr ""
 
-#: functions.php:325
+#: functions.php:326
 msgid "Open navigation"
 msgstr ""
 
-#: functions.php:326
+#: functions.php:327
 msgid "Close navigation"
 msgstr ""
 
-#: functions.php:327
+#: functions.php:328
 msgid "Open submenu"
 msgstr ""
 
-#: functions.php:328
+#: functions.php:329
 msgid "Close submenu"
 msgstr ""
 
-#: functions.php:329
+#: functions.php:330
 msgid "Copied"
 msgstr ""
 
@@ -387,7 +387,7 @@ msgstr ""
 msgid "Dark background"
 msgstr ""
 
-#: inc/blocks.php:14 inc/customizer.php:1807
+#: inc/blocks.php:14 inc/builder-elements.php:50 inc/customizer.php:1807
 msgid "Text"
 msgstr ""
 
@@ -449,6 +449,84 @@ msgstr ""
 msgid "Block #%d"
 msgstr ""
 
+#: inc/builder-elements.php:16
+msgid "Section"
+msgstr ""
+
+#: inc/builder-elements.php:20
+msgid "Background"
+msgstr ""
+
+#: inc/builder-elements.php:21 inc/customizer.php:1083 inc/customizer.php:1220
+msgid "Text color"
+msgstr ""
+
+#: inc/builder-elements.php:22
+msgid "Vertical padding"
+msgstr ""
+
+#: inc/builder-elements.php:23 assets/js/blocks-editor.js:263
+msgid "Content width"
+msgstr ""
+
+#: inc/builder-elements.php:29
+msgid "Row"
+msgstr ""
+
+#: inc/builder-elements.php:33
+msgid "Column gap"
+msgstr ""
+
+#: inc/builder-elements.php:34
+msgid "Vertical align"
+msgstr ""
+
+#: inc/builder-elements.php:40
+msgid "Column"
+msgstr ""
+
+#: inc/builder-elements.php:44
+msgid "Width (1-12)"
+msgstr ""
+
+#: inc/builder-elements.php:54
+msgid "Align"
+msgstr ""
+
+#: inc/builder-elements.php:60
+msgid "Button"
+msgstr ""
+
+#: inc/builder-elements.php:64 inc/builder-elements.php:79
+#: inc/customizer.php:150 inc/customizer.php:1787 inc/customizer.php:1811
+#: assets/js/blocks-editor.js:571 assets/js/blocks-editor.js:577
+msgid "Link"
+msgstr ""
+
+#: inc/builder-elements.php:65 inc/customizer.php:729 inc/customizer.php:1776
+msgid "Style"
+msgstr ""
+
+#: inc/builder-elements.php:66
+msgid "Open in a new tab"
+msgstr ""
+
+#: inc/builder-elements.php:72 inc/builder-elements.php:76
+msgid "Image"
+msgstr ""
+
+#: inc/builder-elements.php:77
+msgid "Or image URL"
+msgstr ""
+
+#: inc/builder-elements.php:78
+msgid "Alt text"
+msgstr ""
+
+#: inc/builder-elements.php:80
+msgid "Max width"
+msgstr ""
+
 #: inc/cookie-consent.php:26
 msgid "Cookie notice"
 msgstr ""
@@ -500,11 +578,6 @@ msgstr ""
 
 #: inc/customizer.php:149 inc/customizer.php:1786
 msgid "Gloss"
-msgstr ""
-
-#: inc/customizer.php:150 inc/customizer.php:1787 inc/customizer.php:1811
-#: assets/js/blocks-editor.js:571 assets/js/blocks-editor.js:577
-msgid "Link"
 msgstr ""
 
 #: inc/customizer.php:164
@@ -681,10 +754,6 @@ msgstr ""
 
 #: inc/customizer.php:725 inc/site-builder.php:16
 msgid "Header"
-msgstr ""
-
-#: inc/customizer.php:729 inc/customizer.php:1776
-msgid "Style"
 msgstr ""
 
 #: inc/customizer.php:730
@@ -905,10 +974,6 @@ msgstr ""
 
 #: inc/customizer.php:1075
 msgid "Button style"
-msgstr ""
-
-#: inc/customizer.php:1083 inc/customizer.php:1220
-msgid "Text color"
 msgstr ""
 
 #: inc/customizer.php:1087 inc/customizer.php:1187 inc/customizer.php:1224
@@ -2009,10 +2074,6 @@ msgstr ""
 
 #: assets/js/blocks-editor.js:229
 msgid "Add image"
-msgstr ""
-
-#: assets/js/blocks-editor.js:263
-msgid "Content width"
 msgstr ""
 
 #: assets/js/blocks-editor.js:266

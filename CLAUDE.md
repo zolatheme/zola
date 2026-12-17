@@ -23,6 +23,8 @@ Content model: **nested shortcodes** in `post_content` (like Flatsome), rendered
 3. **Options panel + drag/drop + inline editing + live re-render + save** to `post_content`.
 4. More elements, responsive controls, undo/redo, prebuilt templates.
 
+**Builder code map** (Phase 1 done): engine in `inc/builder.php` (registry, shortcode binding on `init`, render pipeline, style helpers); core elements in `inc/builder-elements.php`. Add an element with `zola_builder_register_element( $tag, array( 'title','icon','container','options','render' ) )`; its `render` callback receives `( array $atts, string $inner )` and must escape its own output. Element tags are prefixed `zola_` (e.g. `zola_section`).
+
 ## Current state (full inventory in STATUS.md)
 - Elementor fully removed.
 - Five Gutenberg blocks exist as a **separate track**: Section, Icon Box, Testimonial, Call to Action, Counter (`blocks/*`). Keep them; confirm with the owner before changing how they relate to the builder.

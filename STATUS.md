@@ -61,7 +61,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ### 🎯 เป้าหมายหลัก: Zola Builder (page builder ของเราเอง แบบ Flatsome UX Builder)
 ลากวางแก้หน้าเว็บสด (ไม่ใช่แค่ block editor) — เก็บเนื้อหาเป็น shortcode ซ้อนกัน render ผ่าน `do_shortcode`
 
-- [ ] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image)
+- [x] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image) — เสร็จ: `inc/builder.php`, `inc/builder-elements.php`
 - [ ] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" + iframe พรีวิวสด + ต้นไม้ element / ตัวแทรก
 - [ ] **เฟส 3 — Options panel** + ลากวาง + แก้ inline + เรนเดอร์สด + บันทึกลง `post_content`
 - [ ] **เฟส 4 —** element เพิ่ม, responsive, undo/redo, เทมเพลตสำเร็จรูป
