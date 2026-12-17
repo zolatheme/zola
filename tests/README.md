@@ -1,0 +1,18 @@
+# Tests
+
+Development only. Nothing here is loaded by the theme, and the files refuse to run over HTTP or against a site that is not on this computer.
+
+```sh
+cd tests
+npm install          # once; also needs Google Chrome
+npm run content      # builder content: parsing, cleaning, storing, rendering
+npm run e2e          # the builder in a real browser (node e2e.mjs <name> runs one file)
+npm run speed        # Lighthouse, mobile and desktop; fails below 95
+npm test             # content + e2e
+```
+
+The browser tests make a temporary user, page and image, and delete them again when they finish. Screenshots of failures go to `.output/`.
+
+- Another browser: `npx playwright-core install webkit`, then `BROWSER=webkit npm run e2e` (or `firefox`).
+- Watch it work: `HEADED=1 npm run e2e`.
+- PHP and WordPress come from the local site this theme is installed in. Set `PHP=/path/to/php` to use another PHP.

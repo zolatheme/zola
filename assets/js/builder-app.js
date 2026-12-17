@@ -851,6 +851,7 @@
 			el( 'div', { class: 'zb-elements' }, data.elements.map( function ( element ) {
 				return el( 'div', {
 					class: 'zb-element',
+					'data-tag': element.tag,
 					role: 'button',
 					tabindex: '0',
 					draggable: 'true',
@@ -997,7 +998,9 @@
 			body.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.inlineHint } ) );
 		}
 		def.options.forEach( function ( field ) {
-			body.appendChild( optionField( node, field ) );
+			var control = optionField( node, field );
+			control.setAttribute( 'data-field', field.key );
+			body.appendChild( control );
 		} );
 	}
 

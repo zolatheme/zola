@@ -57,14 +57,15 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - **i18n**: text domain `zola`. After adding translatable strings, regenerate `languages/zola.pot`:
   ```sh
   K=(--foreign-user --from-code=UTF-8 --package-name=Zola --package-version=1.0.0 --msgid-bugs-address=https://zairosoft.com -k__ -k_e -kesc_html__ -kesc_html_e -kesc_attr__ -kesc_attr_e -k_x:1,2c -kesc_html_x:1,2c -k_n:1,2)
-  find . -name '*.php' -not -path './.git/*' | sed 's|^\./||' | LC_ALL=C sort | xgettext --files-from=- --language=PHP "${K[@]}" -o languages/zola.pot
+  find . -name '*.php' -not -path './.git/*' -not -path './tests/*' | sed 's|^\./||' | LC_ALL=C sort | xgettext --files-from=- --language=PHP "${K[@]}" -o languages/zola.pot
   xgettext --language=JavaScript "${K[@]}" -j -o languages/zola.pot assets/js/blocks-editor.js
   ```
 
 ## Verify before committing
 - PHP lint: `find . -name '*.php' -not -path './.git/*' -exec php -l {} \;`
+- **Tests** (`tests/README.md`): `cd tests && npm install`, then `npm test` (builder content + the builder in a real browser). Add checks there with every new element or editor feature.
 - JS syntax: `node --check assets/js/<file>.js`
-- Speed target (owner): **95–100 in every Lighthouse category, mobile and desktop.** After touching templates, CSS or front-end JS, run `npx lighthouse <url>` (add `--preset=desktop` for desktop; `--chrome-flags="--headless=new --ignore-certificate-errors"` on a local site).
+- Speed target (owner): **95–100 in every Lighthouse category, mobile and desktop.** After touching templates, CSS or front-end JS, run `npm run speed` in `tests/` (add page addresses after `--`).
 - If a local WordPress is running, confirm the site returns HTTP 200, and render-test dynamic output through a `wp-load.php` bootstrap (register check + `do_blocks` / `do_shortcode`, including XSS/edge inputs).
 
 ## Git workflow
