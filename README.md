@@ -11,7 +11,7 @@ A multipurpose WordPress theme with a Header Builder for managing a single main 
 
 The code uses PHP 8 type declarations, validates data types before building CSS/HTML, sanitizes values on input, and escapes on output. Dashboard save actions check capability and nonce before changing any value.
 
-`assets/css/theme.css` holds only the shared structure and base styles used across the theme — accessibility, header/footer, blog, WooCommerce, responsive, and reduced motion. When you start building a demo, add demo-specific CSS in a separate file; do not mix demo-only styles into this shared file.
+`assets/css/theme.css` holds only the shared structure and base styles used across the theme — accessibility, header/footer, blog, responsive, and reduced motion. Shop styles are in `assets/css/woocommerce.css`, loaded only when WooCommerce is active. When you start building a demo, add demo-specific CSS in a separate file; do not mix demo-only styles into this shared file.
 
 ## Getting started
 
@@ -34,7 +34,9 @@ When WordPress shows the posts index instead of a static page, the admin bar sho
 At **Appearance → Customize** you'll find Header, Style, Blog, Layout, Footer, Pages, Portfolio and Share sections. Menus, Widgets, Homepage Settings and Additional CSS use the standard WordPress panels:
 
 - **Header / Footer:** The Header Builder manages a single main header with separate Desktop/Mobile layouts; set the copyright, footer menu, and back-to-top for the Footer in the Customizer.
-- **Style / Layout:** Colors, fonts, button corners, site width, and article width.
+- **Style / Layout:** Colors, fonts, button corners, site width, article width, and breadcrumbs (off by default; when Yoast SEO or Rank Math makes breadcrumbs, theirs are used).
+- **Site Identity:** besides the logo, **Show the logo in black on light headers** keeps a white logo visible on a white header.
+- **WooCommerce:** Product columns and products per page, the cart contents shown when pointing at the header cart, the quick view button, and the sale badge (a discount such as -20%, or the word “Sale!”).
 - **Blog:** Grid/List/Cover, 2–4 columns, date/category/excerpt, sidebar, and excerpt word count.
 - **Pages:** Show/hide the title block and edit label text on pages that use the standard template.
 - **Portfolio:** Archive layout and columns for a `portfolio` or `project` post type registered by a plugin.
@@ -43,7 +45,7 @@ At **Appearance → Customize** you'll find Header, Style, Blog, Layout, Footer,
 
 ## Multilingual and theme translation
 
-- The theme uses the text domain `zola` and ships a translation template, `languages/zola.pot`. Use **Loco Translate → Themes → Zola** to create/edit translations of the strings written in the theme files, and save the language files in Loco's Custom location so they are not overwritten when the theme updates.
+- The theme uses the text domain `zola` and ships a translation template, `languages/zola.pot`, and a complete **Thai** translation (`languages/th.po`). A translation saved by Loco Translate or downloaded from WordPress.org is loaded first and wins; any string it leaves out still comes from the theme's file. After editing a `.po` in the theme, rebuild the files WordPress loads with `php tests/translations.php`. Use **Loco Translate → Themes → Zola** to create/edit translations of the strings written in the theme files, and save the language files in Loco's Custom location so they are not overwritten when the theme updates.
 - When Polylang is installed, add languages at **Languages** and create/link translations of pages, posts, and menus as needed; the mobile language menu appears when you add the Languages module in the Header Builder.
 - Text entered in the Customizer — CTA, copyright, header HTML, Cookie Consent text, and various labels — is registered under **Languages → Translations** in the **Zola Theme** group when Polylang is active.
 - When Zola Child is active, parent-theme string translations still use the text domain `zola` and Zola's existing language files; in Loco Translate, Zola and Zola Child appear separately by text domain. If you add new strings in the child, translate them in Zola Child under the `zola-child` domain.
@@ -53,12 +55,15 @@ At **Appearance → Customize** you'll find Header, Style, Blog, Layout, Footer,
 
 Build pages by dragging elements onto a live preview. Open it with **Edit with Zola Builder** in the admin bar, or **Zola Builder** under a page or post in its list. Use the **Zola Full Width** template so sections can span the whole screen.
 
-- **Add:** click an element in the **Elements** tab, or drag it onto the page. Section, Row, Column, Text, Button and Image are available; rows can be nested inside columns.
+- **Add:** click an element in the **Elements** tab, or drag it onto the page. Elements are grouped as Layout (Section, Row, Column, Spacer, Divider), Content (Heading, Text, Button, Icon Box, Accordion, Tabs, Testimonial, Counter, Call to Action) and Media (Image, Gallery). Rows can be nested inside columns.
 - **Edit:** select an element to change its options on the right. Double-click text or a button to type on the page itself.
+- **Screen sizes:** options with a screen icon can be set separately for desktop, tablet (up to 782px) and mobile (up to 600px); switch the preview size at the top and set the value there. An empty value uses the next larger screen's. Every element can also hide on any screen size and has top/bottom spacing, an anchor name and CSS classes under **Spacing, visibility and more**.
+- **Templates:** the **Templates** tab adds ready-made sections (hero, image and text, features, numbers, testimonials, pricing, FAQ, call to action, contact) with a click or by dragging. The star button saves the selected element for reuse; saved items are listed in the same tab.
+- **Page template:** choose the page template at the top of the editor; the preview reloads with it.
 - **Arrange:** drag elements on the page or in the **Layers** tab, or use the move, duplicate and delete buttons.
 - **Keyboard:** Ctrl/Cmd+S saves, Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z redoes, Delete removes the selected element.
 
-Content made in the WordPress editor stays as it is and appears as **Existing content**; it can be moved or deleted in the builder and edited in the WordPress editor. Each save creates a WordPress revision. Builder elements are stored as shortcodes, so a theme without the Zola Builder shows them as plain shortcode text.
+Content made in the WordPress editor stays as it is and appears as **Existing content**; it can be moved or deleted in the builder and edited in the WordPress editor. Each save creates a WordPress revision. Saved Blocks, including the one used as the footer, open in the builder too, from the **Blocks** list or the **Edit with Zola Builder** button in the block editor; they are previewed where they appear on the site. Builder elements are stored as shortcodes, so a theme without the Zola Builder shows them as plain shortcode text.
 
 ## Zola Blocks
 
@@ -84,7 +89,7 @@ Actions around the Header/Footer are available: `zola_before_header`, `zola_afte
 
 - Blog: Grid, List, or Cover cards, adjustable column count, excerpt, metadata, sidebar, pagination, article sharing, and related posts.
 - Portfolio: Supports the archive settings of portfolio plugins that use the `portfolio` or `project` post type; the theme itself does not register the CPT, so project data survives a theme change.
-- WooCommerce: Supports the shop and product gallery with adjustable columns/products per page; Quick View, swatches, side cart, and product filters rely on additional extensions.
+- WooCommerce: Shop and product gallery with adjustable columns/products per page, the cart contents in a panel under the header cart, a quick view of products in a dialog, and percentage sale badges. Swatches, wishlists and product filters rely on additional extensions.
 - SEO: Uses the WordPress document title and semantic landmarks, and prints a basic meta description from the excerpt, page text or tagline (change it with the `zola_meta_description` filter). It stops when a known SEO plugin is active; let Yoast SEO, Rank Math, or AIOSEO handle meta, canonical, and schema so markup is not duplicated.
 - PageSpeed and GTmetrix: To score well on a live site, also set a **Site Icon** and a **Tagline** (Settings → General), turn on page caching and browser caching, and upload WebP or AVIF images. Plugins, ads, trackers and slow hosting lower the score whatever the theme does.
 - LiteSpeed Cache: The theme does not force page cache or lazy-load; the article cover image and the first image of the posts index are set to `fetchpriority="high"`, `loading="eager"`, and `data-no-lazy="1"`. Configure lazy-load so only one system manages it.
@@ -104,9 +109,14 @@ See the capability table in [FEATURES.md](FEATURES.md).
 - `inc/builder-content.php` — parses, cleans, stores and renders builder content
 - `inc/builder-rest.php` / `inc/builder-admin.php` — preview and save routes; the editor screen
 - `assets/js/builder-app.js` — the Zola Builder editor (no build step)
-- `inc/builder-elements.php` — the core Zola Builder elements (Section, Row, Column, Text, Button, Image)
+- `inc/builder-elements.php` — the core Zola Builder elements
+- `inc/builder-templates.php` — ready-made sections and saved builder items
+- `inc/breadcrumbs.php` — breadcrumbs
+- `inc/woocommerce.php` — mini cart, quick view and sale badges (loaded only with WooCommerce)
+- `languages/` — translation template and the Thai translation
+- `tests/` — content, browser and speed tests (see `tests/README.md`; not part of the theme zip)
 - `inc/site-builder.php` — the page collecting Header and Footer shortcuts
 - `inc/head.php` — meta description and font connection hints
 - `inc/template-tags.php` — Header Builder rendering, logo, and helpers
-- `assets/css/theme.css` — shared theme styles, responsive layouts, animation, and WooCommerce
+- `assets/css/theme.css` — shared theme styles, responsive layouts and animation; `assets/css/woocommerce.css` — shop styles
 - `assets/js/theme.js` — mobile menu, scroll reveal, and theme interactions

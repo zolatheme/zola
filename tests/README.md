@@ -31,3 +31,8 @@ The browser tests make a temporary user, page and image, and delete them again w
 - Another browser: `npx playwright-core install webkit`, then `BROWSER=webkit npm run e2e` (or `firefox`).
 - Watch it work: `HEADED=1 npm run e2e`.
 - PHP and WordPress come from the local site this theme is installed in. Set `PHP=/path/to/php` to use another PHP.
+- Browser checks find interface text with `t( 'English text' )` from `lib.mjs`, which returns it in the site's language, so they pass on a Thai site.
+
+## Translations
+
+`php translations.php` builds `languages/<locale>.mo`, `<locale>.l10n.php` and the JSON files for the theme's scripts from each `languages/<locale>.po` (add a locale, such as `th`, to build one). See CLAUDE.md for refreshing the `.po` from the template.
