@@ -22,7 +22,7 @@
 		useInnerBlocksProps,
 		useSettings
 	} = wp.blockEditor;
-	const { BaseControl, Button, ColorPalette, FocalPointPicker, PanelBody, RangeControl, SelectControl, ToggleControl } = wp.components;
+	const { BaseControl, Button, ColorPalette, FocalPointPicker, PanelBody, RangeControl, SelectControl, TextControl, ToggleControl } = wp.components;
 	const BoxControl = wp.components.BoxControl || wp.components.__experimentalBoxControl;
 	const UnitControl = wp.components.UnitControl || wp.components.__experimentalUnitControl;
 	const AlignmentControl = wp.blockEditor.AlignmentControl || wp.blockEditor.AlignmentToolbar;
@@ -519,4 +519,101 @@
 	}
 
 	wp.blocks.registerBlockType('zola/testimonial', { edit: TestimonialEdit, save: function () { return null; } });
+
+	function CtaEdit(props) {
+		const { attributes, setAttributes } = props;
+		const { heading, headingLevel, text, primaryText, primaryUrl, secondaryText, secondaryUrl, newTab, layout } = attributes;
+		const level = (headingLevel >= 2 && headingLevel <= 6) ? headingLevel : 3;
+		const blockProps = useBlockProps({ className: 'zola-cta zola-cta--' + layout });
+		function field(label, value, key, type) {
+			return el(TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
+				label: label,
+				type: type || 'text',
+				value: value,
+				onChange: function (v) { const a = {}; a[key] = v; setAttributes(a); }
+			});
+		}
+		return el(
+			Fragment,
+			null,
+			el(
+				InspectorControls,
+				null,
+				el(
+					PanelBody,
+					{ title: __('Layout', 'zola') },
+					el(SelectControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __('Arrangement', 'zola'),
+						value: layout,
+						options: [
+							{ value: 'inline', label: __('Text and buttons side by side', 'zola') },
+							{ value: 'stacked', label: __('Stacked and centered', 'zola') }
+						],
+						onChange: function (v) { setAttributes({ layout: v }); }
+					}),
+					el(SelectControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __('Heading level', 'zola'),
+						value: String(level),
+						options: [2, 3, 4, 5, 6].map(function (n) { return { value: String(n), label: 'H' + n }; }),
+						onChange: function (v) { setAttributes({ headingLevel: parseInt(v, 10) || 3 }); }
+					})
+				),
+				el(
+					PanelBody,
+					{ title: __('Primary button', 'zola') },
+					field(__('Label', 'zola'), primaryText, 'primaryText'),
+					field(__('Link', 'zola'), primaryUrl, 'primaryUrl', 'url')
+				),
+				el(
+					PanelBody,
+					{ title: __('Secondary button', 'zola'), initialOpen: false },
+					field(__('Label', 'zola'), secondaryText, 'secondaryText'),
+					field(__('Link', 'zola'), secondaryUrl, 'secondaryUrl', 'url')
+				),
+				el(
+					PanelBody,
+					{ title: __('Options', 'zola'), initialOpen: false },
+					el(ToggleControl, {
+						__nextHasNoMarginBottom: true,
+						label: __('Open links in a new tab', 'zola'),
+						checked: Boolean(newTab),
+						onChange: function (v) { setAttributes({ newTab: v }); }
+					})
+				)
+			),
+			el(
+				'div',
+				blockProps,
+				el('div', { className: 'zola-cta__text' },
+					el(RichText, {
+						tagName: 'h' + level,
+						className: 'zola-cta__heading',
+						value: heading,
+						allowedFormats: ['core/bold', 'core/italic'],
+						placeholder: __('Call-to-action heading\u2026', 'zola'),
+						onChange: function (v) { setAttributes({ heading: v }); }
+					}),
+					el(RichText, {
+						tagName: 'p',
+						className: 'zola-cta__description',
+						value: text,
+						placeholder: __('Short supporting text\u2026', 'zola'),
+						onChange: function (v) { setAttributes({ text: v }); }
+					})
+				),
+				(primaryText || secondaryText) && el('div', { className: 'zola-cta__actions' },
+					primaryText && el('span', { className: 'zola-cta__button zola-cta__button--primary' }, primaryText),
+					secondaryText && el('span', { className: 'zola-cta__button zola-cta__button--secondary' }, secondaryText)
+				)
+			)
+		);
+	}
+
+	wp.blocks.registerBlockType('zola/call-to-action', { edit: CtaEdit, save: function () { return null; } });
 })(window.wp);

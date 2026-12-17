@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-17 22:47+0700\n"
+"POT-Creation-Date: 2026-12-17 22:52+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -503,6 +503,7 @@ msgid "Gloss"
 msgstr ""
 
 #: inc/customizer.php:150 inc/customizer.php:1787 inc/customizer.php:1811
+#: assets/js/blocks-editor.js:571 assets/js/blocks-editor.js:577
 msgid "Link"
 msgstr ""
 
@@ -777,7 +778,7 @@ msgstr ""
 
 #: inc/customizer.php:825 inc/customizer.php:1202 inc/customizer.php:1865
 #: inc/customizer.php:1936 assets/js/blocks-editor.js:259
-#: assets/js/blocks-editor.js:372
+#: assets/js/blocks-editor.js:372 assets/js/blocks-editor.js:546
 msgid "Layout"
 msgstr ""
 
@@ -2070,7 +2071,7 @@ msgstr ""
 msgid "Icon position"
 msgstr ""
 
-#: assets/js/blocks-editor.js:384
+#: assets/js/blocks-editor.js:384 assets/js/blocks-editor.js:561
 msgid "Heading level"
 msgstr ""
 
@@ -2120,4 +2121,44 @@ msgstr ""
 
 #: assets/js/blocks-editor.js:512
 msgid "Role or company"
+msgstr ""
+
+#: assets/js/blocks-editor.js:550
+msgid "Arrangement"
+msgstr ""
+
+#: assets/js/blocks-editor.js:553
+msgid "Text and buttons side by side"
+msgstr ""
+
+#: assets/js/blocks-editor.js:554
+msgid "Stacked and centered"
+msgstr ""
+
+#: assets/js/blocks-editor.js:569
+msgid "Primary button"
+msgstr ""
+
+#: assets/js/blocks-editor.js:570 assets/js/blocks-editor.js:576
+msgid "Label"
+msgstr ""
+
+#: assets/js/blocks-editor.js:575
+msgid "Secondary button"
+msgstr ""
+
+#: assets/js/blocks-editor.js:581
+msgid "Options"
+msgstr ""
+
+#: assets/js/blocks-editor.js:584
+msgid "Open links in a new tab"
+msgstr ""
+
+#: assets/js/blocks-editor.js:599
+msgid "Call-to-action heading…"
+msgstr ""
+
+#: assets/js/blocks-editor.js:606
+msgid "Short supporting text…"
 msgstr ""

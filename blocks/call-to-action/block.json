@@ -1,0 +1,31 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zola/call-to-action",
+	"title": "Call to Action",
+	"category": "zola",
+	"icon": "megaphone",
+	"description": "A heading, short text and buttons in a compact call-to-action strip.",
+	"keywords": [ "cta", "button", "banner", "promo" ],
+	"textdomain": "zola",
+	"attributes": {
+		"heading": { "type": "string", "default": "" },
+		"headingLevel": { "type": "integer", "default": 3 },
+		"text": { "type": "string", "default": "" },
+		"primaryText": { "type": "string", "default": "" },
+		"primaryUrl": { "type": "string", "default": "" },
+		"secondaryText": { "type": "string", "default": "" },
+		"secondaryUrl": { "type": "string", "default": "" },
+		"newTab": { "type": "boolean", "default": false },
+		"layout": { "type": "string", "enum": [ "inline", "stacked" ], "default": "inline" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": { "margin": true, "padding": true },
+		"color": { "background": true, "text": true, "link": true }
+	},
+	"editorScript": "zola-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

@@ -92,7 +92,7 @@ function zola_register_blocks(): void {
 	);
 	wp_set_script_translations( 'zola-blocks-editor', 'zola', ZOLA_DIR . '/languages' );
 
-	foreach ( array( 'section', 'icon-box', 'testimonial' ) as $zola_block ) {
+	foreach ( array( 'section', 'icon-box', 'testimonial', 'call-to-action' ) as $zola_block ) {
 		register_block_type( ZOLA_DIR . '/blocks/' . $zola_block );
 	}
 }
