@@ -2543,6 +2543,15 @@ function zola_customize_register_logo_identity_controls( WP_Customize_Manager $w
 		'priority'    => 50,
 	) ) );
 
+	zola_add_customizer_control( $wp_customize, 'title_tagline', 'zola_logo_darken', array(
+		'label'       => esc_html__( 'Show the logo in black on light headers', 'zola' ),
+		'description' => esc_html__( 'For a white logo that cannot be seen on a white header. Dark and transparent headers keep it as it is.', 'zola' ),
+		'type'        => 'checkbox',
+		'default'     => false,
+		'sanitize'    => 'wp_validate_boolean',
+		'priority'    => 55,
+	) );
+
 	zola_add_customizer_control( $wp_customize, 'title_tagline', 'zola_logo_container_width', array(
 		'label'       => esc_html__( 'Logo container width', 'zola' ),
 		'description' => esc_html__( 'Set the width of the logo area as a percentage of its Header Builder position.', 'zola' ),

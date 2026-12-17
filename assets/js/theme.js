@@ -269,6 +269,21 @@
 		});
 	});
 
+	// A third-level menu that would leave the screen opens on the other side.
+	document.querySelectorAll('.site-nav .sub-menu .menu-item-has-children').forEach(function (item) {
+		const nested = item.querySelector(':scope > .sub-menu');
+		const place = function () {
+			if (!nested || window.innerWidth <= 782) {
+				return;
+			}
+			nested.classList.remove('is-flipped');
+			const box = nested.getBoundingClientRect();
+			nested.classList.toggle('is-flipped', box.right > document.documentElement.clientWidth || box.left < 0);
+		};
+		item.addEventListener('mouseenter', place);
+		item.addEventListener('focusin', place);
+	});
+
 	submenuToggles.forEach(function (toggle) {
 		toggle.addEventListener('click', function () {
 			const isOpen = toggle.getAttribute('aria-expanded') !== 'true';

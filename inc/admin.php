@@ -213,13 +213,47 @@ function zola_admin_bar_home_link( WP_Admin_Bar $admin_bar ): void {
 }
 add_action( 'admin_bar_menu', 'zola_admin_bar_home_link', 100 );
 
+/**
+ * The homepage made by the button before, so a second click opens it again.
+ * Drafts have no address yet, so they are found by a marker, or by the title
+ * and template the button gives them.
+ */
+function zola_find_created_homepage(): ?WP_Post {
+	$statuses = array( 'publish', 'draft', 'pending', 'private', 'future' );
+	$found    = get_posts( array(
+		'post_type'   => 'page',
+		'post_status' => $statuses,
+		'numberposts' => 1,
+		'orderby'     => 'ID',
+		'order'       => 'ASC',
+		'meta_key'    => '_zola_homepage', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Admin action, run on a click.
+	) );
+	if ( ! $found ) {
+		$found = get_posts( array(
+			'post_type'   => 'page',
+			'post_status' => $statuses,
+			'numberposts' => 1,
+			'orderby'     => 'ID',
+			'order'       => 'ASC',
+			'title'       => __( 'Home', 'zola' ),
+			'meta_key'    => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
+			'meta_value'  => 'template-full-width.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+		) );
+	}
+	if ( ! $found ) {
+		$page  = get_page_by_path( 'home', OBJECT, 'page' );
+		$found = $page && 'trash' !== $page->post_status ? array( $page ) : array();
+	}
+	return $found ? $found[0] : null;
+}
+
 /** Create a draft page and send the administrator straight to the block editor. */
 function zola_create_homepage(): void {
 	if ( ! current_user_can( 'edit_pages' ) ) {
 		wp_die( esc_html__( 'You do not have permission to create pages.', 'zola' ) );
 	}
 	check_admin_referer( 'zola_create_homepage' );
-	$existing_home = get_page_by_path( 'home', OBJECT, 'page' );
+	$existing_home = zola_find_created_homepage();
 	if ( $existing_home && current_user_can( 'edit_post', $existing_home->ID ) ) {
 		wp_safe_redirect( admin_url( 'post.php?post=' . absint( $existing_home->ID ) . '&action=edit' ) );
 		exit;
@@ -230,7 +264,10 @@ function zola_create_homepage(): void {
 		'post_title'  => __( 'Home', 'zola' ),
 		'post_content' => '',
 		'post_author' => get_current_user_id(),
-		'meta_input'  => array( '_wp_page_template' => 'template-full-width.php' ),
+		'meta_input'  => array(
+			'_wp_page_template' => 'template-full-width.php',
+			'_zola_homepage'    => 1,
+		),
 	), true );
 	if ( is_wp_error( $page_id ) ) {
 		wp_die( esc_html( $page_id->get_error_message() ) );

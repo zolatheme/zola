@@ -488,6 +488,10 @@ body.admin-bar .site-header--sticky {
 	max-height: 52px;
 }
 
+.site-brand--darken .site-brand__logo--standard {
+	filter: brightness(0);
+}
+
 .site-brand__copy {
 	display: grid;
 	line-height: 1.25;
@@ -832,6 +836,31 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 }
 
 @media (min-width: 783px) {
+	/* A third level opens beside its parent item. */
+	.site-nav .sub-menu .sub-menu {
+		inset-block-start: -9px;
+		inset-inline-start: 100%;
+	}
+
+	.site-nav .sub-menu .sub-menu.is-flipped {
+		inset-inline: auto 100%;
+	}
+
+	.site-nav .sub-menu .menu-item-has-children > a {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+	}
+
+	.site-nav .sub-menu .menu-item-has-children > a::after {
+		content: "›" / "";
+	}
+
+	.site-nav .sub-menu .menu-item-has-children > a:dir(rtl)::after {
+		content: "‹" / "";
+	}
+
 	body.zola-dropdown-has-arrow .site-nav > .menu > li.menu-item-has-children > .sub-menu::before,
 	body.zola-dropdown-has-arrow .site-nav > ul > li.menu-item-has-children > .sub-menu::before {
 		position: absolute;
@@ -2283,7 +2312,9 @@ body.zola-home .site-main--full-width {
 		min-width: 0;
 		padding: 0 12px;
 		border: 0;
+		background: transparent;
 		box-shadow: none;
+		color: inherit;
 	}
 
 	html.has-js .site-nav .menu-item-has-children:not(.is-submenu-open) > .sub-menu {

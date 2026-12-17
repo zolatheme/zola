@@ -1,6 +1,6 @@
 # Zola feature map
 
-Zola is a reusable multipurpose theme. It does not ship a fixed business homepage; pages and posts are edited in the WordPress block editor, and no page builder plugin is required. The feature groups follow the general multipurpose-theme model described on [Astra's feature page](https://wpastra.com/features/).
+Zola is a reusable multipurpose theme. It does not ship a fixed business homepage; pages and posts are edited in the WordPress block editor, and no page builder plugin is required.
 
 | Feature group | Included in Zola | Optional integration |
 | --- | --- | --- |
