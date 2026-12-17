@@ -1,0 +1,27 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zola/counter",
+	"title": "Counter",
+	"category": "zola",
+	"icon": "chart-bar",
+	"description": "A large statistic that counts up when it scrolls into view, with a label.",
+	"keywords": [ "stat", "number", "count", "metric" ],
+	"textdomain": "zola",
+	"attributes": {
+		"number": { "type": "string", "default": "" },
+		"prefix": { "type": "string", "default": "" },
+		"suffix": { "type": "string", "default": "" },
+		"label": { "type": "string", "default": "" },
+		"textAlign": { "type": "string", "enum": [ "left", "center", "right" ], "default": "center" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": { "margin": true },
+		"color": { "text": true }
+	},
+	"editorScript": "zola-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

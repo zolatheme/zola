@@ -350,3 +350,49 @@
 		}
 	}
 })();
+
+/** Count-up animation for the Zola Counter block. Numbers stay visible without JS. */
+(function () {
+	'use strict';
+
+	const numbers = document.querySelectorAll('.zola-counter__number[data-count]');
+	if (!numbers.length || !('IntersectionObserver' in window)) {
+		return;
+	}
+	if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		return;
+	}
+
+	const observer = new IntersectionObserver(function (entries, self) {
+		entries.forEach(function (entry) {
+			if (!entry.isIntersecting) {
+				return;
+			}
+			self.unobserve(entry.target);
+			const node = entry.target;
+			const target = parseFloat(node.getAttribute('data-count')) || 0;
+			const display = node.getAttribute('data-display') || String(target);
+			const decimals = (String(node.getAttribute('data-count')).split('.')[1] || '').length;
+			const duration = 1600;
+			let start = null;
+			function tick(now) {
+				if (start === null) {
+					start = now;
+				}
+				const progress = Math.min(1, (now - start) / duration);
+				if (progress < 1) {
+					node.textContent = (target * progress).toFixed(decimals);
+					window.requestAnimationFrame(tick);
+				} else {
+					node.textContent = display;
+				}
+			}
+			node.textContent = (0).toFixed(decimals);
+			window.requestAnimationFrame(tick);
+		});
+	}, { threshold: 0.4 });
+
+	numbers.forEach(function (node) {
+		observer.observe(node);
+	});
+})();

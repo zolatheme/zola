@@ -1,0 +1,36 @@
+.zola-counter {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.zola-counter--align-center {
+	align-items: center;
+	text-align: center;
+}
+
+.zola-counter--align-right {
+	align-items: flex-end;
+	text-align: end;
+}
+
+.zola-counter__value {
+	display: flex;
+	align-items: baseline;
+	gap: 2px;
+	font-size: clamp(2.5rem, 6vw, 4rem);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+.zola-counter__prefix,
+.zola-counter__suffix {
+	font-size: 0.6em;
+	font-weight: 700;
+}
+
+.zola-counter__label {
+	font-size: 1rem;
+	opacity: 0.75;
+}

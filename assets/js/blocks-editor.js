@@ -616,4 +616,57 @@
 	}
 
 	wp.blocks.registerBlockType('zola/call-to-action', { edit: CtaEdit, save: function () { return null; } });
+
+	function CounterEdit(props) {
+		const { attributes, setAttributes } = props;
+		const { number, prefix, suffix, label, textAlign } = attributes;
+		const blockProps = useBlockProps({ className: 'zola-counter zola-counter--align-' + textAlign });
+		function field(lbl, val, key) {
+			return el(TextControl, {
+				__nextHasNoMarginBottom: true,
+				__next40pxDefaultSize: true,
+				label: lbl,
+				value: val,
+				onChange: function (v) { const a = {}; a[key] = v; setAttributes(a); }
+			});
+		}
+		return el(
+			Fragment,
+			null,
+			AlignmentControl && el(BlockControls, null, el(AlignmentControl, {
+				value: textAlign,
+				onChange: function (v) { setAttributes({ textAlign: v || 'center' }); }
+			})),
+			el(
+				InspectorControls,
+				null,
+				el(
+					PanelBody,
+					{ title: __('Counter', 'zola') },
+					field(__('Number', 'zola'), number, 'number'),
+					field(__('Prefix', 'zola'), prefix, 'prefix'),
+					field(__('Suffix', 'zola'), suffix, 'suffix')
+				)
+			),
+			el(
+				'div',
+				blockProps,
+				el('div', { className: 'zola-counter__value' },
+					prefix && el('span', { className: 'zola-counter__prefix' }, prefix),
+					el('span', { className: 'zola-counter__number' }, number || '0'),
+					suffix && el('span', { className: 'zola-counter__suffix' }, suffix)
+				),
+				el(RichText, {
+					tagName: 'div',
+					className: 'zola-counter__label',
+					value: label,
+					allowedFormats: ['core/bold', 'core/italic'],
+					placeholder: __('Label (e.g. Happy clients)', 'zola'),
+					onChange: function (v) { setAttributes({ label: v }); }
+				})
+			)
+		);
+	}
+
+	wp.blocks.registerBlockType('zola/counter', { edit: CounterEdit, save: function () { return null; } });
 })(window.wp);

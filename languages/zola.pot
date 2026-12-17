@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-17 22:52+0700\n"
+"POT-Creation-Date: 2026-12-17 22:55+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2161,4 +2161,24 @@ msgstr ""
 
 #: assets/js/blocks-editor.js:606
 msgid "Short supporting text…"
+msgstr ""
+
+#: assets/js/blocks-editor.js:645
+msgid "Counter"
+msgstr ""
+
+#: assets/js/blocks-editor.js:646
+msgid "Number"
+msgstr ""
+
+#: assets/js/blocks-editor.js:647
+msgid "Prefix"
+msgstr ""
+
+#: assets/js/blocks-editor.js:648
+msgid "Suffix"
+msgstr ""
+
+#: assets/js/blocks-editor.js:664
+msgid "Label (e.g. Happy clients)"
 msgstr ""
