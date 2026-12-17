@@ -6,6 +6,7 @@ Zola is a reusable multipurpose theme. It does not ship a fixed business homepag
 | --- | --- | --- |
 | Customizer | Separate Header, Style, Blog, Layout, Footer, Pages, Portfolio and Share sections; WordPress keeps its Menus, Widgets, Homepage Settings and Additional CSS sections | — |
 | Page editing | Dashboard shortcut creates a draft Home page and opens the block editor; full-width and canvas templates | Block plugins can add more blocks |
+| Zola Builder | Live front-end editor: drag-and-drop Section, Row, Column, Text, Button and Image elements, options panel, on-page text editing, layers, undo/redo and device previews | — |
 | Zola Blocks | Section, Icon Box, Testimonial, Call to Action and Counter blocks for building feature, review, promo and stat sections; each is server-rendered with the Customizer colors available in the editor palette | — |
 | Reusable Blocks | The Blocks menu manages saved Blocks (Synced Patterns); place them with `[zola_block]` or choose one as the footer | — |
 | Site Builder | Links to the Header Builder and footer settings; Header Builder opens from the Zola menu and Customizer | — |

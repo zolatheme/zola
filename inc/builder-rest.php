@@ -1,0 +1,123 @@
+<?php
+/**
+ * Zola Builder — the editable preview page and the render/save REST routes.
+ *
+ * @package Zola
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/* ---------- preview page ---------- */
+
+/** Is this request the page shown inside the builder's preview frame? */
+function zola_builder_is_preview(): bool {
+	static $is_preview = null;
+	if ( null === $is_preview && did_action( 'wp' ) ) {
+		$is_preview = isset( $_GET['zola_builder_preview'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view, gated by capability.
+			&& is_singular()
+			&& zola_builder_user_can_edit( (int) get_queried_object_id() );
+	}
+	return (bool) $is_preview;
+}
+
+/** Prepare the preview page: no admin bar, no caching, editor outlines. */
+function zola_builder_setup_preview(): void {
+	if ( ! zola_builder_is_preview() ) {
+		return;
+	}
+	defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
+	nocache_headers();
+	show_admin_bar( false );
+	add_filter( 'the_content', 'zola_builder_preview_canvas', PHP_INT_MAX );
+	add_action( 'wp_enqueue_scripts', 'zola_builder_enqueue_preview_styles', 20 );
+}
+add_action( 'wp', 'zola_builder_setup_preview' );
+
+/** Load the editor outlines inside the preview frame. */
+function zola_builder_enqueue_preview_styles(): void {
+	$file = '/assets/css/builder-preview.css';
+	wp_enqueue_style( 'zola-builder-preview', ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
+}
+
+/** Replace the post's content with markers; the editor fills the space between them. */
+function zola_builder_preview_canvas( string $content ): string {
+	if ( ! in_the_loop() || ! is_main_query() || get_the_ID() !== get_queried_object_id() ) {
+		return $content;
+	}
+	return '<template data-zb-start></template><template data-zb-end></template>';
+}
+
+/* ---------- REST routes ---------- */
+
+/** Fingerprint of the stored content, used to notice edits made elsewhere. */
+function zola_builder_content_hash( WP_Post $post ): string {
+	return md5( $post->post_content );
+}
+
+/** Register the routes the editor uses. */
+function zola_builder_register_routes(): void {
+	$shared = array(
+		'methods'             => WP_REST_Server::CREATABLE,
+		'permission_callback' => static fn( WP_REST_Request $request ): bool => zola_builder_user_can_edit( (int) $request['id'] ),
+	);
+	$tree   = array(
+		'type'     => 'array',
+		'required' => true,
+	);
+
+	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/preview', array(
+		'callback' => 'zola_builder_rest_preview',
+		'args'     => array( 'tree' => $tree ),
+	) + $shared );
+
+	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/save', array(
+		'callback' => 'zola_builder_rest_save',
+		'args'     => array(
+			'tree'  => $tree,
+			'hash'  => array( 'type' => 'string', 'required' => true ),
+			'force' => array( 'type' => 'boolean', 'default' => false ),
+		),
+	) + $shared );
+}
+add_action( 'rest_api_init', 'zola_builder_register_routes' );
+
+/** Render an unsaved tree for the preview frame. */
+function zola_builder_rest_preview( WP_REST_Request $request ): WP_REST_Response {
+	global $post;
+	$post = get_post( (int) $request['id'] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Shortcodes and blocks read the current post.
+	setup_postdata( $post );
+	$html = zola_builder_render_preview( zola_builder_sanitize_tree( $request['tree'] ) );
+	wp_reset_postdata();
+	return new WP_REST_Response( array( 'html' => $html ) );
+}
+
+/** Save a tree to post_content. */
+function zola_builder_rest_save( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+	$post = get_post( (int) $request['id'] );
+	if ( ! $request['force'] && ! hash_equals( zola_builder_content_hash( $post ), $request['hash'] ) ) {
+		return new WP_Error( 'zola_builder_conflict', __( 'This content was changed somewhere else.', 'zola' ), array( 'status' => 409 ) );
+	}
+
+	$content = zola_builder_serialize_tree( zola_builder_sanitize_tree( $request['tree'] ) );
+	$update  = array(
+		'ID'           => $post->ID,
+		'post_content' => $content,
+	);
+	if ( 'auto-draft' === $post->post_status ) {
+		$update['post_status'] = 'draft';
+	}
+	$result = wp_update_post( wp_slash( $update ), true );
+	if ( is_wp_error( $result ) ) {
+		$result->add_data( array( 'status' => 500 ) );
+		return $result;
+	}
+
+	$saved = get_post( $post->ID );
+	return new WP_REST_Response( array(
+		'hash' => zola_builder_content_hash( $saved ),
+		// What was stored can differ from what was sent, so the editor reloads it.
+		'tree' => zola_builder_sanitize_tree( zola_builder_parse_content( $saved->post_content ) ),
+	) );
+}

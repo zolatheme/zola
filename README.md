@@ -1,6 +1,6 @@
 # Zola
 
-A multipurpose WordPress theme with a Header Builder for managing a single main header. Page and post content is built with the WordPress block editor — no external page builder plugin is required, and no sample "agency" pages are hard-coded into PHP. A native, live drag-and-drop front-end editor, **Zola Builder**, is in active development (see [CLAUDE.md](CLAUDE.md) and [STATUS.md](STATUS.md)).
+A multipurpose WordPress theme with a Header Builder for managing a single main header. Page and post content is built with the WordPress block editor — no external page builder plugin is required, and no sample "agency" pages are hard-coded into PHP. Pages can also be built visually with **Zola Builder**, the theme's own live drag-and-drop front-end editor (progress: [STATUS.md](STATUS.md)).
 
 ## Version and requirements
 
@@ -49,6 +49,17 @@ At **Appearance → Customize** you'll find Header, Style, Blog, Layout, Footer,
 - When Zola Child is active, parent-theme string translations still use the text domain `zola` and Zola's existing language files; in Loco Translate, Zola and Zola Child appear separately by text domain. If you add new strings in the child, translate them in Zola Child under the `zola-child` domain.
 - Loco Translate handles the theme's in-code strings, while Polylang handles per-language content and the strings set through the Customizer; Polylang translations for Customizer strings are not replaced by what Loco translates.
 
+## Zola Builder
+
+Build pages by dragging elements onto a live preview. Open it with **Edit with Zola Builder** in the admin bar, or **Zola Builder** under a page or post in its list. Use the **Zola Full Width** template so sections can span the whole screen.
+
+- **Add:** click an element in the **Elements** tab, or drag it onto the page. Section, Row, Column, Text, Button and Image are available; rows can be nested inside columns.
+- **Edit:** select an element to change its options on the right. Double-click text or a button to type on the page itself.
+- **Arrange:** drag elements on the page or in the **Layers** tab, or use the move, duplicate and delete buttons.
+- **Keyboard:** Ctrl/Cmd+S saves, Ctrl/Cmd+Z undoes, Ctrl/Cmd+Shift+Z redoes, Delete removes the selected element.
+
+Content made in the WordPress editor stays as it is and appears as **Existing content**; it can be moved or deleted in the builder and edited in the WordPress editor. Each save creates a WordPress revision. Builder elements are stored as shortcodes, so a theme without the Zola Builder shows them as plain shortcode text.
+
 ## Zola Blocks
 
 The theme's blocks live in the **Zola** category of the block editor and work in both pages and posts. Per-screen Desktop/Tablet/Mobile values fall back to the next larger screen's value when left empty (Tablet up to 782px, Mobile up to 480px, matching WordPress's preview buttons).
@@ -88,7 +99,10 @@ See the capability table in [FEATURES.md](FEATURES.md).
 - `inc/blocks.php` — registers blocks, the color palette, and the CSS shared with the block editor
 - `blocks/` — each block's `block.json`, `render.php`, and `style.css`
 - `assets/js/blocks-editor.js` — block settings panels (no build step)
-- `inc/builder.php` — Zola Builder element engine (registry, shortcode binding, render pipeline)
+- `inc/builder.php` — Zola Builder element registry
+- `inc/builder-content.php` — parses, cleans, stores and renders builder content
+- `inc/builder-rest.php` / `inc/builder-admin.php` — preview and save routes; the editor screen
+- `assets/js/builder-app.js` — the Zola Builder editor (no build step)
 - `inc/builder-elements.php` — the core Zola Builder elements (Section, Row, Column, Text, Button, Image)
 - `inc/site-builder.php` — the page collecting Header and Footer shortcuts
 - `inc/template-tags.php` — Header Builder rendering, logo, and helpers

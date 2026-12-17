@@ -1,0 +1,489 @@
+<?php
+/**
+ * Zola Builder — content layer.
+ *
+ * Converts between the shortcodes stored in post_content and the node tree the
+ * builder edits, and renders either one. A node is an array with:
+ *   id       string  Editor-only identifier (never stored).
+ *   tag      string  Element tag, or '' for existing content kept verbatim.
+ *   atts     array   Option values, unescaped.
+ *   content  string  Inner content of a leaf element, or the verbatim content.
+ *   children array   Child nodes of a container element.
+ *
+ * WordPress' own shortcode regex cannot nest a tag inside itself (a row inside
+ * a column inside a row), so the content is tokenized and parsed here instead.
+ *
+ * @package Zola
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** The deepest nesting accepted from the editor. */
+const ZOLA_BUILDER_MAX_DEPTH = 30;
+
+/** Create a node. */
+function zola_builder_node( string $tag, array $atts = array(), string $content = '', array $children = array() ): array {
+	return array(
+		'id'       => '',
+		'tag'      => $tag,
+		'atts'     => $atts,
+		'content'  => $content,
+		'children' => $children,
+	);
+}
+
+/* ---------- parsing ---------- */
+
+/** Find every builder tag in the content, ignoring HTML comments and [[escaped]] tags. */
+function zola_builder_tokenize( string $content ): array {
+	$tags = array_keys( zola_builder_get_elements() );
+	if ( ! $tags || ! str_contains( $content, '[' ) ) {
+		return array();
+	}
+	$names   = implode( '|', array_map( 'preg_quote', $tags ) );
+	$pattern = '~<!--.*?-->(*SKIP)(*FAIL)|\[(/?)(' . $names . ')(?![\w-])((?:[^\]/]++|/(?!\]))*+)(/?)\]~s';
+	if ( ! preg_match_all( $pattern, $content, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
+		return array();
+	}
+
+	$tokens = array();
+	foreach ( $matches as $match ) {
+		$start = $match[0][1];
+		$end   = $start + strlen( $match[0][0] );
+		if ( $start > 0 && '[' === $content[ $start - 1 ] && ']' === ( $content[ $end ] ?? '' ) ) {
+			continue;
+		}
+		$tokens[] = array(
+			'start' => $start,
+			'end'   => $end,
+			'close' => '/' === $match[1][0],
+			'tag'   => $match[2][0],
+			'atts'  => $match[3][0],
+			'self'  => '/' === $match[4][0],
+		);
+	}
+	return $tokens;
+}
+
+/** Undo the entity encoding used for attribute values in stored shortcodes. */
+function zola_builder_decode_atts( $atts ): array {
+	$decoded = array();
+	foreach ( is_array( $atts ) ? $atts : array() as $key => $value ) {
+		if ( is_string( $key ) && is_scalar( $value ) ) {
+			$decoded[ $key ] = html_entity_decode( (string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		}
+	}
+	return $decoded;
+}
+
+/** Read a leaf element's stored inner content. Plain-text content is unescaped. */
+function zola_builder_decode_content( string $tag, string $content ): string {
+	$element = zola_builder_get_element( $tag );
+	$type    = $element['content']['type'] ?? '';
+	if ( 'text' === $type ) {
+		return trim( html_entity_decode( wp_strip_all_tags( $content ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+	return 'rich' === $type ? trim( $content ) : '';
+}
+
+/**
+ * Parse a string of shortcodes into nodes. Text between elements, including
+ * whitespace, is returned as verbatim nodes so nothing is lost.
+ *
+ * @param bool $stray Set to true when a closing tag has no opening tag.
+ */
+function zola_builder_parse_shortcodes( string $content, bool &$stray = false ): array {
+	$tokens = zola_builder_tokenize( $content );
+	$index  = 0;
+	$offset = 0;
+	return zola_builder_parse_level( $content, $tokens, $index, $offset, array(), $stray );
+}
+
+/** Parse sibling nodes until a closing tag of an open container, or the end. */
+function zola_builder_parse_level( string $content, array $tokens, int &$index, int &$offset, array $open, bool &$stray ): array {
+	$nodes = array();
+	$total = count( $tokens );
+
+	while ( $index < $total ) {
+		$token = $tokens[ $index ];
+		if ( $token['start'] > $offset ) {
+			$nodes[] = zola_builder_node( '', array(), substr( $content, $offset, $token['start'] - $offset ) );
+		}
+		$offset = $token['start'];
+
+		if ( $token['close'] ) {
+			if ( in_array( $token['tag'], $open, true ) ) {
+				return $nodes;
+			}
+			$stray   = true;
+			$nodes[] = zola_builder_node( '', array(), substr( $content, $token['start'], $token['end'] - $token['start'] ) );
+			$offset  = $token['end'];
+			++$index;
+			continue;
+		}
+
+		$tag    = $token['tag'];
+		$node   = zola_builder_node( $tag, zola_builder_decode_atts( shortcode_parse_atts( $token['atts'] ) ) );
+		$offset = $token['end'];
+		++$index;
+
+		if ( $token['self'] ) {
+			$nodes[] = $node;
+			continue;
+		}
+
+		if ( empty( zola_builder_get_element( $tag )['container'] ) ) {
+			// A leaf owns everything up to its closing tag, if it has one.
+			for ( $next = $index; $next < $total && $tokens[ $next ]['tag'] !== $tag; $next++ );
+			if ( $next < $total && $tokens[ $next ]['close'] ) {
+				$node['content'] = zola_builder_decode_content( $tag, substr( $content, $offset, $tokens[ $next ]['start'] - $offset ) );
+				$offset          = $tokens[ $next ]['end'];
+				$index           = $next + 1;
+			}
+			$nodes[] = $node;
+			continue;
+		}
+
+		$children = zola_builder_parse_level( $content, $tokens, $index, $offset, array_merge( $open, array( $tag ) ), $stray );
+		if ( $index < $total && $tokens[ $index ]['close'] && $tokens[ $index ]['tag'] === $tag ) {
+			$node['children'] = $children;
+			$offset           = $tokens[ $index ]['end'];
+			++$index;
+			$nodes[] = $node;
+		} else {
+			// Never closed: like WordPress, treat it as empty and keep what follows beside it.
+			$nodes = array_merge( $nodes, array( $node ), $children );
+		}
+	}
+
+	if ( strlen( $content ) > $offset ) {
+		$nodes[] = zola_builder_node( '', array(), substr( $content, $offset ) );
+		$offset  = strlen( $content );
+	}
+	return $nodes;
+}
+
+/** Remove whitespace-only verbatim nodes, at every level. */
+function zola_builder_drop_blank_nodes( array $nodes ): array {
+	$kept = array();
+	foreach ( $nodes as $node ) {
+		if ( '' === $node['tag'] && '' === trim( $node['content'] ) ) {
+			continue;
+		}
+		$node['children'] = zola_builder_drop_blank_nodes( $node['children'] );
+		$kept[]           = $node;
+	}
+	return $kept;
+}
+
+/**
+ * Parse a whole post_content into the tree the builder edits.
+ *
+ * Blocks other than the Shortcode block stay whole, as verbatim nodes. Content
+ * whose builder tags are split across blocks is kept as one verbatim node.
+ */
+function zola_builder_parse_content( string $content ): array {
+	if ( '' === trim( $content ) ) {
+		return array();
+	}
+
+	$nodes = array();
+	$stray = false;
+	$parts = has_blocks( $content ) ? parse_blocks( $content ) : array( array( 'blockName' => null, 'innerHTML' => $content ) );
+
+	foreach ( $parts as $block ) {
+		$is_shortcode = 'core/shortcode' === $block['blockName'];
+		if ( null !== $block['blockName'] && ! $is_shortcode ) {
+			$nodes[] = zola_builder_node( '', array(), serialize_block( $block ) );
+			continue;
+		}
+		$parsed = zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $block['innerHTML'], $stray ) );
+		if ( $is_shortcode && in_array( '', array_column( $parsed, 'tag' ), true ) ) {
+			$parsed = array( zola_builder_node( '', array(), serialize_block( $block ) ) );
+		}
+		$nodes = array_merge( $nodes, $parsed );
+	}
+
+	return $stray ? array( zola_builder_node( '', array(), $content ) ) : $nodes;
+}
+
+/* ---------- sanitizing and serializing ---------- */
+
+/** Clean one option value according to its schema field. Invalid values become the default. */
+function zola_builder_sanitize_value( array $field, $value ): string {
+	$value   = is_scalar( $value ) ? trim( (string) $value ) : '';
+	$default = (string) ( $field['default'] ?? '' );
+
+	switch ( $field['type'] ?? 'text' ) {
+		case 'color':
+		case 'length':
+			if ( '' === $value ) {
+				return '';
+			}
+			$clean = 'color' === $field['type'] ? (string) sanitize_hex_color( $value ) : zola_sanitize_css_length( $value );
+			return '' === $clean ? $default : $clean;
+		case 'select':
+			return array_key_exists( $value, $field['choices'] ?? array() ) ? $value : $default;
+		case 'number':
+			if ( ! is_numeric( $value ) ) {
+				return $default;
+			}
+			return (string) max( (int) ( $field['min'] ?? 0 ), min( (int) ( $field['max'] ?? PHP_INT_MAX ), (int) $value ) );
+		case 'toggle':
+			return in_array( strtolower( $value ), array( '1', 'true', 'yes', 'on' ), true ) ? '1' : '';
+		case 'image':
+			$id = absint( $value );
+			return $id ? (string) $id : '';
+		case 'url':
+			return esc_url_raw( $value );
+		default:
+			return html_entity_decode( sanitize_text_field( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	}
+}
+
+/** Clean a leaf element's content according to its type. */
+function zola_builder_sanitize_content( string $tag, array $element, $content ): string {
+	$content = is_scalar( $content ) ? wp_check_invalid_utf8( (string) $content ) : '';
+	$type    = $element['content']['type'] ?? '';
+	if ( 'text' === $type ) {
+		return trim( (string) preg_replace( '/\s+/u', ' ', $content ) );
+	}
+	if ( 'rich' !== $type ) {
+		return '';
+	}
+	// Comments could be mistaken for block delimiters once stored.
+	$content = trim( wp_kses_post( (string) preg_replace( '/<!--.*?(?:-->|$)/s', '', $content ) ) );
+	// The element's own tag inside its content would end it early.
+	return (string) preg_replace( '/\[(?=\/?' . preg_quote( $tag, '/' ) . '(?![\w-]))/', '&#91;', $content );
+}
+
+/** Clean a tree sent by the editor. Unknown elements and options are dropped. */
+function zola_builder_sanitize_tree( $nodes, int $depth = 0 ): array {
+	$clean = array();
+	if ( ! is_array( $nodes ) || $depth > ZOLA_BUILDER_MAX_DEPTH ) {
+		return $clean;
+	}
+
+	foreach ( $nodes as $node ) {
+		if ( ! is_array( $node ) ) {
+			continue;
+		}
+		$tag  = is_string( $node['tag'] ?? null ) ? $node['tag'] : '';
+		$id   = is_string( $node['id'] ?? null ) ? (string) preg_replace( '/[^a-zA-Z0-9]/', '', $node['id'] ) : '';
+		$text = $node['content'] ?? '';
+
+		if ( '' === $tag ) {
+			$raw = is_string( $text ) ? $text : '';
+			if ( ! current_user_can( 'unfiltered_html' ) ) {
+				$raw = wp_kses_post( $raw );
+			}
+			if ( $depth > 0 ) {
+				$raw = (string) preg_replace( '/<!--.*?(?:-->|$)/s', '', $raw );
+			}
+			if ( '' !== trim( $raw ) ) {
+				$clean[] = array( 'id' => $id ) + zola_builder_node( '', array(), trim( $raw ) );
+			}
+			continue;
+		}
+
+		$element = zola_builder_get_element( $tag );
+		if ( ! $element ) {
+			continue;
+		}
+		$atts = array();
+		foreach ( $element['options'] as $key => $field ) {
+			if ( ! isset( $node['atts'][ $key ] ) ) {
+				continue;
+			}
+			$value = zola_builder_sanitize_value( $field, $node['atts'][ $key ] );
+			if ( $value !== (string) ( $field['default'] ?? '' ) ) {
+				$atts[ $key ] = $value;
+			}
+		}
+		$clean[] = array( 'id' => $id ) + zola_builder_node(
+			$tag,
+			$atts,
+			$element['container'] ? '' : zola_builder_sanitize_content( $tag, $element, $text ),
+			$element['container'] ? zola_builder_sanitize_tree( $node['children'] ?? array(), $depth + 1 ) : array()
+		);
+	}
+	return $clean;
+}
+
+/** Encode a value so it survives inside a double-quoted shortcode attribute. */
+function zola_builder_encode_att( string $value ): string {
+	return strtr( $value, array(
+		'&'  => '&amp;',
+		'"'  => '&quot;',
+		'<'  => '&lt;',
+		'>'  => '&gt;',
+		'['  => '&#91;',
+		']'  => '&#93;',
+		'\\' => '&#92;',
+		"\r" => '',
+		"\n" => ' ',
+	) );
+}
+
+/** Write one sanitized node as a shortcode. */
+function zola_builder_serialize_node( array $node ): string {
+	$tag = $node['tag'];
+	if ( '' === $tag ) {
+		return $node['content'];
+	}
+
+	$atts = '';
+	foreach ( $node['atts'] as $key => $value ) {
+		$atts .= ' ' . $key . '="' . zola_builder_encode_att( (string) $value ) . '"';
+	}
+
+	$element = zola_builder_get_element( $tag );
+	if ( ! empty( $element['container'] ) ) {
+		$inner = implode( '', array_map( 'zola_builder_serialize_node', $node['children'] ) );
+	} else {
+		$inner = 'text' === ( $element['content']['type'] ?? '' ) ? zola_builder_encode_att( $node['content'] ) : $node['content'];
+	}
+	return '[' . $tag . $atts . ']' . $inner . '[/' . $tag . ']';
+}
+
+/**
+ * Write a sanitized tree as post_content.
+ *
+ * Elements go inside Shortcode blocks so the block editor leaves them intact.
+ * Posts that still hold classic (block-free) content keep plain shortcodes,
+ * because adding a block would switch off its automatic paragraphs.
+ */
+function zola_builder_serialize_tree( array $tree ): string {
+	$use_blocks = true;
+	foreach ( $tree as $node ) {
+		if ( '' === $node['tag'] && ! has_blocks( $node['content'] ) ) {
+			$use_blocks = false;
+		}
+	}
+
+	$parts = array();
+	foreach ( $tree as $node ) {
+		$text    = zola_builder_serialize_node( $node );
+		$parts[] = ( $use_blocks && '' !== $node['tag'] ) ? "<!-- wp:shortcode -->\n" . $text . "\n<!-- /wp:shortcode -->" : $text;
+	}
+	return implode( "\n\n", $parts );
+}
+
+/* ---------- rendering ---------- */
+
+/** Render a node. In the editor preview the markup also carries the node's id. */
+function zola_builder_render_node( array $node, bool $preview = false ): string {
+	$tag = $node['tag'];
+	if ( '' === $tag ) {
+		$raw  = $node['content'];
+		$html = has_blocks( $raw ) ? do_blocks( $raw ) : shortcode_unautop( wpautop( $raw ) );
+		return zola_builder_mark_raw( do_shortcode( $html ), $node, $preview );
+	}
+
+	$element = zola_builder_get_element( $tag );
+	if ( ! $element || ! is_callable( $element['render'] ) ) {
+		return '';
+	}
+
+	if ( $element['container'] ) {
+		$inner = '';
+		foreach ( $node['children'] as $child ) {
+			$inner .= zola_builder_render_node( $child, $preview );
+		}
+	} else {
+		$inner = 'text' === ( $element['content']['type'] ?? '' ) ? esc_html( $node['content'] ) : $node['content'];
+	}
+
+	$html = (string) call_user_func( $element['render'], zola_builder_parse_atts( $element['options'], $node['atts'] ), $inner, $tag );
+	return $preview ? zola_builder_mark_element( $html, $node, $element ) : $html;
+}
+
+/** Wrap verbatim content in markers so the editor can tell which nodes it made. */
+function zola_builder_mark_raw( string $html, array $node, bool $preview ): string {
+	if ( ! $preview ) {
+		return $html;
+	}
+	return '<template data-zb-raw="' . esc_attr( $node['id'] ) . '"></template>' . $html . '<template data-zb-raw-end></template>';
+}
+
+/** Put the node id on an element's root tag, or stand in for one that renders nothing. */
+function zola_builder_mark_element( string $html, array $node, array $element ): string {
+	if ( '' === trim( $html ) ) {
+		/* translators: %s: element name, e.g. "Image". */
+		$label = sprintf( __( '%s: not shown until it is filled in', 'zola' ), $element['title'] );
+		$html  = '<div class="zb-placeholder">' . esc_html( $label ) . '</div>';
+	}
+	$tags = new WP_HTML_Tag_Processor( $html );
+	if ( ! $tags->next_tag() ) {
+		return $html;
+	}
+	$tags->set_attribute( 'data-zb-id', $node['id'] );
+	if ( $element['container'] && ! $node['children'] ) {
+		$tags->set_attribute( 'data-zb-empty', $element['title'] );
+	}
+	$type = $element['content']['type'] ?? '';
+	if ( '' !== $type && ! $tags->has_class( 'zb-placeholder' ) && ! str_contains( $node['content'], '[' ) ) {
+		$tags->set_attribute( 'data-zb-inline', $type );
+	}
+	return $tags->get_updated_html();
+}
+
+/** Render a whole tree for the editor preview. */
+function zola_builder_render_preview( array $tree ): string {
+	$html = '';
+	foreach ( $tree as $node ) {
+		if ( '' === $node['tag'] ) {
+			$html .= zola_builder_mark_raw( (string) apply_filters( 'the_content', $node['content'] ), $node, true );
+		} else {
+			$html .= wp_filter_content_tags( zola_builder_render_node( $node, true ), 'the_content' );
+		}
+	}
+	return $html;
+}
+
+/** Rendered elements waiting to be put back into the_content. */
+function &zola_builder_slots(): array {
+	static $slots = array();
+	return $slots;
+}
+
+/**
+ * Render builder elements before WordPress formats the content.
+ *
+ * Automatic paragraphs and smart quotes would otherwise corrupt the nested
+ * markup, so each element is swapped for a placeholder until they have run.
+ */
+function zola_builder_extract_elements( string $content ): string {
+	$nodes = zola_builder_parse_shortcodes( $content );
+	if ( ! array_filter( array_column( $nodes, 'tag' ) ) ) {
+		return $content;
+	}
+	$slots  =& zola_builder_slots();
+	$output = '';
+	foreach ( $nodes as $node ) {
+		if ( '' === $node['tag'] ) {
+			$output .= $node['content'];
+			continue;
+		}
+		$slot           = '<div id="' . wp_unique_id( 'zola-builder-slot-' ) . '"></div>';
+		$slots[ $slot ] = zola_builder_render_node( $node );
+		$output        .= $slot;
+	}
+	return $output;
+}
+add_filter( 'the_content', 'zola_builder_extract_elements', 1 );
+
+/** Put the rendered elements back, once paragraphs and shortcodes are done. */
+function zola_builder_restore_elements( string $content ): string {
+	$slots =& zola_builder_slots();
+	foreach ( $slots as $slot => $html ) {
+		if ( str_contains( $content, $slot ) ) {
+			$content = str_replace( array( '<p>' . $slot . '</p>', $slot ), $html, $content );
+			unset( $slots[ $slot ] );
+		}
+	}
+	return $content;
+}
+add_filter( 'the_content', 'zola_builder_restore_elements', 11 );

@@ -1,14 +1,13 @@
 <?php
 /**
- * Zola Builder — Phase 2: the builder shell.
+ * Zola Builder — launchers and the full-screen editor shell.
  *
  * Adds an "Edit with Zola Builder" launcher (admin bar + list-table row action)
  * and a full-screen shell that shows the post's live preview in an iframe next
  * to an element inserter and a layers tree built from the element registry.
  *
- * This phase is read-only: no drag/drop, inline editing or saving yet — those
- * arrive in Phase 3. The shell proves the registry drives the UI and that the
- * stored shortcode content renders live.
+ * The interface itself is built by assets/js/builder-app.js; it renders and
+ * saves through the REST routes in inc/builder-rest.php.
  *
  * @package Zola
  */
@@ -20,7 +19,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Can the current user open the builder for this post? */
 function zola_builder_user_can_edit( int $post_id ): bool {
 	$post = get_post( $post_id );
-	if ( ! $post || ! post_type_supports( $post->post_type, 'editor' ) ) {
+	if ( ! $post || 'trash' === $post->post_status || ! post_type_supports( $post->post_type, 'editor' ) ) {
+		return false;
+	}
+	// The preview needs a page of its own that prints the post's content.
+	if ( ! is_post_type_viewable( $post->post_type ) || (int) get_option( 'page_for_posts' ) === $post_id ) {
 		return false;
 	}
 	return current_user_can( 'edit_post', $post_id );
@@ -93,135 +96,146 @@ function zola_builder_maybe_launch(): void {
 }
 add_action( 'template_redirect', 'zola_builder_maybe_launch' );
 
-/* ---------- tree parser ---------- */
+/* ---------- shell data ---------- */
 
-/**
- * Parse builder shortcode content into a nested tree for the layers panel.
- *
- * Uses the shortcode regex limited to registered element tags, then recurses
- * into the enclosed content of container elements.
- *
- * @return array<int,array> Nodes: tag, title, icon, atts, children, text.
- */
-function zola_builder_parse_tree( string $content ): array {
-	$tags = array_keys( zola_builder_get_elements() );
-	if ( empty( $tags ) || '' === trim( $content ) ) {
-		return array();
-	}
-
-	$pattern = get_shortcode_regex( $tags );
-	if ( ! preg_match_all( '/' . $pattern . '/', $content, $matches, PREG_SET_ORDER ) ) {
-		return array();
-	}
-
-	$nodes = array();
-	foreach ( $matches as $match ) {
-		$tag     = $match[2];
-		$atts    = shortcode_parse_atts( $match[3] );
-		$inner   = (string) $match[5];
-		$element = zola_builder_get_element( $tag );
-
-		$node = array(
-			'tag'      => $tag,
-			'title'    => $element['title'] ?? $tag,
-			'icon'     => $element['icon'] ?? 'block-default',
-			'atts'     => is_array( $atts ) ? $atts : array(),
-			'children' => array(),
-			'text'     => '',
-		);
-
-		if ( $element && ! empty( $element['container'] ) ) {
-			$node['children'] = zola_builder_parse_tree( $inner );
-		} else {
-			$snippet      = trim( wp_strip_all_tags( $inner ) );
-			$node['text'] = ( strlen( $snippet ) > 48 ) ? substr( $snippet, 0, 48 ) . '…' : $snippet;
-		}
-
-		$nodes[] = $node;
-	}
-
-	return $nodes;
-}
-
-/** The element registry reduced to what the shell UI needs (title, icon, options). */
+/** The element registry as the editor needs it. */
 function zola_builder_registry_for_ui(): array {
 	$ui = array();
 	foreach ( zola_builder_get_elements() as $tag => $element ) {
+		$options = array();
+		foreach ( $element['options'] as $key => $field ) {
+			if ( isset( $field['choices'] ) ) {
+				// A list keeps its order in JavaScript whatever the keys are.
+				$choices = array();
+				foreach ( $field['choices'] as $value => $label ) {
+					$choices[] = array( 'value' => (string) $value, 'label' => $label );
+				}
+				$field['choices'] = $choices;
+			}
+			$options[] = array( 'key' => $key ) + $field;
+		}
 		$ui[] = array(
 			'tag'       => $tag,
 			'title'     => $element['title'],
 			'icon'      => $element['icon'],
 			'container' => (bool) $element['container'],
-			'options'   => $element['options'],
+			'options'   => $options,
+			'content'   => $element['content'] ? $element['content'] : null,
+			'parents'   => $element['parents'],
+			'children'  => $element['children'],
+			'preset'    => (object) $element['preset'],
 		);
 	}
 	return $ui;
+}
+
+/** Interface text for the editor. */
+function zola_builder_ui_strings(): array {
+	return array(
+		'elements'     => __( 'Elements', 'zola' ),
+		'layers'       => __( 'Layers', 'zola' ),
+		'inspector'    => __( 'Options', 'zola' ),
+		'elementsHint' => __( 'Click an element to add it, or drag it onto the page.', 'zola' ),
+		'layersEmpty'  => __( 'This page is empty. Add a Section from the Elements tab to start.', 'zola' ),
+		'canvasEmpty'  => __( 'Drag an element here to start', 'zola' ),
+		'selectHint'   => __( 'Select an element on the page to edit its options.', 'zola' ),
+		'inlineHint'   => __( 'You can also double-click the element on the page to edit it there.', 'zola' ),
+		'existing'     => __( 'Existing content', 'zola' ),
+		'existingHint' => __( 'This content was made outside the Zola Builder. You can move or delete it here; edit it in the WordPress editor.', 'zola' ),
+		'reload'       => __( 'Reload preview', 'zola' ),
+		'view'         => __( 'View page', 'zola' ),
+		'exit'         => __( 'Exit to WordPress', 'zola' ),
+		'save'         => __( 'Save', 'zola' ),
+		'saving'       => __( 'Saving…', 'zola' ),
+		'saved'        => __( 'Saved', 'zola' ),
+		'unsaved'      => __( 'Unsaved changes', 'zola' ),
+		'undo'         => __( 'Undo', 'zola' ),
+		'redo'         => __( 'Redo', 'zola' ),
+		'desktop'      => __( 'Desktop', 'zola' ),
+		'tablet'       => __( 'Tablet', 'zola' ),
+		'mobile'       => __( 'Mobile', 'zola' ),
+		'moveUp'       => __( 'Move up', 'zola' ),
+		'moveDown'     => __( 'Move down', 'zola' ),
+		'duplicate'    => __( 'Duplicate', 'zola' ),
+		'remove'       => __( 'Delete', 'zola' ),
+		'parent'       => __( 'Select the parent element', 'zola' ),
+		'clear'        => __( 'Clear', 'zola' ),
+		'chooseImage'  => __( 'Choose image', 'zola' ),
+		'replaceImage' => __( 'Replace image', 'zola' ),
+		'removeImage'  => __( 'Remove image', 'zola' ),
+		'lengthHint'   => __( 'Use a size such as 24px, 2rem or 50%.', 'zola' ),
+		'paragraph'    => __( 'Paragraph', 'zola' ),
+		'heading'      => __( 'Heading', 'zola' ),
+		'bold'         => __( 'Bold', 'zola' ),
+		'italic'       => __( 'Italic', 'zola' ),
+		'bulletList'   => __( 'Bulleted list', 'zola' ),
+		'numberList'   => __( 'Numbered list', 'zola' ),
+		'link'         => __( 'Link', 'zola' ),
+		'linkPrompt'   => __( 'Link address (leave empty to remove the link)', 'zola' ),
+		'html'         => __( 'Edit as HTML', 'zola' ),
+		'previewError' => __( 'The preview could not be updated.', 'zola' ),
+		'noCanvas'     => __( 'The preview page does not show this content, so it cannot be edited on the page. Use the Layers tab instead.', 'zola' ),
+		'saveError'    => __( 'Saving failed. Your changes are still here; please try again.', 'zola' ),
+		'conflict'     => __( 'This content was changed somewhere else since you opened it. Overwrite it with your version?', 'zola' ),
+	);
 }
 
 /* ---------- shell renderer ---------- */
 
 /** Output the full-screen builder shell for a post, then the caller exits. */
 function zola_builder_render_shell( int $post_id ): void {
-	$post = get_post( $post_id );
-
-	$preview_url = ( 'publish' === $post->post_status )
-		? get_permalink( $post_id )
-		: get_preview_post_link( $post_id );
-	$edit_url    = get_edit_post_link( $post_id, 'raw' );
+	$post     = get_post( $post_id );
+	$view_url = 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post );
+	$edit_url = get_edit_post_link( $post_id, 'raw' );
+	$title    = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
 	$data = array(
-		'postId'     => $post_id,
-		'title'      => get_the_title( $post_id ),
-		'previewUrl' => $preview_url,
-		'editUrl'    => $edit_url,
-		'homeUrl'    => home_url( '/' ),
+		'title'      => $title,
+		'viewUrl'    => $view_url,
+		'previewUrl' => add_query_arg( 'zola_builder_preview', '1', $view_url ),
+		'editUrl'    => $edit_url ? $edit_url : home_url( '/' ),
+		'restUrl'    => rest_url( 'zola/v1/builder/' . $post_id ),
+		'nonce'      => wp_create_nonce( 'wp_rest' ),
+		'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
+		'hash'       => zola_builder_content_hash( $post ),
+		'canUpload'  => current_user_can( 'upload_files' ),
 		'elements'   => zola_builder_registry_for_ui(),
-		'tree'       => zola_builder_parse_tree( (string) $post->post_content ),
-		'i18n'       => array(
-			'elements'    => __( 'Elements', 'zola' ),
-			'layers'      => __( 'Layers', 'zola' ),
-			'inspector'   => __( 'Inspector', 'zola' ),
-			'empty'       => __( 'No elements yet. Saving from the builder arrives in Phase 3 — for now add Zola Builder shortcodes in the editor to see them here.', 'zola' ),
-			'selectHint'  => __( 'Select an element or a layer to preview its options.', 'zola' ),
-			'phase3'      => __( 'Editing these options is coming in Phase 3.', 'zola' ),
-			'reload'      => __( 'Reload preview', 'zola' ),
-			'exit'        => __( 'Exit to WordPress', 'zola' ),
-			'save'        => __( 'Save (Phase 3)', 'zola' ),
-			'desktop'     => __( 'Desktop', 'zola' ),
-			'tablet'      => __( 'Tablet', 'zola' ),
-			'mobile'      => __( 'Mobile', 'zola' ),
-			'container'   => __( 'Container', 'zola' ),
-		),
+		'tree'       => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
+		'i18n'       => zola_builder_ui_strings(),
 	);
 
 	$style  = '/assets/css/builder-app.css';
 	$script = '/assets/js/builder-app.js';
 
-	wp_enqueue_style( 'dashicons' );
-	wp_register_style( 'zola-builder-app', ZOLA_URI . $style, array( 'dashicons' ), (string) filemtime( ZOLA_DIR . $style ) );
-	wp_enqueue_style( 'zola-builder-app' );
+	if ( $data['canUpload'] ) {
+		wp_enqueue_media( array( 'post' => $post_id ) );
+	}
+	wp_enqueue_style( 'zola-builder-app', ZOLA_URI . $style, array( 'dashicons' ), (string) filemtime( ZOLA_DIR . $style ) );
+	wp_enqueue_script( 'zola-builder-app', ZOLA_URI . $script, array(), (string) filemtime( ZOLA_DIR . $script ), true );
+	// JSON_HEX_TAG: page content must not be able to close the script element.
+	wp_add_inline_script( 'zola-builder-app', 'window.ZolaBuilder = ' . wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 
-	wp_register_script( 'zola-builder-app', ZOLA_URI . $script, array(), (string) filemtime( ZOLA_DIR . $script ), true );
-	wp_add_inline_script(
-		'zola-builder-app',
-		'window.ZolaBuilder = ' . wp_json_encode( $data ) . ';',
-		'before'
-	);
-	wp_enqueue_script( 'zola-builder-app' );
+	nocache_headers();
+	header( 'Content-Type: text/html; charset=' . get_bloginfo( 'charset' ) );
+	header( 'X-Frame-Options: SAMEORIGIN' );
 
-	$locale = get_bloginfo( 'language' );
-	$dir    = is_rtl() ? 'rtl' : 'ltr';
-
-	echo '<!DOCTYPE html>';
-	echo '<html lang="' . esc_attr( $locale ) . '" dir="' . esc_attr( $dir ) . '">';
-	echo '<head>';
-	echo '<meta charset="' . esc_attr( get_bloginfo( 'charset' ) ) . '">';
-	echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
-	echo '<meta name="robots" content="noindex, nofollow">';
-	echo '<title>' . esc_html__( 'Zola Builder', 'zola' ) . ' · ' . esc_html( get_the_title( $post_id ) ) . '</title>';
-	wp_print_styles();
-	echo '</head>';
-	echo '<body class="zola-builder-shell"></body>';
+	?><!DOCTYPE html>
+<html <?php language_attributes(); ?>>
+<head>
+	<meta charset="<?php bloginfo( 'charset' ); ?>">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="robots" content="noindex, nofollow">
+	<title><?php echo esc_html( __( 'Zola Builder', 'zola' ) . ' · ' . $title ); ?></title>
+	<?php wp_print_styles(); ?>
+</head>
+<body class="zola-builder-shell wp-core-ui">
+	<?php
+	if ( $data['canUpload'] ) {
+		wp_print_media_templates();
+	}
 	wp_print_footer_scripts();
-	echo '</html>';
+	?>
+</body>
+</html>
+	<?php
 }

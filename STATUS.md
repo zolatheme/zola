@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: Zola Builder เฟส 2 (Builder Shell)
+> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: Zola Builder เฟส 3 (แก้ไขและบันทึกได้จริง)
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -62,9 +62,10 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ลากวางแก้หน้าเว็บสด (ไม่ใช่แค่ block editor) — เก็บเนื้อหาเป็น shortcode ซ้อนกัน render ผ่าน `do_shortcode`
 
 - [x] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image) — เสร็จ: `inc/builder.php`, `inc/builder-elements.php`
-- [x] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" (admin bar + row action) → หน้าจอเต็มที่ `?zola_builder=ID` มี topbar (สลับ desktop/tablet/mobile + reload), แผง Elements (จาก registry) / Layers (ต้นไม้จาก shortcode ในโพสต์) และ iframe พรีวิวสด + inspector แสดง options ของ element — **อ่านอย่างเดียว** ยังไม่ลากวาง/แก้/บันทึก (เฟส 3) — เสร็จ: `inc/builder-admin.php`, `assets/js/builder-app.js`, `assets/css/builder-app.css`
-- [ ] **เฟส 3 — Options panel** (เขียนค่าได้จริง) + ลากวาง + แก้ inline + เรนเดอร์สด + บันทึกลง `post_content`
-- [ ] **เฟส 4 —** element เพิ่ม, responsive, undo/redo, เทมเพลตสำเร็จรูป
+- [x] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" (admin bar + รายการ Pages/Posts) เปิดหน้าจอเต็มที่ `?zola_builder=ID` พร้อมพรีวิวสด, Elements, Layers และสลับ desktop/tablet/mobile
+- [x] **เฟส 3 — แก้ไขและบันทึก:** แผง options, ลากวาง (จาก Elements, บนหน้า และใน Layers), ดับเบิลคลิกแก้ข้อความบนหน้า, เลือกรูปจากคลังสื่อ, undo/redo, บันทึกลง `post_content` พร้อมเตือนเมื่อหน้าถูกแก้จากที่อื่น — Row ซ้อน Row ได้ และเนื้อหาเดิมที่ไม่ได้ทำด้วย builder ถูกเก็บไว้ตามเดิม
+- [ ] **เฟส 4 —** element เพิ่ม (Heading, Spacer, Icon Box, Accordion ฯลฯ), ค่าแยกตามขนาดจอ, เทมเพลตสำเร็จรูป
+- ข้อจำกัดตอนนี้: ใช้กับหน้า/โพสต์เท่านั้น (ยังไม่รองรับ saved Block/footer), ยังเปลี่ยน page template จากใน builder ไม่ได้ (แนะนำ **Zola Full Width**)
 
 ### ชุด Block Gutenberg (แทร็กแยก ยังทำต่อได้)
 - [ ] Accordion / FAQ, Tabs, Pricing table, Team member, Gallery / Logo grid
@@ -91,5 +92,5 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ## หมายเหตุ git
 - `main` (= `origin/main`) รวม: เอา Elementor ออก, security hardening, บล็อก Gutenberg 5 ตัว และเอกสาร STATUS.md/CLAUDE.md — merge + push แล้ว
-- **Zola Builder เฟส 2** อยู่บน branch `builder-phase-2-shell` (รอ merge เข้า `main`)
+- **Zola Builder เฟส 3** อยู่บน branch `builder-phase-3-editing` (รอ merge เข้า `main`)
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`

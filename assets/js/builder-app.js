@@ -1,11 +1,12 @@
 /**
- * Zola Builder — shell app (Phase 2).
+ * Zola Builder — the editor.
  *
- * Builds a full-screen editor shell from window.ZolaBuilder:
- *   topbar · left sidebar (Elements / Layers tabs) · live preview iframe · inspector.
+ * Edits the node tree in window.ZolaBuilder (see inc/builder-content.php for the
+ * node format). Every change re-renders the tree on the server and swaps the
+ * result into the preview frame, so the page always shows the real front-end
+ * markup. The frame is same-origin: this script works on its document directly.
  *
- * Read-only for now: selecting an element or layer previews its options schema.
- * Drag/drop, inline editing and saving land in Phase 3. Plain JS, no build step.
+ * Plain JS, no build step.
  */
 ( function () {
 	'use strict';
@@ -15,289 +16,1342 @@
 		return;
 	}
 
-	var t = data.i18n || {};
+	var t = data.i18n;
+	var SECTION = 'zola_section';
+	var ROW = 'zola_row';
+	var COLUMN = 'zola_col';
+	var HISTORY_LIMIT = 100;
+	var LENGTH = /^(0|\d{1,4}(\.\d{1,3})?(px|em|rem|%|vw|vh|svh))$/i;
 
-	/* ---------- small DOM helpers ---------- */
+	var defs = {};
+	data.elements.forEach( function ( element ) {
+		defs[ element.tag ] = element;
+	} );
+
+	var refs = {};
+	var state = {
+		tree: [],
+		selected: null,
+		collapsed: {},
+		past: [],
+		future: [],
+		lastKey: null,
+		savedTree: '',
+		hash: data.hash,
+		nonce: data.nonce,
+		saving: false,
+		message: '',
+		isError: false,
+	};
+	var drag = null;
+	var inline = null;
+
+	/* ---------- DOM helpers ---------- */
 
 	function el( tag, attrs, children ) {
 		var node = document.createElement( tag );
-		if ( attrs ) {
-			Object.keys( attrs ).forEach( function ( key ) {
-				if ( 'class' === key ) {
-					node.className = attrs[ key ];
-				} else if ( 'text' === key ) {
-					node.textContent = attrs[ key ];
-				} else if ( 'html' === key ) {
-					node.innerHTML = attrs[ key ];
-				} else if ( null !== attrs[ key ] && undefined !== attrs[ key ] ) {
-					node.setAttribute( key, attrs[ key ] );
-				}
-			} );
-		}
-		( children || [] ).forEach( function ( child ) {
-			if ( null === child || undefined === child ) {
+		Object.keys( attrs || {} ).forEach( function ( key ) {
+			var value = attrs[ key ];
+			if ( null === value || undefined === value || false === value ) {
 				return;
 			}
-			node.appendChild( 'string' === typeof child ? document.createTextNode( child ) : child );
+			if ( 'text' === key ) {
+				node.textContent = value;
+			} else if ( 'function' === typeof value ) {
+				node.addEventListener( key, value );
+			} else {
+				node.setAttribute( key, true === value ? '' : value );
+			}
+		} );
+		( children || [] ).forEach( function ( child ) {
+			if ( child ) {
+				node.appendChild( child );
+			}
 		} );
 		return node;
 	}
 
 	function icon( name ) {
-		return el( 'span', { class: 'dashicons dashicons-' + ( name || 'block-default' ) } );
+		return el( 'span', { class: 'dashicons dashicons-' + name, 'aria-hidden': 'true' } );
 	}
 
-	/* ---------- state ---------- */
-
-	var refs = {};
-
-	/* ---------- inspector ---------- */
-
-	function fieldRow( key, field, value ) {
-		var label = ( field && field.label ) ? field.label : key;
-		var type = ( field && field.type ) ? field.type : 'text';
-		var input;
-
-		if ( 'select' === type && field.choices ) {
-			input = el( 'select', { disabled: 'disabled' },
-				field.choices.map( function ( choice ) {
-					var opt = el( 'option', { text: '' === choice ? '—' : String( choice ) } );
-					if ( String( value ) === String( choice ) ) {
-						opt.selected = true;
-					}
-					return opt;
-				} )
-			);
-		} else if ( 'toggle' === type ) {
-			input = el( 'input', { type: 'checkbox', disabled: 'disabled' } );
-			if ( value ) {
-				input.checked = true;
-			}
-		} else {
-			input = el( 'input', { type: 'text', disabled: 'disabled', value: undefined === value || null === value ? '' : String( value ) } );
-		}
-
-		return el( 'label', { class: 'zb-field' }, [
-			el( 'span', { class: 'zb-field__label', text: label } ),
-			input,
-		] );
+	function iconButton( name, label, onClick, disabled ) {
+		return el( 'button', { type: 'button', class: 'zb-icon-btn', title: label, 'aria-label': label, disabled: !! disabled, click: onClick }, [ icon( name ) ] );
 	}
 
-	function showInspector( title, iconName, options, values ) {
-		var body = refs.inspectorBody;
-		body.innerHTML = '';
-		values = values || {};
-
-		body.appendChild( el( 'div', { class: 'zb-inspector__head' }, [
-			icon( iconName ),
-			el( 'span', { text: title } ),
-		] ) );
-
-		var keys = options ? Object.keys( options ) : [];
-		if ( ! keys.length ) {
-			body.appendChild( el( 'p', { class: 'zb-muted', text: t.selectHint || '' } ) );
-		} else {
-			keys.forEach( function ( key ) {
-				body.appendChild( fieldRow( key, options[ key ], values[ key ] ) );
+	/** Remove anything that could run from rich text before it enters this page. */
+	function cleanHtml( html ) {
+		var parsed = new DOMParser().parseFromString( String( html ), 'text/html' );
+		parsed.querySelectorAll( 'script,style,iframe,object,embed,link,meta,base,form,svg,math,template' ).forEach( function ( node ) {
+			node.remove();
+		} );
+		parsed.body.querySelectorAll( '*' ).forEach( function ( node ) {
+			Array.prototype.slice.call( node.attributes ).forEach( function ( attribute ) {
+				var isUrl = -1 !== [ 'href', 'src', 'action', 'formaction', 'xlink:href' ].indexOf( attribute.name );
+				var scheme = attribute.value.replace( /[\u0000-\u0020]/g, '' ).toLowerCase();
+				if ( 0 === attribute.name.indexOf( 'on' ) || ( isUrl && /^(javascript|vbscript|data):/.test( scheme ) ) ) {
+					node.removeAttribute( attribute.name );
+				}
 			} );
-			body.appendChild( el( 'p', { class: 'zb-phase3', text: t.phase3 || '' } ) );
+		} );
+		return parsed.body.innerHTML.trim();
+	}
+
+	/* ---------- tree helpers ---------- */
+
+	function uid() {
+		return 'n' + Math.random().toString( 36 ).slice( 2, 10 ) + Date.now().toString( 36 );
+	}
+
+	/** Make a complete node with a fresh id from stored, preset or copied data. */
+	function makeNode( source ) {
+		return {
+			id: uid(),
+			tag: source.tag || '',
+			// PHP encodes an empty array as a list.
+			atts: source.atts && ! Array.isArray( source.atts ) ? Object.assign( {}, source.atts ) : {},
+			content: source.content || '',
+			children: ( source.children || [] ).map( makeNode ),
+		};
+	}
+
+	function newElement( tag ) {
+		return makeNode( Object.assign( { tag: tag }, defs[ tag ].preset ) );
+	}
+
+	/** The tree without ids, for comparing two versions. */
+	function signature( nodes ) {
+		return JSON.stringify( nodes.map( function strip( node ) {
+			var atts = {};
+			Object.keys( node.atts ).sort().forEach( function ( key ) {
+				atts[ key ] = node.atts[ key ];
+			} );
+			return [ node.tag, atts, node.content, node.children.map( strip ) ];
+		} ) );
+	}
+
+	/** Locate a node: { node, parent, list, index }, or null. */
+	function find( id, list, parent ) {
+		list = list || state.tree;
+		for ( var i = 0; i < list.length; i++ ) {
+			if ( list[ i ].id === id ) {
+				return { node: list[ i ], parent: parent || null, list: list, index: i };
+			}
+			var inside = find( id, list[ i ].children, list[ i ] );
+			if ( inside ) {
+				return inside;
+			}
+		}
+		return null;
+	}
+
+	function contains( node, id ) {
+		return node.id === id || node.children.some( function ( child ) {
+			return contains( child, id );
+		} );
+	}
+
+	/** May an element of this kind sit directly inside parent (null is the page)? */
+	function accepts( parent, tag ) {
+		if ( ! parent ) {
+			return ! tag || SECTION === tag;
+		}
+		var def = defs[ parent.tag ];
+		if ( ! tag || ! def || ! def.container ) {
+			return false;
+		}
+		return ( ! def.children.length || -1 !== def.children.indexOf( tag ) ) &&
+			( ! defs[ tag ].parents.length || -1 !== defs[ tag ].parents.indexOf( parent.tag ) );
+	}
+
+	/** Give an element the containers it needs to sit directly on the page. */
+	function wrapForPage( node ) {
+		if ( ! node.tag || SECTION === node.tag ) {
+			return node;
+		}
+		if ( COLUMN === node.tag ) {
+			node = makeNodeKeeping( ROW, node );
+		}
+		return makeNodeKeeping( SECTION, node );
+	}
+
+	function makeNodeKeeping( tag, child ) {
+		var node = makeNode( { tag: tag } );
+		node.children = [ child ];
+		return node;
+	}
+
+	function titleOf( node ) {
+		return defs[ node.tag ] ? defs[ node.tag ].title : t.existing;
+	}
+
+	function snippet( node ) {
+		var text = new DOMParser().parseFromString( node.content.replace( /<!--[\s\S]*?-->/g, '' ), 'text/html' ).body.textContent;
+		return text.replace( /\s+/g, ' ' ).trim().slice( 0, 60 );
+	}
+
+	/* ---------- changes and history ---------- */
+
+	function isDirty() {
+		return signature( state.tree ) !== state.savedTree;
+	}
+
+	/**
+	 * Apply a change to the tree as one undo step.
+	 *
+	 * @param {Function} change Mutates state.tree / state.selected.
+	 * @param {string}   key    Consecutive changes with the same key share a step.
+	 */
+	function commit( change, key ) {
+		if ( ! key || key !== state.lastKey ) {
+			state.past.push( { tree: JSON.stringify( state.tree ), selected: state.selected } );
+			state.past = state.past.slice( -HISTORY_LIMIT );
+		}
+		state.future = [];
+		state.lastKey = key || null;
+		change();
+		state.message = '';
+		refresh( !! key );
+		queuePreview();
+	}
+
+	function timeTravel( from, to ) {
+		finishInline();
+		var step = from.pop();
+		if ( ! step ) {
+			return;
+		}
+		to.push( { tree: JSON.stringify( state.tree ), selected: state.selected } );
+		state.tree = JSON.parse( step.tree );
+		state.selected = find( step.selected ) ? step.selected : null;
+		state.lastKey = null;
+		state.message = '';
+		refresh();
+		queuePreview();
+	}
+
+	function undo() {
+		timeTravel( state.past, state.future );
+	}
+
+	function redo() {
+		timeTravel( state.future, state.past );
+	}
+
+	/** Redraw the interface. The inspector is left alone while typing in it. */
+	function refresh( keepInspector ) {
+		drawLayers();
+		drawStatus();
+		if ( ! keepInspector ) {
+			drawInspector();
+		}
+		markSelected();
+	}
+
+	function select( id, options ) {
+		options = options || {};
+		if ( state.selected !== id ) {
+			state.lastKey = null;
+		}
+		state.selected = id;
+		refresh();
+		if ( id && options.scroll ) {
+			var target = previewElement( id );
+			if ( target ) {
+				target.scrollIntoView( { block: 'nearest' } );
+			}
 		}
 	}
 
-	function clearInspector() {
-		refs.inspectorBody.innerHTML = '';
-		refs.inspectorBody.appendChild( el( 'p', { class: 'zb-muted', text: t.selectHint || '' } ) );
+	/* ---------- actions ---------- */
+
+	/** Insert a node at a drop target or beside the selection. */
+	function insert( node, target ) {
+		commit( function () {
+			if ( ! target ) {
+				target = targetFromSelection( node.tag );
+			}
+			var parent = target.parent ? find( target.parent ).node : null;
+			var list = parent ? parent.children : state.tree;
+			list.splice( target.index, 0, parent ? node : wrapForPage( node ) );
+			if ( parent && COLUMN === node.tag ) {
+				shareRow( list, node );
+			}
+			state.selected = node.id;
+		} );
+	}
+
+	/** Where a clicked element goes: inside the selection, or after the nearest parent that fits. */
+	function targetFromSelection( tag ) {
+		var place = state.selected ? find( state.selected ) : null;
+		if ( place && accepts( place.node, tag ) ) {
+			return { parent: place.node.id, index: place.node.children.length };
+		}
+		while ( place ) {
+			if ( accepts( place.parent, tag ) || ! place.parent ) {
+				return { parent: place.parent ? place.parent.id : null, index: place.index + 1 };
+			}
+			place = find( place.parent.id );
+		}
+		return { parent: null, index: state.tree.length };
+	}
+
+	/** When a row's columns were all equal, keep them equal after adding one. */
+	function shareRow( columns, added ) {
+		var others = columns.filter( function ( column ) {
+			return column !== added;
+		} );
+		var equal = others.length && others.every( function ( column ) {
+			return Number( column.atts.span || 12 ) * others.length === 12;
+		} );
+		if ( equal && 0 === 12 % columns.length ) {
+			columns.forEach( function ( column ) {
+				column.atts.span = String( 12 / columns.length );
+			} );
+		}
+	}
+
+	function move( id, target ) {
+		var from = find( id );
+		var parent = target.parent ? find( target.parent ).node : null;
+		var list = parent ? parent.children : state.tree;
+		var index = target.index;
+		if ( from.list === list && from.index < index ) {
+			index--;
+		}
+		if ( from.list === list && from.index === index ) {
+			return;
+		}
+		commit( function () {
+			from.list.splice( from.index, 1 );
+			list.splice( index, 0, parent ? from.node : wrapForPage( from.node ) );
+			state.selected = id;
+		} );
+	}
+
+	function moveBy( id, step ) {
+		var place = find( id );
+		var index = place.index + step;
+		if ( index < 0 || index >= place.list.length ) {
+			return;
+		}
+		commit( function () {
+			place.list.splice( place.index, 1 );
+			place.list.splice( index, 0, place.node );
+		} );
+	}
+
+	function duplicate( id ) {
+		var place = find( id );
+		var copy = makeNode( place.node );
+		commit( function () {
+			place.list.splice( place.index + 1, 0, copy );
+			state.selected = copy.id;
+		} );
+	}
+
+	function remove( id ) {
+		var place = find( id );
+		if ( ! place ) {
+			return;
+		}
+		commit( function () {
+			place.list.splice( place.index, 1 );
+			state.selected = place.parent ? place.parent.id : null;
+		} );
+	}
+
+	function setOption( node, field, value ) {
+		commit( function () {
+			if ( value === String( field.default || '' ) ) {
+				delete node.atts[ field.key ];
+			} else {
+				node.atts[ field.key ] = value;
+			}
+		}, 'option:' + node.id + ':' + field.key );
+	}
+
+	function setContent( node, value ) {
+		if ( value !== node.content ) {
+			commit( function () {
+				node.content = value;
+			}, 'content:' + node.id );
+		}
+	}
+
+	/* ---------- server ---------- */
+
+	/** POST to a builder route, renewing an expired nonce once. */
+	function post( route, body, signal, retried ) {
+		return fetch( data.restUrl + '/' + route, {
+			method: 'POST',
+			credentials: 'same-origin',
+			signal: signal,
+			headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': state.nonce },
+			body: JSON.stringify( body ),
+		} ).then( function ( response ) {
+			return response.json().catch( function () {
+				return {};
+			} ).then( function ( json ) {
+				if ( response.ok ) {
+					return json;
+				}
+				if ( 'rest_cookie_invalid_nonce' === json.code && ! retried ) {
+					return fetch( data.nonceUrl, { credentials: 'same-origin', signal: signal } ).then( function ( renewed ) {
+						return renewed.ok ? renewed.text() : '';
+					} ).then( function ( nonce ) {
+						state.nonce = nonce.trim();
+						return post( route, body, signal, true );
+					} );
+				}
+				var error = new Error( json.message || response.statusText );
+				error.code = json.code;
+				throw error;
+			} );
+		} );
+	}
+
+	function save( force ) {
+		finishInline();
+		if ( state.saving || ( ! force && ! isDirty() ) ) {
+			return;
+		}
+		var sent = signature( state.tree );
+		state.saving = true;
+		state.message = '';
+		drawStatus();
+
+		post( 'save', { tree: state.tree, hash: state.hash, force: true === force } ).then( function ( result ) {
+			state.saving = false;
+			state.hash = result.hash;
+			var stored = result.tree.map( makeNode );
+			state.savedTree = signature( stored );
+			// Adopt what was stored if the server cleaned something, unless editing went on meanwhile.
+			if ( sent !== state.savedTree && sent === signature( state.tree ) ) {
+				state.tree = stored;
+				state.selected = null;
+				state.lastKey = null;
+				refresh();
+				queuePreview();
+			} else {
+				if ( sent !== state.savedTree ) {
+					state.savedTree = sent;
+				}
+				drawStatus();
+			}
+		} ).catch( function ( error ) {
+			state.saving = false;
+			if ( 'zola_builder_conflict' === error.code ) {
+				drawStatus();
+				if ( window.confirm( t.conflict ) ) {
+					save( true );
+				}
+				return;
+			}
+			showError( t.saveError );
+		} );
+	}
+
+	function showError( message ) {
+		state.message = message;
+		state.isError = true;
+		drawStatus();
+	}
+
+	/* ---------- preview ---------- */
+
+	var previewTimer = null;
+	var previewRequest = null;
+	// A node to bring into view once it has been rendered.
+	var scrollTo = null;
+
+	function previewDocument() {
+		try {
+			return refs.iframe.contentDocument;
+		} catch ( error ) {
+			return null;
+		}
+	}
+
+	function previewElement( id ) {
+		var doc = previewDocument();
+		return doc && id ? doc.querySelector( '[data-zb-id="' + id + '"]' ) : null;
+	}
+
+	function queuePreview() {
+		window.clearTimeout( previewTimer );
+		previewTimer = window.setTimeout( renderPreview, 200 );
+	}
+
+	function renderPreview() {
+		var doc = previewDocument();
+		if ( inline || ! doc || ! doc.querySelector( 'template[data-zb-start]' ) ) {
+			return;
+		}
+		if ( previewRequest ) {
+			previewRequest.abort();
+		}
+		var request = new AbortController();
+		previewRequest = request;
+		refs.canvas.classList.add( 'is-loading' );
+
+		post( 'preview', { tree: state.tree }, request.signal ).then( function ( result ) {
+			if ( request !== previewRequest ) {
+				return;
+			}
+			refs.canvas.classList.remove( 'is-loading' );
+			// Typing on the page started meanwhile; finishInline() asks for a new render.
+			if ( ! inline ) {
+				fillPreview( result.html );
+			}
+		} ).catch( function ( error ) {
+			if ( 'AbortError' !== error.name && request === previewRequest ) {
+				refs.canvas.classList.remove( 'is-loading' );
+				showError( t.previewError );
+			}
+		} );
+	}
+
+	/** Swap the rendered tree into the page, between the two markers. */
+	function fillPreview( html ) {
+		var doc = previewDocument();
+		var start = doc.querySelector( 'template[data-zb-start]' );
+		var end = doc.querySelector( 'template[data-zb-end]' );
+		if ( ! start || ! end ) {
+			return;
+		}
+		while ( start.nextSibling && start.nextSibling !== end ) {
+			start.nextSibling.remove();
+		}
+
+		// Scripts inside a template's HTML never run when it is inserted.
+		var holder = doc.createElement( 'template' );
+		holder.innerHTML = html;
+		end.parentNode.insertBefore( doc.importNode( holder.content, true ), end );
+
+		// Existing content can be several elements; they all answer to one node.
+		doc.querySelectorAll( 'template[data-zb-raw]' ).forEach( function ( marker ) {
+			var next = marker.nextElementSibling;
+			while ( next && ! next.hasAttribute( 'data-zb-raw-end' ) ) {
+				next.setAttribute( 'data-zb-id', marker.getAttribute( 'data-zb-raw' ) );
+				next = next.nextElementSibling;
+			}
+		} );
+
+		if ( ! state.tree.length ) {
+			var empty = doc.createElement( 'div' );
+			empty.className = 'zb-page-empty alignfull';
+			empty.textContent = t.canvasEmpty;
+			end.parentNode.insertBefore( empty, end );
+		}
+		doc.querySelectorAll( '[data-zb-id]' ).forEach( function ( node ) {
+			node.setAttribute( 'draggable', 'true' );
+		} );
+		markSelected();
+		var added = previewElement( scrollTo );
+		scrollTo = null;
+		if ( added ) {
+			added.scrollIntoView( { block: 'nearest' } );
+		}
+	}
+
+	function markSelected() {
+		var doc = previewDocument();
+		if ( ! doc ) {
+			return;
+		}
+		doc.querySelectorAll( '.zb-selected' ).forEach( function ( node ) {
+			node.classList.remove( 'zb-selected' );
+		} );
+		if ( state.selected ) {
+			doc.querySelectorAll( '[data-zb-id="' + state.selected + '"]' ).forEach( function ( node ) {
+				node.classList.add( 'zb-selected' );
+			} );
+		}
+	}
+
+	function closestNode( target ) {
+		var node = target && target.closest ? target.closest( '[data-zb-id]' ) : null;
+		return node && find( node.getAttribute( 'data-zb-id' ) ) ? node : null;
+	}
+
+	/** Attach editing to the page each time the frame loads. */
+	function bindPreview() {
+		inline = null;
+		var doc = previewDocument();
+		if ( ! doc || ! doc.querySelector( 'template[data-zb-start]' ) ) {
+			showError( t.noCanvas );
+			return;
+		}
+
+		doc.addEventListener( 'click', function ( event ) {
+			if ( inline && inline.element.contains( event.target ) ) {
+				if ( event.target.closest( 'a' ) ) {
+					event.preventDefault();
+				}
+				return;
+			}
+			finishInline();
+			var node = closestNode( event.target );
+			// Links and buttons must not act while editing, anywhere on the page.
+			event.preventDefault();
+			if ( node ) {
+				event.stopPropagation();
+			}
+			select( node ? node.getAttribute( 'data-zb-id' ) : null );
+		}, true );
+
+		doc.addEventListener( 'submit', function ( event ) {
+			event.preventDefault();
+		}, true );
+
+		doc.addEventListener( 'dblclick', function ( event ) {
+			var node = event.target.closest ? event.target.closest( '[data-zb-inline]' ) : null;
+			if ( node && ! inline ) {
+				event.preventDefault();
+				startInline( node );
+			}
+		} );
+
+		doc.addEventListener( 'mouseover', function ( event ) {
+			var node = closestNode( event.target );
+			doc.querySelectorAll( '.zb-hover' ).forEach( function ( other ) {
+				other.classList.remove( 'zb-hover' );
+			} );
+			if ( node && ! inline ) {
+				node.classList.add( 'zb-hover' );
+			}
+		} );
+
+		doc.addEventListener( 'keydown', onKeydown );
+
+		doc.addEventListener( 'dragstart', function ( event ) {
+			var node = closestNode( event.target.nodeType === 1 ? event.target : event.target.parentElement );
+			if ( ! node || inline ) {
+				return;
+			}
+			startDrag( event, { move: node.getAttribute( 'data-zb-id' ) } );
+		} );
+		doc.addEventListener( 'dragover', function ( event ) {
+			if ( ! drag ) {
+				return;
+			}
+			drag.target = targetOnPage( event );
+			drawPageIndicator( drag.target );
+			if ( drag.target ) {
+				event.preventDefault();
+			}
+		} );
+		doc.addEventListener( 'drop', onDrop );
+		doc.addEventListener( 'dragend', endDrag );
+
+		renderPreview();
+	}
+
+	/* ---------- editing text on the page ---------- */
+
+	function startInline( element ) {
+		var place = find( element.getAttribute( 'data-zb-id' ) );
+		if ( ! place ) {
+			return;
+		}
+		select( place.node.id );
+		var plain = 'text' === element.getAttribute( 'data-zb-inline' );
+		inline = { element: element, id: place.node.id, plain: plain, before: plain ? element.textContent : element.innerHTML };
+
+		element.ownerDocument.querySelectorAll( '[draggable]' ).forEach( function ( node ) {
+			node.setAttribute( 'draggable', 'false' );
+		} );
+		element.classList.remove( 'zb-hover' );
+		element.contentEditable = 'true';
+		element.focus();
+		element.addEventListener( 'blur', finishInline );
+		if ( plain ) {
+			element.addEventListener( 'paste', pastePlain );
+		}
+	}
+
+	function pastePlain( event ) {
+		event.preventDefault();
+		event.target.ownerDocument.execCommand( 'insertText', false, event.clipboardData.getData( 'text/plain' ).replace( /\s+/g, ' ' ) );
+	}
+
+	function finishInline() {
+		if ( ! inline ) {
+			return;
+		}
+		var edit = inline;
+		inline = null;
+		edit.element.removeEventListener( 'blur', finishInline );
+		edit.element.removeAttribute( 'contenteditable' );
+
+		var value = edit.plain ? edit.element.textContent : edit.element.innerHTML;
+		var place = find( edit.id );
+		if ( place && value !== edit.before ) {
+			commit( function () {
+				place.node.content = edit.plain ? value.replace( /\s+/g, ' ' ).trim() : cleanHtml( value );
+			} );
+		} else {
+			queuePreview();
+		}
+	}
+
+	/* ---------- drag and drop ---------- */
+
+	function startDrag( event, payload ) {
+		finishInline();
+		event.stopPropagation();
+		event.dataTransfer.effectAllowed = payload.move ? 'move' : 'copy';
+		event.dataTransfer.setData( 'text/plain', '' );
+		drag = { move: payload.move || null, tag: payload.move ? find( payload.move ).node.tag : payload.tag, target: null };
+		document.body.classList.add( 'zb-dragging' );
+	}
+
+	function endDrag() {
+		drag = null;
+		document.body.classList.remove( 'zb-dragging' );
+		drawPageIndicator( null );
+		clearLayerIndicator();
+	}
+
+	function onDrop( event ) {
+		if ( ! drag ) {
+			return;
+		}
+		event.preventDefault();
+		var dropped = drag;
+		endDrag();
+		if ( ! dropped.target ) {
+			return;
+		}
+		if ( dropped.move ) {
+			move( dropped.move, dropped.target );
+		} else {
+			insert( newElement( dropped.tag ), dropped.target );
+		}
+	}
+
+	/** Can the dragged element land in this parent? On the page itself, sections are added around it. */
+	function canDrop( parent ) {
+		if ( parent && drag.move && contains( find( drag.move ).node, parent.id ) ) {
+			return false;
+		}
+		return ! parent || accepts( parent, drag.tag );
+	}
+
+	/** The position among a parent's children that is nearest to the pointer. */
+	function indexAt( children, horizontal, event ) {
+		for ( var i = 0; i < children.length; i++ ) {
+			var element = previewElement( children[ i ].id );
+			if ( ! element ) {
+				continue;
+			}
+			var box = element.getBoundingClientRect();
+			var before = horizontal
+				? event.clientY < box.top || ( event.clientY <= box.bottom && isBefore( event.clientX, box, element ) )
+				: event.clientY < box.top + box.height / 2;
+			if ( before ) {
+				return i;
+			}
+		}
+		return children.length;
+	}
+
+	function isBefore( x, box, element ) {
+		var rtl = 'rtl' === element.ownerDocument.defaultView.getComputedStyle( element ).direction;
+		var middle = box.left + box.width / 2;
+		return rtl ? x > middle : x < middle;
+	}
+
+	/** Find the innermost container under the pointer that accepts the dragged element. */
+	function targetOnPage( event ) {
+		var element = closestNode( event.target );
+		var place = element ? find( element.getAttribute( 'data-zb-id' ) ) : null;
+		while ( place ) {
+			if ( canDrop( place.node ) && place.node.tag && defs[ place.node.tag ].container ) {
+				return { parent: place.node.id, index: indexAt( place.node.children, ROW === place.node.tag, event ) };
+			}
+			place = place.parent ? find( place.parent.id ) : null;
+		}
+		return canDrop( null ) ? { parent: null, index: indexAt( state.tree, false, event ) } : null;
+	}
+
+	function drawPageIndicator( target ) {
+		var doc = previewDocument();
+		if ( ! doc ) {
+			return;
+		}
+		var line = doc.querySelector( '.zb-drop-line' );
+		if ( ! target ) {
+			if ( line ) {
+				line.remove();
+			}
+			return;
+		}
+		if ( ! line ) {
+			line = doc.createElement( 'div' );
+			line.className = 'zb-drop-line';
+			doc.body.appendChild( line );
+		}
+
+		var parent = target.parent ? find( target.parent ).node : null;
+		var siblings = parent ? parent.children : state.tree;
+		var horizontal = !! parent && ROW === parent.tag;
+		var after = target.index >= siblings.length;
+		var sibling = siblings.length ? previewElement( siblings[ after ? siblings.length - 1 : target.index ].id ) : null;
+		var anchor = sibling || ( parent ? previewElement( parent.id ) : doc.querySelector( '.zb-page-empty' ) );
+		if ( ! anchor ) {
+			line.remove();
+			return;
+		}
+
+		var box = anchor.getBoundingClientRect();
+		var view = doc.defaultView;
+		var rtl = 'rtl' === view.getComputedStyle( anchor ).direction;
+		var css = { left: box.left, top: box.top, width: box.width, height: box.height };
+		line.classList.toggle( 'is-inside', ! sibling );
+		if ( sibling && horizontal ) {
+			css.left = ( after !== rtl ? box.right : box.left ) - 2;
+			css.width = 4;
+		} else if ( sibling ) {
+			css.top = ( after ? box.bottom : box.top ) - 2;
+			css.height = 4;
+		}
+		line.style.left = css.left + 'px';
+		line.style.top = css.top + 'px';
+		line.style.width = css.width + 'px';
+		line.style.height = css.height + 'px';
+	}
+
+	/** The same, over a row of the Layers list. */
+	function targetOnLayer( event, node, row ) {
+		var box = row.getBoundingClientRect();
+		var ratio = ( event.clientY - box.top ) / box.height;
+		var place = find( node.id );
+		if ( ratio > 0.25 && ratio < 0.75 && node.tag && defs[ node.tag ].container && canDrop( node ) ) {
+			return { parent: node.id, index: node.children.length, mark: 'inside' };
+		}
+		if ( canDrop( place.parent ) && ! ( drag.move === node.id ) ) {
+			return { parent: place.parent ? place.parent.id : null, index: place.index + ( ratio < 0.5 ? 0 : 1 ), mark: ratio < 0.5 ? 'before' : 'after' };
+		}
+		return null;
+	}
+
+	function clearLayerIndicator() {
+		refs.layers.querySelectorAll( '[data-drop]' ).forEach( function ( row ) {
+			row.removeAttribute( 'data-drop' );
+		} );
 	}
 
 	/* ---------- elements tab ---------- */
 
 	function buildElements() {
-		var list = el( 'div', { class: 'zb-elements' } );
-		( data.elements || [] ).forEach( function ( element ) {
-			var item = el( 'button', { type: 'button', class: 'zb-element', 'data-tag': element.tag }, [
-				icon( element.icon ),
-				el( 'span', { class: 'zb-element__title', text: element.title } ),
-				element.container ? el( 'span', { class: 'zb-tag', text: t.container || '' } ) : null,
-			] );
-			item.addEventListener( 'click', function () {
-				setActive( item, '.zb-element' );
-				showInspector( element.title, element.icon, element.options, defaultsOf( element.options ) );
-			} );
-			list.appendChild( item );
-		} );
-		return list;
+		return el( 'div', {}, [
+			el( 'p', { class: 'zb-muted', text: t.elementsHint } ),
+			el( 'div', { class: 'zb-elements' }, data.elements.map( function ( element ) {
+				return el( 'div', {
+					class: 'zb-element',
+					role: 'button',
+					tabindex: '0',
+					draggable: 'true',
+					click: function () {
+						finishInline();
+						addFromPalette( element.tag );
+					},
+					keydown: function ( event ) {
+						if ( 'Enter' === event.key || ' ' === event.key ) {
+							event.preventDefault();
+							addFromPalette( element.tag );
+						}
+					},
+					dragstart: function ( event ) {
+						startDrag( event, { tag: element.tag } );
+					},
+					dragend: endDrag,
+				}, [ icon( element.icon ), el( 'span', { text: element.title } ) ] );
+			} ) ),
+		] );
 	}
 
-	function defaultsOf( options ) {
-		var out = {};
-		Object.keys( options || {} ).forEach( function ( key ) {
-			out[ key ] = options[ key ] && undefined !== options[ key ].default ? options[ key ].default : '';
-		} );
-		return out;
+	function addFromPalette( tag ) {
+		insert( newElement( tag ) );
+		scrollTo = state.selected;
 	}
 
 	/* ---------- layers tab ---------- */
 
-	function elementByTag( tag ) {
-		var found = null;
-		( data.elements || [] ).forEach( function ( element ) {
-			if ( element.tag === tag ) {
-				found = element;
+	function drawLayers() {
+		var focused = refs.layers.contains( document.activeElement ) ? state.selected : null;
+		refs.layers.textContent = '';
+		if ( ! state.tree.length ) {
+			refs.layers.appendChild( el( 'p', { class: 'zb-muted', text: t.layersEmpty } ) );
+			return;
+		}
+		state.tree.forEach( function ( node ) {
+			refs.layers.appendChild( layer( node ) );
+		} );
+		if ( focused ) {
+			var row = refs.layers.querySelector( '.is-active' );
+			if ( row ) {
+				row.focus();
 			}
-		} );
-		return found;
+		}
 	}
 
-	function buildLayerNode( node ) {
-		var def = elementByTag( node.tag );
-		var row = el( 'div', { class: 'zb-layer__row' }, [
-			icon( node.icon ),
-			el( 'span', { class: 'zb-layer__title', text: node.title || node.tag } ),
-			node.text ? el( 'span', { class: 'zb-layer__text', text: node.text } ) : null,
+	function layer( node ) {
+		var isOpen = ! state.collapsed[ node.id ];
+		var row = el( 'div', {
+			class: 'zb-layer__row' + ( node.id === state.selected ? ' is-active' : '' ),
+			role: 'button',
+			tabindex: '0',
+			draggable: 'true',
+			'aria-pressed': node.id === state.selected ? 'true' : 'false',
+			click: function () {
+				finishInline();
+				select( node.id, { scroll: true } );
+			},
+			keydown: function ( event ) {
+				if ( 'Enter' === event.key || ' ' === event.key ) {
+					event.preventDefault();
+					select( node.id, { scroll: true } );
+				}
+			},
+			dragstart: function ( event ) {
+				startDrag( event, { move: node.id } );
+			},
+			dragover: function ( event ) {
+				if ( ! drag ) {
+					return;
+				}
+				clearLayerIndicator();
+				drag.target = targetOnLayer( event, node, row );
+				if ( drag.target ) {
+					event.preventDefault();
+					row.setAttribute( 'data-drop', drag.target.mark );
+				}
+			},
+			drop: onDrop,
+			dragend: endDrag,
+		}, [
+			node.children.length ? el( 'span', {
+				class: 'zb-layer__toggle dashicons dashicons-arrow-' + ( isOpen ? 'down' : 'right' ) + '-alt2',
+				'aria-hidden': 'true',
+				click: function ( event ) {
+					event.stopPropagation();
+					state.collapsed[ node.id ] = isOpen;
+					drawLayers();
+				},
+			} ) : el( 'span', { class: 'zb-layer__toggle' } ),
+			icon( node.tag ? defs[ node.tag ].icon : 'wordpress-alt' ),
+			el( 'span', { class: 'zb-layer__title', text: titleOf( node ) } ),
+			el( 'span', { class: 'zb-layer__text', text: snippet( node ) } ),
 		] );
-		row.addEventListener( 'click', function ( event ) {
-			event.stopPropagation();
-			setActive( row, '.zb-layer__row' );
-			showInspector( node.title || node.tag, node.icon, def ? def.options : {}, node.atts || {} );
-		} );
 
-		var item = el( 'div', { class: 'zb-layer' }, [ row ] );
-		if ( node.children && node.children.length ) {
-			var kids = el( 'div', { class: 'zb-layer__children' },
-				node.children.map( buildLayerNode )
-			);
-			item.appendChild( kids );
+		return el( 'div', {}, [
+			row,
+			node.children.length && isOpen ? el( 'div', { class: 'zb-layer__children' }, node.children.map( layer ) ) : null,
+		] );
+	}
+
+	/* ---------- options panel ---------- */
+
+	function drawInspector() {
+		var body = refs.inspector;
+		var place = state.selected ? find( state.selected ) : null;
+		body.textContent = '';
+		if ( ! place ) {
+			body.appendChild( el( 'p', { class: 'zb-muted', text: t.selectHint } ) );
+			return;
 		}
-		return item;
-	}
 
-	function buildLayers() {
-		var tree = data.tree || [];
-		if ( ! tree.length ) {
-			return el( 'p', { class: 'zb-muted zb-empty', text: t.empty || '' } );
+		var node = place.node;
+		var def = defs[ node.tag ];
+		body.appendChild( el( 'div', { class: 'zb-inspector__head' }, [
+			icon( def ? def.icon : 'wordpress-alt' ),
+			el( 'strong', { text: titleOf( node ) } ),
+		] ) );
+		body.appendChild( el( 'div', { class: 'zb-actions' }, [
+			iconButton( 'editor-break', t.parent, function () {
+				select( place.parent.id, { scroll: true } );
+			}, ! place.parent ),
+			iconButton( 'arrow-up-alt2', t.moveUp, function () {
+				moveBy( node.id, -1 );
+			}, 0 === place.index ),
+			iconButton( 'arrow-down-alt2', t.moveDown, function () {
+				moveBy( node.id, 1 );
+			}, place.index === place.list.length - 1 ),
+			iconButton( 'admin-page', t.duplicate, function () {
+				duplicate( node.id );
+			} ),
+			iconButton( 'trash', t.remove, function () {
+				remove( node.id );
+			} ),
+		] ) );
+
+		if ( ! def ) {
+			body.appendChild( el( 'p', { class: 'zb-muted', text: t.existingHint } ) );
+			return;
 		}
-		return el( 'div', { class: 'zb-layers' }, tree.map( buildLayerNode ) );
-	}
-
-	/* ---------- active highlight ---------- */
-
-	function setActive( node, selector ) {
-		Array.prototype.forEach.call( document.querySelectorAll( selector + '.is-active' ), function ( other ) {
-			other.classList.remove( 'is-active' );
+		if ( def.content ) {
+			body.appendChild( 'rich' === def.content.type ? richField( node, def.content.label ) : plainField( node, def.content.label ) );
+			body.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.inlineHint } ) );
+		}
+		def.options.forEach( function ( field ) {
+			body.appendChild( optionField( node, field ) );
 		} );
-		node.classList.add( 'is-active' );
 	}
 
-	/* ---------- tabs ---------- */
+	function labelled( label, control, extra ) {
+		return el( 'label', { class: 'zb-field' }, [ el( 'span', { class: 'zb-field__label', text: label } ), control, extra ] );
+	}
 
-	function buildSidebar() {
-		var elementsPane = el( 'div', { class: 'zb-pane is-active', 'data-pane': 'elements' }, [ buildElements() ] );
-		var layersPane = el( 'div', { class: 'zb-pane', 'data-pane': 'layers' }, [ buildLayers() ] );
+	function group( label, children ) {
+		return el( 'div', { class: 'zb-field', role: 'group', 'aria-label': label }, [ el( 'span', { class: 'zb-field__label', text: label } ) ].concat( children ) );
+	}
 
-		function tab( key, label ) {
-			var button = el( 'button', { type: 'button', class: 'zb-tab' + ( 'elements' === key ? ' is-active' : '' ), 'data-tab': key, text: label } );
-			button.addEventListener( 'click', function () {
-				Array.prototype.forEach.call( document.querySelectorAll( '.zb-tab' ), function ( b ) {
-					b.classList.toggle( 'is-active', b === button );
-				} );
-				Array.prototype.forEach.call( document.querySelectorAll( '.zb-pane' ), function ( p ) {
-					p.classList.toggle( 'is-active', p.getAttribute( 'data-pane' ) === key );
-				} );
+	function plainField( node, label ) {
+		var input = el( 'input', { type: 'text', input: function () {
+			setContent( node, input.value );
+		} } );
+		input.value = node.content;
+		return labelled( label, input );
+	}
+
+	function optionField( node, field ) {
+		var value = undefined === node.atts[ field.key ] ? String( field.default || '' ) : String( node.atts[ field.key ] );
+		var input;
+
+		function update() {
+			setOption( node, field, input.value.trim() );
+		}
+
+		switch ( field.type ) {
+			case 'select':
+				input = el( 'select', { change: update }, field.choices.map( function ( choice ) {
+					return el( 'option', { value: choice.value, text: choice.label } );
+				} ) );
+				input.value = value;
+				return labelled( field.label, input );
+
+			case 'toggle':
+				input = el( 'input', { type: 'checkbox', change: function () {
+					setOption( node, field, input.checked ? '1' : '' );
+				} } );
+				input.checked = '' !== value;
+				return el( 'label', { class: 'zb-field zb-field--toggle' }, [ input, el( 'span', { text: field.label } ) ] );
+
+			case 'number':
+				input = el( 'input', { type: 'number', min: field.min, max: field.max, input: function () {
+					if ( input.value && input.checkValidity() ) {
+						update();
+					}
+				} } );
+				input.value = value;
+				return labelled( field.label, input );
+
+			case 'length':
+				var hint = el( 'span', { class: 'zb-field__error', text: t.lengthHint, hidden: true } );
+				input = el( 'input', { type: 'text', placeholder: field.default, input: function () {
+					var entered = input.value.trim();
+					var valid = ! entered || LENGTH.test( entered );
+					hint.hidden = valid;
+					input.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
+					if ( valid ) {
+						setOption( node, field, entered || String( field.default || '' ) );
+					}
+				} } );
+				input.value = value;
+				return labelled( field.label, input, hint );
+
+			case 'color':
+				return colorField( node, field, value );
+
+			case 'image':
+				return imageField( node, field, value );
+
+			default:
+				input = el( 'input', { type: 'url' === field.type ? 'url' : 'text', input: update } );
+				input.value = value;
+				return labelled( field.label, input );
+		}
+	}
+
+	function colorField( node, field, value ) {
+		var isHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+		function long( hex ) {
+			return 4 === hex.length ? hex.replace( /[0-9a-f]/gi, '$&$&' ) : hex;
+		}
+		var picker = el( 'input', { type: 'color', 'aria-label': field.label, input: function () {
+			text.value = picker.value;
+			setOption( node, field, picker.value );
+		} } );
+		var text = el( 'input', { type: 'text', 'aria-label': field.label, placeholder: '#', input: function () {
+			var entered = text.value.trim();
+			var valid = ! entered || isHex.test( entered );
+			text.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
+			if ( valid ) {
+				picker.value = entered ? long( entered ) : '#ffffff';
+				setOption( node, field, entered );
+			}
+		} } );
+		picker.value = value ? long( value ) : '#ffffff';
+		text.value = value;
+		return group( field.label, [ el( 'div', { class: 'zb-inline' }, [
+			picker,
+			text,
+			iconButton( 'no-alt', t.clear, function () {
+				text.value = '';
+				picker.value = '#ffffff';
+				setOption( node, field, '' );
+			} ),
+		] ) ] );
+	}
+
+	function imageField( node, field, value ) {
+		var library = window.wp && window.wp.media;
+		var thumb = el( 'img', { class: 'zb-thumb', alt: '', hidden: true } );
+
+		function showThumb( url ) {
+			thumb.src = url;
+			thumb.hidden = false;
+		}
+		if ( value && library ) {
+			var attachment = library.attachment( value );
+			attachment.fetch().then( function () {
+				showThumb( ( attachment.get( 'sizes' ) && attachment.get( 'sizes' ).medium || attachment.attributes ).url );
+			} );
+		}
+
+		return group( field.label, [
+			thumb,
+			el( 'div', { class: 'zb-inline' }, [
+				el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, text: value ? t.replaceImage : t.chooseImage, click: function () {
+					var frame = library( { title: t.chooseImage, library: { type: 'image' }, multiple: false } );
+					frame.on( 'select', function () {
+						var image = frame.state().get( 'selection' ).first().toJSON();
+						commit( function () {
+							node.atts[ field.key ] = String( image.id );
+							if ( ! node.atts.alt && image.alt ) {
+								node.atts.alt = image.alt;
+							}
+						} );
+					} );
+					frame.open();
+				} } ),
+				value ? el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.removeImage, click: function () {
+					commit( function () {
+						delete node.atts[ field.key ];
+					} );
+				} } ) : null,
+			] ),
+		] );
+	}
+
+	/** A small formatted-text editor with an HTML view. */
+	function richField( node, label ) {
+		var visual = el( 'div', { class: 'zb-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, input: function () {
+			setContent( node, cleanHtml( visual.innerHTML ) );
+		} } );
+		var source = el( 'textarea', { class: 'zb-source', rows: '10', spellcheck: 'false', 'aria-label': t.html, hidden: true, input: function () {
+			setContent( node, source.value );
+		} } );
+		visual.innerHTML = cleanHtml( node.content );
+
+		function run( command, value ) {
+			visual.focus();
+			document.execCommand( command, false, value );
+		}
+		function tool( name, title, action ) {
+			var button = iconButton( name, title, action );
+			// Keep the text selection when the toolbar is clicked.
+			button.addEventListener( 'mousedown', function ( event ) {
+				event.preventDefault();
 			} );
 			return button;
 		}
-
-		return el( 'aside', { class: 'zb-sidebar' }, [
-			el( 'div', { class: 'zb-tabs' }, [
-				tab( 'elements', t.elements || 'Elements' ),
-				tab( 'layers', t.layers || 'Layers' ),
-			] ),
-			el( 'div', { class: 'zb-panes' }, [ elementsPane, layersPane ] ),
-		] );
-	}
-
-	/* ---------- canvas ---------- */
-
-	function buildCanvas() {
-		var iframe = el( 'iframe', { class: 'zb-preview', src: data.previewUrl || data.homeUrl, title: data.title || '' } );
-		refs.iframe = iframe;
-		var frame = el( 'div', { class: 'zb-device zb-device--desktop' }, [ iframe ] );
-		refs.deviceFrame = frame;
-		return el( 'main', { class: 'zb-canvas' }, [ frame ] );
-	}
-
-	function setDevice( kind, button ) {
-		refs.deviceFrame.className = 'zb-device zb-device--' + kind;
-		Array.prototype.forEach.call( document.querySelectorAll( '.zb-device-btn' ), function ( b ) {
-			b.classList.toggle( 'is-active', b === button );
+		var tools = [
+			tool( 'editor-paragraph', t.paragraph, function () {
+				run( 'formatBlock', 'p' );
+			} ),
+			tool( 'heading', t.heading, function () {
+				run( 'formatBlock', 'h2' );
+			} ),
+			tool( 'editor-bold', t.bold, function () {
+				run( 'bold' );
+			} ),
+			tool( 'editor-italic', t.italic, function () {
+				run( 'italic' );
+			} ),
+			tool( 'editor-ul', t.bulletList, function () {
+				run( 'insertUnorderedList' );
+			} ),
+			tool( 'editor-ol', t.numberList, function () {
+				run( 'insertOrderedList' );
+			} ),
+			tool( 'admin-links', t.link, function () {
+				var url = window.prompt( t.linkPrompt, 'https://' );
+				if ( null !== url ) {
+					run( url.trim() && 'https://' !== url ? 'createLink' : 'unlink', url.trim() );
+				}
+			} ),
+		];
+		var toggle = iconButton( 'editor-code', t.html, function () {
+			var toSource = source.hidden;
+			source.hidden = ! toSource;
+			visual.hidden = toSource;
+			toggle.setAttribute( 'aria-pressed', toSource ? 'true' : 'false' );
+			tools.forEach( function ( button ) {
+				button.disabled = toSource;
+			} );
+			if ( toSource ) {
+				source.value = node.content;
+			} else {
+				visual.innerHTML = cleanHtml( node.content );
+			}
 		} );
+		return group( label, [ el( 'div', { class: 'zb-toolbar' }, tools.concat( toggle ) ), visual, source ] );
 	}
 
-	/* ---------- topbar ---------- */
+	/* ---------- top bar ---------- */
 
-	function deviceButton( kind, label, iconName ) {
-		var button = el( 'button', { type: 'button', class: 'zb-device-btn' + ( 'desktop' === kind ? ' is-active' : '' ), title: label, 'aria-label': label }, [ icon( iconName ) ] );
-		button.addEventListener( 'click', function () {
-			setDevice( kind, button );
-		} );
-		return button;
+	function drawStatus() {
+		var dirty = isDirty();
+		refs.save.disabled = state.saving || ! dirty;
+		refs.undo.disabled = ! state.past.length;
+		refs.redo.disabled = ! state.future.length;
+		var text = state.message || ( state.saving ? t.saving : dirty ? t.unsaved : t.saved );
+		if ( refs.status.textContent !== text ) {
+			refs.status.textContent = text;
+		}
+		refs.status.classList.toggle( 'is-error', !! state.message && state.isError );
 	}
 
 	function buildTopbar() {
-		var save = el( 'button', { type: 'button', class: 'zb-btn zb-btn--ghost', disabled: 'disabled', text: t.save || 'Save' } );
+		refs.status = el( 'span', { class: 'zb-status', role: 'status' } );
+		refs.undo = iconButton( 'undo', t.undo, undo );
+		refs.redo = iconButton( 'redo', t.redo, redo );
+		refs.save = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: t.save, click: function () {
+			save();
+		} } );
 
-		var reload = el( 'button', { type: 'button', class: 'zb-btn', title: t.reload || 'Reload', 'aria-label': t.reload || 'Reload' }, [ icon( 'update' ) ] );
-		reload.addEventListener( 'click', function () {
-			if ( refs.iframe ) {
-				refs.iframe.src = refs.iframe.src;
-			}
+		var devices = [ [ 'desktop', t.desktop, 'desktop' ], [ 'tablet', t.tablet, 'tablet' ], [ 'mobile', t.mobile, 'smartphone' ] ].map( function ( device ) {
+			var button = iconButton( device[ 2 ], device[ 1 ], function () {
+				refs.device.className = 'zb-device zb-device--' + device[ 0 ];
+				devices.forEach( function ( other ) {
+					other.setAttribute( 'aria-pressed', other === button ? 'true' : 'false' );
+				} );
+			} );
+			button.setAttribute( 'aria-pressed', 'desktop' === device[ 0 ] ? 'true' : 'false' );
+			return button;
 		} );
 
-		var exit = el( 'a', { class: 'zb-btn zb-btn--primary', href: data.editUrl || data.homeUrl, text: t.exit || 'Exit' } );
-
 		return el( 'header', { class: 'zb-topbar' }, [
-			el( 'div', { class: 'zb-topbar__left' }, [
-				el( 'span', { class: 'zb-brand' }, [ icon( 'layout' ), el( 'span', { text: 'Zola Builder' } ) ] ),
-				el( 'span', { class: 'zb-doc-title', text: data.title || '' } ),
+			el( 'div', { class: 'zb-topbar__group zb-topbar__title' }, [
+				icon( 'layout' ),
+				el( 'strong', { text: 'Zola Builder' } ),
+				el( 'span', { class: 'zb-doc-title', text: data.title } ),
 			] ),
-			el( 'div', { class: 'zb-topbar__center' }, [
-				deviceButton( 'desktop', t.desktop || 'Desktop', 'desktop' ),
-				deviceButton( 'tablet', t.tablet || 'Tablet', 'tablet' ),
-				deviceButton( 'mobile', t.mobile || 'Mobile', 'smartphone' ),
+			el( 'div', { class: 'zb-topbar__group' }, devices ),
+			el( 'div', { class: 'zb-topbar__group zb-topbar__end' }, [
+				refs.status,
+				refs.undo,
+				refs.redo,
+				iconButton( 'update', t.reload, function () {
+					finishInline();
+					refs.iframe.contentWindow.location.reload();
+				} ),
+				el( 'a', { class: 'zb-btn', href: data.viewUrl, target: '_blank', rel: 'noopener', text: t.view } ),
+				el( 'a', { class: 'zb-btn', href: data.editUrl, text: t.exit } ),
+				refs.save,
 			] ),
-			el( 'div', { class: 'zb-topbar__right' }, [ reload, save, exit ] ),
 		] );
 	}
 
-	/* ---------- inspector rail ---------- */
+	/* ---------- layout ---------- */
 
-	function buildInspector() {
-		var body = el( 'div', { class: 'zb-inspector__body' } );
-		refs.inspectorBody = body;
-		return el( 'aside', { class: 'zb-inspector' }, [
-			el( 'div', { class: 'zb-inspector__title', text: t.inspector || 'Inspector' } ),
-			body,
+	function buildSidebar() {
+		refs.layers = el( 'div', { class: 'zb-layers' } );
+		var panes = { elements: buildElements(), layers: refs.layers };
+		var tabs = {};
+
+		function show( key ) {
+			Object.keys( panes ).forEach( function ( name ) {
+				panes[ name ].hidden = name !== key;
+				tabs[ name ].setAttribute( 'aria-selected', name === key ? 'true' : 'false' );
+			} );
+		}
+		Object.keys( panes ).forEach( function ( name ) {
+			panes[ name ].setAttribute( 'role', 'tabpanel' );
+			tabs[ name ] = el( 'button', { type: 'button', class: 'zb-tab', role: 'tab', text: t[ name ], click: function () {
+				show( name );
+			} } );
+		} );
+		show( 'elements' );
+
+		return el( 'aside', { class: 'zb-sidebar' }, [
+			el( 'div', { class: 'zb-tabs', role: 'tablist' }, [ tabs.elements, tabs.layers ] ),
+			el( 'div', { class: 'zb-panes' }, [ panes.elements, panes.layers ] ),
 		] );
 	}
 
-	/* ---------- mount ---------- */
+	function onKeydown( event ) {
+		var key = event.key.toLowerCase();
+		var modifier = event.ctrlKey || event.metaKey;
+		var typing = event.target.closest && event.target.closest( 'input,textarea,select,[contenteditable="true"],.media-modal' );
+
+		if ( modifier && 's' === key ) {
+			event.preventDefault();
+			save();
+		} else if ( inline ) {
+			if ( 'Escape' === event.key || ( inline.plain && 'Enter' === event.key ) ) {
+				event.preventDefault();
+				finishInline();
+			}
+		} else if ( typing ) {
+			return;
+		} else if ( modifier && 'z' === key ) {
+			event.preventDefault();
+			( event.shiftKey ? redo : undo )();
+		} else if ( modifier && 'y' === key ) {
+			event.preventDefault();
+			redo();
+		} else if ( state.selected && ( 'Delete' === event.key || 'Backspace' === event.key ) ) {
+			event.preventDefault();
+			remove( state.selected );
+		} else if ( 'Escape' === event.key && state.selected ) {
+			select( null );
+		}
+	}
 
 	function mount() {
-		var root = el( 'div', { class: 'zb-app' }, [
+		state.tree = data.tree.map( makeNode );
+		state.savedTree = signature( state.tree );
+
+		// With src set from the start, the frame does not fire a load event for a blank page first.
+		refs.iframe = el( 'iframe', { class: 'zb-preview', title: data.title, src: data.previewUrl, load: bindPreview } );
+		refs.device = el( 'div', { class: 'zb-device zb-device--desktop' }, [ refs.iframe ] );
+		refs.canvas = el( 'main', { class: 'zb-canvas' }, [ refs.device ] );
+		refs.inspector = el( 'div', { class: 'zb-inspector__body' } );
+
+		document.body.appendChild( el( 'div', { class: 'zb-app' }, [
 			buildTopbar(),
 			el( 'div', { class: 'zb-body' }, [
 				buildSidebar(),
-				buildCanvas(),
-				buildInspector(),
+				refs.canvas,
+				el( 'aside', { class: 'zb-inspector' }, [ el( 'h2', { class: 'zb-inspector__title', text: t.inspector } ), refs.inspector ] ),
 			] ),
-		] );
-		document.body.appendChild( root );
-		clearInspector();
+		] ) );
+
+		document.addEventListener( 'keydown', onKeydown );
+		document.addEventListener( 'mousedown', finishInline );
+		window.addEventListener( 'beforeunload', function ( event ) {
+			finishInline();
+			if ( isDirty() ) {
+				event.preventDefault();
+			}
+		} );
+		refresh();
 	}
 
-	if ( 'loading' === document.readyState ) {
-		document.addEventListener( 'DOMContentLoaded', mount );
-	} else {
-		mount();
-	}
+	mount();
 } )();

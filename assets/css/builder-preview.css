@@ -1,0 +1,65 @@
+/* Zola Builder — editor outlines inside the preview frame. Never loaded on the live site. */
+[data-zb-id] {
+	cursor: default;
+}
+
+[data-zb-id].zb-hover {
+	outline: 1px dashed #2563eb;
+	outline-offset: -1px;
+}
+
+[data-zb-id].zb-selected {
+	outline: 2px solid #2563eb;
+	outline-offset: -2px;
+}
+
+[data-zb-id][contenteditable="true"] {
+	cursor: text;
+	outline: 2px solid #16a34a;
+	outline-offset: 2px;
+}
+
+/* Empty containers need room to drop into. */
+[data-zb-empty] {
+	position: relative;
+	min-height: 72px;
+}
+
+[data-zb-empty]::after {
+	content: attr(data-zb-empty);
+	position: absolute;
+	inset: 4px;
+	display: grid;
+	place-items: center;
+	border: 1px dashed #94a3b8;
+	color: #64748b;
+	font: 13px/1.4 sans-serif;
+	pointer-events: none;
+}
+
+.zb-placeholder,
+.zb-page-empty {
+	padding: 24px;
+	border: 1px dashed #94a3b8;
+	background: #f8fafc;
+	color: #475569;
+	font: 14px/1.5 sans-serif;
+	text-align: center;
+}
+
+.zb-page-empty {
+	padding-block: 96px;
+}
+
+.zb-drop-line {
+	position: fixed;
+	z-index: 2147483647;
+	border-radius: 2px;
+	background: #2563eb;
+	pointer-events: none;
+}
+
+.zb-drop-line.is-inside {
+	background: rgb(37 99 235 / 18%);
+	box-shadow: inset 0 0 0 2px #2563eb;
+}

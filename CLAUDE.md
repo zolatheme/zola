@@ -16,25 +16,35 @@ The **primary goal now is to build our own page builder, "Zola Builder"**: a liv
 
 Write original code. **Do not** copy any third-party theme's or page builder's CSS/JS/images. **Do not** add Elementor back (removed on purpose).
 
-> Naming rule (owner, 2026-12-18): **no third-party product names in this repo.** Describe goals by capability (e.g. "live drag-and-drop front-end editor"), never by naming another theme or builder — in code, comments, docs or commit messages.
+> Naming rule (owner, 2026-12-18): **never name the commercial theme the owner uses as a reference** — not in code, comments, docs or commit messages. Describe goals by capability (e.g. "live drag-and-drop front-end editor"). Plugins the theme integrates with may be named.
 
 ## Zola Builder plan (phased — details in STATUS.md)
 Content model: **nested shortcodes** in `post_content`, rendered via `do_shortcode`, so pages still display without the builder active.
 1. **Element engine** — register elements (Section, Row, Column, Text, Button, Image …) each with a render callback + an options schema; render nested shortcodes to HTML. ✅ done
-2. **Builder shell** — an "Edit with Zola Builder" button opens a screen with a live iframe preview + an element tree / inserter. ✅ done (read-only)
-3. **Options panel + drag/drop + inline editing + live re-render + save** to `post_content`. ← next
-4. More elements, responsive controls, undo/redo, prebuilt templates.
+2. **Builder shell** — an "Edit with Zola Builder" button opens a screen with a live iframe preview + an element tree / inserter. ✅ done
+3. **Options panel + drag/drop + inline editing + live re-render + save** to `post_content`. ✅ done (undo/redo included)
+4. More elements, responsive controls, prebuilt templates. ← next
 
-**Builder code map** (Phases 1–2 done):
-- Engine in `inc/builder.php` (registry, shortcode binding on `init`, render pipeline, style helpers); core elements in `inc/builder-elements.php`. Add an element with `zola_builder_register_element( $tag, array( 'title','icon','container','options','render' ) )`; its `render` callback receives `( array $atts, string $inner )` and must escape its own output. Element tags are prefixed `zola_` (e.g. `zola_section`).
-- Shell in `inc/builder-admin.php`: launchers (admin-bar node + `post_row_actions`/`page_row_actions`), the `template_redirect` route `?zola_builder=ID` (capability-gated by `edit_post`, 403 otherwise), `zola_builder_parse_tree()` (shortcode content → nested layers via `get_shortcode_regex`), and `zola_builder_render_shell()` which takes over output and prints a full-screen doc. UI app `assets/js/builder-app.js` (+ `assets/css/builder-app.css`) builds the shell from `window.ZolaBuilder` (registry + tree + preview URL). **Phase 2 is read-only** — no drag/drop, inline edit or save yet; the inspector shows each element's options schema as disabled fields (the Phase 3 panel renders here).
+**Builder code map**:
+- `inc/builder.php` — element registry. Add an element with `zola_builder_register_element( $tag, $args )`; every argument is documented above that function. `render` receives `( array $atts, string $inner, string $tag )`, must return **one root tag** (the preview puts the node id on it) and must escape its own output. Tags are prefixed `zola_`.
+- `inc/builder-elements.php` — the core elements and their renderers.
+- `inc/builder-content.php` — the content layer: parse ↔ sanitize ↔ serialize ↔ render the node tree. It has its own parser because WordPress' shortcode regex cannot nest a tag inside itself (row in column in row). `the_content` is handled at priority 1 (elements swapped for placeholders) and 11 (put back), so `wpautop` never touches builder markup.
+- `inc/builder-rest.php` — the preview page (`?zola_builder_preview=1`) and `POST zola/v1/builder/<id>/preview|save`, both gated by `edit_post`.
+- `inc/builder-admin.php` — launchers, the shell route `?zola_builder=<id>`, interface strings.
+- `assets/js/builder-app.js` — the editor. It works on the same-origin preview document directly. `assets/css/builder-app.css` styles the interface, `builder-preview.css` the outlines in the frame, `builder.css` the live site.
+
+**Content rules — do not break these:**
+- Content made outside the builder is kept verbatim (a node with an empty `tag`). Saving must never rewrite or drop it.
+- Elements are stored in Shortcode blocks; posts with classic, block-free content keep plain shortcodes.
+- Every option goes through `zola_builder_sanitize_value()`, on save and on render. Only non-default values are stored.
+- Saving sends the content hash from when the editor opened; a mismatch returns 409 and the editor asks before overwriting.
 
 ## Current state (full inventory in STATUS.md)
 - Elementor fully removed.
-- Zola Builder Phases 1–2 landed: element engine + a read-only full-screen builder shell (preview + Elements/Layers/Inspector). Phase 3 (editable options, drag/drop, save) is next.
+- Zola Builder Phases 1–3 landed: pages can be built, edited and saved in the builder. Phase 4 (more elements, responsive controls, templates) is next.
 - Five Gutenberg blocks exist as a **separate track**: Section, Icon Box, Testimonial, Call to Action, Counter (`blocks/*`). Keep them; confirm with the owner before changing how they relate to the builder.
 - Security hardening done (ABSPATH guards, `edit_css` capability, password-protected featured image).
-- See **STATUS.md** (status + roadmap), **README.md** (usage, Thai), **FEATURES.md** (feature table).
+- See **STATUS.md** (status + roadmap), **README.md** (usage), **FEATURES.md** (feature table).
 
 ## Conventions — follow these
 - **No build step.** Block-editor scripts are plain JS in `assets/js/blocks-editor.js` (no JSX, no bundler).

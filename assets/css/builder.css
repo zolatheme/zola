@@ -3,6 +3,13 @@
 	padding-block: var(--zb-pad, 72px);
 }
 
+/* Headings and links follow the text color chosen for the section. */
+.zola-el-section--colored {
+	--zola-headline: currentColor;
+	--zola-link-color: currentColor;
+	--zola-link-hover-color: currentColor;
+}
+
 .zola-el-section__inner {
 	width: min(100% - var(--zola-gutter, 32px) * 2, var(--zola-wrap, 1320px));
 	margin-inline: auto;
@@ -57,11 +64,16 @@
 }
 
 .zola-el-button--primary {
+	/* The theme's link color rule reads these, so the label keeps its contrast. */
+	--zola-link-color: #fff;
+	--zola-link-hover-color: #fff;
 	background: var(--zola-accent, #2563eb);
 	color: #fff;
 }
 
 .zola-el-button--secondary {
+	--zola-link-color: currentColor;
+	--zola-link-hover-color: currentColor;
 	background: transparent;
 	color: currentColor;
 	box-shadow: inset 0 0 0 2px currentColor;
