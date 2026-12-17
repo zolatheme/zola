@@ -118,6 +118,8 @@ function zola_builder_registry_for_ui(): array {
 			'tag'       => $tag,
 			'title'     => $element['title'],
 			'icon'      => $element['icon'],
+			'group'     => $element['group'],
+			'listed'    => (bool) $element['listed'],
 			'container' => (bool) $element['container'],
 			'options'   => $options,
 			'content'   => $element['content'] ? $element['content'] : null,
@@ -129,12 +131,63 @@ function zola_builder_registry_for_ui(): array {
 	return $ui;
 }
 
+/** Headings of the element list, in order. */
+function zola_builder_groups_for_ui(): array {
+	return array(
+		array( 'name' => 'layout', 'label' => __( 'Layout', 'zola' ) ),
+		array( 'name' => 'content', 'label' => __( 'Content', 'zola' ) ),
+		array( 'name' => 'media', 'label' => __( 'Media', 'zola' ) ),
+	);
+}
+
+/** Page templates this post can use, as choices. Empty when there is nothing to choose. */
+function zola_builder_page_templates( WP_Post $post ): array {
+	$choices = array();
+	foreach ( wp_get_theme()->get_page_templates( $post ) as $file => $name ) {
+		$choices[] = array( 'value' => $file, 'label' => $name );
+	}
+	if ( $choices ) {
+		array_unshift( $choices, array( 'value' => 'default', 'label' => __( 'Default template', 'zola' ) ) );
+	}
+	return $choices;
+}
+
+/** Ready-made sections for the editor. */
+function zola_builder_ready_for_ui(): array {
+	$items = array();
+	foreach ( zola_builder_ready_sections() as $name => $section ) {
+		$items[] = array( 'name' => $name ) + $section;
+	}
+	return $items;
+}
+
 /** Interface text for the editor. */
 function zola_builder_ui_strings(): array {
 	return array(
 		'elements'     => __( 'Elements', 'zola' ),
 		'layers'       => __( 'Layers', 'zola' ),
 		'inspector'    => __( 'Options', 'zola' ),
+		'templates'    => __( 'Templates', 'zola' ),
+		'ready'        => __( 'Ready-made sections', 'zola' ),
+		'mine'         => __( 'Saved by you', 'zola' ),
+		'readyHint'    => __( 'Click a section to add it, or drag it onto the page. Then change its text and colors.', 'zola' ),
+		'mineEmpty'    => __( 'Select an element and press the star to save it here for other pages.', 'zola' ),
+		'saveTemplate' => __( 'Save for reuse', 'zola' ),
+		'namePrompt'   => __( 'Name of the template', 'zola' ),
+		/* translators: %s: template name. */
+		'deleteAsk'    => __( 'Delete the template “%s”? Pages that use it keep their content.', 'zola' ),
+		'templateSaved' => __( 'Template saved', 'zola' ),
+		'templateError' => __( 'The template could not be changed. Please try again.', 'zola' ),
+		'pageTemplate' => __( 'Page template', 'zola' ),
+		'advanced'     => __( 'Spacing, visibility and more', 'zola' ),
+		/* translators: %s: element name, e.g. "Tab". */
+		'addChild'     => __( 'Add: %s', 'zola' ),
+		/* translators: %s: device name, e.g. "Tablet". */
+		'perDevice'    => __( 'This value is for: %s. Click to change the screen size.', 'zola' ),
+		'inherit'      => __( 'Same as on larger screens', 'zola' ),
+		'chooseImages' => __( 'Choose images', 'zola' ),
+		'earlier'      => __( 'Move earlier', 'zola' ),
+		'later'        => __( 'Move later', 'zola' ),
 		'elementsHint' => __( 'Click an element to add it, or drag it onto the page.', 'zola' ),
 		'layersEmpty'  => __( 'This page is empty. Add a Section from the Elements tab to start.', 'zola' ),
 		'canvasEmpty'  => __( 'Drag an element here to start', 'zola' ),
@@ -200,6 +253,13 @@ function zola_builder_render_shell( int $post_id ): void {
 		'hash'       => zola_builder_content_hash( $post ),
 		'canUpload'  => current_user_can( 'upload_files' ),
 		'elements'   => zola_builder_registry_for_ui(),
+		'groups'     => zola_builder_groups_for_ui(),
+		'ready'      => zola_builder_ready_for_ui(),
+		'saved'      => zola_builder_saved_items(),
+		'canSave'    => current_user_can( 'publish_posts' ),
+		'saveUrl'    => rest_url( 'zola/v1/builder-templates' ),
+		'templates'  => zola_builder_page_templates( $post ),
+		'template'   => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
 		'tree'       => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
 		'i18n'       => zola_builder_ui_strings(),
 	);

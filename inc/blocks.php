@@ -98,6 +98,12 @@ function zola_register_blocks(): void {
 }
 add_action( 'init', 'zola_register_blocks' );
 
+/** Wrap a block's text: a paragraph, or a div when the text has paragraphs or lists of its own. */
+function zola_block_text( string $html, string $class ): string {
+	$tag = preg_match( '/<(?:p|ul|ol|div|h[1-6]|blockquote|figure|table|pre)\b/i', $html ) ? 'div' : 'p';
+	return "<$tag class=\"" . esc_attr( $class ) . "\">$html</$tag>";
+}
+
 /** Accept a single non-negative CSS length, or return an empty string. */
 function zola_sanitize_css_length( mixed $value ): string {
 	$value = is_scalar( $value ) ? strtolower( trim( (string) $value ) ) : '';

@@ -30,14 +30,32 @@ function zola_builder_setup_preview(): void {
 	defined( 'DONOTCACHEPAGE' ) || define( 'DONOTCACHEPAGE', true );
 	nocache_headers();
 	show_admin_bar( false );
+	if ( isset( $_GET['zola_builder_template'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view, gated by capability.
+		zola_builder_preview_template( sanitize_text_field( wp_unslash( $_GET['zola_builder_template'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	}
 	add_filter( 'the_content', 'zola_builder_preview_canvas', PHP_INT_MAX );
 	add_action( 'wp_enqueue_scripts', 'zola_builder_enqueue_preview_styles', 20 );
 }
 add_action( 'wp', 'zola_builder_setup_preview' );
 
+/** Show the preview with a page template that is not saved yet. */
+function zola_builder_preview_template( string $template ): void {
+	$post = get_queried_object();
+	if ( 'default' !== $template && ! isset( wp_get_theme()->get_page_templates( $post )[ $template ] ) ) {
+		return;
+	}
+	add_filter( 'get_post_metadata', static function ( $value, $object_id, $key, $single ) use ( $post, $template ) {
+		if ( '_wp_page_template' !== $key || (int) $object_id !== $post->ID ) {
+			return $value;
+		}
+		return $single ? $template : array( $template );
+	}, 10, 4 );
+}
+
 /** Load the editor outlines inside the preview frame. */
 function zola_builder_enqueue_preview_styles(): void {
 	$file = '/assets/css/builder-preview.css';
+	array_map( 'zola_builder_enqueue_element', zola_builder_get_elements() );
 	wp_enqueue_style( 'zola-builder-preview', ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
 }
 
@@ -75,9 +93,10 @@ function zola_builder_register_routes(): void {
 	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/save', array(
 		'callback' => 'zola_builder_rest_save',
 		'args'     => array(
-			'tree'  => $tree,
-			'hash'  => array( 'type' => 'string', 'required' => true ),
-			'force' => array( 'type' => 'boolean', 'default' => false ),
+			'tree'     => $tree,
+			'hash'     => array( 'type' => 'string', 'required' => true ),
+			'force'    => array( 'type' => 'boolean', 'default' => false ),
+			'template' => array( 'type' => 'string', 'default' => '' ),
 		),
 	) + $shared );
 }
@@ -105,6 +124,10 @@ function zola_builder_rest_save( WP_REST_Request $request ): WP_REST_Response|WP
 		'ID'           => $post->ID,
 		'post_content' => $content,
 	);
+	// WordPress checks the template against the ones this post can use.
+	if ( zola_builder_page_templates( $post ) && '' !== $request['template'] ) {
+		$update['page_template'] = $request['template'];
+	}
 	if ( 'auto-draft' === $post->post_status ) {
 		$update['post_status'] = 'draft';
 	}

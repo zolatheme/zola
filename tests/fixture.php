@@ -6,7 +6,7 @@
  *   php fixture.php content <page>    prints the page's stored content
  *   php fixture.php append <page> <text>
  *   php fixture.php meta <page> <key>
- *   php fixture.php publish <page>
+ *   php fixture.php publish <page>     prints the page's address
  *   php fixture.php delete            removes everything the tests made
  *
  * @package Zola
@@ -84,7 +84,9 @@ switch ( $command ) {
 		echo wp_json_encode( get_post_meta( $page, $argv[3] ?? '', true ) );
 		break;
 	case 'publish':
-		wp_publish_post( $page );
+		// wp_publish_post() would leave the address empty.
+		wp_update_post( array( 'ID' => $page, 'post_status' => 'publish', 'post_name' => 'zola-builder-test' ) );
+		echo get_permalink( $page );
 		break;
 	case 'delete':
 		zola_tests_delete();

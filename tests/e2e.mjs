@@ -56,6 +56,7 @@ try {
 		},
 		/** Drag with real mouse moves. The last extra move makes the browser settle on the target. */
 		async drag( from, to, ratio = 0.5 ) {
+			await to.scrollIntoViewIfNeeded();
 			const a = await from.boundingBox();
 			const b = await to.boundingBox();
 			await page.mouse.move( a.x + a.width / 2, a.y + Math.min( a.height / 2, 12 ) );

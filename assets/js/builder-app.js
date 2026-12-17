@@ -21,6 +21,11 @@
 	var ROW = 'zola_row';
 	var COLUMN = 'zola_col';
 	var HISTORY_LIMIT = 100;
+	var DEVICES = [
+		{ name: 'desktop', suffix: '', icon: 'desktop' },
+		{ name: 'tablet', suffix: '_t', icon: 'tablet' },
+		{ name: 'mobile', suffix: '_m', icon: 'smartphone' },
+	];
 	var LENGTH = /^(0|\d{1,4}(\.\d{1,3})?(px|em|rem|%|vw|vh|svh))$/i;
 
 	var defs = {};
@@ -32,6 +37,10 @@
 	var state = {
 		tree: [],
 		selected: null,
+		device: DEVICES[ 0 ],
+		template: data.template,
+		savedTemplate: data.template,
+		advancedOpen: false,
 		collapsed: {},
 		past: [],
 		future: [],
@@ -166,13 +175,10 @@
 
 	/** Give an element the containers it needs to sit directly on the page. */
 	function wrapForPage( node ) {
-		if ( ! node.tag || SECTION === node.tag ) {
-			return node;
+		while ( ! accepts( null, node.tag ) ) {
+			node = makeNodeKeeping( defs[ node.tag ].parents[ 0 ] || SECTION, node );
 		}
-		if ( COLUMN === node.tag ) {
-			node = makeNodeKeeping( ROW, node );
-		}
-		return makeNodeKeeping( SECTION, node );
+		return node;
 	}
 
 	function makeNodeKeeping( tag, child ) {
@@ -186,14 +192,15 @@
 	}
 
 	function snippet( node ) {
-		var text = new DOMParser().parseFromString( node.content.replace( /<!--[\s\S]*?-->/g, '' ), 'text/html' ).body.textContent;
+		var words = node.content || node.atts.title || node.atts.heading || node.atts.name || '';
+		var text = new DOMParser().parseFromString( words.replace( /<!--[\s\S]*?-->/g, '' ), 'text/html' ).body.textContent;
 		return text.replace( /\s+/g, ' ' ).trim().slice( 0, 60 );
 	}
 
 	/* ---------- changes and history ---------- */
 
 	function isDirty() {
-		return signature( state.tree ) !== state.savedTree;
+		return state.template !== state.savedTemplate || signature( state.tree ) !== state.savedTree;
 	}
 
 	/**
@@ -383,7 +390,7 @@
 
 	/** POST to a builder route, renewing an expired nonce once. */
 	function post( route, body, signal, retried ) {
-		return fetch( data.restUrl + '/' + route, {
+		return fetch( -1 === route.indexOf( '://' ) ? data.restUrl + '/' + route : route, {
 			method: 'POST',
 			credentials: 'same-origin',
 			signal: signal,
@@ -417,13 +424,15 @@
 			return;
 		}
 		var sent = signature( state.tree );
+		var template = state.template;
 		state.saving = true;
 		state.message = '';
 		drawStatus();
 
-		post( 'save', { tree: state.tree, hash: state.hash, force: true === force } ).then( function ( result ) {
+		post( 'save', { tree: state.tree, hash: state.hash, force: true === force, template: template } ).then( function ( result ) {
 			state.saving = false;
 			state.hash = result.hash;
+			state.savedTemplate = template;
 			var stored = result.tree.map( makeNode );
 			state.savedTree = signature( stored );
 			// Adopt what was stored if the server cleaned something, unless editing went on meanwhile.
@@ -703,7 +712,7 @@
 		event.stopPropagation();
 		event.dataTransfer.effectAllowed = payload.move ? 'move' : 'copy';
 		event.dataTransfer.setData( 'text/plain', '' );
-		drag = { move: payload.move || null, tag: payload.move ? find( payload.move ).node.tag : payload.tag, target: null };
+		drag = { move: payload.move || null, tag: payload.move ? find( payload.move ).node.tag : payload.tag, tree: payload.tree || null, target: null };
 		document.body.classList.add( 'zb-dragging' );
 	}
 
@@ -727,7 +736,7 @@
 		if ( dropped.move ) {
 			move( dropped.move, dropped.target );
 		} else {
-			insert( newElement( dropped.tag ), dropped.target );
+			insert( dropped.tree ? makeNode( dropped.tree ) : newElement( dropped.tag ), dropped.target );
 		}
 	}
 
@@ -848,35 +857,127 @@
 	function buildElements() {
 		return el( 'div', {}, [
 			el( 'p', { class: 'zb-muted', text: t.elementsHint } ),
-			el( 'div', { class: 'zb-elements' }, data.elements.map( function ( element ) {
-				return el( 'div', {
-					class: 'zb-element',
-					'data-tag': element.tag,
-					role: 'button',
-					tabindex: '0',
-					draggable: 'true',
-					click: function () {
-						finishInline();
-						addFromPalette( element.tag );
-					},
-					keydown: function ( event ) {
-						if ( 'Enter' === event.key || ' ' === event.key ) {
-							event.preventDefault();
-							addFromPalette( element.tag );
-						}
-					},
-					dragstart: function ( event ) {
-						startDrag( event, { tag: element.tag } );
-					},
-					dragend: endDrag,
-				}, [ icon( element.icon ), el( 'span', { text: element.title } ) ] );
-			} ) ),
-		] );
+		].concat( data.groups.map( function ( group ) {
+			return el( 'section', {}, [
+				el( 'h2', { class: 'zb-group', text: group.label } ),
+				el( 'div', { class: 'zb-elements' }, data.elements.filter( function ( element ) {
+					return element.listed && element.group === group.name;
+				} ).map( paletteItem ) ),
+			] );
+		} ) ) );
+	}
+
+	function paletteItem( element ) {
+		return el( 'div', {
+			class: 'zb-element',
+			'data-tag': element.tag,
+			role: 'button',
+			tabindex: '0',
+			draggable: 'true',
+			click: function () {
+				finishInline();
+				addFromPalette( element.tag );
+			},
+			keydown: function ( event ) {
+				if ( 'Enter' === event.key || ' ' === event.key ) {
+					event.preventDefault();
+					addFromPalette( element.tag );
+				}
+			},
+			dragstart: function ( event ) {
+				startDrag( event, { tag: element.tag } );
+			},
+			dragend: endDrag,
+		}, [ icon( element.icon ), el( 'span', { text: element.title } ) ] );
 	}
 
 	function addFromPalette( tag ) {
 		insert( newElement( tag ) );
 		scrollTo = state.selected;
+	}
+
+	/* ---------- templates tab ---------- */
+
+	/** One entry that adds a copy of a stored tree. */
+	function templateItem( item, iconName, extra ) {
+		function add() {
+			finishInline();
+			insert( makeNode( item.tree ) );
+			scrollTo = state.selected;
+		}
+		return el( 'div', { class: 'zb-template' }, [
+			el( 'div', {
+				class: 'zb-template__add',
+				'data-template': item.name || item.id,
+				role: 'button',
+				tabindex: '0',
+				draggable: 'true',
+				click: add,
+				keydown: function ( event ) {
+					if ( 'Enter' === event.key || ' ' === event.key ) {
+						event.preventDefault();
+						add();
+					}
+				},
+				dragstart: function ( event ) {
+					startDrag( event, { tag: item.tree.tag, tree: item.tree } );
+				},
+				dragend: endDrag,
+			}, [ icon( iconName ), el( 'span', { text: item.title } ) ] ),
+			extra,
+		] );
+	}
+
+	function drawTemplates() {
+		refs.templates.textContent = '';
+		[
+			el( 'p', { class: 'zb-muted', text: t.readyHint } ),
+			el( 'h2', { class: 'zb-group', text: t.ready } ),
+			el( 'div', {}, data.ready.map( function ( item ) {
+				return templateItem( item, item.icon );
+			} ) ),
+			el( 'h2', { class: 'zb-group', text: t.mine } ),
+			data.saved.length ? null : el( 'p', { class: 'zb-muted', text: t.mineEmpty } ),
+			el( 'div', {}, data.saved.filter( function ( item ) {
+				return defs[ item.tree.tag ];
+			} ).map( function ( item ) {
+				return templateItem( item, defs[ item.tree.tag ].icon, item.canDelete ? iconButton( 'trash', t.remove, function () {
+					deleteTemplate( item );
+				} ) : null );
+			} ) ),
+		].forEach( function ( part ) {
+			if ( part ) {
+				refs.templates.appendChild( part );
+			}
+		} );
+	}
+
+	function saveTemplate( node ) {
+		var name = ( window.prompt( t.namePrompt, titleOf( node ) ) || '' ).trim();
+		if ( ! name ) {
+			return;
+		}
+		post( data.saveUrl, { title: name, node: node } ).then( function ( item ) {
+			data.saved.push( item );
+			drawTemplates();
+			state.message = t.templateSaved;
+			state.isError = false;
+			drawStatus();
+		} ).catch( function () {
+			showError( t.templateError );
+		} );
+	}
+
+	function deleteTemplate( item ) {
+		if ( ! window.confirm( t.deleteAsk.replace( '%s', item.title ) ) ) {
+			return;
+		}
+		post( data.saveUrl + '/' + item.id + '/delete', {} ).then( function () {
+			data.saved.splice( data.saved.indexOf( item ), 1 );
+			drawTemplates();
+		} ).catch( function () {
+			showError( t.templateError );
+		} );
 	}
 
 	/* ---------- layers tab ---------- */
@@ -987,6 +1088,9 @@
 			iconButton( 'trash', t.remove, function () {
 				remove( node.id );
 			} ),
+			def && data.canSave ? iconButton( 'star-empty', t.saveTemplate, function () {
+				saveTemplate( node );
+			} ) : null,
 		] ) );
 
 		if ( ! def ) {
@@ -997,10 +1101,44 @@
 			body.appendChild( 'rich' === def.content.type ? richField( node, def.content.label ) : plainField( node, def.content.label ) );
 			body.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.inlineHint } ) );
 		}
+		if ( 1 === def.children.length ) {
+			body.appendChild( el( 'button', { type: 'button', class: 'zb-btn zb-btn--light zb-add-child', text: t.addChild.replace( '%s', defs[ def.children[ 0 ] ].title ), click: function () {
+				insert( newElement( def.children[ 0 ] ), { parent: node.id, index: node.children.length } );
+			} } ) );
+		}
+
+		var advanced = el( 'details', { class: 'zb-advanced', open: state.advancedOpen, toggle: function () {
+			state.advancedOpen = advanced.open;
+		} }, [ el( 'summary', { text: t.advanced } ) ] );
 		def.options.forEach( function ( field ) {
-			var control = optionField( node, field );
+			// The values for tablet and mobile are reached by switching device.
+			if ( field.device ) {
+				return;
+			}
+			var control = optionField( node, deviceField( node, field ) );
 			control.setAttribute( 'data-field', field.key );
-			body.appendChild( control );
+			if ( field.responsive ) {
+				control.classList.add( 'zb-field--device' );
+				control.appendChild( iconButton( state.device.icon, t.perDevice.replace( '%s', t[ state.device.name ] ), function ( event ) {
+					event.preventDefault();
+					setDevice( DEVICES[ ( DEVICES.indexOf( state.device ) + 1 ) % DEVICES.length ] );
+				} ) );
+			}
+			( 'advanced' === field.group ? advanced : body ).appendChild( control );
+		} );
+		body.appendChild( advanced );
+	}
+
+	/** The field that holds a per-device option on the device being edited. */
+	function deviceField( node, field ) {
+		if ( ! field.responsive || ! state.device.suffix ) {
+			return field;
+		}
+		var isMobile = 'mobile' === state.device.name;
+		return Object.assign( {}, field, {
+			key: field.key + state.device.suffix,
+			default: '',
+			inherited: ( isMobile && ( field.mobile || node.atts[ field.key + '_t' ] ) ) || node.atts[ field.key ] || String( field.default || '' ),
 		} );
 	}
 
@@ -1030,7 +1168,13 @@
 
 		switch ( field.type ) {
 			case 'select':
-				input = el( 'select', { change: update }, field.choices.map( function ( choice ) {
+				var choices = field.choices;
+				if ( undefined !== field.inherited ) {
+					choices = [ { value: '', label: t.inherit } ].concat( choices.filter( function ( choice ) {
+						return '' !== choice.value;
+					} ) );
+				}
+				input = el( 'select', { change: update }, choices.map( function ( choice ) {
 					return el( 'option', { value: choice.value, text: choice.label } );
 				} ) );
 				input.value = value;
@@ -1044,8 +1188,8 @@
 				return el( 'label', { class: 'zb-field zb-field--toggle' }, [ input, el( 'span', { text: field.label } ) ] );
 
 			case 'number':
-				input = el( 'input', { type: 'number', min: field.min, max: field.max, input: function () {
-					if ( input.value && input.checkValidity() ) {
+				input = el( 'input', { type: 'number', min: field.min, max: field.max, placeholder: field.inherited, input: function () {
+					if ( ( input.value || undefined !== field.inherited ) && input.checkValidity() ) {
 						update();
 					}
 				} } );
@@ -1054,7 +1198,7 @@
 
 			case 'length':
 				var hint = el( 'span', { class: 'zb-field__error', text: t.lengthHint, hidden: true } );
-				input = el( 'input', { type: 'text', placeholder: field.default, input: function () {
+				input = el( 'input', { type: 'text', placeholder: field.inherited || field.default, input: function () {
 					var entered = input.value.trim();
 					var valid = ! entered || LENGTH.test( entered );
 					hint.hidden = valid;
@@ -1071,6 +1215,9 @@
 
 			case 'image':
 				return imageField( node, field, value );
+
+			case 'images':
+				return imagesField( node, field, value );
 
 			default:
 				input = el( 'input', { type: 'url' === field.type ? 'url' : 'text', input: update } );
@@ -1147,6 +1294,72 @@
 					} );
 				} } ) : null,
 			] ),
+		] );
+	}
+
+	/** A list of images in order. */
+	function imagesField( node, field, value ) {
+		var library = window.wp && window.wp.media;
+		var ids = value ? value.split( ',' ) : [];
+
+		function store( next ) {
+			commit( function () {
+				node.atts[ field.key ] = next.join( ',' );
+			} );
+		}
+		function shift( index, step ) {
+			var next = ids.slice();
+			next.splice( index + step, 0, next.splice( index, 1 )[ 0 ] );
+			store( next );
+		}
+
+		return group( field.label, [
+			el( 'div', { class: 'zb-images' }, ids.map( function ( id, index ) {
+				var thumb = el( 'img', { alt: '' } );
+				if ( library ) {
+					var attachment = library.attachment( id );
+					attachment.fetch().then( function () {
+						thumb.src = ( attachment.get( 'sizes' ) && attachment.get( 'sizes' ).thumbnail || attachment.attributes ).url;
+						thumb.alt = attachment.get( 'alt' ) || attachment.get( 'title' ) || '';
+					} );
+				}
+				return el( 'div', { class: 'zb-images__item' }, [
+					thumb,
+					el( 'div', { class: 'zb-images__tools' }, [
+						iconButton( 'arrow-left-alt2', t.earlier, function () {
+							shift( index, -1 );
+						}, 0 === index ),
+						iconButton( 'arrow-right-alt2', t.later, function () {
+							shift( index, 1 );
+						}, index === ids.length - 1 ),
+						iconButton( 'no-alt', t.removeImage, function () {
+							store( ids.filter( function ( other ) {
+								return other !== id;
+							} ) );
+						} ),
+					] ),
+				] );
+			} ) ),
+			el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, text: t.chooseImages, click: function () {
+				var frame = library( { title: t.chooseImages, library: { type: 'image' }, multiple: 'add' } );
+				frame.on( 'open', function () {
+					frame.state().get( 'selection' ).add( ids.map( function ( id ) {
+						return library.attachment( id );
+					} ) );
+				} );
+				frame.on( 'select', function () {
+					var chosen = frame.state().get( 'selection' ).map( function ( image ) {
+						return String( image.id );
+					} );
+					// Keep the order made here; add new images at the end.
+					store( ids.filter( function ( id ) {
+						return -1 !== chosen.indexOf( id );
+					} ).concat( chosen.filter( function ( id ) {
+						return -1 === ids.indexOf( id );
+					} ) ) );
+				} );
+				frame.open();
+			} } ),
 		] );
 	}
 
@@ -1229,6 +1442,32 @@
 		refs.status.classList.toggle( 'is-error', !! state.message && state.isError );
 	}
 
+	function setDevice( device ) {
+		state.device = device;
+		refs.device.className = 'zb-device zb-device--' + device.name;
+		refs.devices.forEach( function ( button, index ) {
+			button.setAttribute( 'aria-pressed', DEVICES[ index ] === device ? 'true' : 'false' );
+		} );
+		drawInspector();
+	}
+
+	/** Choose the page template; the preview page is loaded again with it. */
+	function templateSelect() {
+		if ( ! data.templates.length ) {
+			return null;
+		}
+		var select = el( 'select', { class: 'zb-page-template', 'aria-label': t.pageTemplate, title: t.pageTemplate, change: function () {
+			finishInline();
+			state.template = select.value;
+			refs.iframe.src = data.previewUrl + '&zola_builder_template=' + encodeURIComponent( select.value );
+			drawStatus();
+		} }, data.templates.map( function ( choice ) {
+			return el( 'option', { value: choice.value, text: choice.label } );
+		} ) );
+		select.value = state.template;
+		return select;
+	}
+
 	function buildTopbar() {
 		refs.status = el( 'span', { class: 'zb-status', role: 'status' } );
 		refs.undo = iconButton( 'undo', t.undo, undo );
@@ -1237,14 +1476,11 @@
 			save();
 		} } );
 
-		var devices = [ [ 'desktop', t.desktop, 'desktop' ], [ 'tablet', t.tablet, 'tablet' ], [ 'mobile', t.mobile, 'smartphone' ] ].map( function ( device ) {
-			var button = iconButton( device[ 2 ], device[ 1 ], function () {
-				refs.device.className = 'zb-device zb-device--' + device[ 0 ];
-				devices.forEach( function ( other ) {
-					other.setAttribute( 'aria-pressed', other === button ? 'true' : 'false' );
-				} );
+		refs.devices = DEVICES.map( function ( device ) {
+			var button = iconButton( device.icon, t[ device.name ], function () {
+				setDevice( device );
 			} );
-			button.setAttribute( 'aria-pressed', 'desktop' === device[ 0 ] ? 'true' : 'false' );
+			button.setAttribute( 'aria-pressed', device === state.device ? 'true' : 'false' );
 			return button;
 		} );
 
@@ -1254,7 +1490,7 @@
 				el( 'strong', { text: 'Zola Builder' } ),
 				el( 'span', { class: 'zb-doc-title', text: data.title } ),
 			] ),
-			el( 'div', { class: 'zb-topbar__group' }, devices ),
+			el( 'div', { class: 'zb-topbar__group' }, refs.devices.concat( templateSelect() ) ),
 			el( 'div', { class: 'zb-topbar__group zb-topbar__end' }, [
 				refs.status,
 				refs.undo,
@@ -1274,7 +1510,9 @@
 
 	function buildSidebar() {
 		refs.layers = el( 'div', { class: 'zb-layers' } );
-		var panes = { elements: buildElements(), layers: refs.layers };
+		refs.templates = el( 'div', {} );
+		drawTemplates();
+		var panes = { elements: buildElements(), templates: refs.templates, layers: refs.layers };
 		var tabs = {};
 
 		function show( key ) {
@@ -1292,8 +1530,8 @@
 		show( 'elements' );
 
 		return el( 'aside', { class: 'zb-sidebar' }, [
-			el( 'div', { class: 'zb-tabs', role: 'tablist' }, [ tabs.elements, tabs.layers ] ),
-			el( 'div', { class: 'zb-panes' }, [ panes.elements, panes.layers ] ),
+			el( 'div', { class: 'zb-tabs', role: 'tablist' }, [ tabs.elements, tabs.templates, tabs.layers ] ),
+			el( 'div', { class: 'zb-panes' }, [ panes.elements, panes.templates, panes.layers ] ),
 		] );
 	}
 

@@ -26,28 +26,66 @@ function &zola_builder_elements_store(): array {
  * @param array  $args {
  *     @type string   $title     Name shown in the editor.
  *     @type string   $icon      Dashicon name without its prefix.
+ *     @type string   $group     Heading it is listed under in the editor: layout, content or media.
+ *     @type bool     $listed    Whether the editor lists it. Off for parts such as a single tab.
  *     @type bool     $container Whether it holds other elements.
- *     @type callable $render    Receives ( array $atts, string $inner, string $tag ) and escapes its output.
- *     @type array    $options   Option key => field: type, label, default, choices (value => label), min, max.
- *     @type array    $content   For leaf elements with inner content: type ("rich" or "text") and label.
+ *     @type callable $render    Receives ( array $atts, string $inner, string $tag, array $node ) and escapes its
+ *                               output. The values in $atts are already clean. Returns one root tag.
+ *     @type array    $options   Option key => field: type, label, default, choices (value => label), min, max, and
+ *                               "responsive" for a value per device, stored as key, key_t (tablet) and key_m
+ *                               (mobile). "mobile" is the value phones use when none is set.
+ *     @type array    $content   For leaf elements with inner content: type ("rich" or "text"), label, and target,
+ *                               the class of the tag that holds it when that is not the root tag.
+ *     @type array    $styles    Extra stylesheet handles the element needs.
  *     @type array    $parents   Tags it may sit in; '' is the page itself. Empty means anywhere.
  *     @type array    $children  Tags it accepts. Empty means any.
  *     @type array    $preset    Starting atts, content and children for a newly added element.
  * }
  */
 function zola_builder_register_element( string $tag, array $args ): void {
-	$store =& zola_builder_elements_store();
-	$store[ $tag ] = wp_parse_args( $args, array(
+	$args = wp_parse_args( $args, array(
 		'title'     => $tag,
 		'icon'      => 'block-default',
+		'group'     => 'content',
+		'listed'    => true,
 		'container' => false,
 		'render'    => '__return_empty_string',
 		'options'   => array(),
 		'content'   => array(),
+		'styles'    => array(),
 		'parents'   => array(),
 		'children'  => array(),
 		'preset'    => array(),
 	) );
+
+	$options = array();
+	foreach ( $args['options'] + zola_builder_common_options() as $key => $field ) {
+		$options[ $key ] = $field;
+		if ( ! empty( $field['responsive'] ) ) {
+			foreach ( array( '_t', '_m' ) as $suffix ) {
+				$options[ $key . $suffix ] = array_diff_key( $field, array( 'responsive' => 1, 'mobile' => 1 ) ) + array( 'device' => $suffix );
+				$options[ $key . $suffix ]['default'] = '';
+			}
+		}
+	}
+	$args['options'] = $options;
+
+	$store =& zola_builder_elements_store();
+	$store[ $tag ] = $args;
+}
+
+/** Options every element has. They are applied to its root tag by zola_builder_apply_common(). */
+function zola_builder_common_options(): array {
+	$common = array(
+		'mt'           => array( 'type' => 'length', 'label' => __( 'Space above', 'zola' ), 'responsive' => true ),
+		'mb'           => array( 'type' => 'length', 'label' => __( 'Space below', 'zola' ), 'responsive' => true ),
+		'hide_desktop' => array( 'type' => 'toggle', 'label' => __( 'Hide on desktop', 'zola' ) ),
+		'hide_tablet'  => array( 'type' => 'toggle', 'label' => __( 'Hide on tablet', 'zola' ) ),
+		'hide_mobile'  => array( 'type' => 'toggle', 'label' => __( 'Hide on mobile', 'zola' ) ),
+		'anchor'       => array( 'type' => 'anchor', 'label' => __( 'Anchor for links (#name)', 'zola' ) ),
+		'class'        => array( 'type' => 'class', 'label' => __( 'CSS classes', 'zola' ) ),
+	);
+	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common );
 }
 
 /** All registered elements. */
@@ -109,11 +147,35 @@ add_action( 'init', 'zola_builder_register_shortcodes', 20 );
 function zola_builder_enqueue_styles(): void {
 	$file = '/assets/css/builder.css';
 	wp_register_style( 'zola-builder', ZOLA_URI . $file, array( 'zola-components' ), (string) filemtime( ZOLA_DIR . $file ) );
-	if ( is_singular() && zola_builder_tokenize( (string) get_queried_object()->post_content ) ) {
-		wp_enqueue_style( 'zola-builder' );
+	if ( is_singular() ) {
+		zola_builder_enqueue_used( (string) get_queried_object()->post_content );
 	}
 }
 add_action( 'wp_enqueue_scripts', 'zola_builder_enqueue_styles' );
+
+/** Enqueue what the elements in this content need. */
+function zola_builder_enqueue_used( string $content ): void {
+	foreach ( array_unique( array_column( zola_builder_tokenize( $content ), 'tag' ) ) as $tag ) {
+		zola_builder_enqueue_element( zola_builder_get_element( $tag ) );
+	}
+}
+
+/** Enqueue the styles of one element. */
+function zola_builder_enqueue_element( array $element ): void {
+	wp_enqueue_style( 'zola-builder' );
+	foreach ( $element['styles'] as $handle ) {
+		wp_enqueue_style( $handle );
+	}
+}
+
+/** The "--zb-name" variables for a per-device option, for zola_builder_style(). */
+function zola_builder_device_vars( string $name, array $atts, string $key ): array {
+	return array(
+		'--zb-' . $name        => $atts[ $key ],
+		'--zb-' . $name . '-t' => $atts[ $key . '_t' ],
+		'--zb-' . $name . '-m' => $atts[ $key . '_m' ],
+	);
+}
 
 /** Build an inline style string from "prop => value" pairs, skipping empties. */
 function zola_builder_style( array $pairs ): string {
@@ -133,5 +195,6 @@ function zola_builder_style_attr( string $style ): string {
 
 require_once ZOLA_DIR . '/inc/builder-content.php';
 require_once ZOLA_DIR . '/inc/builder-elements.php';
+require_once ZOLA_DIR . '/inc/builder-templates.php';
 require_once ZOLA_DIR . '/inc/builder-admin.php';
 require_once ZOLA_DIR . '/inc/builder-rest.php';
