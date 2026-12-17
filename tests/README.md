@@ -11,6 +11,21 @@ npm run speed        # Lighthouse, mobile and desktop; fails below 95
 npm test             # content + e2e
 ```
 
+## Shop
+
+WooCommerce is tested on a throwaway store, never on the local site:
+
+```sh
+sh shop/setup.sh             # once: copies the local WordPress, adds WooCommerce, SQLite and sample products
+node shop/server.mjs         # serves it on http://127.0.0.1:8899 with gzip, like a production server
+node shop.mjs                # mini cart, quick view, sale badges (in another terminal)
+node speed.mjs http://127.0.0.1:8899/shop/ http://127.0.0.1:8899/product/hoodie/
+```
+
+The store lives outside the web root, in `$SHOP_DIR` (default `zola-shop` in the temporary folder).
+
+## Notes
+
 The browser tests make a temporary user, page and image, and delete them again when they finish. Screenshots of failures go to `.output/`.
 
 - Another browser: `npx playwright-core install webkit`, then `BROWSER=webkit npm run e2e` (or `firefox`).

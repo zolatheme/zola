@@ -405,9 +405,8 @@ function zola_render_header_module( string $module, string $device = 'desktop' )
 			break;
 
 		case 'cart':
-			if ( function_exists( 'wc_get_cart_url' ) ) {
-				$count = function_exists( 'WC' ) && WC()->cart ? WC()->cart->get_cart_contents_count() : 0;
-				echo '<a class="site-header__cart" href="' . esc_url( wc_get_cart_url() ) . '">' . esc_html__( 'Cart', 'zola' ) . ' <span>' . esc_html( (string) $count ) . '</span></a>';
+			if ( function_exists( 'zola_header_cart' ) ) {
+				zola_header_cart();
 			}
 			break;
 	}

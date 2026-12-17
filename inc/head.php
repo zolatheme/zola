@@ -63,11 +63,14 @@ function zola_get_meta_description(): string {
 		}
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$text = term_description();
+	} elseif ( function_exists( 'is_shop' ) && is_shop() ) {
+		$shop = wc_get_page_id( 'shop' );
+		$text = $shop > 0 ? get_post_field( 'post_excerpt', $shop ) . ' ' . strip_shortcodes( get_post_field( 'post_content', $shop ) ) : '';
 	}
 
 	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
-	if ( '' === $text && ( is_front_page() || is_home() || is_singular() ) ) {
+	if ( '' === $text && ( is_front_page() || is_home() || is_singular() || is_post_type_archive() ) ) {
 		$text = html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
 	return mb_strlen( $text ) > 160 ? rtrim( mb_substr( $text, 0, 159 ) ) . '…' : $text;

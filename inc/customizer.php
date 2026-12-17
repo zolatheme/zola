@@ -2395,6 +2395,25 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 				'sanitize' => 'absint',
 				'choices' => array( 6 => 6, 9 => 9, 12 => 12, 18 => 18, 24 => 24 ),
 			),
+			'zola_shop_mini_cart' => array(
+				'label'    => esc_html__( 'Show the cart contents when pointing at the header cart', 'zola' ),
+				'type'     => 'checkbox',
+				'default'  => true,
+				'sanitize' => 'wp_validate_boolean',
+			),
+			'zola_shop_quick_view' => array(
+				'label'    => esc_html__( 'Quick view button on products', 'zola' ),
+				'type'     => 'checkbox',
+				'default'  => true,
+				'sanitize' => 'wp_validate_boolean',
+			),
+			'zola_shop_sale_badge' => array(
+				'label'    => esc_html__( 'Sale badge', 'zola' ),
+				'type'     => 'select',
+				'default'  => 'percent',
+				'sanitize' => 'zola_sanitize_sale_badge',
+				'choices'  => array( 'percent' => esc_html__( 'Discount, such as -20%', 'zola' ), 'text' => esc_html__( 'The word “Sale!”', 'zola' ) ),
+			),
 		);
 		foreach ( $shop_controls as $setting_id => $control ) {
 			zola_add_customizer_control( $wp_customize, 'zola_shop', $setting_id, $control );
@@ -2402,6 +2421,11 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	}
 }
 add_action( 'customize_register', 'zola_customize_register', 20 );
+
+/** Keep the sale badge setting to its two choices. */
+function zola_sanitize_sale_badge( $value ): string {
+	return 'text' === $value ? 'text' : 'percent';
+}
 
 /** Clear the cached typography CSS from the Customizer button. */
 function zola_ajax_clear_typography_cache(): void {
