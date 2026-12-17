@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-17 · `main` @ `23edb0d` · เวอร์ชันธีม 1.0.0
+> อัปเดต: 2026-12-17 · เวอร์ชันธีม 1.0.0 · ล่าสุด: เริ่ม Zola Builder เฟส 1 (Element Engine)
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -8,7 +8,7 @@
 ## ภาพรวม
 
 Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช้ **block editor** ของ WordPress เป็นหลัก
-ใช้ **Flatsome** เป็น benchmark ด้านฟีเจอร์/UX, ไม่พึ่ง page builder plugin และ**เอา Elementor ออกแล้ว**
+ใช้ **Flatsome** เป็น benchmark ด้านฟีเจอร์/UX, **เอา Elementor ออกแล้ว** และกำลังสร้าง **page builder ของตัวเอง (Zola Builder)** แทนการพึ่งปลั๊กอิน page builder ภายนอก
 ไซต์ที่ใช้งานจริงเปิดธีมลูก `zola-child` (แม่ = `zola`)
 
 ---
@@ -90,5 +90,6 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ---
 
 ## หมายเหตุ git
-- `main` และ `origin/main` อยู่ที่ `23edb0d` — Elementor removal, security และบล็อกทั้ง 5 ตัว merge และ push แล้ว
+- `main` (= `origin/main`) รวม: เอา Elementor ออก, security hardening, บล็อก Gutenberg 5 ตัว และเอกสาร STATUS.md/CLAUDE.md — merge + push แล้ว
+- **Zola Builder เฟส 1** อยู่บน branch `builder-element-engine` (รอ merge เข้า `main`)
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`
