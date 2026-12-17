@@ -1,4 +1,9 @@
-<?php get_header(); ?>
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+get_header();
+?>
 <main id="main-content" class="site-main page-main">
 	<section class="page-intro"><div class="wrap"><p class="eyebrow" data-reveal><?php esc_html_e( 'Search', 'zola' ); ?></p><h1 data-reveal><?php printf( esc_html__( 'Results for “%s”', 'zola' ), esc_html( get_search_query() ) ); ?></h1></div></section>
 	<div class="wrap archive-layout<?php echo zola_blog_sidebar_visible() ? ' archive-layout--with-sidebar' : ''; ?>">

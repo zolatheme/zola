@@ -2,6 +2,9 @@
 /** Template Name: Zola Full Width
  * Template Post Type: page
  */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 get_header();
 ?>
 <main id="main-content" class="site-main site-main--full-width">

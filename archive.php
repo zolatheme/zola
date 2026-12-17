@@ -1,4 +1,9 @@
-<?php get_header(); ?>
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
+get_header();
+?>
 <?php $is_portfolio_archive = zola_is_portfolio_archive(); ?>
 <main id="main-content" class="site-main page-main">
 	<?php $archive_eyebrow = $is_portfolio_archive ? get_theme_mod( 'zola_portfolio_archive_title', __( 'Portfolio', 'zola' ) ) : __( 'Archive', 'zola' ); ?>

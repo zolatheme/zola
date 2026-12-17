@@ -1,5 +1,8 @@
 <?php
 /** Site footer. */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 do_action( 'zola_before_footer' );
 if ( ! zola_render_footer_block() ) :
 ?>

@@ -866,7 +866,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'default'           => '',
 			'sanitize_callback' => 'zola_sanitize_custom_css',
 			'transport'         => 'refresh',
-			'capability'        => 'edit_theme_options',
+			'capability'        => 'edit_css',
 		) );
 
 		$control_args = array(

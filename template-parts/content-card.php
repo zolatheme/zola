@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 	$prioritize_image = isset( $args['prioritize_image'] ) && $args['prioritize_image'];
 	$image_attributes = array(
 		'loading'  => $prioritize_image ? 'eager' : 'lazy',

@@ -2,6 +2,9 @@
 /** Template Name: Zola Canvas (no header/footer)
  * Template Post Type: page
  */
+if ( ! defined( 'ABSPATH' ) ) {
+	exit; // Exit if accessed directly.
+}
 ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>
