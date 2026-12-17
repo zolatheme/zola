@@ -1,6 +1,6 @@
 # Zola
 
-A multipurpose WordPress theme with a Header Builder for managing a single main header. Page and post content is built with the WordPress block editor — no external page builder plugin is required, and no sample "agency" pages are hard-coded into PHP. A native, Flatsome-style drag-and-drop editor, **Zola Builder**, is in active development (see [CLAUDE.md](CLAUDE.md) and [STATUS.md](STATUS.md)).
+A multipurpose WordPress theme with a Header Builder for managing a single main header. Page and post content is built with the WordPress block editor — no external page builder plugin is required, and no sample "agency" pages are hard-coded into PHP. A native, live drag-and-drop front-end editor, **Zola Builder**, is in active development (see [CLAUDE.md](CLAUDE.md) and [STATUS.md](STATUS.md)).
 
 ## Version and requirements
 

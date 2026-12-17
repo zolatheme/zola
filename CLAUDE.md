@@ -4,20 +4,22 @@ Guidance for Claude Code (and any AI assistant) working in this repository. **Re
 This file travels with the repo, so any machine that clones it shares the same goal and conventions.
 
 ## What this is
-Zola is a classic PHP WordPress theme (**no build step**) built to rival **Flatsome**.
+Zola is a classic PHP WordPress theme (**no build step**) aimed at matching the power and polish of the best commercial multipurpose themes.
 - Parent theme: this repo (`zola`) — https://github.com/zolatheme/zola
 - Child theme, active on the site: `zola-child` — https://github.com/zolatheme/zola-child
 - Stack: WordPress, PHP 8.x, WooCommerce-aware. PHP, plain JS and CSS are shipped as-is (no bundler).
 
 ## 🎯 North star — the goal
-Flatsome is the feature/UX benchmark. The **primary goal now is to build our own page builder, "Zola Builder"**, modeled on **Flatsome's UX Builder**: a live, drag-and-drop, front-end editor — not just the WordPress block editor.
+The **primary goal now is to build our own page builder, "Zola Builder"**: a live, drag-and-drop, front-end editor — not just the WordPress block editor.
 
-> Owner's words (2026-12-17): *"ผมจะสร้าง page builder ขึ้นมาเอง เหมือน flatsome"* — build my own page builder, like Flatsome.
+> Owner's words (2026-12-17): build my own page builder for the theme.
 
-Write original code. **Do not** copy Flatsome's CSS/JS/images. **Do not** add Elementor back (removed on purpose).
+Write original code. **Do not** copy any third-party theme's or page builder's CSS/JS/images. **Do not** add Elementor back (removed on purpose).
+
+> Naming rule (owner, 2026-12-18): **no third-party product names in this repo.** Describe goals by capability (e.g. "live drag-and-drop front-end editor"), never by naming another theme or builder — in code, comments, docs or commit messages.
 
 ## Zola Builder plan (phased — details in STATUS.md)
-Content model: **nested shortcodes** in `post_content` (like Flatsome), rendered via `do_shortcode`, so pages still display without the builder active.
+Content model: **nested shortcodes** in `post_content`, rendered via `do_shortcode`, so pages still display without the builder active.
 1. **Element engine** — register elements (Section, Row, Column, Text, Button, Image …) each with a render callback + an options schema; render nested shortcodes to HTML. ✅ done
 2. **Builder shell** — an "Edit with Zola Builder" button opens a screen with a live iframe preview + an element tree / inserter. ✅ done (read-only)
 3. **Options panel + drag/drop + inline editing + live re-render + save** to `post_content`. ← next

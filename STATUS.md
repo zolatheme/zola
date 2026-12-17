@@ -8,7 +8,7 @@
 ## ภาพรวม
 
 Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช้ **block editor** ของ WordPress เป็นหลัก
-ใช้ **Flatsome** เป็น benchmark ด้านฟีเจอร์/UX, **เอา Elementor ออกแล้ว** และกำลังสร้าง **page builder ของตัวเอง (Zola Builder)** แทนการพึ่งปลั๊กอิน page builder ภายนอก
+**เอา Elementor ออกแล้ว** และกำลังสร้าง **page builder ของตัวเอง (Zola Builder)** แทนการพึ่งปลั๊กอิน page builder ภายนอก
 ไซต์ที่ใช้งานจริงเปิดธีมลูก `zola-child` (แม่ = `zola`)
 
 ---
@@ -58,7 +58,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ## 🚧 กำลังทำต่อ
 
-### 🎯 เป้าหมายหลัก: Zola Builder (page builder ของเราเอง แบบ Flatsome UX Builder)
+### 🎯 เป้าหมายหลัก: Zola Builder (page builder ของเราเอง แบบลากวางแก้หน้าเว็บสด)
 ลากวางแก้หน้าเว็บสด (ไม่ใช่แค่ block editor) — เก็บเนื้อหาเป็น shortcode ซ้อนกัน render ผ่าน `do_shortcode`
 
 - [x] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image) — เสร็จ: `inc/builder.php`, `inc/builder-elements.php`
@@ -83,9 +83,9 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - [ ] `.git` เปิดให้โหลดผ่าน HTTP ได้ (ทั้ง `zola` และ `zola-child`) → บล็อกที่ web server
 - [ ] สิทธิ์ `wp-config.php` = `666` → ควรเป็น `640`/`440`
 
-### เทียบ Flatsome ที่ยังห่าง
+### ฟีเจอร์ขั้นสูงที่ยังขาด
 - [ ] WooCommerce ลึก (quick view, badges ลดราคา, mini-cart) — ยังพึ่ง extension
-- [ ] Theme Options ลึกแบบ Flatsome — มีพื้นฐานแต่ยังไม่เท่า
+- [ ] Theme Options เชิงลึก — มีพื้นฐานแต่ยังไม่ครบ
 
 ---
 

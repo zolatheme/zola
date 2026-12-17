@@ -1,6 +1,6 @@
 <?php
 /**
- * Zola Builder — a shortcode-based page builder (Flatsome UX Builder style).
+ * Zola Builder — a shortcode-based, live drag-and-drop page builder.
  *
  * Phase 1: the element engine. Each element registers a render callback and an
  * options schema; builder content is stored as nested shortcodes in
