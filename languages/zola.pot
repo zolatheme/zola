@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-17 22:37+0700\n"
+"POT-Creation-Date: 2026-12-17 22:47+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -50,6 +50,11 @@ msgstr ""
 
 #: archive.php:18
 msgid "Nothing published here yet."
+msgstr ""
+
+#: blocks/testimonial/render.php:45
+#, php-format
+msgid "Rated %d out of 5"
 msgstr ""
 
 #: footer.php:19 functions.php:58
@@ -2075,4 +2080,44 @@ msgstr ""
 
 #: assets/js/blocks-editor.js:415
 msgid "Write a short description…"
+msgstr ""
+
+#: assets/js/blocks-editor.js:449
+msgid "Testimonial"
+msgstr ""
+
+#: assets/js/blocks-editor.js:453
+msgid "Star rating"
+msgstr ""
+
+#: assets/js/blocks-editor.js:462
+msgid "Card background"
+msgstr ""
+
+#: assets/js/blocks-editor.js:469
+msgid "Author photo"
+msgstr ""
+
+#: assets/js/blocks-editor.js:476
+msgid "Replace photo"
+msgstr ""
+
+#: assets/js/blocks-editor.js:476
+msgid "Add photo"
+msgstr ""
+
+#: assets/js/blocks-editor.js:482
+msgid "Remove photo"
+msgstr ""
+
+#: assets/js/blocks-editor.js:493
+msgid "Write the testimonial…"
+msgstr ""
+
+#: assets/js/blocks-editor.js:504
+msgid "Name"
+msgstr ""
+
+#: assets/js/blocks-editor.js:512
+msgid "Role or company"
 msgstr ""

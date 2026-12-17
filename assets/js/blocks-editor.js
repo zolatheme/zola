@@ -421,4 +421,102 @@
 	}
 
 	wp.blocks.registerBlockType('zola/icon-box', { edit: IconBoxEdit, save: function () { return null; } });
+
+	function starString(rating) {
+		const r = Math.min(5, Math.max(0, parseInt(rating, 10) || 0));
+		return '\u2605'.repeat(r) + '\u2606'.repeat(5 - r);
+	}
+
+	function TestimonialEdit(props) {
+		const { attributes, setAttributes } = props;
+		const { quote, authorName, authorRole, mediaId, mediaUrl, rating, textAlign, card } = attributes;
+		const blockProps = useBlockProps({
+			className: 'zola-testimonial zola-testimonial--align-' + textAlign + (card ? ' zola-testimonial--card' : '')
+		});
+		return el(
+			Fragment,
+			null,
+			AlignmentControl && el(BlockControls, null, el(AlignmentControl, {
+				value: textAlign,
+				onChange: function (value) { setAttributes({ textAlign: value || 'left' }); }
+			})),
+			el(BlockControls, { group: 'other' }, el(ImageToolbar, props)),
+			el(
+				InspectorControls,
+				null,
+				el(
+					PanelBody,
+					{ title: __('Testimonial', 'zola') },
+					el(RangeControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __('Star rating', 'zola'),
+						value: rating,
+						min: 0,
+						max: 5,
+						step: 1,
+						onChange: function (value) { setAttributes({ rating: value === undefined ? 0 : value }); }
+					}),
+					el(ToggleControl, {
+						__nextHasNoMarginBottom: true,
+						label: __('Card background', 'zola'),
+						checked: Boolean(card),
+						onChange: function (value) { setAttributes({ card: value }); }
+					})
+				),
+				el(
+					PanelBody,
+					{ title: __('Author photo', 'zola'), initialOpen: false },
+					el(MediaUploadCheck, null, el(MediaUpload, {
+						allowedTypes: ['image'],
+						value: mediaId,
+						onSelect: selectMedia(setAttributes),
+						render: function (media) {
+							return el(Button, { variant: 'secondary', onClick: media.open, style: { marginBottom: '16px' } },
+								mediaUrl ? __('Replace photo', 'zola') : __('Add photo', 'zola'));
+						}
+					})),
+					mediaUrl && el(Button, {
+						variant: 'tertiary', isDestructive: true,
+						onClick: function () { setAttributes({ mediaId: undefined, mediaUrl: undefined }); }
+					}, __('Remove photo', 'zola'))
+				)
+			),
+			el(
+				'div',
+				blockProps,
+				rating > 0 && el('div', { className: 'zola-testimonial__stars', 'aria-hidden': true }, starString(rating)),
+				el(RichText, {
+					tagName: 'blockquote',
+					className: 'zola-testimonial__quote',
+					value: quote,
+					placeholder: __('Write the testimonial\u2026', 'zola'),
+					onChange: function (value) { setAttributes({ quote: value }); }
+				}),
+				el('div', { className: 'zola-testimonial__person' },
+					mediaUrl && el('img', { className: 'zola-testimonial__avatar', src: mediaUrl, alt: '' }),
+					el('div', { className: 'zola-testimonial__meta' },
+						el(RichText, {
+							tagName: 'cite',
+							className: 'zola-testimonial__name',
+							value: authorName,
+							allowedFormats: [],
+							placeholder: __('Name', 'zola'),
+							onChange: function (value) { setAttributes({ authorName: value }); }
+						}),
+						el(RichText, {
+							tagName: 'span',
+							className: 'zola-testimonial__role',
+							value: authorRole,
+							allowedFormats: [],
+							placeholder: __('Role or company', 'zola'),
+							onChange: function (value) { setAttributes({ authorRole: value }); }
+						})
+					)
+				)
+			)
+		);
+	}
+
+	wp.blocks.registerBlockType('zola/testimonial', { edit: TestimonialEdit, save: function () { return null; } });
 })(window.wp);
