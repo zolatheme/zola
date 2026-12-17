@@ -90,3 +90,52 @@
 		width: auto;
 	}
 }
+
+.zola-site-builder__grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+
+.zola-site-builder__card {
+	min-width: 0;
+	padding: 24px;
+	border: 1px solid #dcdcde;
+	border-radius: 10px;
+	background: #fff;
+}
+
+.zola-site-builder__card-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	margin-block-end: 20px;
+}
+
+.zola-site-builder__card-head h2 {
+	margin: 0 0 5px;
+	font-size: 17px;
+}
+
+.zola-site-builder__card-head p {
+	margin: 0;
+	color: #646970;
+}
+
+.zola-site-builder__icon {
+	display: grid;
+	width: 40px;
+	height: 40px;
+	flex: 0 0 auto;
+	place-items: center;
+	border-radius: 8px;
+	background: #20242b;
+	color: #fff;
+	font-size: 22px;
+}
+
+@media (max-width: 782px) {
+	.zola-site-builder__grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

@@ -1,0 +1,47 @@
+/* Block editor canvas. WordPress scopes these rules to the canvas. */
+body {
+	background: var(--zola-paper, #fff);
+	color: var(--zola-text, #202124);
+	font-family: var(--zola-font, system-ui, sans-serif);
+	font-size: var(--zola-base-font-size, 16px);
+	font-weight: var(--zola-base-font-weight, 400);
+	line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	color: var(--zola-headline, var(--zola-text));
+	font-family: var(--zola-headings-font, var(--zola-font));
+}
+
+a:not(.wp-block-button__link) {
+	color: var(--zola-link-color, var(--zola-accent));
+}
+
+.wp-block {
+	max-width: var(--zola-content-width, 780px);
+}
+
+.wp-block[data-align="wide"],
+.wp-block.alignwide {
+	max-width: var(--zola-wrap, 1320px);
+}
+
+.wp-block[data-align="full"],
+.wp-block.alignfull {
+	max-width: none;
+}
+
+.zola-section .wp-block {
+	max-width: none;
+}
+
+/* Sections touch each other on the site, so remove the editor gap. */
+.wp-block[data-align]:has(> .zola-section),
+.zola-section.wp-block {
+	margin-block: 0;
+}

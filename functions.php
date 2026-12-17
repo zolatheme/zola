@@ -19,6 +19,7 @@ require_once ZOLA_DIR . '/inc/internationalization.php';
 require_once ZOLA_DIR . '/inc/template-tags.php';
 require_once ZOLA_DIR . '/inc/site-builder.php';
 require_once ZOLA_DIR . '/inc/admin.php';
+require_once ZOLA_DIR . '/inc/blocks.php';
 
 /** Theme supports and navigation locations. */
 function zola_setup(): void {
@@ -36,7 +37,6 @@ function zola_setup(): void {
 		'flex-width'  => true,
 	) );
 	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
-	add_theme_support( 'elementor' );
 	add_theme_support( 'woocommerce', array(
 		'product_grid' => array(
 			'default_rows'    => 3,
@@ -109,9 +109,21 @@ function zola_typography_scale_css( int $scale ): string {
 	return $size . 'px';
 }
 
+/** Build the typography CSS variables. */
+function zola_typography_css_variables( array $settings ): string {
+	$catalog    = zola_typography_font_catalog();
+	$base_family = $settings['disable_fonts'] ? $catalog['sans']['css'] : zola_typography_css_family( $settings['base_family'] );
+	$heading_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['headings_family'], $settings['base_family'] );
+	$navigation_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['navigation_family'], $settings['base_family'] );
+	$alt_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['alt_family'], $settings['base_family'] );
+	$base_weight = zola_typography_weight_value( $settings['base_weight'] );
+	return ':root{--zola-font:' . $base_family . ';--zola-headings-font:' . $heading_family . ';--zola-navigation-font:' . $navigation_family . ';--zola-alt-font:' . $alt_family . ';--zola-base-font-weight:' . ( $base_weight ? $base_weight : '400' ) . ';--zola-base-font-size:' . zola_typography_scale_css( $settings['base_size'] ) . ';--zola-transform-breadcrumbs:' . ( 'uppercase' === $settings['transform_breadcrumbs'] ? 'uppercase' : 'none' ) . ';--zola-transform-buttons:' . ( 'uppercase' === $settings['transform_buttons'] ? 'uppercase' : 'none' ) . ';--zola-transform-navigation:' . ( 'uppercase' === $settings['transform_navigation'] ? 'uppercase' : 'none' ) . ';--zola-transform-sections:' . ( 'uppercase' === $settings['transform_sections'] ? 'uppercase' : 'none' ) . ';--zola-transform-widgets:' . ( 'uppercase' === $settings['transform_widgets'] ? 'uppercase' : 'none' ) . ';}';
+}
+
 /** Build cached CSS variables and component rules for typography controls. */
 function zola_typography_inline_css( array $settings ): string {
-	$signature = md5( (string) wp_json_encode( $settings ) );
+	// Include the file time so cached CSS is rebuilt after a theme update.
+	$signature = md5( (string) wp_json_encode( $settings ) . (string) filemtime( __FILE__ ) );
 	if ( ! is_customize_preview() ) {
 		$cached = get_transient( 'zola_typography_inline_css' );
 		if ( is_array( $cached ) && isset( $cached['signature'], $cached['css'] ) && hash_equals( $cached['signature'], $signature ) ) {
@@ -119,34 +131,28 @@ function zola_typography_inline_css( array $settings ): string {
 		}
 	}
 
-	$catalog    = zola_typography_font_catalog();
-	$base_family = $settings['disable_fonts'] ? $catalog['sans']['css'] : zola_typography_css_family( $settings['base_family'] );
-	$heading_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['headings_family'], $settings['base_family'] );
-	$navigation_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['navigation_family'], $settings['base_family'] );
-	$alt_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['alt_family'], $settings['base_family'] );
-	$base_weight = zola_typography_weight_value( $settings['base_weight'] );
-	$css = ':root{--zola-font:' . $base_family . ';--zola-headings-font:' . $heading_family . ';--zola-navigation-font:' . $navigation_family . ';--zola-alt-font:' . $alt_family . ';--zola-base-font-weight:' . ( $base_weight ? $base_weight : '400' ) . ';--zola-base-font-size:' . zola_typography_scale_css( $settings['base_size'] ) . ';--zola-transform-breadcrumbs:' . ( 'uppercase' === $settings['transform_breadcrumbs'] ? 'uppercase' : 'none' ) . ';--zola-transform-buttons:' . ( 'uppercase' === $settings['transform_buttons'] ? 'uppercase' : 'none' ) . ';--zola-transform-navigation:' . ( 'uppercase' === $settings['transform_navigation'] ? 'uppercase' : 'none' ) . ';--zola-transform-sections:' . ( 'uppercase' === $settings['transform_sections'] ? 'uppercase' : 'none' ) . ';--zola-transform-widgets:' . ( 'uppercase' === $settings['transform_widgets'] ? 'uppercase' : 'none' ) . ';}';
+	$css = zola_typography_css_variables( $settings );
 	$css .= 'body{font-size:var(--zola-base-font-size,16px);font-weight:var(--zola-base-font-weight,400);}';
-	$css .= 'body:not(.elementor-page) :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-family:var(--zola-headings-font,var(--zola-font));}';
-	$css .= 'body:not(.elementor-page) :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.zola-menu,.zola-menu a,.mobile-menu a){font-family:var(--zola-navigation-font,var(--zola-font));}';
-	$css .= 'body:not(.elementor-page) .alt-font{font-family:var(--zola-alt-font,var(--zola-font));}';
+	$css .= ':root body :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-family:var(--zola-headings-font,var(--zola-font));}';
+	$css .= ':root body :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.mobile-menu a){font-family:var(--zola-navigation-font,var(--zola-font));}';
+	$css .= ':root body .alt-font{font-family:var(--zola-alt-font,var(--zola-font));}';
 	$heading_weight = zola_typography_weight_value( $settings['headings_weight'] );
 	if ( $heading_weight ) {
-		$css .= 'body:not(.elementor-page) :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-weight:' . $heading_weight . ';}';
+		$css .= ':root body :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-weight:' . $heading_weight . ';}';
 	}
 	$navigation_weight = zola_typography_weight_value( $settings['navigation_weight'] );
 	if ( $navigation_weight ) {
-		$css .= 'body:not(.elementor-page) :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.zola-menu,.zola-menu a,.mobile-menu a){font-weight:' . $navigation_weight . ';}';
+		$css .= ':root body :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.mobile-menu a){font-weight:' . $navigation_weight . ';}';
 	}
 	$alt_weight = zola_typography_weight_value( $settings['alt_weight'] );
 	if ( $alt_weight ) {
-		$css .= 'body:not(.elementor-page) .alt-font{font-weight:' . $alt_weight . ';}';
+		$css .= ':root body .alt-font{font-weight:' . $alt_weight . ';}';
 	}
-	$css .= 'body:not(.elementor-page) :is(.breadcrumb,.breadcrumbs,.woocommerce-breadcrumb){text-transform:var(--zola-transform-breadcrumbs,none);}';
-	$css .= 'body:not(.elementor-page) :is(button,input[type=submit],.button,.wp-block-button__link,.site-header-builder__button){text-transform:var(--zola-transform-buttons,none);}';
-	$css .= 'body:not(.elementor-page) :is(.site-header-builder .site-nav a,.zola-menu a,.mobile-menu a,.nav-tabs a,.tabs a,.woocommerce-tabs .tabs a){text-transform:var(--zola-transform-navigation,none);}';
-	$css .= 'body:not(.elementor-page) :is(.section-title,.page-title,.entry-title){text-transform:var(--zola-transform-sections,none);}';
-	$css .= 'body:not(.elementor-page) :is(.widget-title,.widget__title,.widget_block .wp-block-heading){text-transform:var(--zola-transform-widgets,none);}';
+	$css .= ':root body :is(.breadcrumb,.breadcrumbs,.woocommerce-breadcrumb){text-transform:var(--zola-transform-breadcrumbs,none);}';
+	$css .= ':root body :is(button,input[type=submit],.button,.wp-block-button__link,.site-header-builder__button){text-transform:var(--zola-transform-buttons,none);}';
+	$css .= ':root body :is(.site-header-builder .site-nav a,.mobile-menu a,.nav-tabs a,.tabs a,.woocommerce-tabs .tabs a){text-transform:var(--zola-transform-navigation,none);}';
+	$css .= ':root body :is(.section-title,.page-title,.entry-title){text-transform:var(--zola-transform-sections,none);}';
+	$css .= ':root body :is(.widget-title,.widget__title,.widget_block .wp-block-heading){text-transform:var(--zola-transform-widgets,none);}';
 	$css .= '@media(max-width:782px){body{font-size:' . zola_typography_scale_css( $settings['mobile_base_size'] ) . ';}}';
 
 	if ( ! is_customize_preview() ) {
@@ -186,38 +192,8 @@ function zola_enqueue_google_fonts( array $settings ): void {
 	}
 }
 
-/** Load theme styles and the small interaction layer. */
-function zola_enqueue_assets(): void {
-	wp_enqueue_style( 'zola-components', ZOLA_URI . '/assets/css/theme.css', array(), (string) filemtime( ZOLA_DIR . '/assets/css/theme.css' ) );
-	$typography_settings = zola_get_typography_settings();
-	zola_enqueue_google_fonts( $typography_settings );
-	if ( get_stylesheet_directory() !== get_template_directory() ) {
-		$child_stylesheet = get_stylesheet_directory() . '/style.css';
-		if ( is_readable( $child_stylesheet ) ) {
-			wp_enqueue_style( 'zola-child-style', get_stylesheet_uri(), array( 'zola-components' ), (string) filemtime( $child_stylesheet ) );
-		}
-	}
-	if ( is_rtl() ) {
-		wp_enqueue_style( 'zola-rtl', ZOLA_URI . '/assets/css/rtl.css', array( 'zola-components' ), (string) filemtime( ZOLA_DIR . '/assets/css/rtl.css' ) );
-	}
-	wp_enqueue_script(
-		'zola-interactions',
-		ZOLA_URI . '/assets/js/theme.js',
-		array(),
-		(string) filemtime( ZOLA_DIR . '/assets/js/theme.js' ),
-		array(
-			'in_footer' => true,
-			'strategy'  => 'defer',
-		)
-	);
-	wp_localize_script( 'zola-interactions', 'ZolaStrings', array(
-		'menuOpen'    => __( 'Open navigation', 'zola' ),
-		'menuClose'   => __( 'Close navigation', 'zola' ),
-		'submenuOpen' => __( 'Open submenu', 'zola' ),
-		'submenuClose' => __( 'Close submenu', 'zola' ),
-		'copied'      => __( 'Copied', 'zola' ),
-	) );
-
+/** Build the CSS variables shared by the front end and the block editor. */
+function zola_css_variables( array $typography_settings ): string {
 	$accent                   = zola_get_theme_mod_color_value( 'zola_accent_color', '#2563eb' );
 	$secondary                = zola_get_theme_mod_color_value( 'zola_secondary_color', '#202124' );
 	$success                  = zola_get_theme_mod_color_value( 'zola_success_color', '#198754' );
@@ -317,11 +293,48 @@ function zola_enqueue_assets(): void {
 	$inline .= ':root{--zola-mobile-header-height:' . $mobile_header_height . 'px;--zola-mobile-overlay-background:' . ( $mobile_overlay_background ? $mobile_overlay_background : '#0a0a0a' ) . ';--zola-mobile-overlay-color:' . $mobile_overlay_text_color . ';}';
 	$inline .= ':root{--zola-sticky-header-height:' . $sticky_header_height . 'px;--zola-sticky-logo-padding:' . $sticky_logo_padding . 'px;--zola-sticky-nav-height:' . $sticky_nav_height . 'px;}';
 	$inline .= ':root{--zola-dropdown-width:' . $dropdown_width . 'px;--zola-dropdown-radius:' . $dropdown_radius . 'px;--zola-dropdown-background:' . ( $dropdown_background ? $dropdown_background : 'var(--zola-surface)' ) . ';--zola-dropdown-border-color:' . ( $dropdown_border_color ? $dropdown_border_color : 'var(--zola-border)' ) . ';--zola-dropdown-border-style:' . $dropdown_border_style . ';--zola-dropdown-shadow:' . $dropdown_shadow . ';--zola-dropdown-text-color:' . $dropdown_text_color . ';--zola-dropdown-hover-background:' . $dropdown_hover_background . ';}';
-	$inline .= 'body:not(.elementor-page) .site-main :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title):not(.hero h1){color:var(--zola-headline,var(--zola-text));}';
-	$inline .= 'body:not(.elementor-page) :is(.site-main,.site-footer) a:not(.button):not(.wp-block-button__link):not(.page-numbers){color:var(--zola-link-color,var(--zola-accent));}';
-	$inline .= 'body:not(.elementor-page) :is(.site-main,.site-footer) a:not(.button):not(.wp-block-button__link):not(.page-numbers):hover,body:not(.elementor-page) :is(.site-main,.site-footer) a:not(.button):not(.wp-block-button__link):not(.page-numbers):focus-visible{color:var(--zola-link-hover-color,var(--zola-ink));}';
-	$inline .= 'body:not(.elementor-page) :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers){color:var(--zola-widget-link-color,var(--zola-link-color,var(--zola-accent)));}';
-	$inline .= 'body:not(.elementor-page) :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers):hover,body:not(.elementor-page) :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers):focus-visible{color:var(--zola-widget-link-hover-color,var(--zola-link-hover-color,var(--zola-ink)));}';
+
+	return $inline;
+}
+
+/** Load theme styles and the small interaction layer. */
+function zola_enqueue_assets(): void {
+	wp_enqueue_style( 'zola-components', ZOLA_URI . '/assets/css/theme.css', array(), (string) filemtime( ZOLA_DIR . '/assets/css/theme.css' ) );
+	$typography_settings = zola_get_typography_settings();
+	zola_enqueue_google_fonts( $typography_settings );
+	if ( get_stylesheet_directory() !== get_template_directory() ) {
+		$child_stylesheet = get_stylesheet_directory() . '/style.css';
+		if ( is_readable( $child_stylesheet ) ) {
+			wp_enqueue_style( 'zola-child-style', get_stylesheet_uri(), array( 'zola-components' ), (string) filemtime( $child_stylesheet ) );
+		}
+	}
+	if ( is_rtl() ) {
+		wp_enqueue_style( 'zola-rtl', ZOLA_URI . '/assets/css/rtl.css', array( 'zola-components' ), (string) filemtime( ZOLA_DIR . '/assets/css/rtl.css' ) );
+	}
+	wp_enqueue_script(
+		'zola-interactions',
+		ZOLA_URI . '/assets/js/theme.js',
+		array(),
+		(string) filemtime( ZOLA_DIR . '/assets/js/theme.js' ),
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
+	);
+	wp_localize_script( 'zola-interactions', 'ZolaStrings', array(
+		'menuOpen'    => __( 'Open navigation', 'zola' ),
+		'menuClose'   => __( 'Close navigation', 'zola' ),
+		'submenuOpen' => __( 'Open submenu', 'zola' ),
+		'submenuClose' => __( 'Close submenu', 'zola' ),
+		'copied'      => __( 'Copied', 'zola' ),
+	) );
+
+	$inline = zola_css_variables( $typography_settings );
+	$inline .= ':root body .site-main :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){color:var(--zola-headline,var(--zola-text));}';
+	$inline .= ':root body :is(.site-main,.site-footer) a:not(.button):not(.wp-block-button__link):not(.page-numbers){color:var(--zola-link-color,var(--zola-accent));}';
+	$inline .= ':root body :is(.site-main,.site-footer) a:not(.button):not(.wp-block-button__link):not(.page-numbers):hover,:root body :is(.site-main,.site-footer) a:not(.button):not(.wp-block-button__link):not(.page-numbers):focus-visible{color:var(--zola-link-hover-color,var(--zola-ink));}';
+	$inline .= ':root body :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers){color:var(--zola-widget-link-color,var(--zola-link-color,var(--zola-accent)));}';
+	$inline .= ':root body :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers):hover,:root body :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers):focus-visible{color:var(--zola-widget-link-hover-color,var(--zola-link-hover-color,var(--zola-ink)));}';
 	$inline .= ':is(hr,.wp-block-separator){border-color:var(--zola-divider,var(--zola-border));}';
 	$inline .= ':is([role=tooltip],.tooltip,.tooltip-inner,.tippy-box,.tooltipster-box){color:var(--zola-tooltip-color,#fff);background-color:var(--zola-tooltip-background,#111827);}';
 	$inline .= zola_typography_inline_css( $typography_settings );
@@ -351,45 +364,14 @@ function zola_woocommerce_products_per_page(): int {
 }
 add_filter( 'loop_shop_per_page', 'zola_woocommerce_products_per_page', 20 );
 
-/** Use Elementor Theme Builder locations when the active plugin provides them. */
-function zola_register_elementor_locations( $elementor_theme_manager ) {
-	if ( method_exists( $elementor_theme_manager, 'register_all_core_location' ) ) {
-		$elementor_theme_manager->register_all_core_location();
-	}
-}
-add_action( 'elementor/theme/register_locations', 'zola_register_elementor_locations' );
-
-/** Register the focused Elementor widgets shipped with the theme. */
-function zola_register_elementor_category( $elements_manager ) {
-	$elements_manager->add_category( 'zola-elements', array(
-		'title' => esc_html__( 'Zola', 'zola' ),
-		'icon'  => 'eicon-elementor',
-	) );
-}
-add_action( 'elementor/elements/categories_registered', 'zola_register_elementor_category' );
-
-function zola_register_elementor_widgets( $widgets_manager ) {
-	if ( ! class_exists( '\\Elementor\\Widget_Base' ) ) {
-		return;
-	}
-	require_once ZOLA_DIR . '/inc/elementor/class-zola-hero-widget.php';
-	require_once ZOLA_DIR . '/inc/elementor/class-zola-menu-widget.php';
-	$widgets_manager->register( new Zola_Hero_Widget() );
-	$widgets_manager->register( new Zola_Menu_Widget() );
-}
-add_action( 'elementor/widgets/register', 'zola_register_elementor_widgets' );
-
-/** Keep the default content width friendly to page builders. */
+/** Set the default width for embeds and large images. */
 function zola_content_width(): void {
 	$GLOBALS['content_width'] = apply_filters( 'zola_content_width', 1240 );
 }
 add_action( 'after_setup_theme', 'zola_content_width', 0 );
 
-/** Add a small class when Elementor owns the current document layout. */
+/** Add the body classes used by the theme header and dropdown styles. */
 function zola_body_classes( array $classes ): array {
-	if ( did_action( 'elementor/loaded' ) && ( is_singular() && get_post_meta( get_queried_object_id(), '_elementor_edit_mode', true ) ) ) {
-		$classes[] = 'zola-elementor-page';
-	}
 	if ( is_front_page() ) {
 		$classes[] = 'zola-home';
 	}

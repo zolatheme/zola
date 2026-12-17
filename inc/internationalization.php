@@ -89,7 +89,7 @@ function zola_translate_polylang_cookie_default( $value ) {
 }
 add_filter( 'theme_mod_zola_cookie_notice_text', 'zola_translate_polylang_cookie_default', 21 );
 
-/** Get the translation of a selected page or Elementor template, when available. */
+/** Get the translation of a selected page, when available. */
 function zola_get_translated_post_id( int $post_id ): int {
 	if ( ! $post_id || ! function_exists( 'pll_get_post' ) ) {
 		return $post_id;

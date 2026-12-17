@@ -5,36 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Render an Elementor Theme Builder location and report whether it matched. */
-function zola_has_elementor_location( string $location ): bool {
-	return function_exists( 'elementor_theme_do_location' ) && elementor_theme_do_location( $location );
-}
-
-/** Render a selected Elementor Library template as a global header or footer. */
-function zola_render_elementor_layout( string $location ): bool {
-	$template_id = zola_get_translated_post_id( absint( get_theme_mod( 'zola_' . $location . '_template', 0 ) ) );
-	if ( ! $template_id || ! did_action( 'elementor/loaded' ) || 'publish' !== get_post_status( $template_id ) ) {
-		return false;
-	}
-	$template = get_post( $template_id );
-	if ( ! $template || 'elementor_library' !== $template->post_type || ! class_exists( '\\Elementor\\Plugin' ) ) {
-		return false;
-	}
-	$elementor = call_user_func( array( 'Elementor\\Plugin', 'instance' ) );
-	if ( ! isset( $elementor->frontend ) || ! is_callable( array( $elementor->frontend, 'get_builder_content_for_display' ) ) ) {
-		return false;
-	}
-	$content = $elementor->frontend->get_builder_content_for_display( $template_id, true );
-	if ( ! is_string( $content ) || '' === trim( $content ) ) {
-		return false;
-	}
-	$role = 'header' === $location ? 'banner' : 'contentinfo';
-	echo '<div class="zola-elementor-' . esc_attr( $location ) . '" role="' . esc_attr( $role ) . '">';
-	echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Elementor renders trusted admin-authored template markup.
-	echo '</div>';
-	return true;
-}
-
 /** Determine whether any Header Builder row should remain sticky while scrolling. */
 function zola_is_sticky_header_enabled(): bool {
 	$sticky_rows = array(

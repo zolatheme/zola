@@ -2,7 +2,6 @@
 get_header();
 ?>
 <main id="main-content" class="site-main page-main">
-	<?php if ( ! zola_has_elementor_location( 'archive' ) ) : ?>
 	<section class="page-intro page-intro--compact">
 		<div class="wrap">
 			<p class="eyebrow" data-reveal><?php esc_html_e( 'Blog', 'zola' ); ?></p>
@@ -22,7 +21,6 @@ get_header();
 		</div>
 		<?php zola_render_blog_sidebar(); ?>
 	</div>
-	<?php endif; ?>
 </main>
 <?php get_footer(); ?>
 

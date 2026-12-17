@@ -1,6 +1,5 @@
 <?php get_header(); ?>
 <main id="main-content" class="site-main page-main">
-	<?php if ( ! zola_has_elementor_location( 'single' ) ) : ?>
 	<?php while ( have_posts() ) : the_post(); ?>
 		<div class="single-layout wrap<?php echo zola_blog_sidebar_visible() ? ' single-layout--with-sidebar' : ''; ?>">
 		<article <?php post_class( 'single-article' ); ?>>
@@ -48,7 +47,7 @@
 			wp_reset_postdata();
 		endif;
 		?>
-	<?php endwhile; endif; ?>
+	<?php endwhile; ?>
 </main>
 <?php get_footer(); ?>
 

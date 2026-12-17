@@ -11,9 +11,7 @@ body {
 	direction: rtl;
 }
 
-.site-nav .sub-menu,
-.zola-menu__list .sub-menu,
-.zola-menu .menu .children {
+.site-nav .sub-menu {
 	inset-inline-start: auto;
 	inset-inline-end: 0;
 }

@@ -1,6 +1,5 @@
 <?php get_header(); ?>
 <main id="main-content" class="site-main page-main">
-	<?php if ( ! zola_has_elementor_location( 'archive' ) ) : ?>
 	<section class="page-intro"><div class="wrap"><p class="eyebrow" data-reveal><?php esc_html_e( 'Search', 'zola' ); ?></p><h1 data-reveal><?php printf( esc_html__( 'Results for “%s”', 'zola' ), esc_html( get_search_query() ) ); ?></h1></div></section>
 	<div class="wrap archive-layout<?php echo zola_blog_sidebar_visible() ? ' archive-layout--with-sidebar' : ''; ?>">
 		<div class="archive-layout__main">
@@ -13,7 +12,6 @@
 		</div>
 		<?php zola_render_blog_sidebar(); ?>
 	</div>
-	<?php endif; ?>
 </main>
 <?php get_footer(); ?>
 

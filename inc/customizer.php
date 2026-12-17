@@ -828,12 +828,12 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		),
 		'zola_footer' => array(
 			'title'       => esc_html__( 'Footer', 'zola' ),
-			'description' => esc_html__( 'Build the Footer in Elementor and assign a saved template in Zola → Site Builder.', 'zola' ),
+			'description' => esc_html__( 'Set the footer menu, copyright text and back to top link.', 'zola' ),
 			'priority'    => 70,
 		),
 		'zola_pages' => array(
 			'title'       => esc_html__( 'Pages', 'zola' ),
-			'description' => esc_html__( 'Control the title block shown on standard WordPress pages. Elementor pages keep their own layout.', 'zola' ),
+			'description' => esc_html__( 'Control the title block shown on standard WordPress pages.', 'zola' ),
 			'priority'    => 80,
 		),
 		'zola_portfolio' => array(
@@ -2254,10 +2254,19 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		zola_add_customizer_control( $wp_customize, 'zola_footer', $setting_id, $control );
 	}
 
+	zola_add_customizer_control( $wp_customize, 'zola_footer', 'zola_footer_block', array(
+		'label'       => esc_html__( 'Footer block', 'zola' ),
+		'description' => esc_html__( 'Use a saved Block as the footer. Create and edit Blocks in the Blocks menu.', 'zola' ),
+		'type'        => 'select',
+		'default'     => 0,
+		'sanitize'    => 'absint',
+		'choices'     => zola_footer_block_choices(),
+	) );
+
 	$pages_controls = array(
 		'zola_page_show_title' => array(
 			'label'       => esc_html__( 'Show default page title block', 'zola' ),
-			'description' => esc_html__( 'Applies to standard pages. Pages built in Elementor control their own titles.', 'zola' ),
+			'description' => esc_html__( 'Applies to pages that use the default template.', 'zola' ),
 			'type'        => 'checkbox',
 			'default'     => true,
 			'sanitize'    => 'wp_validate_boolean',
@@ -2357,28 +2366,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	foreach ( $share_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_share', $setting_id, $control );
 	}
-
-	$footer_choices = array( 0 => esc_html__( 'Use the theme footer', 'zola' ) );
-	if ( post_type_exists( 'elementor_library' ) ) {
-		$elementor_templates = get_posts( array(
-			'post_type'      => 'elementor_library',
-			'post_status'    => 'publish',
-			'posts_per_page' => 100,
-			'orderby'        => 'title',
-			'order'          => 'ASC',
-		) );
-		foreach ( $elementor_templates as $elementor_template ) {
-			$footer_choices[ $elementor_template->ID ] = $elementor_template->post_title;
-		}
-	}
-	zola_add_customizer_control( $wp_customize, 'zola_footer', 'zola_footer_template', array(
-		'label'       => esc_html__( 'Elementor footer template', 'zola' ),
-		'description' => esc_html__( 'Select a published Elementor template. Elementor Theme Builder footers take priority when active.', 'zola' ),
-		'type'        => 'select',
-		'default'     => 0,
-		'sanitize'    => 'absint',
-		'choices'     => $footer_choices,
-	) );
 
 	if ( class_exists( 'WooCommerce' ) ) {
 		$wp_customize->add_section( 'zola_shop', array(

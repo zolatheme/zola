@@ -47,7 +47,7 @@
 		});
 	}
 
-	const menuToggles = Array.from(document.querySelectorAll('.menu-toggle, [data-zola-menu-toggle]'));
+	const menuToggles = Array.from(document.querySelectorAll('.menu-toggle'));
 	const openMenus = new Set();
 
 	function syncMobileOverlayPosition(menu) {
@@ -221,7 +221,7 @@
 		}
 	}
 
-	document.querySelectorAll('.site-nav, .zola-menu').forEach(function (navigation) {
+	document.querySelectorAll('.site-nav').forEach(function (navigation) {
 		navigation.querySelectorAll('li.menu-item-has-children').forEach(function (item) {
 			const submenu = Array.from(item.children).find(function (child) {
 				return child.matches('ul.sub-menu, ul.children');
@@ -240,7 +240,7 @@
 
 			const toggle = document.createElement('button');
 			toggle.type = 'button';
-			toggle.className = navigation.matches('.site-nav') ? 'site-nav__submenu-toggle' : 'zola-menu__submenu-toggle';
+			toggle.className = 'site-nav__submenu-toggle';
 			toggle.setAttribute('data-zola-submenu-toggle', '');
 			toggle.setAttribute('aria-expanded', 'false');
 			toggle.setAttribute('aria-controls', submenu.id);
@@ -322,7 +322,7 @@
 
 	const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	if (!reduceMotion && 'IntersectionObserver' in window) {
-		const revealItems = document.querySelectorAll('[data-reveal], [data-hero-intro]');
+		const revealItems = document.querySelectorAll('[data-reveal]');
 		if (revealItems.length) {
 			const viewportHeight = window.innerHeight || root.clientHeight;
 			const deferredRevealItems = [];

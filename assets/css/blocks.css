@@ -1,0 +1,74 @@
+/* Shared block styles for the front end and the editor canvas. */
+.zola-block-bg {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+
+.zola-block-bg .zola-block-bg__image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+}
+
+.zola-block-bg__overlay {
+	position: absolute;
+	inset: 0;
+}
+
+/* Headings and links follow the text color chosen for the block. */
+.zola-section.has-text-color {
+	--zola-headline: currentColor;
+	--zola-link-color: currentColor;
+	--zola-link-hover-color: currentColor;
+}
+
+/* Core buttons use the theme accent color and corner radius. */
+.wp-block-button > .wp-block-button__link {
+	border-radius: var(--zola-button-radius);
+}
+
+.wp-block-button:not(.is-style-outline) > .wp-block-button__link:not(.has-background) {
+	background-color: var(--zola-accent);
+}
+
+/* Block widths in the Full Width and Canvas templates. */
+.entry-content--builder > :not(.alignfull, .alignleft, .alignright),
+.canvas-content > :not(.alignfull, .alignleft, .alignright) {
+	width: min(100% - var(--zola-gutter) * 2, var(--zola-content-width));
+	margin-inline: auto;
+}
+
+.entry-content--builder > .alignwide:not(.alignfull),
+.canvas-content > .alignwide:not(.alignfull) {
+	width: min(100% - var(--zola-gutter) * 2, var(--zola-wrap));
+}
+
+/* Wide and full blocks break out of the reading column on other templates. */
+.site-main {
+	overflow-x: clip;
+}
+
+.entry-content--standard > .alignwide {
+	width: min(100vw - var(--zola-gutter) * 2, var(--zola-wrap));
+	max-width: none;
+	margin-inline: calc(50% - min(100vw - var(--zola-gutter) * 2, var(--zola-wrap)) / 2);
+}
+
+.entry-content--standard > .alignfull {
+	width: 100vw;
+	max-width: none;
+	margin-inline: calc(50% - 50vw);
+}
+
+/* Keep them in the column when a sidebar is shown. */
+.single-layout--with-sidebar .entry-content--standard > :is(.alignwide, .alignfull) {
+	width: 100%;
+	margin-inline: 0;
+}
