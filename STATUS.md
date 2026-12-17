@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-17 · เวอร์ชันธีม 1.0.0 · ล่าสุด: เริ่ม Zola Builder เฟส 1 (Element Engine)
+> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: Zola Builder เฟส 2 (Builder Shell)
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -62,8 +62,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ลากวางแก้หน้าเว็บสด (ไม่ใช่แค่ block editor) — เก็บเนื้อหาเป็น shortcode ซ้อนกัน render ผ่าน `do_shortcode`
 
 - [x] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image) — เสร็จ: `inc/builder.php`, `inc/builder-elements.php`
-- [ ] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" + iframe พรีวิวสด + ต้นไม้ element / ตัวแทรก
-- [ ] **เฟส 3 — Options panel** + ลากวาง + แก้ inline + เรนเดอร์สด + บันทึกลง `post_content`
+- [x] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" (admin bar + row action) → หน้าจอเต็มที่ `?zola_builder=ID` มี topbar (สลับ desktop/tablet/mobile + reload), แผง Elements (จาก registry) / Layers (ต้นไม้จาก shortcode ในโพสต์) และ iframe พรีวิวสด + inspector แสดง options ของ element — **อ่านอย่างเดียว** ยังไม่ลากวาง/แก้/บันทึก (เฟส 3) — เสร็จ: `inc/builder-admin.php`, `assets/js/builder-app.js`, `assets/css/builder-app.css`
+- [ ] **เฟส 3 — Options panel** (เขียนค่าได้จริง) + ลากวาง + แก้ inline + เรนเดอร์สด + บันทึกลง `post_content`
 - [ ] **เฟส 4 —** element เพิ่ม, responsive, undo/redo, เทมเพลตสำเร็จรูป
 
 ### ชุด Block Gutenberg (แทร็กแยก ยังทำต่อได้)
@@ -91,5 +91,5 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ## หมายเหตุ git
 - `main` (= `origin/main`) รวม: เอา Elementor ออก, security hardening, บล็อก Gutenberg 5 ตัว และเอกสาร STATUS.md/CLAUDE.md — merge + push แล้ว
-- **Zola Builder เฟส 1** อยู่บน branch `builder-element-engine` (รอ merge เข้า `main`)
+- **Zola Builder เฟส 2** อยู่บน branch `builder-phase-2-shell` (รอ merge เข้า `main`)
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`

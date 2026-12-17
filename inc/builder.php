@@ -99,3 +99,4 @@ function zola_builder_style_attr( string $style ): string {
 }
 
 require_once ZOLA_DIR . '/inc/builder-elements.php';
+require_once ZOLA_DIR . '/inc/builder-admin.php';

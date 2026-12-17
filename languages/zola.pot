@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-17 23:48+0700\n"
+"POT-Creation-Date: 2026-12-18 00:05+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -447,6 +447,77 @@ msgstr ""
 #: inc/blocks.php:333
 #, php-format
 msgid "Block #%d"
+msgstr ""
+
+#: inc/builder-admin.php:55
+msgid "Edit with Zola Builder"
+msgstr ""
+
+#: inc/builder-admin.php:57
+msgid "Open the Zola Builder"
+msgstr ""
+
+#: inc/builder-admin.php:68 inc/builder-admin.php:87 inc/builder-admin.php:221
+msgid "Zola Builder"
+msgstr ""
+
+#: inc/builder-admin.php:86
+msgid "You are not allowed to edit this content with the Zola Builder."
+msgstr ""
+
+#: inc/builder-admin.php:181
+msgid "Elements"
+msgstr ""
+
+#: inc/builder-admin.php:182
+msgid "Layers"
+msgstr ""
+
+#: inc/builder-admin.php:183
+msgid "Inspector"
+msgstr ""
+
+#: inc/builder-admin.php:184
+msgid ""
+"No elements yet. Saving from the builder arrives in Phase 3 — for now add "
+"Zola Builder shortcodes in the editor to see them here."
+msgstr ""
+
+#: inc/builder-admin.php:185
+msgid "Select an element or a layer to preview its options."
+msgstr ""
+
+#: inc/builder-admin.php:186
+msgid "Editing these options is coming in Phase 3."
+msgstr ""
+
+#: inc/builder-admin.php:187
+msgid "Reload preview"
+msgstr ""
+
+#: inc/builder-admin.php:188
+msgid "Exit to WordPress"
+msgstr ""
+
+#: inc/builder-admin.php:189
+msgid "Save (Phase 3)"
+msgstr ""
+
+#: inc/builder-admin.php:190 inc/customizer.php:2587
+#: assets/js/blocks-editor.js:108
+msgid "Desktop"
+msgstr ""
+
+#: inc/builder-admin.php:191 assets/js/blocks-editor.js:109
+msgid "Tablet"
+msgstr ""
+
+#: inc/builder-admin.php:192 assets/js/blocks-editor.js:110
+msgid "Mobile"
+msgstr ""
+
+#: inc/builder-admin.php:193
+msgid "Container"
 msgstr ""
 
 #: inc/builder-elements.php:16
@@ -1841,10 +1912,6 @@ msgstr ""
 msgid "Custom logo link. Leave blank to link to the home page."
 msgstr ""
 
-#: inc/customizer.php:2587 assets/js/blocks-editor.js:108
-msgid "Desktop"
-msgstr ""
-
 #: inc/customizer.php:2588
 msgid "Mobile / Tablet"
 msgstr ""
@@ -2030,14 +2097,6 @@ msgstr ""
 
 #: single.php:45
 msgid "Related notes."
-msgstr ""
-
-#: assets/js/blocks-editor.js:109
-msgid "Tablet"
-msgstr ""
-
-#: assets/js/blocks-editor.js:110
-msgid "Mobile"
 msgstr ""
 
 #: assets/js/blocks-editor.js:114

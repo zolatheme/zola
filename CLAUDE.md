@@ -18,15 +18,18 @@ Write original code. **Do not** copy Flatsome's CSS/JS/images. **Do not** add El
 
 ## Zola Builder plan (phased — details in STATUS.md)
 Content model: **nested shortcodes** in `post_content` (like Flatsome), rendered via `do_shortcode`, so pages still display without the builder active.
-1. **Element engine** — register elements (Section, Row, Column, Text, Button, Image …) each with a render callback + an options schema; render nested shortcodes to HTML.
-2. **Builder shell** — an "Edit with Zola Builder" button opens a screen with a live iframe preview + an element tree / inserter.
-3. **Options panel + drag/drop + inline editing + live re-render + save** to `post_content`.
+1. **Element engine** — register elements (Section, Row, Column, Text, Button, Image …) each with a render callback + an options schema; render nested shortcodes to HTML. ✅ done
+2. **Builder shell** — an "Edit with Zola Builder" button opens a screen with a live iframe preview + an element tree / inserter. ✅ done (read-only)
+3. **Options panel + drag/drop + inline editing + live re-render + save** to `post_content`. ← next
 4. More elements, responsive controls, undo/redo, prebuilt templates.
 
-**Builder code map** (Phase 1 done): engine in `inc/builder.php` (registry, shortcode binding on `init`, render pipeline, style helpers); core elements in `inc/builder-elements.php`. Add an element with `zola_builder_register_element( $tag, array( 'title','icon','container','options','render' ) )`; its `render` callback receives `( array $atts, string $inner )` and must escape its own output. Element tags are prefixed `zola_` (e.g. `zola_section`).
+**Builder code map** (Phases 1–2 done):
+- Engine in `inc/builder.php` (registry, shortcode binding on `init`, render pipeline, style helpers); core elements in `inc/builder-elements.php`. Add an element with `zola_builder_register_element( $tag, array( 'title','icon','container','options','render' ) )`; its `render` callback receives `( array $atts, string $inner )` and must escape its own output. Element tags are prefixed `zola_` (e.g. `zola_section`).
+- Shell in `inc/builder-admin.php`: launchers (admin-bar node + `post_row_actions`/`page_row_actions`), the `template_redirect` route `?zola_builder=ID` (capability-gated by `edit_post`, 403 otherwise), `zola_builder_parse_tree()` (shortcode content → nested layers via `get_shortcode_regex`), and `zola_builder_render_shell()` which takes over output and prints a full-screen doc. UI app `assets/js/builder-app.js` (+ `assets/css/builder-app.css`) builds the shell from `window.ZolaBuilder` (registry + tree + preview URL). **Phase 2 is read-only** — no drag/drop, inline edit or save yet; the inspector shows each element's options schema as disabled fields (the Phase 3 panel renders here).
 
 ## Current state (full inventory in STATUS.md)
 - Elementor fully removed.
+- Zola Builder Phases 1–2 landed: element engine + a read-only full-screen builder shell (preview + Elements/Layers/Inspector). Phase 3 (editable options, drag/drop, save) is next.
 - Five Gutenberg blocks exist as a **separate track**: Section, Icon Box, Testimonial, Call to Action, Counter (`blocks/*`). Keep them; confirm with the owner before changing how they relate to the builder.
 - Security hardening done (ABSPATH guards, `edit_css` capability, password-protected featured image).
 - See **STATUS.md** (status + roadmap), **README.md** (usage, Thai), **FEATURES.md** (feature table).
