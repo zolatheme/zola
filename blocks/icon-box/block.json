@@ -1,0 +1,32 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "zola/icon-box",
+	"title": "Icon Box",
+	"category": "zola",
+	"icon": "screenoptions",
+	"description": "An icon or image with a heading and text, for feature and service sections.",
+	"keywords": [ "feature", "icon", "service", "box" ],
+	"textdomain": "zola",
+	"attributes": {
+		"mediaId": { "type": "integer" },
+		"mediaUrl": { "type": "string" },
+		"iconWidth": { "type": "string", "default": "72px" },
+		"layout": { "type": "string", "enum": [ "top", "left", "right" ], "default": "top" },
+		"textAlign": { "type": "string", "enum": [ "left", "center", "right" ], "default": "center" },
+		"circle": { "type": "boolean", "default": false },
+		"circleColor": { "type": "string" },
+		"title": { "type": "string", "default": "" },
+		"titleLevel": { "type": "integer", "default": 3 },
+		"text": { "type": "string", "default": "" }
+	},
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"spacing": { "margin": true, "padding": true },
+		"color": { "background": false, "text": true, "link": true }
+	},
+	"editorScript": "zola-blocks-editor",
+	"style": "file:./style.css",
+	"render": "file:./render.php"
+}

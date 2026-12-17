@@ -17,12 +17,15 @@
 		MediaReplaceFlow,
 		MediaUpload,
 		MediaUploadCheck,
+		RichText,
 		useBlockProps,
 		useInnerBlocksProps,
 		useSettings
 	} = wp.blockEditor;
-	const { BaseControl, Button, ColorPalette, FocalPointPicker, PanelBody, RangeControl, SelectControl } = wp.components;
+	const { BaseControl, Button, ColorPalette, FocalPointPicker, PanelBody, RangeControl, SelectControl, ToggleControl } = wp.components;
 	const BoxControl = wp.components.BoxControl || wp.components.__experimentalBoxControl;
+	const UnitControl = wp.components.UnitControl || wp.components.__experimentalUnitControl;
+	const AlignmentControl = wp.blockEditor.AlignmentControl || wp.blockEditor.AlignmentToolbar;
 
 	const DEVICES = ['desktop', 'tablet', 'mobile'];
 	const SUFFIX = { desktop: '', tablet: '-t', mobile: '-m' };
@@ -291,4 +294,131 @@
 	}
 
 	wp.blocks.registerBlockType('zola/section', { edit: SectionEdit, save: saveInnerBlocks });
+
+	const ICON_LAYOUTS = [
+		{ value: 'top', label: __('Icon on top', 'zola') },
+		{ value: 'left', label: __('Icon on left', 'zola') },
+		{ value: 'right', label: __('Icon on right', 'zola') }
+	];
+
+	function IconBoxEdit(props) {
+		const { attributes, setAttributes } = props;
+		const { mediaId, mediaUrl, iconWidth, layout, textAlign, circle, circleColor, title, titleLevel, text } = attributes;
+		const [palette] = useSettings('color.palette');
+		const style = {};
+		if (cssLength(iconWidth)) { style['--zola-icon-w'] = cssLength(iconWidth); }
+		if (circle && circleColor) { style['--zola-icon-bg'] = circleColor; }
+		const blockProps = useBlockProps({
+			className: 'zola-icon-box zola-icon-box--' + layout + ' zola-icon-box--align-' + textAlign + (circle ? ' zola-icon-box--circle' : ''),
+			style: style
+		});
+		const level = (titleLevel >= 2 && titleLevel <= 6) ? titleLevel : 3;
+		const iconSize = cssLength(iconWidth) || '72px';
+		return el(
+			Fragment,
+			null,
+			AlignmentControl && el(BlockControls, null, el(AlignmentControl, {
+				value: textAlign,
+				onChange: function (value) { setAttributes({ textAlign: value || 'center' }); }
+			})),
+			el(BlockControls, { group: 'other' }, el(ImageToolbar, props)),
+			el(
+				InspectorControls,
+				null,
+				el(
+					PanelBody,
+					{ title: __('Icon', 'zola') },
+					el(MediaUploadCheck, null, el(MediaUpload, {
+						allowedTypes: ['image'],
+						value: mediaId,
+						onSelect: selectMedia(setAttributes),
+						render: function (media) {
+							return el(Button, { variant: 'secondary', onClick: media.open, style: { marginBottom: '16px' } },
+								mediaUrl ? __('Replace icon', 'zola') : __('Choose icon or image', 'zola'));
+						}
+					})),
+					mediaUrl && el(Button, {
+						variant: 'tertiary', isDestructive: true, style: { marginBottom: '16px' },
+						onClick: function () { setAttributes({ mediaId: undefined, mediaUrl: undefined }); }
+					}, __('Remove icon', 'zola')),
+					el(UnitControl, {
+						__next40pxDefaultSize: true,
+						label: __('Icon size', 'zola'),
+						value: iconWidth,
+						units: UNITS.filter(function (u) { return u.value === 'px' || u.value === 'rem'; }),
+						min: 0,
+						onChange: function (value) { setAttributes({ iconWidth: cssLength(value) }); }
+					}),
+					el('div', { style: { height: '16px' } }),
+					el(ToggleControl, {
+						__nextHasNoMarginBottom: true,
+						label: __('Circle background', 'zola'),
+						checked: Boolean(circle),
+						onChange: function (value) { setAttributes({ circle: value }); }
+					}),
+					circle && el(
+						Fragment,
+						null,
+						el(BaseControl.VisualLabel, null, __('Circle color', 'zola')),
+						el(ColorPalette, {
+							colors: palette || [],
+							value: circleColor,
+							onChange: function (value) { setAttributes({ circleColor: value }); }
+						})
+					)
+				),
+				el(
+					PanelBody,
+					{ title: __('Layout', 'zola'), initialOpen: false },
+					el(SelectControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __('Icon position', 'zola'),
+						value: layout,
+						options: ICON_LAYOUTS,
+						onChange: function (value) { setAttributes({ layout: value }); }
+					}),
+					el(SelectControl, {
+						__nextHasNoMarginBottom: true,
+						__next40pxDefaultSize: true,
+						label: __('Heading level', 'zola'),
+						value: String(level),
+						options: [2, 3, 4, 5, 6].map(function (n) { return { value: String(n), label: 'H' + n }; }),
+						onChange: function (value) { setAttributes({ titleLevel: parseInt(value, 10) || 3 }); }
+					})
+				)
+			),
+			el(
+				'div',
+				blockProps,
+				el('div', { className: 'zola-icon-box__icon' },
+					mediaUrl
+						? el('img', { className: 'zola-icon-box__img', src: mediaUrl, alt: '' })
+						: el('span', {
+							'aria-hidden': true,
+							style: { display: 'inline-block', width: iconSize, height: iconSize, borderRadius: '8px', background: 'rgba(0,0,0,.08)' }
+						})
+				),
+				el('div', { className: 'zola-icon-box__content' },
+					el(RichText, {
+						tagName: 'h' + level,
+						className: 'zola-icon-box__title',
+						value: title,
+						allowedFormats: ['core/bold', 'core/italic'],
+						placeholder: __('Heading\u2026', 'zola'),
+						onChange: function (value) { setAttributes({ title: value }); }
+					}),
+					el(RichText, {
+						tagName: 'p',
+						className: 'zola-icon-box__text',
+						value: text,
+						placeholder: __('Write a short description\u2026', 'zola'),
+						onChange: function (value) { setAttributes({ text: value }); }
+					})
+				)
+			)
+		);
+	}
+
+	wp.blocks.registerBlockType('zola/icon-box', { edit: IconBoxEdit, save: function () { return null; } });
 })(window.wp);

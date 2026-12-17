@@ -80,7 +80,7 @@ function zola_block_category( array $categories ): array {
 }
 add_filter( 'block_categories_all', 'zola_block_category' );
 
-/** Register the Section block. */
+/** Register the blocks shipped with the theme. */
 function zola_register_blocks(): void {
 	$script = '/assets/js/blocks-editor.js';
 	wp_register_script(
@@ -92,7 +92,9 @@ function zola_register_blocks(): void {
 	);
 	wp_set_script_translations( 'zola-blocks-editor', 'zola', ZOLA_DIR . '/languages' );
 
-	register_block_type( ZOLA_DIR . '/blocks/section' );
+	foreach ( array( 'section', 'icon-box' ) as $zola_block ) {
+		register_block_type( ZOLA_DIR . '/blocks/' . $zola_block );
+	}
 }
 add_action( 'init', 'zola_register_blocks' );
 

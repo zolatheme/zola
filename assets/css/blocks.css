@@ -23,7 +23,8 @@
 }
 
 /* Headings and links follow the text color chosen for the block. */
-.zola-section.has-text-color {
+.zola-section.has-text-color,
+.zola-icon-box.has-text-color {
 	--zola-headline: currentColor;
 	--zola-link-color: currentColor;
 	--zola-link-hover-color: currentColor;

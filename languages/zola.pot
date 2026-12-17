@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-17 21:42+0700\n"
+"POT-Creation-Date: 2026-12-17 22:37+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,47 +16,47 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: 404.php:3
+#: 404.php:8
 msgid "Page not found"
 msgstr ""
 
-#: 404.php:3
+#: 404.php:8
 msgid "Let’s find a better direction."
 msgstr ""
 
-#: 404.php:3
+#: 404.php:8
 msgid "The page may have moved or the link may be out of date."
 msgstr ""
 
-#: 404.php:3
+#: 404.php:8
 msgid "Back to home"
 msgstr ""
 
-#: archive.php:4 inc/customizer.php:840 inc/customizer.php:2307
+#: archive.php:9 inc/customizer.php:840 inc/customizer.php:2307
 msgid "Portfolio"
 msgstr ""
 
-#: archive.php:4
+#: archive.php:9
 msgid "Archive"
 msgstr ""
 
-#: archive.php:12 index.php:17
+#: archive.php:17 index.php:20
 msgid "Newer"
 msgstr ""
 
-#: archive.php:12 index.php:17
+#: archive.php:17 index.php:20
 msgid "Older"
 msgstr ""
 
-#: archive.php:13
+#: archive.php:18
 msgid "Nothing published here yet."
 msgstr ""
 
-#: footer.php:16 functions.php:58
+#: footer.php:19 functions.php:58
 msgid "Footer navigation"
 msgstr ""
 
-#: footer.php:33
+#: footer.php:36
 msgid "Back to top"
 msgstr ""
 
@@ -102,7 +102,7 @@ msgstr ""
 msgid "Copied"
 msgstr ""
 
-#: header.php:12
+#: header.php:15
 msgid "Skip to content"
 msgstr ""
 
@@ -398,48 +398,48 @@ msgstr ""
 msgid "White"
 msgstr ""
 
-#: inc/blocks.php:180 inc/blocks.php:181 inc/blocks.php:182 inc/blocks.php:198
-#: inc/blocks.php:199
+#: inc/blocks.php:182 inc/blocks.php:183 inc/blocks.php:184 inc/blocks.php:200
+#: inc/blocks.php:201
 msgid "Blocks"
 msgstr ""
 
-#: inc/blocks.php:183
+#: inc/blocks.php:185
 msgid "Block"
 msgstr ""
 
-#: inc/blocks.php:184 inc/blocks.php:185 inc/blocks.php:200
+#: inc/blocks.php:186 inc/blocks.php:187 inc/blocks.php:202
 msgid "Add New Block"
 msgstr ""
 
-#: inc/blocks.php:186
+#: inc/blocks.php:188
 msgid "New Block"
 msgstr ""
 
-#: inc/blocks.php:187
+#: inc/blocks.php:189
 msgid "Edit Block"
 msgstr ""
 
-#: inc/blocks.php:188
+#: inc/blocks.php:190
 msgid "View Block"
 msgstr ""
 
-#: inc/blocks.php:189
+#: inc/blocks.php:191
 msgid "Search Blocks"
 msgstr ""
 
-#: inc/blocks.php:201
+#: inc/blocks.php:203
 msgid "Block Categories"
 msgstr ""
 
-#: inc/blocks.php:231
+#: inc/blocks.php:233
 msgid "Shortcode"
 msgstr ""
 
-#: inc/blocks.php:318
+#: inc/blocks.php:320
 msgid "Use the theme footer"
 msgstr ""
 
-#: inc/blocks.php:331
+#: inc/blocks.php:333
 #, php-format
 msgid "Block #%d"
 msgstr ""
@@ -742,7 +742,7 @@ msgstr ""
 msgid "Buttons"
 msgstr ""
 
-#: inc/customizer.php:790 inc/customizer.php:2595 search.php:3
+#: inc/customizer.php:790 inc/customizer.php:2595 search.php:8
 msgid "Search"
 msgstr ""
 
@@ -762,7 +762,7 @@ msgstr ""
 msgid "Custom CSS"
 msgstr ""
 
-#: inc/customizer.php:820 index.php:7
+#: inc/customizer.php:820 index.php:10
 msgid "Blog"
 msgstr ""
 
@@ -771,7 +771,8 @@ msgid "Choose how posts appear in blog, search and category listings."
 msgstr ""
 
 #: inc/customizer.php:825 inc/customizer.php:1202 inc/customizer.php:1865
-#: inc/customizer.php:1936 assets/js/blocks-editor.js:256
+#: inc/customizer.php:1936 assets/js/blocks-editor.js:259
+#: assets/js/blocks-editor.js:372
 msgid "Layout"
 msgstr ""
 
@@ -805,7 +806,7 @@ msgstr ""
 msgid "Cookie Consent"
 msgstr ""
 
-#: inc/customizer.php:849 inc/customizer.php:2338 single.php:16
+#: inc/customizer.php:849 inc/customizer.php:2338 single.php:21
 msgid "Share"
 msgstr ""
 
@@ -1412,7 +1413,7 @@ msgstr ""
 msgid "Radius (px)"
 msgstr ""
 
-#: inc/customizer.php:1825
+#: inc/customizer.php:1825 assets/js/blocks-editor.js:330
 msgid "Icon"
 msgstr ""
 
@@ -1638,7 +1639,7 @@ msgstr ""
 msgid "Small label above page title"
 msgstr ""
 
-#: inc/customizer.php:2277 page.php:6
+#: inc/customizer.php:2277 page.php:11
 msgid "Page"
 msgstr ""
 
@@ -1769,7 +1770,7 @@ msgstr ""
 msgid "Custom logo link. Leave blank to link to the home page."
 msgstr ""
 
-#: inc/customizer.php:2587 assets/js/blocks-editor.js:105
+#: inc/customizer.php:2587 assets/js/blocks-editor.js:108
 msgid "Desktop"
 msgstr ""
 
@@ -1919,107 +1920,159 @@ msgstr ""
 msgid "Site logo"
 msgstr ""
 
-#: index.php:8
+#: index.php:11
 msgid "Latest posts"
 msgstr ""
 
-#: index.php:19
+#: index.php:22
 msgid "Nothing published here yet. Add a post to get started."
 msgstr ""
 
-#: page.php:10
+#: page.php:15
 msgid "Pages:"
 msgstr ""
 
-#: search.php:3
+#: search.php:8
 #, php-format
 msgid "Results for “%s”"
 msgstr ""
 
-#: search.php:11
+#: search.php:16
 msgid "No results yet. Try another search term."
 msgstr ""
 
-#: single.php:12
+#: single.php:17
 msgid "Topics:"
 msgstr ""
 
-#: single.php:15
+#: single.php:20
 msgid "Share this post"
 msgstr ""
 
-#: single.php:20
+#: single.php:25
 msgid "Copy link"
 msgstr ""
 
-#: single.php:39
+#: single.php:44
 msgid "Keep exploring"
 msgstr ""
 
-#: single.php:40
+#: single.php:45
 msgid "Related notes."
 msgstr ""
 
-#: assets/js/blocks-editor.js:106
+#: assets/js/blocks-editor.js:109
 msgid "Tablet"
 msgstr ""
 
-#: assets/js/blocks-editor.js:107
+#: assets/js/blocks-editor.js:110
 msgid "Mobile"
 msgstr ""
 
-#: assets/js/blocks-editor.js:111
+#: assets/js/blocks-editor.js:114
 msgid "Screen size"
 msgstr ""
 
-#: assets/js/blocks-editor.js:164
+#: assets/js/blocks-editor.js:167
 msgid "Background image"
 msgstr ""
 
-#: assets/js/blocks-editor.js:171 assets/js/blocks-editor.js:226
+#: assets/js/blocks-editor.js:174 assets/js/blocks-editor.js:229
 msgid "Replace image"
 msgstr ""
 
-#: assets/js/blocks-editor.js:171
+#: assets/js/blocks-editor.js:174
 msgid "Choose image"
 msgstr ""
 
-#: assets/js/blocks-editor.js:183
+#: assets/js/blocks-editor.js:186
 msgid "Remove image"
 msgstr ""
 
-#: assets/js/blocks-editor.js:186
+#: assets/js/blocks-editor.js:189
 msgid "Focal point"
 msgstr ""
 
-#: assets/js/blocks-editor.js:194
+#: assets/js/blocks-editor.js:197
 msgid "Overlay color"
 msgstr ""
 
-#: assets/js/blocks-editor.js:206
+#: assets/js/blocks-editor.js:209
 msgid "Overlay strength (%)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:226
+#: assets/js/blocks-editor.js:229
 msgid "Add image"
 msgstr ""
 
-#: assets/js/blocks-editor.js:260
+#: assets/js/blocks-editor.js:263
 msgid "Content width"
 msgstr ""
 
-#: assets/js/blocks-editor.js:263
+#: assets/js/blocks-editor.js:266
 msgid "Site width"
 msgstr ""
 
-#: assets/js/blocks-editor.js:264
+#: assets/js/blocks-editor.js:267
 msgid "Reading width"
 msgstr ""
 
-#: assets/js/blocks-editor.js:265
+#: assets/js/blocks-editor.js:268
 msgid "Full width"
 msgstr ""
 
-#: assets/js/blocks-editor.js:275
+#: assets/js/blocks-editor.js:278
 msgid "Padding"
+msgstr ""
+
+#: assets/js/blocks-editor.js:299
+msgid "Icon on top"
+msgstr ""
+
+#: assets/js/blocks-editor.js:300
+msgid "Icon on left"
+msgstr ""
+
+#: assets/js/blocks-editor.js:301
+msgid "Icon on right"
+msgstr ""
+
+#: assets/js/blocks-editor.js:337
+msgid "Replace icon"
+msgstr ""
+
+#: assets/js/blocks-editor.js:337
+msgid "Choose icon or image"
+msgstr ""
+
+#: assets/js/blocks-editor.js:343
+msgid "Remove icon"
+msgstr ""
+
+#: assets/js/blocks-editor.js:346
+msgid "Icon size"
+msgstr ""
+
+#: assets/js/blocks-editor.js:355
+msgid "Circle background"
+msgstr ""
+
+#: assets/js/blocks-editor.js:362
+msgid "Circle color"
+msgstr ""
+
+#: assets/js/blocks-editor.js:376
+msgid "Icon position"
+msgstr ""
+
+#: assets/js/blocks-editor.js:384
+msgid "Heading level"
+msgstr ""
+
+#: assets/js/blocks-editor.js:408
+msgid "Heading…"
+msgstr ""
+
+#: assets/js/blocks-editor.js:415
+msgid "Write a short description…"
 msgstr ""
