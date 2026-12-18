@@ -101,7 +101,8 @@ Actions around the Header/Footer are available: `zola_before_header`, `zola_afte
 - Blog: Grid, List, or Cover cards, adjustable column count, excerpt, metadata, sidebar, pagination, article sharing, and related posts.
 - Portfolio: Supports the archive settings of portfolio plugins that use the `portfolio` or `project` post type; the theme itself does not register the CPT, so project data survives a theme change.
 - WooCommerce: Shop and product gallery with adjustable columns/products per page, the cart contents in a panel under the header cart, a quick view of products in a dialog, and percentage sale badges. Swatches, wishlists and product filters rely on additional extensions.
-- SEO: Uses the WordPress document title and semantic landmarks, and prints a basic meta description from the excerpt, page text or tagline (change it with the `zola_meta_description` filter). It stops when a known SEO plugin is active; let Yoast SEO, Rank Math, or AIOSEO handle meta, canonical, and schema so markup is not duplicated.
+- SEO: Uses the WordPress document title and semantic landmarks, and prints a basic meta description from the excerpt, page text or tagline (change it with the `zola_meta_description` filter), plus Open Graph and Twitter card tags so a shared link shows a title, summary and picture (the featured image, else the first picture on a builder page, else the Site Icon; turn them off with the `zola_social_meta` filter). Both stop when a known SEO plugin is active (and the share tags when Jetpack is); let Yoast SEO, Rank Math, or AIOSEO handle meta, canonical, and schema so markup is not duplicated.
+- Zola Builder pages read well to search engines: posts made with the builder get an automatic excerpt from their text, the Full Width and Canvas templates (which show no title) give search engines the page title as a hidden main heading when the content has none, a later page of a Posts or Products list keeps its page number in the canonical address, and the editor points out a page with no main heading (H1) or more than one.
 - PageSpeed and GTmetrix: To score well on a live site, also set a **Site Icon** and a **Tagline** (Settings → General), turn on page caching and browser caching, and upload WebP or AVIF images. Plugins, ads, trackers and slow hosting lower the score whatever the theme does.
 - LiteSpeed Cache: The theme does not force page cache or lazy-load; the article cover image and the first image of the posts index are set to `fetchpriority="high"`, `loading="eager"`, and `data-no-lazy="1"`. Configure lazy-load so only one system manages it.
 - Supports RTL and `prefers-reduced-motion`; no JavaScript framework or external web fonts.
@@ -128,7 +129,7 @@ See the capability table in [FEATURES.md](FEATURES.md).
 - `languages/` — translation template and the Thai translation
 - `tests/` — content, browser and speed tests (see `tests/README.md`; not part of the theme zip)
 - `inc/site-builder.php` — the page collecting Header and Footer shortcuts
-- `inc/head.php` — meta description and font connection hints
+- `inc/head.php` — meta description, Open Graph / Twitter card tags and font connection hints
 - `inc/template-tags.php` — Header Builder rendering, logo, and helpers
 - `assets/css/theme.css` — shared theme styles, responsive layouts and animation; `assets/css/woocommerce.css` — shop styles
 - `assets/js/theme.js` — mobile menu, scroll reveal, and theme interactions

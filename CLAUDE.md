@@ -52,9 +52,16 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - Every option goes through `zola_builder_sanitize_value()`, on save and on render. Only non-default values are stored.
 - Saving sends the content hash from when the editor opened; a mismatch returns 409 and the editor asks before overwriting.
 
+**Search engines and speed — keep these when adding elements or templates** (checked by `tests/content-seo.php` and `tests/e2e/07-seo.mjs`):
+- A template that does not print the page title prints the content with `zola_the_content_with_title()`, which adds the title as a hidden H1 when the content has none.
+- Text read from builder content (meta description, excerpts) goes through `zola_builder_plain_text()`, never `strip_shortcodes()`, which would drop every element's words.
+- Link and button text in ready-made sections and presets says where it leads: never "Read more", "Learn more", "Click here" or "Start" alone (Lighthouse fails them).
+- Anything tapped is at least 24×24px; a looping animation moves only `transform` and `opacity`, and stops under `prefers-reduced-motion`.
+- An `<img>` gets `sizes` for the width it really shows at, so the browser does not fetch a bigger file.
+
 ## Current state (full inventory in STATUS.md)
 - Elementor fully removed.
-- Zola Builder phases 1–5 and 6.1–6.5 are on `main`, plus the first part of 6.6 (global colors, animation). The rest of 6.6 (the six leaf elements), form fields, the Messages screen, Hotspot dragging and the restored tests are on branch `builder-leaf-elements`.
+- Zola Builder phases 1–5 and 6.1–6.5 are on `main`, plus the first part of 6.6 (global colors, animation). The rest of 6.6 (the six leaf elements), form fields, the Messages screen, Hotspot dragging, the SEO and speed fixes (see STATUS.md) and the restored tests are on branch `builder-leaf-elements`.
 - **Commit `tests/` with the code** (but never `tests/node_modules` or `tests/.output`, which `.gitignore` excludes). The folder was once lost from `main` because only the code was committed.
 - The owner pushes to GitHub himself: commit to a branch locally and stop there — do not run `git push`.
 - Breadcrumbs, WooCommerce mini cart / quick view / sale badges (`inc/woocommerce.php`, `assets/css/woocommerce.css`), complete Thai translation.

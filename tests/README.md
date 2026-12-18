@@ -31,6 +31,8 @@ The browser tests make a temporary user, page and image, and delete them again w
 - Another browser: `npx playwright-core install webkit`, then `BROWSER=webkit npm run e2e` (or `firefox`).
 - Watch it work: `HEADED=1 npm run e2e`.
 - PHP and WordPress come from the local site this theme is installed in. Set `PHP=/path/to/php` to use another PHP.
+- `fixture.php page <title> <content>` makes an extra published page for one check, and `fixture.php template <page> <file>` switches a test page to another template; both are deleted with the rest.
+- What search engines and speed tests look at has its own checks: `content-seo.php` (plain text, excerpts, the hidden main heading, canonical list pages, share tags, picture sizes, link text of ready-made sections) and `e2e/07-seo.mjs` (the editor's heading note, tap-sized slider dots, the hotspot pulse, share tags and main headings on live pages).
 - Browser checks find interface text with `t( 'English text' )` from `lib.mjs`, which returns it in the site's language, so they pass on a Thai site.
 
 ## Translations

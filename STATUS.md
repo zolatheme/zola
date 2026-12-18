@@ -52,7 +52,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ### i18n & รองรับ
 - text domain `zola`, ไฟล์ `languages/zola.pot`, รองรับ Polylang/Loco Translate, RTL, `prefers-reduced-motion`
 - **แปลไทยครบทุกข้อความ** (`languages/th.po` + `.mo` + `.l10n.php` + JSON ของสคริปต์ block editor) — ไฟล์จาก Loco/WordPress.org ใน `wp-content/languages/themes` โหลดก่อนและชนะ แต่ข้อความที่ไฟล์นั้นไม่มีจะใช้ของธีม; สร้างไฟล์ที่ compile ใหม่ด้วย `php tests/translations.php`
-  - compile แล้วครบ 967 ข้อความ รวมของเฟส 5–6.6 และฟอร์ม/ข้อความในหลังบ้าน (2026-12-18) — ถ้าเครื่องไหนไม่มี WordPress ให้แก้ `th.po` ไว้ แล้วรัน `php tests/translations.php` บนเครื่องที่มี
+  - compile แล้วครบ 969 ข้อความ รวมของเฟส 5–6.6 และฟอร์ม/ข้อความในหลังบ้าน (2026-12-18) — ถ้าเครื่องไหนไม่มี WordPress ให้แก้ `th.po` ไว้ แล้วรัน `php tests/translations.php` บนเครื่องที่มี
 
 ### Blog / WooCommerce / Performance
 - `comments.php` — รายการคอมเมนต์ ฟอร์มตอบกลับ และสไตล์ของธีม
@@ -65,6 +65,13 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - Lighthouse ในเครื่อง (2026-12-18, หน้าแรก/หน้า builder/โพสต์, มือถือ+เดสก์ท็อป): Performance 99–100, Accessibility 100, Best Practices 96 (100 เมื่อมี Site Icon), SEO 100 (หน้าแรก 91 จนกว่าจะใส่ Tagline) — ยังไม่ได้วัดบนเซิร์ฟเวอร์จริง
 - ร้านทดสอบ (WooCommerce + สินค้าตัวอย่าง, gzip): หน้า shop/สินค้า 98–100 ทุกหมวด มือถือ — หน้า **ตะกร้า** (Cart block ของ WooCommerce เอง) มือถือ ~75 และ SEO 61 เพราะตั้ง noindex โดยตั้งใจ ไม่ใช่โค้ดธีม
 - เป็นมิตรกับ LiteSpeed: `fetchpriority`/`loading`/`data-no-lazy` บนภาพแรก
+- **ตรวจ Zola Builder ตามหลัก SEO / PageSpeed / GTmetrix** (2026-12-18) บนหน้าที่มีทุก element และทุก section สำเร็จรูป: Lighthouse 13.9 มือถือและเดสก์ท็อป Performance 100, Accessibility 100, Best Practices 96 (ติดแค่ `/favicon.ico` 404 เพราะยังไม่มี Site Icon), SEO 100 — สิ่งที่แก้:
+  - โพสต์ที่สร้างด้วย builder ไม่มี excerpt (shortcode ถูกตัดทิ้งหมด) → สร้างจากข้อความใน element (`zola_builder_excerpt()`), meta description ใช้ข้อความเดียวกัน (`zola_builder_plain_text()`)
+  - เทมเพลต Full Width / Canvas ไม่มีชื่อหน้า → ถ้าเนื้อหาไม่มี H1 จะใส่ชื่อหน้าเป็น H1 ที่ซ่อนไว้ให้เครื่องมือค้นหา (`zola_the_content_with_title()`) และตัวแก้ไขเตือนเมื่อหน้าไม่มี H1 หรือมีมากกว่าหนึ่ง
+  - Open Graph / Twitter card (`zola_print_social_meta()`) — รูปจาก featured image หรือรูปแรกของหน้า builder; หลบให้ปลั๊กอิน SEO และ Jetpack
+  - หน้าที่ 2+ ของ Posts/Products ใช้ canonical ของหน้านั้นเอง (`zola_builder_canonical_list_page()`)
+  - จุดของ Slider ขยายพื้นที่กดเป็น 24×24 (Accessibility 97 → 100), วงกระเพื่อมของ Hotspot เปลี่ยนเป็น transform/opacity บน `::before` (ไม่ repaint), รูปใน Icon Box ใช้ `sizes` ตามขนาดไอคอน, ปุ่ม "Read more" ใน section สำเร็จรูปเปลี่ยนเป็น "Read our story" (ข้อความลิงก์ที่บอกความหมาย)
+  - ที่เหลือเป็นฝั่งไซต์/เซิร์ฟเวอร์: Site Icon, Tagline (หน้าแรกแบบรายการโพสต์ SEO 91 เพราะไม่มีคำอธิบาย), cache header ของไฟล์ static, แปลงรูปเป็น WebP (LiteSpeed Cache ทำได้) — PageSpeed Insights / GTmetrix เข้าเว็บในเครื่องไม่ได้ จึงวัดด้วย Lighthouse ในเครื่อง (GTmetrix ใช้ Lighthouse เป็นฐาน)
 
 ---
 
@@ -115,8 +122,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - [ ] ตั้งค่าฝั่งไซต์ (ไม่ใช่โค้ด): ใส่ Tagline และ Site Icon เพื่อให้ SEO/Best Practices หน้าแรกได้ 100
 
 ### การทดสอบ (`tests/`, ไม่ถูกรวมใน zip ของธีม)
-- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`), element ของ 6.6 และสิ่งที่ route ฟอร์มยอม/ไม่ยอมรับ (`content-extra.php`), ช่องฟอร์มกำหนดเอง, ที่เก็บข้อความ, สิทธิ์ และเครื่องมือความเป็นส่วนตัว (`content-form.php`) — จับอีเมลไว้ ไม่ส่งจริง และลบข้อความที่เก็บระหว่างทดสอบทิ้ง
-- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่) + ฟอร์มที่มีช่องกำหนดเองส่งจริงเข้าหลังบ้านแล้วเปิดอ่านในหน้า Messages, ลาก/เพิ่ม/เลื่อนจุด Hotspot ในตัวแก้ไข (`06-form-hotspot.mjs`) — ไม่มีการส่งอีเมล
+- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`), element ของ 6.6 และสิ่งที่ route ฟอร์มยอม/ไม่ยอมรับ (`content-extra.php`), ช่องฟอร์มกำหนดเอง, ที่เก็บข้อความ, สิทธิ์ และเครื่องมือความเป็นส่วนตัว (`content-form.php`), excerpt/H1/canonical/OG/ขนาดรูป/ข้อความลิงก์ (`content-seo.php`) — จับอีเมลไว้ ไม่ส่งจริง และลบข้อความที่เก็บระหว่างทดสอบทิ้ง
+- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่) + ฟอร์มที่มีช่องกำหนดเองส่งจริงเข้าหลังบ้านแล้วเปิดอ่านในหน้า Messages, ลาก/เพิ่ม/เลื่อนจุด Hotspot ในตัวแก้ไข (`06-form-hotspot.mjs`) + สิ่งที่เครื่องมือค้นหาและ Lighthouse ดู (`07-seo.mjs`: คำเตือน H1 ในตัวแก้ไข, ขนาดจุด slider, OG tag, H1 ซ่อนในเทมเพลตไม่มีชื่อ) — ไม่มีการส่งอีเมล
 - `npm run speed` — Lighthouse มือถือ+เดสก์ท็อป ต่ำกว่า 95 = fail
 - `tests/shop/setup.sh` + `node tests/shop.mjs` — ร้าน WooCommerce ชั่วคราว (นอก web root) สำหรับทดสอบ mini-cart/quick view/ป้ายลดราคา และ element Products ของ builder
 

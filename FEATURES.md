@@ -20,7 +20,7 @@ Zola is a reusable multipurpose theme. It does not ship a fixed business homepag
 | WooCommerce | Product grid styling, 2–4 columns, products per page, zoom/lightbox/slider gallery support, cart contents under the header cart, quick view, percentage sale badges | Swatches, wishlist, filters and checkout builder use WooCommerce extensions |
 | Motion | Scroll reveal, subtle transitions and mobile menu; respects Reduce Motion | — |
 | Speed | Small theme script, responsive WordPress images sized to their builder column, eager loading for the lead image, builder CSS only where used, no external font/CDN dependency by default | LiteSpeed Cache handles page cache and optional CSS/JS/lazy-load optimization |
-| SEO | WordPress title support, semantic landmarks and a basic meta description that steps aside for SEO plugins | Yoast, Rank Math or AIOSEO for meta, canonical, structured data and sitemap |
+| SEO | WordPress title support, semantic landmarks, a basic meta description and Open Graph / Twitter card tags that step aside for SEO plugins; builder pages get excerpts, one main heading (a hidden page title on title-less templates) and canonical addresses for list pages, and the editor warns about a missing or repeated H1 | Yoast, Rank Math or AIOSEO for meta, canonical, structured data and sitemap |
 | Translation | Translation template and a complete Thai translation, including the block editor scripts; works with Loco Translate and Polylang | — |
 | Extensibility | Header/Footer hooks, child-theme support, WooCommerce and RTL stylesheet | Add-on plugins or child themes provide project-specific features |
 
