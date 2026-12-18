@@ -1,0 +1,580 @@
+/* Zola Builder: Price Table, Team Member, Countdown, Map, Hotspot and Form. Loaded only on pages that use them. */
+
+/* ---------- Price Table ---------- */
+.zola-el-price {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	height: 100%;
+	padding: 32px;
+	border: 1px solid var(--zola-line, rgba(32, 33, 36, .14));
+	border-radius: 12px;
+	background-color: var(--zola-paper, #fff);
+}
+
+.zola-el-price--center {
+	text-align: center;
+}
+
+.zola-el-price.is-featured {
+	border-color: var(--zola-accent, #2563eb);
+	box-shadow: 0 0 0 1px var(--zola-accent, #2563eb), 0 18px 40px -24px rgb(17 24 39 / 45%);
+}
+
+.zola-el-price > * {
+	margin: 0;
+}
+
+.zola-el-price__badge {
+	align-self: flex-start;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background-color: var(--zola-accent, #2563eb);
+	color: #fff;
+	font-size: .8125rem;
+	font-weight: 600;
+}
+
+.zola-el-price--center .zola-el-price__badge {
+	align-self: center;
+}
+
+.zola-el-price__title {
+	font-size: 1.25rem;
+}
+
+.zola-el-price__amount {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.zola-el-price--center .zola-el-price__amount {
+	justify-content: center;
+}
+
+.zola-el-price__value {
+	font-size: clamp(2rem, 4vw, 2.75rem);
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.zola-el-price__prefix {
+	margin-inline-end: 2px;
+	font-size: .55em;
+	vertical-align: .55em;
+}
+
+.zola-el-price__period,
+.zola-el-price__note {
+	color: var(--zola-muted, #646970);
+}
+
+.zola-el-colored :is(.zola-el-price__period, .zola-el-price__note) {
+	color: inherit;
+	opacity: .85;
+}
+
+.zola-el-price__features {
+	flex: 1;
+}
+
+.zola-el-price__features ul {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-el-price__features li {
+	padding-block: 8px;
+	border-top: 1px solid var(--zola-line, rgba(32, 33, 36, .14));
+}
+
+.zola-el-price__features li::before {
+	content: "✓";
+	margin-inline-end: 8px;
+	color: var(--zola-accent, #2563eb);
+	font-weight: 700;
+}
+
+.zola-el-colored .zola-el-price__features li::before {
+	color: inherit;
+}
+
+.zola-el-price__button {
+	justify-content: center;
+	width: 100%;
+	margin-top: 8px;
+	text-align: center;
+}
+
+/* ---------- Team Member ---------- */
+.zola-el-team {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.zola-el-team--center {
+	align-items: center;
+	text-align: center;
+}
+
+.zola-el-team > * {
+	margin: 0;
+}
+
+.zola-el-team__photo {
+	width: min(100%, 200px);
+	height: auto;
+	aspect-ratio: 1;
+	margin-bottom: 10px;
+	object-fit: cover;
+}
+
+.zola-el-team--circle .zola-el-team__photo {
+	border-radius: 50%;
+}
+
+.zola-el-team--rounded .zola-el-team__photo {
+	border-radius: 16px;
+}
+
+.zola-el-team__name {
+	font-size: 1.25rem;
+}
+
+.zola-el-team__role {
+	color: var(--zola-muted, #646970);
+	font-size: .9375rem;
+}
+
+.zola-el-team__bio {
+	margin-top: 6px;
+}
+
+.zola-el-team__bio > :last-child {
+	margin-bottom: 0;
+}
+
+.zola-el-team__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 10px;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-el-team--center .zola-el-team__links {
+	justify-content: center;
+}
+
+.zola-el-team__links a {
+	display: inline-block;
+	padding: 6px 12px;
+	border: 1px solid var(--zola-line, rgba(32, 33, 36, .14));
+	border-radius: 999px;
+	color: inherit;
+	font-size: .875rem;
+	text-decoration: none;
+}
+
+.zola-el-team__links a:is(:hover, :focus-visible) {
+	border-color: currentColor;
+}
+
+/* ---------- Countdown ---------- */
+.zola-el-countdown--center {
+	text-align: center;
+}
+
+.zola-el-countdown__units {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+
+.zola-el-countdown--center .zola-el-countdown__units {
+	justify-content: center;
+}
+
+.zola-el-countdown__unit {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 4.5em;
+}
+
+.zola-el-countdown--boxed .zola-el-countdown__unit {
+	padding: 14px 10px;
+	border-radius: 12px;
+	background-color: var(--zola-surface-soft, #f5f6f7);
+}
+
+.zola-el-colored .zola-el-countdown--boxed .zola-el-countdown__unit {
+	background-color: rgb(255 255 255 / 12%);
+}
+
+.zola-el-countdown__number {
+	font-size: clamp(1.75rem, 5vw, 2.75rem);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+
+.zola-el-countdown__label {
+	color: var(--zola-muted, #646970);
+	font-size: .8125rem;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.zola-el-colored .zola-el-countdown__label {
+	color: inherit;
+	opacity: .8;
+}
+
+.zola-el-countdown__done {
+	margin: 0;
+	font-size: 1.25rem;
+	font-weight: 600;
+}
+
+/* ---------- Map ---------- */
+.zola-el-map {
+	overflow: hidden;
+	height: var(--zb-map-h, 400px);
+	border-radius: var(--zb-radius, 0);
+	background-color: var(--zola-surface-soft, #f5f6f7);
+}
+
+.zola-el-map__frame,
+.zola-el-map__start {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.zola-el-map__start {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 24px;
+	background-image:
+		linear-gradient(rgb(255 255 255 / 70%), rgb(255 255 255 / 70%)),
+		repeating-linear-gradient(0deg, transparent 0 39px, var(--zola-line, rgba(32, 33, 36, .14)) 39px 40px),
+		repeating-linear-gradient(90deg, transparent 0 39px, var(--zola-line, rgba(32, 33, 36, .14)) 39px 40px);
+	color: var(--zola-text, #202124);
+	text-align: center;
+	text-decoration: none;
+}
+
+.zola-el-map__pin {
+	width: 28px;
+	height: 28px;
+	border-radius: 50% 50% 50% 0;
+	background-color: var(--zola-accent, #2563eb);
+	rotate: -45deg;
+	box-shadow: 0 6px 16px -6px rgb(17 24 39 / 55%);
+}
+
+.zola-el-map a.zola-el-map__start,
+.zola-el-map a.zola-el-map__start:is(:hover, :focus-visible) {
+	color: var(--zola-text, #202124);
+	text-decoration: none;
+}
+
+.zola-el-map__place {
+	max-width: 36ch;
+	font-weight: 600;
+}
+
+.zola-el-map__action {
+	padding: 8px 16px;
+	border-radius: var(--zola-button-radius, 3px);
+	background-color: var(--zola-ink, #202124);
+	color: #fff;
+	font-size: .875rem;
+}
+
+.zola-el-map__start:is(:hover, :focus-visible) .zola-el-map__action {
+	background-color: var(--zola-accent, #2563eb);
+}
+
+/* ---------- Hotspot ---------- */
+.zola-el-hotspot {
+	position: relative;
+}
+
+.zola-el-hotspot--empty {
+	min-height: 320px;
+	background-color: var(--zola-surface-soft, #f5f6f7);
+}
+
+.zola-el-hotspot__img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.zola-el-hotspot__point {
+	position: absolute;
+	inset: var(--zb-y, 50%) auto auto var(--zb-x, 50%);
+	z-index: 1;
+}
+
+.zola-el-hotspot__point[open] {
+	z-index: 2;
+}
+
+.zola-el-hotspot__dot {
+	display: block;
+	width: 28px;
+	height: 28px;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	background-color: var(--zb-point, var(--zola-accent, #2563eb));
+	box-shadow: 0 0 0 0 color-mix(in srgb, var(--zb-point, var(--zola-accent, #2563eb)) 55%, transparent), 0 4px 12px rgb(17 24 39 / 35%);
+	translate: -50% -50%;
+	cursor: pointer;
+	list-style: none;
+	animation: zola-hotspot-pulse 2.4s ease-out infinite;
+}
+
+.zola-el-hotspot__dot::-webkit-details-marker {
+	display: none;
+}
+
+.zola-el-hotspot__dot::after {
+	content: "+";
+	display: grid;
+	place-items: center;
+	height: 100%;
+	color: #fff;
+	font-weight: 700;
+	line-height: 1;
+	transition: rotate .2s var(--zola-ease, ease);
+}
+
+[open] > .zola-el-hotspot__dot::after {
+	rotate: 45deg;
+}
+
+.zola-el-hotspot__dot:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+
+@keyframes zola-hotspot-pulse {
+	70% { box-shadow: 0 0 0 12px transparent, 0 4px 12px rgb(17 24 39 / 35%); }
+	100% { box-shadow: 0 0 0 0 transparent, 0 4px 12px rgb(17 24 39 / 35%); }
+}
+
+.zola-el-hotspot__card {
+	position: absolute;
+	inset: 18px auto auto -14px;
+	width: min(260px, 70vw);
+	padding: 14px 16px;
+	border-radius: 10px;
+	background-color: var(--zola-paper, #fff);
+	box-shadow: 0 14px 36px -12px rgb(17 24 39 / 45%);
+	color: var(--zola-text, #202124);
+	font-size: .9375rem;
+}
+
+/* The point is as big as its dot, which is centred on its corner: a card turned the other way lines up with the dot's far edge. */
+.is-left > .zola-el-hotspot__card {
+	inset-inline: auto 14px;
+}
+
+.is-up > .zola-el-hotspot__card {
+	inset-block: auto calc(100% + 18px);
+}
+
+.zola-el-hotspot__title {
+	margin: 0 0 4px;
+	font-weight: 600;
+}
+
+.zola-el-hotspot__body > :last-child {
+	margin-bottom: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zola-el-hotspot__dot {
+		animation: none;
+	}
+}
+
+/* ---------- tablet and mobile ---------- */
+@media (max-width: 782px) {
+	.zola-el-map {
+		height: var(--zb-map-h-t, var(--zb-map-h, 400px));
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-map {
+		height: var(--zb-map-h-m, var(--zb-map-h-t, var(--zb-map-h, 400px)));
+	}
+
+	.zola-el-price {
+		padding: 24px;
+	}
+
+	.zola-el-countdown__unit {
+		min-width: 3.6em;
+	}
+}
+
+/* ---------- Form ---------- */
+.zola-el-form {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+/* Everything takes the whole row, but two half-width fields share one. */
+.zola-el-form > * {
+	grid-column: 1 / -1;
+}
+
+.zola-el-form > .is-half {
+	grid-column: auto;
+}
+
+@media (max-width: 600px) {
+	.zola-el-form > .is-half {
+		grid-column: 1 / -1;
+	}
+}
+
+.zola-el-form > p,
+.zola-el-form__pair > p {
+	margin: 0;
+}
+
+fieldset.zola-el-form__field {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+fieldset.zola-el-form__field legend {
+	margin-bottom: 6px;
+	padding: 0;
+	font-weight: 600;
+	font-size: .9375rem;
+}
+
+.zola-el-form__field .zola-el-form__choice {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	margin: 0 0 6px;
+	font-weight: 400;
+}
+
+.zola-el-form__choice input {
+	margin-top: .3em;
+}
+
+.zola-el-form__pair {
+	display: grid;
+	gap: 16px;
+}
+
+.zola-el-form--side .zola-el-form__pair {
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+}
+
+.zola-el-form__field label {
+	display: block;
+	margin-bottom: 6px;
+	font-weight: 600;
+	font-size: .9375rem;
+}
+
+.zola-el-form__required {
+	color: #b42318;
+}
+
+.zola-el-form :is(input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="date"], select, textarea) {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 11px 13px;
+	border: 1px solid var(--zola-border, #dcdcde);
+	border-radius: var(--zola-radius, 4px);
+	background-color: var(--zola-paper, #fff);
+	color: var(--zola-text, #202124);
+	font: inherit;
+}
+
+.zola-el-form :is(input, select, textarea):focus-visible {
+	outline: 2px solid var(--zola-accent, #2563eb);
+	outline-offset: 1px;
+	border-color: var(--zola-accent, #2563eb);
+}
+
+.zola-el-form textarea {
+	resize: vertical;
+	min-height: 140px;
+}
+
+.zola-el-form :is(.zola-el-form__field--consent, .zola-el-form__field--checkbox) {
+	display: flex;
+	gap: 10px;
+	align-items: flex-start;
+	font-size: .9375rem;
+}
+
+.zola-el-form :is(.zola-el-form__field--consent, .zola-el-form__field--checkbox) input {
+	margin-top: .3em;
+}
+
+.zola-el-form :is(.zola-el-form__field--consent, .zola-el-form__field--checkbox) label {
+	margin: 0;
+	font-weight: 400;
+}
+
+/* Out of sight and out of reach: only robots fill it in. */
+.zola-el-form__trap {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.zola-el-form__status:empty {
+	display: none;
+}
+
+.zola-el-form__status {
+	padding: 12px 14px;
+	border-radius: var(--zola-radius, 4px);
+	background-color: var(--zola-surface-soft, #f5f6f7);
+}
+
+.zola-el-form__status.is-sent {
+	background-color: #ecfdf3;
+	color: #05603a;
+}
+
+.zola-el-form__status.is-error {
+	background-color: #fef3f2;
+	color: #b42318;
+}
+
+.zola-el-form button[aria-busy="true"] {
+	opacity: .7;
+	cursor: progress;
+}

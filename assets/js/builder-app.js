@@ -20,6 +20,8 @@
 	var SECTION = 'zola_section';
 	var ROW = 'zola_row';
 	var COLUMN = 'zola_col';
+	// The points of a Hotspot Image are placed by dragging them on its picture.
+	var POINT = 'zola_hotspot_point';
 	var HISTORY_LIMIT = 100;
 	var DEVICES = [
 		{ name: 'desktop', suffix: '', icon: 'desktop' },
@@ -54,6 +56,8 @@
 	};
 	var drag = null;
 	var inline = null;
+	// A Hotspot point being dragged on its picture.
+	var pin = null;
 
 	/* ---------- DOM helpers ---------- */
 
@@ -389,16 +393,8 @@
 
 	/** Apply a ready-made look: every option it names, as one undo step. */
 	function applyPreset( node, preset ) {
-		var defaults = optionDefaults( node );
 		commit( function () {
-			Object.keys( preset.atts ).forEach( function ( key ) {
-				var value = String( preset.atts[ key ] );
-				if ( value === ( defaults[ key ] || '' ) ) {
-					delete node.atts[ key ];
-				} else {
-					node.atts[ key ] = value;
-				}
-			} );
+			setAtts( node, preset.atts );
 		} );
 	}
 
@@ -409,6 +405,76 @@
 			var now = undefined === node.atts[ key ] ? ( defaults[ key ] || '' ) : String( node.atts[ key ] );
 			return now === String( preset.atts[ key ] );
 		} );
+	}
+
+	/** Set several options as one step, leaving out those back at their default. */
+	function setAtts( node, values ) {
+		var defaults = optionDefaults( node );
+		Object.keys( values ).forEach( function ( key ) {
+			var value = String( values[ key ] );
+			if ( value === ( defaults[ key ] || '' ) ) {
+				delete node.atts[ key ];
+			} else {
+				node.atts[ key ] = value;
+			}
+		} );
+	}
+
+	/** Where on a Hotspot picture the pointer is, in whole percents. */
+	function spotOn( box, event ) {
+		var rect = box.getBoundingClientRect();
+		function percent( offset, size ) {
+			return Math.round( Math.min( 100, Math.max( 0, offset / ( size || 1 ) * 100 ) ) );
+		}
+		return { x: percent( event.clientX - rect.left, rect.width ), y: percent( event.clientY - rect.top, rect.height ) };
+	}
+
+	/** Move a Hotspot point. Steps with the same key, like arrow presses, undo together. */
+	function placePoint( id, spot, key ) {
+		var place = find( id );
+		if ( ! place ) {
+			return;
+		}
+		commit( function () {
+			setAtts( place.node, spot );
+		}, key );
+		var shown = previewElement( id );
+		if ( shown ) {
+			shown.style.setProperty( '--zb-x', spot.x + '%' );
+			shown.style.setProperty( '--zb-y', spot.y + '%' );
+		}
+		if ( key ) {
+			// A step with a key keeps the options panel as it is, but its sliders must follow.
+			drawInspector();
+		}
+	}
+
+	/** Add a point where the picture was double-clicked. */
+	function addPoint( id, spot ) {
+		var place = find( id );
+		if ( ! place || ! defs[ POINT ] || ! accepts( place.node, POINT ) ) {
+			return;
+		}
+		var point = newElement( POINT );
+		setAtts( point, spot );
+		insert( point, { parent: id, index: place.node.children.length } );
+	}
+
+	/** Arrow keys move a selected point: one percent, or five with Shift. */
+	function nudge( id, event ) {
+		var place = find( id );
+		var move = { ArrowLeft: [ -1, 0 ], ArrowRight: [ 1, 0 ], ArrowUp: [ 0, -1 ], ArrowDown: [ 0, 1 ] }[ event.key ];
+		if ( ! place || POINT !== place.node.tag || ! move || event.altKey || event.ctrlKey || event.metaKey ) {
+			return false;
+		}
+		var step = event.shiftKey ? 5 : 1;
+		var defaults = optionDefaults( place.node );
+		function at( key, delta ) {
+			var now = Number( undefined === place.node.atts[ key ] ? defaults[ key ] : place.node.atts[ key ] ) || 0;
+			return Math.min( 100, Math.max( 0, now + delta * step ) );
+		}
+		placePoint( id, { x: at( 'x', move[ 0 ] ), y: at( 'y', move[ 1 ] ) }, 'nudge:' + id );
+		return true;
 	}
 
 	function setContent( node, value ) {
@@ -587,7 +653,8 @@
 			end.parentNode.insertBefore( empty, end );
 		}
 		doc.querySelectorAll( '[data-zb-id]' ).forEach( function ( node ) {
-			node.setAttribute( 'draggable', 'true' );
+			// A Hotspot point is dragged across its picture instead of to another place in the page.
+			node.setAttribute( 'draggable', node.classList.contains( 'zola-el-hotspot__point' ) ? 'false' : 'true' );
 		} );
 		markSelected();
 		var added = previewElement( scrollTo );
@@ -648,6 +715,12 @@
 		}, true );
 
 		doc.addEventListener( 'dblclick', function ( event ) {
+			var picture = event.target.closest && ! inline ? event.target.closest( '.zola-el-hotspot[data-zb-id]' ) : null;
+			if ( picture && ! event.target.closest( '.zola-el-hotspot__point' ) ) {
+				event.preventDefault();
+				addPoint( picture.getAttribute( 'data-zb-id' ), spotOn( picture, event ) );
+				return;
+			}
 			var node = event.target.closest ? event.target.closest( '[data-zb-inline]' ) : null;
 			if ( node && ! inline ) {
 				event.preventDefault();
@@ -667,7 +740,47 @@
 
 		doc.addEventListener( 'keydown', onKeydown );
 
+		doc.addEventListener( 'pointerdown', function ( event ) {
+			var dot = 0 === event.button && ! inline && event.target.closest ? event.target.closest( '.zola-el-hotspot__dot' ) : null;
+			var point = dot ? closestNode( dot ) : null;
+			var box = point ? point.parentElement.closest( '.zola-el-hotspot' ) : null;
+			if ( ! box || POINT !== find( point.getAttribute( 'data-zb-id' ) ).node.tag ) {
+				return;
+			}
+			event.preventDefault();
+			pin = { id: point.getAttribute( 'data-zb-id' ), point: point, box: box, x: event.clientX, y: event.clientY, spot: null };
+			try {
+				dot.setPointerCapture( event.pointerId );
+			} catch ( error ) {}
+		} );
+		doc.addEventListener( 'pointermove', function ( event ) {
+			if ( ! pin || ( ! pin.spot && Math.abs( event.clientX - pin.x ) + Math.abs( event.clientY - pin.y ) < 4 ) ) {
+				return;
+			}
+			pin.spot = spotOn( pin.box, event );
+			pin.point.style.setProperty( '--zb-x', pin.spot.x + '%' );
+			pin.point.style.setProperty( '--zb-y', pin.spot.y + '%' );
+		} );
+		doc.addEventListener( 'pointerup', function () {
+			var done = pin;
+			pin = null;
+			if ( done && done.spot ) {
+				placePoint( done.id, done.spot );
+			}
+		} );
+		doc.addEventListener( 'pointercancel', function () {
+			if ( pin && pin.spot ) {
+				// Put it back where the tree says it is.
+				queuePreview();
+			}
+			pin = null;
+		} );
+
 		doc.addEventListener( 'dragstart', function ( event ) {
+			if ( pin ) {
+				event.preventDefault();
+				return;
+			}
 			var node = closestNode( event.target.nodeType === 1 ? event.target : event.target.parentElement );
 			if ( ! node || inline ) {
 				return;
@@ -1130,6 +1243,9 @@
 			body.appendChild( el( 'p', { class: 'zb-muted', text: t.existingHint } ) );
 			return;
 		}
+		if ( def.help ) {
+			body.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: def.help } ) );
+		}
 		if ( def.presets && def.presets.length ) {
 			body.appendChild( presetsField( node, def.presets ) );
 		}
@@ -1295,8 +1411,17 @@
 			case 'images':
 				return imagesField( node, field, value );
 
+			case 'datetime':
+				input = el( 'input', { type: 'datetime-local', input: function () {
+					if ( input.checkValidity() ) {
+						update();
+					}
+				} } );
+				input.value = value;
+				return labelled( field.label, input );
+
 			default:
-				input = el( 'input', { type: 'url' === field.type ? 'url' : 'text', input: update } );
+				input = el( 'input', { type: { url: 'url', email: 'email' }[ field.type ] || 'text', input: update } );
 				input.value = value;
 				return labelled( field.label, input, field.library ? fileButton( node, field, input ) : null );
 		}
@@ -1778,6 +1903,8 @@
 		} else if ( modifier && 'y' === key ) {
 			event.preventDefault();
 			redo();
+		} else if ( state.selected && 0 === event.key.indexOf( 'Arrow' ) && nudge( state.selected, event ) ) {
+			event.preventDefault();
 		} else if ( state.selected && ( 'Delete' === event.key || 'Backspace' === event.key ) ) {
 			event.preventDefault();
 			remove( state.selected );

@@ -1,0 +1,40 @@
+# Tests
+
+Development only. Nothing here is loaded by the theme, and the files refuse to run over HTTP or against a site that is not on this computer.
+
+```sh
+cd tests
+npm install          # once; also needs Google Chrome
+npm run content      # builder content: parsing, cleaning, storing, rendering
+npm run e2e          # the builder in a real browser (node e2e.mjs <name> runs one file)
+npm run speed        # Lighthouse, mobile and desktop; fails below 95
+npm test             # content + e2e
+```
+
+## Shop
+
+WooCommerce is tested on a throwaway store, never on the local site:
+
+```sh
+sh shop/setup.sh             # once: copies the local WordPress, adds WooCommerce, SQLite and sample products
+node shop/server.mjs         # serves it on http://127.0.0.1:8899 with gzip, like a production server
+node shop.mjs                # mini cart, quick view, sale badges (in another terminal)
+node speed.mjs http://127.0.0.1:8899/shop/ http://127.0.0.1:8899/product/hoodie/
+```
+
+The store lives outside the web root, in `$SHOP_DIR` (default `zola-shop` in the temporary folder).
+
+## Notes
+
+The browser tests make a temporary user, page and image, and delete them again when they finish. Screenshots of failures go to `.output/`.
+
+- Another browser: `npx playwright-core install webkit`, then `BROWSER=webkit npm run e2e` (or `firefox`).
+- Watch it work: `HEADED=1 npm run e2e`.
+- PHP and WordPress come from the local site this theme is installed in. Set `PHP=/path/to/php` to use another PHP.
+- Browser checks find interface text with `t( 'English text' )` from `lib.mjs`, which returns it in the site's language, so they pass on a Thai site.
+
+## Translations
+
+`php translations.php` builds `languages/<locale>.mo`, `<locale>.l10n.php` and the JSON files for the theme's scripts from each `languages/<locale>.po` (add a locale, such as `th`, to build one). See CLAUDE.md for refreshing the `.po` from the template.
+
+- Nothing here sends email: content checks catch it with `pre_wp_mail`, and the browser checks of the Contact Form send only what the server refuses before mailing, or a form that keeps its messages in the dashboard only. Every message kept that way is deleted afterwards (`content-form.php` itself; `fixture.php delete` for the browser's, sent from `zola-test@example.invalid`), and `fixture.php forget-sends` lifts the limit of five messages per visitor so runs can follow each other.

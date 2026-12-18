@@ -250,6 +250,12 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 			return esc_url_raw( $value );
 		case 'class':
 			return implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', $value ) ) ) );
+		case 'email':
+			return (string) sanitize_email( $value );
+		case 'datetime':
+			// Only a real date in exactly this form: 2026-02-30 or a time zone are turned away.
+			$date = DateTime::createFromFormat( '!Y-m-d\TH:i', $value );
+			return $date && $date->format( 'Y-m-d\TH:i' ) === $value ? $value : $default;
 		case 'anchor':
 			return (string) preg_replace( '/[^\p{L}\p{M}\p{N}_-]+/u', '', str_replace( ' ', '-', $value ) );
 		default:
@@ -505,7 +511,7 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 		return $html;
 	}
 	$tags->set_attribute( 'data-zb-id', $node['id'] );
-	if ( $element['container'] && ! $node['children'] ) {
+	if ( $element['container'] && $element['drop_hint'] && ! $node['children'] ) {
 		$tags->set_attribute( 'data-zb-empty', $element['title'] );
 	}
 	if ( 'DETAILS' === $tags->get_tag() ) {
@@ -523,17 +529,30 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 	return $tags->get_updated_html();
 }
 
+/** Whether a tree is being rendered for the editor right now; see zola_builder_is_preview(). */
+function &zola_builder_rendering_for_editor(): bool {
+	static $rendering = false;
+	return $rendering;
+}
+
 /** Render a whole tree for the editor preview. */
 function zola_builder_render_preview( array $tree ): string {
-	$html = '';
-	foreach ( $tree as $node ) {
-		if ( '' === $node['tag'] ) {
-			$html .= zola_builder_mark_raw( (string) apply_filters( 'the_content', $node['content'] ), $node, true );
-		} else {
-			$html .= wp_filter_content_tags( zola_builder_render_node( $node, true ), 'the_content' );
+	$rendering =& zola_builder_rendering_for_editor();
+	$outer     = $rendering;
+	$rendering = true;
+	try {
+		$html = '';
+		foreach ( $tree as $node ) {
+			if ( '' === $node['tag'] ) {
+				$html .= zola_builder_mark_raw( (string) apply_filters( 'the_content', $node['content'] ), $node, true );
+			} else {
+				$html .= wp_filter_content_tags( zola_builder_render_node( $node, true ), 'the_content' );
+			}
 		}
+		return $html;
+	} finally {
+		$rendering = $outer;
 	}
-	return $html;
 }
 
 /** Rendered elements waiting to be put back into the_content. */
