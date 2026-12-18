@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 23:12+0700\n"
+"POT-Creation-Date: 2026-12-19 06:51+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: 404.php:8 inc/breadcrumbs.php:89
+#: 404.php:8 inc/structure/breadcrumbs.php:89
 msgid "Page not found"
 msgstr ""
 
@@ -33,7 +33,8 @@ msgstr ""
 msgid "Back to home"
 msgstr ""
 
-#: archive.php:9 inc/customizer.php:840 inc/customizer.php:2314
+#: archive.php:9 inc/admin/customizer/customizer.php:840
+#: inc/admin/customizer/customizer.php:2314
 msgid "Portfolio"
 msgstr ""
 
@@ -41,13 +42,13 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-#: archive.php:17 inc/builder-elements.php:1192 inc/builder-elements.php:1196
-#: index.php:21
+#: archive.php:17 inc/builder/elements/posts.php:211
+#: inc/builder/elements/posts.php:215 index.php:21
 msgid "Newer"
 msgstr ""
 
-#: archive.php:17 inc/builder-elements.php:1193 inc/builder-elements.php:1197
-#: index.php:21
+#: archive.php:17 inc/builder/elements/posts.php:212
+#: inc/builder/elements/posts.php:216 index.php:21
 msgid "Older"
 msgstr ""
 
@@ -66,7 +67,7 @@ msgstr[1] ""
 msgid "Comments are closed."
 msgstr ""
 
-#: footer.php:19 functions.php:90
+#: footer.php:19 inc/functions/setup.php:71
 msgid "Footer navigation"
 msgstr ""
 
@@ -74,2094 +75,3652 @@ msgstr ""
 msgid "Back to top"
 msgstr ""
 
-#: functions.php:87 inc/template-tags.php:287
-msgid "Primary navigation"
-msgstr ""
-
-#: functions.php:88
-msgid "Secondary navigation"
-msgstr ""
-
-#: functions.php:89
-msgid "Top Bar navigation"
-msgstr ""
-
-#: functions.php:104
-msgid "Zola Full Width"
-msgstr ""
-
-#: functions.php:105
-msgid "Zola Canvas (no header/footer)"
-msgstr ""
-
-#: functions.php:119 inc/template-tags.php:469
-msgid "Blog sidebar"
-msgstr ""
-
-#: functions.php:121
-msgid ""
-"Widgets shown beside blog archives and single posts when enabled in the Blog "
-"Customizer section."
-msgstr ""
-
-#: functions.php:382
-msgid "Open navigation"
-msgstr ""
-
-#: functions.php:383
-msgid "Close navigation"
-msgstr ""
-
-#: functions.php:384
-msgid "Open submenu"
-msgstr ""
-
-#: functions.php:385
-msgid "Close submenu"
-msgstr ""
-
-#: functions.php:386
-msgid "Copied"
-msgstr ""
-
 #: header.php:15
 msgid "Skip to content"
 msgstr ""
 
-#: inc/admin.php:10 inc/admin.php:11 inc/admin.php:158
+#: inc/admin/admin.php:10 inc/admin/admin.php:11 inc/admin/admin.php:158
 msgid "Zola"
 msgstr ""
 
-#: inc/admin.php:18 inc/admin.php:68
+#: inc/admin/admin.php:18 inc/admin/admin.php:68
 msgid "Theme Options"
 msgstr ""
 
-#: inc/admin.php:19 inc/admin.php:180 inc/customizer.php:2648
+#: inc/admin/admin.php:19 inc/admin/admin.php:180
+#: inc/admin/customizer/customizer.php:2648
 msgid "Header Builder"
 msgstr ""
 
-#: inc/admin.php:20 inc/admin.php:186 inc/site-builder.php:31
+#: inc/admin/admin.php:20 inc/admin/admin.php:186 inc/admin/site-builder.php:31
 msgid "Site Builder"
 msgstr ""
 
-#: inc/admin.php:21 inc/builder-templates.php:104
+#: inc/admin/admin.php:21 inc/builder/templates.php:104
 msgid "Features"
 msgstr ""
 
-#: inc/admin.php:22 inc/admin.php:119
+#: inc/admin/admin.php:22 inc/admin/admin.php:119
 msgid "System Status"
 msgstr ""
 
-#: inc/admin.php:23 inc/admin.php:137
+#: inc/admin/admin.php:23 inc/admin/admin.php:137
 msgid "Help & Guides"
 msgstr ""
 
-#: inc/admin.php:69
+#: inc/admin/admin.php:69
 msgid "Open the right editor for each shared site setting."
 msgstr ""
 
-#: inc/admin.php:71
+#: inc/admin/admin.php:71
 msgid "Global Design"
 msgstr ""
 
-#: inc/admin.php:71
+#: inc/admin/admin.php:71
 msgid ""
 "Colors, typography, widths, blog layout and theme header/footer settings."
 msgstr ""
 
-#: inc/admin.php:71 inc/admin.php:142 inc/admin.php:176
+#: inc/admin/admin.php:71 inc/admin/admin.php:142 inc/admin/admin.php:176
 msgid "Open Customizer"
 msgstr ""
 
-#: inc/admin.php:72
+#: inc/admin/admin.php:72
 msgid "Header & Footer"
 msgstr ""
 
-#: inc/admin.php:72 inc/admin.php:187
+#: inc/admin/admin.php:72 inc/admin/admin.php:187
 msgid "Open the Header Builder and the footer settings from one place."
 msgstr ""
 
-#: inc/admin.php:72 inc/admin.php:141 inc/admin.php:188
+#: inc/admin/admin.php:72 inc/admin/admin.php:141 inc/admin/admin.php:188
 msgid "Open Site Builder"
 msgstr ""
 
-#: inc/admin.php:73
+#: inc/admin/admin.php:73
 msgid "WordPress Menus"
 msgstr ""
 
-#: inc/admin.php:73
+#: inc/admin/admin.php:73
 msgid "Create menus here, then assign them to the theme locations."
 msgstr ""
 
-#: inc/admin.php:73
+#: inc/admin/admin.php:73
 msgid "Manage Menus"
 msgstr ""
 
-#: inc/admin.php:85
+#: inc/admin/admin.php:85
 msgid "Block editor pages"
 msgstr ""
 
-#: inc/admin.php:85
+#: inc/admin/admin.php:85
 msgid ""
 "Build page content with the WordPress block editor. The theme does not "
 "insert a fixed business homepage."
 msgstr ""
 
-#: inc/admin.php:86
+#: inc/admin/admin.php:86
 msgid "Header and Footer"
 msgstr ""
 
-#: inc/admin.php:86
+#: inc/admin/admin.php:86
 msgid ""
 "Build one responsive site-wide header with Header Builder and set the footer "
 "menu and copyright text in the Customizer."
 msgstr ""
 
-#: inc/admin.php:87
+#: inc/admin/admin.php:87
 msgid "Blog and archive layouts"
 msgstr ""
 
-#: inc/admin.php:87
+#: inc/admin/admin.php:87
 msgid ""
 "Choose grid, list or cover cards, columns, excerpts, metadata and sidebar "
 "settings."
 msgstr ""
 
-#: inc/admin.php:88
+#: inc/admin/admin.php:88
 msgid "WooCommerce support"
 msgstr ""
 
-#: inc/admin.php:88
+#: inc/admin/admin.php:88
 msgid ""
 "Use the shared theme layout with WooCommerce product grids and gallery "
 "support."
 msgstr ""
 
-#: inc/admin.php:89
+#: inc/admin/admin.php:89
 msgid "Performance and accessibility"
 msgstr ""
 
-#: inc/admin.php:89
+#: inc/admin/admin.php:89
 msgid ""
 "Deferred lightweight interactions, responsive images, reduced-motion support "
 "and keyboard-friendly navigation."
 msgstr ""
 
-#: inc/admin.php:93
+#: inc/admin/admin.php:93
 msgid "Zola Features"
 msgstr ""
 
-#: inc/admin.php:94
+#: inc/admin/admin.php:94
 msgid "Theme-wide features available before adding any demo design."
 msgstr ""
 
-#: inc/admin.php:112
+#: inc/admin/admin.php:112
 msgid "Theme version"
 msgstr ""
 
-#: inc/admin.php:113
+#: inc/admin/admin.php:113
 msgid "WordPress"
 msgstr ""
 
-#: inc/admin.php:114
+#: inc/admin/admin.php:114
 msgid "PHP"
 msgstr ""
 
-#: inc/admin.php:115 inc/customizer.php:2379
+#: inc/admin/admin.php:115 inc/admin/customizer/customizer.php:2379
 msgid "WooCommerce"
 msgstr ""
 
-#: inc/admin.php:115
+#: inc/admin/admin.php:115
 msgid "Not active"
 msgstr ""
 
-#: inc/admin.php:120
+#: inc/admin/admin.php:120
 msgid "Review the theme environment and optional integrations."
 msgstr ""
 
-#: inc/admin.php:123
+#: inc/admin/admin.php:123
 msgid "Ready"
 msgstr ""
 
-#: inc/admin.php:123
+#: inc/admin/admin.php:123
 msgid "Check required"
 msgstr ""
 
-#: inc/admin.php:138
+#: inc/admin/admin.php:138
 msgid "Quick steps for building and managing a Zola site."
 msgstr ""
 
-#: inc/admin.php:140
+#: inc/admin/admin.php:140
 msgid "Build a page"
 msgstr ""
 
-#: inc/admin.php:140
+#: inc/admin/admin.php:140
 msgid ""
 "Create a page, choose the Zola Full Width template if needed, then add its "
 "content in the block editor."
 msgstr ""
 
-#: inc/admin.php:140
+#: inc/admin/admin.php:140
 msgid "Open Pages"
 msgstr ""
 
-#: inc/admin.php:141
+#: inc/admin/admin.php:141
 msgid "Build the Header and Footer"
 msgstr ""
 
-#: inc/admin.php:141
+#: inc/admin/admin.php:141
 msgid ""
 "Arrange the single site-wide header in Header Builder, then set the footer "
 "menu and copyright text in the Customizer."
 msgstr ""
 
-#: inc/admin.php:142
+#: inc/admin/admin.php:142
 msgid "Set shared styles"
 msgstr ""
 
-#: inc/admin.php:142
+#: inc/admin/admin.php:142
 msgid ""
 "Use the Customizer for theme colors, typography, blog layouts and header/"
 "footer options."
 msgstr ""
 
-#: inc/admin.php:154 inc/admin.php:206
+#: inc/admin/admin.php:154 inc/admin/admin.php:206
 msgid "Edit homepage"
 msgstr ""
 
-#: inc/admin.php:154
+#: inc/admin/admin.php:154
 msgid "Create a homepage"
 msgstr ""
 
-#: inc/admin.php:159
+#: inc/admin/admin.php:159
 msgid "Build pages in the block editor and manage shared site settings here."
 msgstr ""
 
-#: inc/admin.php:163
+#: inc/admin/admin.php:163
 msgid "Homepage"
 msgstr ""
 
-#: inc/admin.php:165
+#: inc/admin/admin.php:165
 #, php-format
 msgid "Current homepage: %s"
 msgstr ""
 
-#: inc/admin.php:167
+#: inc/admin/admin.php:167
 msgid ""
 "Your site currently shows the posts feed. Create a Home page, publish it, "
 "then assign it as the static homepage in Settings → Reading."
 msgstr ""
 
-#: inc/admin.php:170
+#: inc/admin/admin.php:170
 msgid "Homepage settings"
 msgstr ""
 
-#: inc/admin.php:174
+#: inc/admin/admin.php:174
 msgid "Global design"
 msgstr ""
 
-#: inc/admin.php:175
+#: inc/admin/admin.php:175
 msgid ""
 "Set theme colors, typography, content width, button shape, blog layout and "
 "header options."
 msgstr ""
 
-#: inc/admin.php:181
+#: inc/admin/admin.php:181
 msgid ""
 "Arrange your logo, menu, buttons and other elements across header rows for "
 "desktop and mobile."
 msgstr ""
 
-#: inc/admin.php:182
+#: inc/admin/admin.php:182
 msgid "Customize header"
 msgstr ""
 
-#: inc/admin.php:192
+#: inc/admin/admin.php:192
 msgid "Pages and posts are written in the WordPress block editor."
 msgstr ""
 
-#: inc/admin.php:206
+#: inc/admin/admin.php:206
 msgid "Set up homepage"
 msgstr ""
 
-#: inc/admin.php:238 inc/admin.php:264 inc/breadcrumbs.php:26
+#: inc/admin/admin.php:238 inc/admin/admin.php:264
+#: inc/structure/breadcrumbs.php:26
 msgid "Home"
 msgstr ""
 
-#: inc/admin.php:253
+#: inc/admin/admin.php:253
 msgid "You do not have permission to create pages."
 msgstr ""
 
-#: inc/blocks.php:15 inc/builder-elements.php:45 inc/builder-elements.php:389
-msgid "Accent"
+#: inc/admin/customizer/customizer.php:11
+msgid "System sans serif"
 msgstr ""
 
-#: inc/blocks.php:16 inc/builder-elements.php:146 inc/builder.php:35
-#: inc/customizer.php:1777
+#: inc/admin/customizer/customizer.php:28
+msgid "Same as Base Text Font"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:62
+#: inc/admin/customizer/customizer.php:144
+#: inc/admin/customizer/customizer.php:1261
+#: inc/admin/customizer/customizer.php:1788
+#: inc/admin/customizer/customizer.php:1805
+#: inc/admin/customizer/customizer.php:1980 inc/builder/elements.php:22
+#: inc/builder/elements/button.php:20
+msgid "Default"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:64
+msgid "regular"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:145
+#: inc/admin/customizer/customizer.php:183
+#: inc/admin/customizer/customizer.php:1789
+msgid "Outline"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:146
+#: inc/admin/customizer/customizer.php:178
+#: inc/admin/customizer/customizer.php:1790
+msgid "Underline"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:147
+#: inc/admin/customizer/customizer.php:1791
+msgid "Shade"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:148
+#: inc/admin/customizer/customizer.php:1792
+msgid "Bevel"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:149
+#: inc/admin/customizer/customizer.php:1793
+msgid "Gloss"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:150
+#: inc/admin/customizer/customizer.php:1794
+#: inc/admin/customizer/customizer.php:1818 inc/builder/admin.php:290
+#: inc/builder/elements/button.php:18 inc/builder/elements/image.php:22
+msgid "Link"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:164
+msgid ""
+"We use cookies to improve your experience. Please choose whether to accept "
+"or reject optional cookies."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:174
+#: inc/admin/customizer/customizer.php:1775
+#: inc/admin/customizer/customizer.php:2063 inc/builder/elements/column.php:26
+#: inc/builder/elements/section.php:27 inc/builder/elements/slider.php:63
+msgid "Plain"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:175
+#: inc/admin/customizer/customizer.php:1176 inc/builder/builder.php:40
+#: inc/builder/elements/divider.php:15
+msgid "Divider"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:176
+msgid "Compact"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:177
+msgid "Overline"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:179
+#: inc/admin/customizer/customizer.php:1175
+msgid "Highlight"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:180
+msgid "Pills"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:181
+msgid "Fill"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:182
+msgid "Vertical"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:184 inc/builder/admin.php:286
+msgid "Bold"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:185 inc/builder/elements/tabs.php:15
+msgid "Tabs"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:186
+msgid "Double Line"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:187
+msgid "Shadow"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:188
+msgid "Chevron"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:306
+msgid "Search Form"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:307
+msgid "Main Menu"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:308 inc/structure/header.php:237
+msgid "Languages"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:309
+#: inc/admin/customizer/customizer.php:785
+#: inc/admin/customizer/customizer.php:2643 inc/woocommerce/woocommerce.php:36
+msgid "Cart"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:310
+#: inc/admin/customizer/customizer.php:780
+#: inc/admin/customizer/customizer.php:2642 inc/structure/header.php:407
+msgid "Account"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:311
+msgid "Nav Icon"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:312
+msgid "Secondary Menu"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:313
+msgid "Top Bar Menu"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:443
+msgid "Classic"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:444
+msgid "Logo, navigation and call to action."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:456
+msgid "Centered Logo"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:457
+msgid "Place the logo in the middle with navigation below."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:470
+msgid "Split Navigation"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:471
+msgid "Keep the logo at the left and navigation at the right."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:485
+msgid "Search Header"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:486
+msgid "Give the search field a central place in the header."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:500
+msgid "Store Header"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:501
+msgid "Show account and cart links in a slim top row."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:515
+msgid "Two Row Navigation"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:516
+msgid "Separate the main navigation into its own row."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:530
+#: inc/builder/elements/call-to-action.php:15 inc/builder/templates.php:141
+msgid "Call to Action"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:531
+msgid "Highlight an action button beside the navigation."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:545
+msgid "Utility Top Bar"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:546
+msgid "Keep account and cart links in a compact utility row."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:559
+msgid "Brand + Search"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:560
+msgid "Place a search field beside the logo and navigation."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:574
+msgid "Minimal"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:575
+msgid "A clean single row with only logo and navigation."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:725 inc/admin/site-builder.php:16
+msgid "Header"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:729
+#: inc/admin/customizer/customizer.php:1783 inc/builder/elements/button.php:19
+#: inc/builder/elements/divider.php:19
+msgid "Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:730
+msgid ""
+"Set the shared colors, typography and button shape used across the theme."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:736
+#: inc/admin/customizer/customizer.php:2651
+msgid "Presets"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:737
+msgid ""
+"Choose a layout for desktop or mobile, then arrange its elements in Header "
+"Builder."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:742
+#: inc/admin/customizer/customizer.php:2618
+msgid "Header Main"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:743
+msgid ""
+"Arrange the main header layout with Header Builder. The builder opens in the "
+"preview area."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:748
+#: inc/admin/customizer/customizer.php:2617
+msgid "Top Bar"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:749
+msgid ""
+"Set the Top Bar layout, colors and navigation. Top Bar navigation settings "
+"are independent from Header Main."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:754
+#: inc/admin/customizer/customizer.php:2619
+msgid "Header Bottom"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:755
+msgid ""
+"Set the bottom row layout and navigation style. Arrange its elements in "
+"Header Builder."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:760
+msgid "Header Mobile Menu / Overlay"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:765
+msgid "Sticky Header"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:770
+msgid "Dropdown Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:775
+#: inc/admin/customizer/customizer.php:810
+#: inc/admin/customizer/customizer.php:1639
+msgid "Buttons"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:790
+#: inc/admin/customizer/customizer.php:2635 search.php:8
+msgid "Search"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:795
+msgid "HTML"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:800
+msgid "Follow Icons"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:805
+msgid "Typography"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:815
+#: inc/admin/customizer/customizer.php:860
+msgid "Custom CSS"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:820 index.php:11
+msgid "Blog"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:821
+msgid "Choose how posts appear in blog, search and category listings."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:825
+#: inc/admin/customizer/customizer.php:1202
+#: inc/admin/customizer/customizer.php:1872
+#: inc/admin/customizer/customizer.php:1943 inc/builder/admin.php:181
+#: inc/builder/elements/call-to-action.php:25 inc/builder/elements/posts.php:22
+msgid "Layout"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:826
+msgid "Set the shared site and reading widths used by theme templates."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:830 inc/admin/site-builder.php:23
+msgid "Footer"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:831 inc/admin/site-builder.php:24
+msgid "Set the footer menu, copyright text and back to top link."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:835
+msgid "Pages"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:836
+msgid "Control the title block shown on standard WordPress pages."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:841
+msgid ""
+"These archive settings apply to portfolio or project post types registered "
+"by your portfolio plugin."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:845
+msgid "Cookie Consent"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:849
+#: inc/admin/customizer/customizer.php:2345 single.php:22
+msgid "Share"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:850
+msgid "Choose which sharing links appear on standard blog posts."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:861
+msgid "Custom Tablet CSS"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:862
+msgid "Custom Mobile CSS"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:937
+msgid "Clear typography cache"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1022
+#: inc/admin/customizer/customizer.php:2672
+#, php-format
+msgid "Hide %s"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1022
+#: inc/admin/customizer/customizer.php:2671
+#, php-format
+msgid "Show %s"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1022
+#: inc/admin/customizer/customizer.php:2669
+msgid "Shown"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1022
+#: inc/admin/customizer/customizer.php:2670
+msgid "Hidden"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1034
+msgid ""
+"Use the Header Builder in the preview area to add, remove and position "
+"header elements."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1035
+msgid ""
+"Use Header Builder in the preview area to arrange elements in the bottom row."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1036
+msgid ""
+"Choose Mobile / Tablet in Header Builder to arrange the mobile menu and "
+"header elements."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1037
+msgid ""
+"Add or remove the Account element and choose its position in Header Builder."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1038
+msgid ""
+"Add or remove the Cart element and choose its position in Header Builder. "
+"Cart requires WooCommerce."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1039
+msgid ""
+"Add or remove the Search element and choose its position in Header Builder."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1051
+msgid "Enable cookie notice"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1058
+msgid "Custom cookie text"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1059
+msgid "Add HTML or a shortcode here."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1067
+msgid "Privacy policy page"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1068
+msgid "Show a button linked to the privacy policy page."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1075
+msgid "Button style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1083
+#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:274
+#: inc/builder/elements/call-to-action.php:27
+msgid "Text color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1087
+#: inc/admin/customizer/customizer.php:1187
+#: inc/admin/customizer/customizer.php:1224
+#: inc/admin/customizer/customizer.php:1886
+#: inc/admin/customizer/customizer.php:2022
+#: inc/admin/customizer/customizer.php:2122 inc/builder/elements/section.php:28
+#: inc/builder/elements/slider.php:64
+msgid "Light"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1087
+#: inc/admin/customizer/customizer.php:1187
+#: inc/admin/customizer/customizer.php:1224
+#: inc/admin/customizer/customizer.php:1886
+#: inc/admin/customizer/customizer.php:2022
+#: inc/admin/customizer/customizer.php:2122 inc/builder/elements/column.php:29
+#: inc/builder/elements/section.php:29 inc/builder/elements/slider.php:65
+msgid "Dark"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1092
+#: inc/admin/customizer/customizer.php:1111
+#: inc/admin/customizer/customizer.php:1953
+msgid "Background color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1099
+msgid "Version"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1100
+msgid ""
+"Change the version to show the notice again to visitors who have already "
+"made a choice."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1108
+msgid "All Dropdowns"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1118
+msgid "Add border"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1125
+msgid "Border Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1132
+msgid "Add shadow"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1139
+msgid "Dropdown Content Size (%)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1151
+msgid "Dropdown radius"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1160
+msgid "Default Dropdowns"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1162
+msgid "Add arrow"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1163
+msgid "Shows a pointer from the dropdown toward its parent menu item."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1170
+msgid "Link Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1177
+msgid "Pill"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1183
+#: inc/admin/customizer/customizer.php:1882
+msgid "Text Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1192
+msgid "Text Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1196
+msgid "Simple"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1196
+#: inc/admin/customizer/customizer.php:1650
+msgid "UPPERCASE"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1204
+msgid "Header Width"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1208
+msgid "Contained"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1208
+msgid "Full Width"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1212
+#: inc/admin/customizer/customizer.php:1874
+#: inc/admin/customizer/customizer.php:1945 inc/builder/elements/map.php:23
+#: inc/builder/elements/spacer.php:19
+msgid "Height"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1228
+#: inc/admin/customizer/customizer.php:1891
+#: inc/admin/customizer/customizer.php:2127
+msgid "Background Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1235
+msgid "Add Shadow"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1242
+msgid "Add Divider"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1249
+#: inc/admin/customizer/customizer.php:1519
+#: inc/admin/customizer/customizer.php:1897
+#: inc/admin/customizer/customizer.php:1959
+msgid "Navigation"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1251
+#: inc/admin/customizer/customizer.php:1899
+msgid "Navigation Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1267
+#: inc/admin/customizer/customizer.php:1986
+msgid "Nav Size"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1275
+#: inc/admin/customizer/customizer.php:1995
+msgid "Nav Spacing"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1283
+#: inc/admin/customizer/customizer.php:1908
+#: inc/admin/customizer/customizer.php:2004
+msgid "Uppercase"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1290
+#: inc/admin/customizer/customizer.php:1915
+#: inc/admin/customizer/customizer.php:2011
+msgid "Add overlay on hover"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1291
+msgid ""
+"Show a subtle background when a Header Main navigation item is hovered or "
+"focused."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1298
+#: inc/admin/customizer/customizer.php:1922
+#: inc/admin/customizer/customizer.php:1970
+msgid "Nav Height"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1306
+msgid "Nav Push"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1314
+#: inc/admin/customizer/customizer.php:1930
+#: inc/admin/customizer/customizer.php:2027
+msgid "Nav Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1315
+#: inc/admin/customizer/customizer.php:1931
+#: inc/admin/customizer/customizer.php:2028
+msgid "Nav Color :hover"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1316
+msgid "Icons Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1317
+msgid "Icons Color :hover"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1328
+msgid "Transparent Header"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1330
+msgid "Use a transparent header on the static homepage"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1331
+msgid "Use this when the first section has a dark or photographic background."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1338
+msgid "Height - Transparent Header"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1346
+msgid "Transparent Header Background Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1353
+msgid "Main Colors"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1354
+msgid "Type"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:326
+#: inc/builder/elements/team-member.php:86
+msgid "Links"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1356
+msgid "Tooltip colors"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1364
+msgid "Primary Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1365
+msgid "Change primary color."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1372
+msgid "Secondary Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1373
+msgid "Change secondary color."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1380
+msgid "Success Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1381
+msgid "Change the success color. Used for global success messages."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1388
+msgid "Alert Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1389
+msgid "Change the alert color. Used for global error messages."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1396
+msgid "Dark surface color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1397
+msgid "Used for dark surfaces and button text."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1404
+msgid "Site background color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1405
+msgid "Used for the main site background."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1412
+msgid "Base Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1413
+msgid "Used for all normal text."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1420
+msgid "Headline Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1421
+msgid "Used for all headlines on white backgrounds (H1, H2, H3, etc.)."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1428
+msgid "Divider Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1429
+msgid "Used for dividers and borders."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1436
+msgid "Link Colors"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1443
+msgid "Link Colors :hover"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1450
+msgid "Widget Link Colors"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1457
+msgid "Widget Link Colors :hover"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1464
+msgid "Tooltip color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1471
+msgid "Tooltip background color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1478
+#: inc/admin/customizer/customizer.php:1580
+#: inc/admin/customizer/customizer.php:1596
+#: inc/admin/customizer/customizer.php:1612
+msgid "Font Family"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1486
+msgid "Button corner radius (px)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1517
+msgid "Headlines"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1518
+msgid "Base"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1520
+msgid "Alt Fonts"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1521
+msgid "Text Transforms"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1528
+#: inc/admin/customizer/customizer.php:1530
+msgid "Font"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1528
+msgid "This is the font for all H1–H6 titles."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1529
+msgid "Base Text Font"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1531
+msgid "Alt font (.alt-font)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1531
+msgid "Alt font can be selected in the Format dropdown in Text Editor."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1539
+msgid "Disable fonts"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1546
+msgid "Load Google Fonts from CDN"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1547
+msgid ""
+"Enabling this is not recommended due to GDPR regulations. <a href=\"https://"
+"developers.google.com/fonts/faq/privacy\" target=\"_blank\" rel=\"noopener "
+"noreferrer\">Learn more</a>"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1554
+#: inc/admin/customizer/customizer.php:1588
+#: inc/admin/customizer/customizer.php:1604
+#: inc/admin/customizer/customizer.php:1620
+msgid "Variant"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1562
+msgid "Base Font Size"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1563
+msgid "Set base font size in %."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1571
+msgid "Mobile Base Font Size"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1572
+msgid "Set mobile base font size in %."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1638 inc/structure/breadcrumbs.php:101
+msgid "Breadcrumbs"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1640
+msgid "Navigation / Tabs"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1641
+msgid "Section Titles"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1642
+msgid "Widget Titles"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1650
+msgid "Normal"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1658
+msgid "Site width (px)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1665
+msgid "Reading width (px)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1666
+msgid "Maximum width of text in standard pages and posts."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1673
+msgid "Show breadcrumbs"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1674
+msgid ""
+"A trail such as Home › Blog › Post above page titles. An SEO plugin’s "
+"breadcrumbs are used when it makes them."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1686
+msgid "Post layout"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1691
+#: inc/admin/customizer/customizer.php:2299 inc/builder/elements/posts.php:22
+msgid "Grid"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1692
+#: inc/admin/customizer/customizer.php:2300 inc/builder/elements/posts.php:22
+msgid "List"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1693
+#: inc/admin/customizer/customizer.php:2301
+msgid "Cover cards"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1697
+msgid "Post columns"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1704
+msgid "Excerpt words"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1711
+msgid "Show post date"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1717
+msgid "Show post categories"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1723
+msgid "Show post excerpt"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1729
+msgid "Show blog sidebar when it has widgets"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1730
+msgid "Add widgets in the Widgets section below, then enable this option."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1745
+#: inc/admin/customizer/customizer.php:1746
+#: inc/admin/customizer/customizer.php:2633
+msgid "Button 1"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1753
+#: inc/admin/customizer/customizer.php:1754
+#: inc/admin/customizer/customizer.php:2634
+msgid "Button 2"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1763
+msgid "Letter case"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1770 inc/builder/elements/divider.php:20
+msgid "Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1776 inc/builder/builder.php:34
+#: inc/builder/elements/button.php:19
+msgid "Primary"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1777 inc/blocks/blocks.php:16
+#: inc/builder/builder.php:35 inc/builder/elements/button.php:19
 msgid "Secondary"
 msgstr ""
 
-#: inc/blocks.php:17
-msgid "Dark background"
+#: inc/admin/customizer/customizer.php:1778 inc/builder/builder.php:41
+msgid "Success"
 msgstr ""
 
-#: inc/blocks.php:18 inc/builder-elements-extra.php:150
-#: inc/builder-elements.php:133 inc/builder-elements.php:136
-#: inc/builder-elements.php:169 inc/builder-elements.php:295 inc/builder.php:36
-#: inc/customizer.php:1814
+#: inc/admin/customizer/customizer.php:1779 inc/builder/builder.php:42
+msgid "Alert"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1798 inc/builder/elements/button.php:20
+msgid "Size"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1814 inc/blocks/blocks.php:18
+#: inc/builder/builder.php:36 inc/builder/elements/call-to-action.php:29
+#: inc/builder/elements/hotspot-image.php:45
+#: inc/builder/elements/icon-box.php:27 inc/builder/elements/text.php:15
+#: inc/builder/elements/text.php:18
 msgid "Text"
 msgstr ""
 
-#: inc/blocks.php:19 inc/builder.php:39
+#: inc/admin/customizer/customizer.php:1821
+msgid "Target"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1822
+msgid "Same window"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1822
+msgid "New window"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1825
+msgid "Rel"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1828
+msgid "Radius (px)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1832
+msgid "Icon"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1834 inc/builder/builder.php:84
+#: inc/builder/builder.php:97
+msgid "None"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1835
+msgid "Arrow right"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1836
+msgid "External link"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1837 inc/builder/elements/form.php:110
+#: inc/builder/elements/form.php:327 inc/builder/elements/form.php:501
+#: inc/builder/messages.php:101
+msgid "Phone"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1838 inc/builder/elements/form.php:109
+#: inc/builder/elements/form.php:324 inc/builder/elements/form.php:498
+#: inc/builder/elements/team-member.php:33
+#: inc/builder/elements/team-member.php:77 inc/builder/messages.php:100
+#: inc/builder/messages.php:253
+msgid "Email"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1845
+msgid "Depth"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1849
+msgid "Depth :hover"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1866
+msgid "Enable Top Bar"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:1961
+msgid "Nav Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2018
+msgid "Nav Base Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2041
+msgid "Mobile Header Height"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2049
+#: inc/admin/customizer/customizer.php:2520
+msgid "Logo position"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2053
+#: inc/admin/customizer/customizer.php:2084
+#: inc/admin/customizer/customizer.php:2525
+#: inc/admin/customizer/customizer.php:2622 inc/builder/admin.php:280
+#: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
+#: inc/builder/elements/icon-box.php:20 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/team-member.php:14
+msgid "Left"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2053
+#: inc/admin/customizer/customizer.php:2526
+#: inc/admin/customizer/customizer.php:2623 inc/builder/elements.php:20
+#: inc/builder/elements/countdown.php:14
+#: inc/builder/elements/price-table.php:14 inc/builder/elements/row.php:21
+#: inc/builder/elements/slider.php:59 inc/builder/elements/team-member.php:14
+msgid "Center"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2058
+msgid "Menu Icon Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2064
+msgid "Circle outline"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2065
+msgid "Circle fill"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2066
+msgid "Square fill"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2067
+msgid "Square outline"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2073
+msgid "Show Menu title"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2080
+msgid "Menu Overlay"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2084
+#: inc/admin/customizer/customizer.php:2624 inc/builder/admin.php:278
+#: inc/builder/elements.php:20 inc/builder/elements/icon-box.php:20
+msgid "Right"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2084
+msgid "Fullscreen"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2089
+msgid "Menu item behavior"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2090
+msgid "Choose how a menu item with a submenu responds when tapped."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2094
+msgid "Open link"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2094
+msgid "Toggle submenu"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2098
+msgid "Top content"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2099
+msgid "Optional HTML or shortcode displayed above the mobile menu."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2113
+msgid "Menu elements"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2118
+msgid "Overlay Color"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2136
+msgid "Header Height on Sticky"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2144
+msgid "Sticky Logo Padding"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2152
+msgid "Nav Height on Sticky"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2160
+msgid "Top Bar - Sticky on Scroll"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2167
+msgid "Header Main - Sticky on Scroll"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2174
+msgid "Header Bottom - Sticky on Scroll"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2181
+msgid "Sticky Style"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2186
+msgid "Jump Down"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2187
+msgid "Fade"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2188
+msgid "Shrink"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2193
+msgid "Hide sticky when scrolling down"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2210
+msgid "Custom Sticky Logo"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2231
+#, php-format
+msgid "HTML %d"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2232
+msgid ""
+"Add HTML or a shortcode here. HTML is sanitized before it appears in the "
+"header."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2241
+msgid "Copyright text"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2242
+msgid ""
+"Use {year} to insert the current year. Leave empty to show the site name."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2248
+msgid "Show footer menu"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2254
+msgid "Show back-to-top link"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2265
+msgid "Footer block"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2266
+msgid ""
+"Use a saved Block as the footer. Create and edit Blocks in the Blocks menu."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2275
+msgid "Show default page title block"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2276
+msgid "Applies to pages that use the default template."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2282
+msgid "Small label above page title"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2284 inc/builder/elements/form.php:509
+#: inc/builder/messages.php:110 inc/builder/messages.php:159
+#: inc/builder/messages.php:255 page.php:12
+msgid "Page"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2294
+msgid "Project layout"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2305
+msgid "Project columns"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2312
+msgid "Archive label"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2318
+msgid "Project excerpt words"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2325
+msgid "Show project date"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2337
+msgid "Show sharing links on posts"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2343
+msgid "Sharing label"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2367
+msgid "Copy link button"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2380
+msgid "Set the product grid and number of products per shop page."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2385
+msgid "Product columns"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2392
+msgid "Products per shop page"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2399
+msgid "Show the cart contents when pointing at the header cart"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2405
+msgid "Quick view button on products"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2411
+msgid "Sale badge"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2415
+msgid "Discount, such as -20%"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2415
+msgid "The word “Sale!”"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2434
+msgid "You are not allowed to clear this cache."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2437
+msgid "Typography cache cleared."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2445
+msgid "Logo & Site Identity"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2464
+msgid "Colors"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2478
+msgid "Additional CSS"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2506
+msgid "Logo image"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2507
+msgid "Upload the standard logo used in the header."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2511
+msgid "Display below Logo"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2512
+msgid "Show the site title and tagline beneath the logo."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2540
+msgid "Logo image - Light Version"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2541
+msgid "Upload an alternative light logo for dark and transparent headers."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2547
+msgid "Show the logo in black on light headers"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2548
+msgid ""
+"For a white logo that cannot be seen on a white header. Dark and transparent "
+"headers keep it as it is."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2556
+msgid "Logo container width"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2557
+msgid ""
+"Set the width of the logo area as a percentage of its Header Builder "
+"position."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2565
+msgid "Logo max width (px)"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2566
+msgid ""
+"Set a maximum width in pixels. Leave blank to fit the available container."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2570
+msgid "Auto"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2574
+msgid "Logo Padding"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2575
+msgid "Add space around the logo in pixels."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2583
+msgid "Logo link"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2584
+msgid "Custom logo link. Leave blank to link to the home page."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2627 inc/builder/admin.php:266
+msgid "Desktop"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2628
+msgid "Mobile / Tablet"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2631
+msgid "Site Logo"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2632
+msgid "Primary Menu"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2636
+msgid "Social Links"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2637
+msgid "HTML 1"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2638
+msgid "HTML 2"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2639
+msgid "HTML 3"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2640
+msgid "HTML 4"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2641
+msgid "HTML 5"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2646
+msgid "Clear All"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2647
+msgid "Clear the current device header layout?"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2649
+msgid "Current layout"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2650
+msgid "Custom"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2652 inc/woocommerce/woocommerce.php:102
+msgid "Close"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2653
+msgid "Tutorial"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2654
+msgid ""
+"Choose Desktop or Mobile / Tablet, then use Presets to select a layout for "
+"that device. You can also select a position, add an element below or drag "
+"elements between positions."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2655
+msgid "Reset to default"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2659
+msgid "Clearing cache…"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2660
+msgid "Could not clear the typography cache. Please try again."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2662
+msgid "Drop elements here"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2663
+msgid "All elements are in this layout."
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2664
+msgid "Settings"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2665
+msgid "Remove"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2666
+msgid "Add elements"
+msgstr ""
+
+#: inc/admin/customizer/customizer.php:2667
+msgid "Selected position"
+msgstr ""
+
+#: inc/admin/site-builder.php:17
+msgid ""
+"There is one responsive site-wide header. Arrange its desktop and mobile "
+"layout in the Zola Header Builder."
+msgstr ""
+
+#: inc/admin/site-builder.php:19
+msgid "Open Header Builder"
+msgstr ""
+
+#: inc/admin/site-builder.php:26
+msgid "Open footer settings"
+msgstr ""
+
+#: inc/admin/site-builder.php:32
+msgid "Manage the header and footer shown across the whole site."
+msgstr ""
+
+#: inc/blocks/blocks.php:15 inc/builder/elements/section.php:30
+#: inc/builder/elements/slider.php:66
+msgid "Accent"
+msgstr ""
+
+#: inc/blocks/blocks.php:17
+msgid "Dark background"
+msgstr ""
+
+#: inc/blocks/blocks.php:19 inc/builder/builder.php:39
 msgid "Page background"
 msgstr ""
 
-#: inc/blocks.php:20
+#: inc/blocks/blocks.php:20
 msgid "Soft background"
 msgstr ""
 
-#: inc/blocks.php:21
+#: inc/blocks/blocks.php:21
 msgid "White"
 msgstr ""
 
-#: inc/blocks.php:86 inc/blocks.php:87 inc/blocks.php:88 inc/blocks.php:104
-#: inc/blocks.php:105
+#: inc/blocks/blocks.php:86 inc/blocks/blocks.php:87 inc/blocks/blocks.php:88
+#: inc/blocks/blocks.php:104 inc/blocks/blocks.php:105
 msgid "Blocks"
 msgstr ""
 
-#: inc/blocks.php:89
+#: inc/blocks/blocks.php:89
 msgid "Block"
 msgstr ""
 
-#: inc/blocks.php:90 inc/blocks.php:91 inc/blocks.php:106
+#: inc/blocks/blocks.php:90 inc/blocks/blocks.php:91 inc/blocks/blocks.php:106
 msgid "Add New Block"
 msgstr ""
 
-#: inc/blocks.php:92
+#: inc/blocks/blocks.php:92
 msgid "New Block"
 msgstr ""
 
-#: inc/blocks.php:93
+#: inc/blocks/blocks.php:93
 msgid "Edit Block"
 msgstr ""
 
-#: inc/blocks.php:94
+#: inc/blocks/blocks.php:94
 msgid "View Block"
 msgstr ""
 
-#: inc/blocks.php:95
+#: inc/blocks/blocks.php:95
 msgid "Search Blocks"
 msgstr ""
 
-#: inc/blocks.php:107
+#: inc/blocks/blocks.php:107
 msgid "Block Categories"
 msgstr ""
 
-#: inc/blocks.php:137
+#: inc/blocks/blocks.php:137
 msgid "Shortcode"
 msgstr ""
 
-#: inc/blocks.php:224
+#: inc/blocks/blocks.php:224
 msgid "Use the theme footer"
 msgstr ""
 
-#: inc/blocks.php:237
+#: inc/blocks/blocks.php:237
 #, php-format
 msgid "Block #%d"
 msgstr ""
 
-#: inc/breadcrumbs.php:78 index.php:12
-msgid "Latest posts"
-msgstr ""
-
-#: inc/breadcrumbs.php:83 search.php:8
-#, php-format
-msgid "Results for “%s”"
-msgstr ""
-
-#: inc/breadcrumbs.php:101 inc/customizer.php:1638
-msgid "Breadcrumbs"
-msgstr ""
-
-#: inc/builder-admin.php:59 assets/js/builder-launch.js:41
+#: inc/builder/admin.php:59 assets/js/builder/launch.js:41
 msgid "Edit with Zola Builder"
 msgstr ""
 
-#: inc/builder-admin.php:61
+#: inc/builder/admin.php:61
 msgid "Open the Zola Builder"
 msgstr ""
 
-#: inc/builder-admin.php:72 inc/builder-admin.php:91 inc/builder-admin.php:360
+#: inc/builder/admin.php:72 inc/builder/admin.php:91 inc/builder/admin.php:360
 msgid "Zola Builder"
 msgstr ""
 
-#: inc/builder-admin.php:90
+#: inc/builder/admin.php:90
 msgid "You are not allowed to edit this content with the Zola Builder."
 msgstr ""
 
-#: inc/builder-admin.php:181 inc/builder-elements.php:291
-#: inc/builder-elements.php:425 inc/customizer.php:825 inc/customizer.php:1202
-#: inc/customizer.php:1872 inc/customizer.php:1943
-msgid "Layout"
-msgstr ""
-
-#: inc/builder-admin.php:182
+#: inc/builder/admin.php:182
 msgid "Content"
 msgstr ""
 
-#: inc/builder-admin.php:183
+#: inc/builder/admin.php:183
 msgid "Media"
 msgstr ""
 
-#: inc/builder-admin.php:203
+#: inc/builder/admin.php:203
 msgid "Default template"
 msgstr ""
 
-#: inc/builder-admin.php:220
+#: inc/builder/admin.php:220
 msgid "Elements"
 msgstr ""
 
-#: inc/builder-admin.php:221
+#: inc/builder/admin.php:221
 msgid "Layers"
 msgstr ""
 
-#: inc/builder-admin.php:222
+#: inc/builder/admin.php:222
 msgid "Options"
 msgstr ""
 
-#: inc/builder-admin.php:223
+#: inc/builder/admin.php:223
 msgid "Templates"
 msgstr ""
 
-#: inc/builder-admin.php:224
+#: inc/builder/admin.php:224
 msgid "Ready-made sections"
 msgstr ""
 
-#: inc/builder-admin.php:225
+#: inc/builder/admin.php:225
 msgid "Saved by you"
 msgstr ""
 
-#: inc/builder-admin.php:226
+#: inc/builder/admin.php:226
 msgid ""
 "Click a section to add it, or drag it onto the page. Then change its text "
 "and colors."
 msgstr ""
 
-#: inc/builder-admin.php:227
+#: inc/builder/admin.php:227
 msgid "Select an element and press the star to save it here for other pages."
 msgstr ""
 
-#: inc/builder-admin.php:228
+#: inc/builder/admin.php:228
 msgid "Save for reuse"
 msgstr ""
 
-#: inc/builder-admin.php:229
+#: inc/builder/admin.php:229
 msgid "Name of the template"
 msgstr ""
 
-#: inc/builder-admin.php:231
+#: inc/builder/admin.php:231
 #, php-format
 msgid "Delete the template “%s”? Pages that use it keep their content."
 msgstr ""
 
-#: inc/builder-admin.php:232
+#: inc/builder/admin.php:232
 msgid "Template saved"
 msgstr ""
 
-#: inc/builder-admin.php:233
+#: inc/builder/admin.php:233
 msgid "The template could not be changed. Please try again."
 msgstr ""
 
-#: inc/builder-admin.php:234
+#: inc/builder/admin.php:234
 msgid "Page template"
 msgstr ""
 
-#: inc/builder-admin.php:236
+#: inc/builder/admin.php:236
 #, php-format
 msgid "Add: %s"
 msgstr ""
 
-#: inc/builder-admin.php:238
+#: inc/builder/admin.php:238
 #, php-format
 msgid "This value is for: %s. Click to change the screen size."
 msgstr ""
 
-#: inc/builder-admin.php:239
+#: inc/builder/admin.php:239
 msgid "Same as on larger screens"
 msgstr ""
 
-#: inc/builder-admin.php:240
+#: inc/builder/admin.php:240
 msgid "Look"
 msgstr ""
 
-#: inc/builder-admin.php:241
+#: inc/builder/admin.php:241
 msgid "Theme colors"
 msgstr ""
 
-#: inc/builder-admin.php:243
+#: inc/builder/admin.php:243
 #, php-format
 msgid "%s, from the theme"
 msgstr ""
 
-#: inc/builder-admin.php:244
+#: inc/builder/admin.php:244
 msgid "Choose images"
 msgstr ""
 
-#: inc/builder-admin.php:245
+#: inc/builder/admin.php:245
 msgid "Move earlier"
 msgstr ""
 
-#: inc/builder-admin.php:246
+#: inc/builder/admin.php:246
 msgid "Move later"
 msgstr ""
 
-#: inc/builder-admin.php:247
+#: inc/builder/admin.php:247
 msgid "Click an element to add it, or drag it onto the page."
 msgstr ""
 
-#: inc/builder-admin.php:248
+#: inc/builder/admin.php:248
 msgid "This page is empty. Add a Section from the Elements tab to start."
 msgstr ""
 
-#: inc/builder-admin.php:249
+#: inc/builder/admin.php:249
 msgid "Drag an element here to start"
 msgstr ""
 
-#: inc/builder-admin.php:250
+#: inc/builder/admin.php:250
 msgid "Select an element on the page to edit its options."
 msgstr ""
 
-#: inc/builder-admin.php:251
+#: inc/builder/admin.php:251
 msgid "You can also double-click the element on the page to edit it there."
 msgstr ""
 
-#: inc/builder-admin.php:252
+#: inc/builder/admin.php:252
 msgid ""
 "This page has no main heading (H1). Search engines are given the page title "
 "instead; set one Heading to H1 for the best result."
 msgstr ""
 
-#: inc/builder-admin.php:254
+#: inc/builder/admin.php:254
 #, php-format
 msgid "This page has %d main headings (H1). Keep one and set the others to H2."
 msgstr ""
 
-#: inc/builder-admin.php:255
+#: inc/builder/admin.php:255
 msgid "Existing content"
 msgstr ""
 
-#: inc/builder-admin.php:256
+#: inc/builder/admin.php:256
 msgid ""
 "This content was made outside the Zola Builder. You can move or delete it "
 "here; edit it in the WordPress editor."
 msgstr ""
 
-#: inc/builder-admin.php:257
+#: inc/builder/admin.php:257
 msgid "Reload preview"
 msgstr ""
 
-#: inc/builder-admin.php:258
+#: inc/builder/admin.php:258
 msgid "View page"
 msgstr ""
 
-#: inc/builder-admin.php:259
+#: inc/builder/admin.php:259
 msgid "Exit to WordPress"
 msgstr ""
 
-#: inc/builder-admin.php:260
+#: inc/builder/admin.php:260
 msgid "Save"
 msgstr ""
 
-#: inc/builder-admin.php:261
+#: inc/builder/admin.php:261
 msgid "Saving…"
 msgstr ""
 
-#: inc/builder-admin.php:262
+#: inc/builder/admin.php:262
 msgid "Saved"
 msgstr ""
 
-#: inc/builder-admin.php:263
+#: inc/builder/admin.php:263
 msgid "Unsaved changes"
 msgstr ""
 
-#: inc/builder-admin.php:264
+#: inc/builder/admin.php:264
 msgid "Undo"
 msgstr ""
 
-#: inc/builder-admin.php:265
+#: inc/builder/admin.php:265
 msgid "Redo"
 msgstr ""
 
-#: inc/builder-admin.php:266 inc/customizer.php:2627
-msgid "Desktop"
-msgstr ""
-
-#: inc/builder-admin.php:267
+#: inc/builder/admin.php:267
 msgid "Tablet"
 msgstr ""
 
-#: inc/builder-admin.php:268
+#: inc/builder/admin.php:268
 msgid "Mobile"
 msgstr ""
 
-#: inc/builder-admin.php:269
+#: inc/builder/admin.php:269
 msgid "Move up"
 msgstr ""
 
-#: inc/builder-admin.php:270
+#: inc/builder/admin.php:270
 msgid "Move down"
 msgstr ""
 
-#: inc/builder-admin.php:271
+#: inc/builder/admin.php:271
 msgid "Duplicate"
 msgstr ""
 
-#: inc/builder-admin.php:272
+#: inc/builder/admin.php:272
 msgid "Delete"
 msgstr ""
 
-#: inc/builder-admin.php:273
+#: inc/builder/admin.php:273
 msgid "Select the parent element"
 msgstr ""
 
-#: inc/builder-admin.php:274
+#: inc/builder/admin.php:274
 msgid "Clear"
 msgstr ""
 
-#: inc/builder-admin.php:275
+#: inc/builder/admin.php:275
 msgid "Choose image"
 msgstr ""
 
-#: inc/builder-admin.php:276
+#: inc/builder/admin.php:276
 msgid "Choose file"
 msgstr ""
 
-#: inc/builder-admin.php:277 inc/builder-elements.php:62
-#: inc/builder-elements.php:162 inc/builder-elements.php:382
+#: inc/builder/admin.php:277 inc/builder/elements/icon-box.php:20
+#: inc/builder/elements/row.php:21 inc/builder/elements/slider.php:59
 msgid "Top"
 msgstr ""
 
-#: inc/builder-admin.php:278 inc/builder-elements.php:16
-#: inc/builder-elements.php:162 inc/customizer.php:2084 inc/customizer.php:2624
-msgid "Right"
-msgstr ""
-
-#: inc/builder-admin.php:279 inc/builder-elements.php:62
-#: inc/builder-elements.php:382
+#: inc/builder/admin.php:279 inc/builder/elements/row.php:21
+#: inc/builder/elements/slider.php:59
 msgid "Bottom"
 msgstr ""
 
-#: inc/builder-admin.php:280 inc/builder-elements-extra.php:28
-#: inc/builder-elements.php:16 inc/builder-elements.php:162
-#: inc/customizer.php:2053 inc/customizer.php:2084 inc/customizer.php:2525
-#: inc/customizer.php:2622
-msgid "Left"
-msgstr ""
-
-#: inc/builder-admin.php:281
+#: inc/builder/admin.php:281
 msgid "Replace image"
 msgstr ""
 
-#: inc/builder-admin.php:282
+#: inc/builder/admin.php:282
 msgid "Remove image"
 msgstr ""
 
-#: inc/builder-admin.php:283
+#: inc/builder/admin.php:283
 msgid "Use a size such as 24px, 2rem or 50%."
 msgstr ""
 
-#: inc/builder-admin.php:284
+#: inc/builder/admin.php:284
 msgid "Paragraph"
 msgstr ""
 
-#: inc/builder-admin.php:285 inc/builder-elements.php:121
-#: inc/builder-elements.php:127 inc/builder-elements.php:284
+#: inc/builder/admin.php:285 inc/builder/elements/call-to-action.php:18
+#: inc/builder/elements/heading.php:15 inc/builder/elements/heading.php:21
 msgid "Heading"
 msgstr ""
 
-#: inc/builder-admin.php:286 inc/customizer.php:184
-msgid "Bold"
-msgstr ""
-
-#: inc/builder-admin.php:287
+#: inc/builder/admin.php:287
 msgid "Italic"
 msgstr ""
 
-#: inc/builder-admin.php:288
+#: inc/builder/admin.php:288
 msgid "Bulleted list"
 msgstr ""
 
-#: inc/builder-admin.php:289
+#: inc/builder/admin.php:289
 msgid "Numbered list"
 msgstr ""
 
-#: inc/builder-admin.php:290 inc/builder-elements.php:145
-#: inc/builder-elements.php:314 inc/customizer.php:150 inc/customizer.php:1794
-#: inc/customizer.php:1818
-msgid "Link"
-msgstr ""
-
-#: inc/builder-admin.php:291
+#: inc/builder/admin.php:291
 msgid "Link address (leave empty to remove the link)"
 msgstr ""
 
-#: inc/builder-admin.php:292
+#: inc/builder/admin.php:292
 msgid "Edit as HTML"
 msgstr ""
 
-#: inc/builder-admin.php:293
+#: inc/builder/admin.php:293
 msgid "The preview could not be updated."
 msgstr ""
 
-#: inc/builder-admin.php:294
+#: inc/builder/admin.php:294
 msgid ""
 "The preview page does not show this content, so it cannot be edited on the "
 "page. Use the Layers tab instead."
 msgstr ""
 
-#: inc/builder-admin.php:295
+#: inc/builder/admin.php:295
 msgid "Saving failed. Your changes are still here; please try again."
 msgstr ""
 
-#: inc/builder-admin.php:296
+#: inc/builder/admin.php:296
 msgid ""
 "This content was changed somewhere else since you opened it. Overwrite it "
 "with your version?"
 msgstr ""
 
-#: inc/builder-content.php:506
+#: inc/builder/builder.php:37
+msgid "Headline"
+msgstr ""
+
+#: inc/builder/builder.php:38
+msgid "Dark surface"
+msgstr ""
+
+#: inc/builder/builder.php:85
+msgid "Fade in"
+msgstr ""
+
+#: inc/builder/builder.php:86
+msgid "Rise"
+msgstr ""
+
+#: inc/builder/builder.php:87
+msgid "Drop"
+msgstr ""
+
+#: inc/builder/builder.php:88
+msgid "From the left"
+msgstr ""
+
+#: inc/builder/builder.php:89
+msgid "From the right"
+msgstr ""
+
+#: inc/builder/builder.php:90
+msgid "Zoom in"
+msgstr ""
+
+#: inc/builder/builder.php:98
+msgid "Tilt"
+msgstr ""
+
+#: inc/builder/builder.php:99
+msgid "Curve"
+msgstr ""
+
+#: inc/builder/builder.php:100
+msgid "Wave"
+msgstr ""
+
+#: inc/builder/builder.php:101
+msgid "Triangle"
+msgstr ""
+
+#: inc/builder/builder.php:102
+msgid "Notch"
+msgstr ""
+
+#: inc/builder/builder.php:250
+msgid "Space above"
+msgstr ""
+
+#: inc/builder/builder.php:251
+msgid "Space below"
+msgstr ""
+
+#: inc/builder/builder.php:252
+msgid "Animation when it scrolls into view"
+msgstr ""
+
+#: inc/builder/builder.php:253
+msgid "How long it takes (ms)"
+msgstr ""
+
+#: inc/builder/builder.php:254
+msgid "Wait before it starts (ms)"
+msgstr ""
+
+#: inc/builder/builder.php:255
+msgid "Hide on desktop"
+msgstr ""
+
+#: inc/builder/builder.php:256
+msgid "Hide on tablet"
+msgstr ""
+
+#: inc/builder/builder.php:257
+msgid "Hide on mobile"
+msgstr ""
+
+#: inc/builder/builder.php:258
+msgid "Anchor for links (#name)"
+msgstr ""
+
+#: inc/builder/builder.php:259
+msgid "CSS classes"
+msgstr ""
+
+#: inc/builder/builder.php:273 inc/builder/elements/call-to-action.php:26
+msgid "Background"
+msgstr ""
+
+#: inc/builder/builder.php:282 inc/builder/builder.php:322
+msgid "Background image"
+msgstr ""
+
+#: inc/builder/builder.php:283
+msgid "Overlay color"
+msgstr ""
+
+#: inc/builder/builder.php:284
+msgid "Overlay opacity (0-100)"
+msgstr ""
+
+#: inc/builder/builder.php:288
+msgid "Padding"
+msgstr ""
+
+#: inc/builder/builder.php:289
+msgid "Minimum height"
+msgstr ""
+
+#: inc/builder/builder.php:293 inc/builder/elements/gallery.php:23
+#: inc/builder/elements/image.php:25 inc/builder/elements/map.php:24
+#: inc/builder/elements/video.php:25
+msgid "Corner radius"
+msgstr ""
+
+#: inc/builder/builder.php:294
+msgid "Border width"
+msgstr ""
+
+#: inc/builder/builder.php:295
+msgid "Border color"
+msgstr ""
+
+#: inc/builder/builder.php:299
+msgid "Shape at the top"
+msgstr ""
+
+#: inc/builder/builder.php:300
+msgid "Shape at the bottom"
+msgstr ""
+
+#: inc/builder/builder.php:301
+msgid "Shape color"
+msgstr ""
+
+#: inc/builder/builder.php:302
+msgid "Shape height"
+msgstr ""
+
+#: inc/builder/builder.php:306 inc/builder/elements/button.php:21
+#: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
+#: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:21
+#: inc/builder/elements/image.php:24 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/team-member.php:14
+#: inc/builder/elements/testimonial.php:22 inc/builder/elements/video.php:24
+msgid "Align"
+msgstr ""
+
+#: inc/builder/builder.php:307
+msgid "Text size"
+msgstr ""
+
+#: inc/builder/builder.php:323
+msgid "Shape at the edges"
+msgstr ""
+
+#: inc/builder/builder.php:324
+msgid "Animation"
+msgstr ""
+
+#: inc/builder/builder.php:325
+msgid "Border and corners"
+msgstr ""
+
+#: inc/builder/builder.php:327
+msgid "Spacing, visibility and more"
+msgstr ""
+
+#: inc/builder/content.php:506
 #, php-format
 msgid "%s: not shown until it is filled in"
 msgstr ""
 
-#: inc/builder-elements-extra.php:28 inc/builder-elements.php:113
-#: inc/builder-elements.php:148 inc/builder-elements.php:163
-#: inc/builder-elements.php:253 inc/builder-elements.php:272
-#: inc/builder-elements.php:316 inc/builder-elements.php:407
-#: inc/builder.php:306
-msgid "Align"
+#: inc/builder/elements/accordion.php:15
+msgid "Accordion"
 msgstr ""
 
-#: inc/builder-elements-extra.php:28 inc/builder-elements.php:16
-#: inc/builder-elements.php:62 inc/builder-elements.php:382
-#: inc/customizer.php:2053 inc/customizer.php:2526 inc/customizer.php:2623
-msgid "Center"
+#: inc/builder/elements/accordion.php:19
+msgid "Only one open at a time"
 msgstr ""
 
-#: inc/builder-elements-extra.php:29 inc/builder-elements.php:167
-msgid "Title level"
+#: inc/builder/elements/accordion.php:24
+msgid "First question"
 msgstr ""
 
-#: inc/builder-elements-extra.php:32
-msgid "Price Table"
+#: inc/builder/elements/accordion.php:24 inc/builder/elements/accordion.php:25
+#: inc/builder/elements/accordion.php:43 inc/builder/templates.php:74
+msgid "Write the answer here."
 msgstr ""
 
-#: inc/builder-elements-extra.php:37
-msgid "Plan name"
+#: inc/builder/elements/accordion.php:25
+msgid "Second question"
 msgstr ""
 
-#: inc/builder-elements-extra.php:39
-msgid "Before the price (currency)"
+#: inc/builder/elements/accordion.php:32
+msgid "Accordion Item"
 msgstr ""
 
-#: inc/builder-elements-extra.php:40
-msgid "Price"
-msgstr ""
-
-#: inc/builder-elements-extra.php:41
-msgid "After the price"
-msgstr ""
-
-#: inc/builder-elements-extra.php:42
-msgid "Small print under the price"
-msgstr ""
-
-#: inc/builder-elements-extra.php:43
-msgid "Make this plan stand out"
-msgstr ""
-
-#: inc/builder-elements-extra.php:44
-msgid "Badge"
-msgstr ""
-
-#: inc/builder-elements-extra.php:45 inc/builder-form.php:40
-msgid "Button label"
-msgstr ""
-
-#: inc/builder-elements-extra.php:46
-msgid "Button link"
-msgstr ""
-
-#: inc/builder-elements-extra.php:47 inc/builder-elements.php:149
-#: inc/builder-elements.php:290
-msgid "Open in a new tab"
-msgstr ""
-
-#: inc/builder-elements-extra.php:50
-msgid "What is included"
-msgstr ""
-
-#: inc/builder-elements-extra.php:53 inc/builder-templates.php:57
-msgid "Business"
-msgstr ""
-
-#: inc/builder-elements-extra.php:55 inc/builder-templates.php:62
-msgid "/ month"
-msgstr ""
-
-#: inc/builder-elements-extra.php:56 inc/builder-templates.php:65
-msgid "Choose this plan"
-msgstr ""
-
-#: inc/builder-elements-extra.php:59 inc/builder-templates.php:67
-msgid "First thing included"
-msgstr ""
-
-#: inc/builder-elements-extra.php:59 inc/builder-templates.php:67
-msgid "Second thing included"
-msgstr ""
-
-#: inc/builder-elements-extra.php:59 inc/builder-templates.php:67
-msgid "Third thing included"
-msgstr ""
-
-#: inc/builder-elements-extra.php:67
-#, php-format
-msgid "%s link"
-msgstr ""
-
-#: inc/builder-elements-extra.php:70
-msgid "Team Member"
-msgstr ""
-
-#: inc/builder-elements-extra.php:73 inc/builder-elements.php:251
-msgid "Photo"
-msgstr ""
-
-#: inc/builder-elements-extra.php:74 inc/builder-elements.php:249
-#: inc/builder-form.php:323 inc/builder-form.php:497
-#: inc/builder-messages.php:99
-msgid "Name"
-msgstr ""
-
-#: inc/builder-elements-extra.php:75 inc/builder-elements-extra.php:83
-msgid "Role"
-msgstr ""
-
-#: inc/builder-elements-extra.php:77
-msgid "Photo shape"
-msgstr ""
-
-#: inc/builder-elements-extra.php:77
-msgid "Circle"
-msgstr ""
-
-#: inc/builder-elements-extra.php:77
-msgid "Rounded"
-msgstr ""
-
-#: inc/builder-elements-extra.php:77 inc/builder-elements.php:330
-msgid "Square"
-msgstr ""
-
-#: inc/builder-elements-extra.php:79 inc/builder-elements-extra.php:244
-#: inc/builder-form.php:109 inc/builder-form.php:324 inc/builder-form.php:498
-#: inc/builder-messages.php:100 inc/builder-messages.php:253
-#: inc/customizer.php:1838
-msgid "Email"
-msgstr ""
-
-#: inc/builder-elements-extra.php:81
-msgid "About"
-msgstr ""
-
-#: inc/builder-elements-extra.php:83
-msgid "Full name"
-msgstr ""
-
-#: inc/builder-elements-extra.php:84
-msgid "One or two sentences about this person."
-msgstr ""
-
-#: inc/builder-elements-extra.php:90
-msgid "Countdown"
-msgstr ""
-
-#: inc/builder-elements-extra.php:93
-msgid "Counts down to"
-msgstr ""
-
-#: inc/builder-elements-extra.php:94
-msgid "Show seconds"
-msgstr ""
-
-#: inc/builder-elements-extra.php:95
-msgid "Numbers in boxes"
-msgstr ""
-
-#: inc/builder-elements-extra.php:98
-msgid "Shown when the time is up"
-msgstr ""
-
-#: inc/builder-elements-extra.php:101
-msgid "It has started."
-msgstr ""
-
-#: inc/builder-elements-extra.php:107
-msgid "Map"
-msgstr ""
-
-#: inc/builder-elements-extra.php:111
-msgid "Address or place"
-msgstr ""
-
-#: inc/builder-elements-extra.php:112
-msgid "Zoom"
-msgstr ""
-
-#: inc/builder-elements-extra.php:113 inc/builder-elements.php:99
-#: inc/customizer.php:1212 inc/customizer.php:1874 inc/customizer.php:1945
-msgid "Height"
-msgstr ""
-
-#: inc/builder-elements-extra.php:114 inc/builder-elements.php:317
-#: inc/builder-elements.php:331 inc/builder-elements.php:408
-#: inc/builder.php:293
-msgid "Corner radius"
-msgstr ""
-
-#: inc/builder-elements-extra.php:115
-msgid "Load the map"
-msgstr ""
-
-#: inc/builder-elements-extra.php:115
-msgid "When the visitor asks for it"
-msgstr ""
-
-#: inc/builder-elements-extra.php:115
-msgid "When it scrolls into view"
-msgstr ""
-
-#: inc/builder-elements-extra.php:117
-msgid "Bangkok, Thailand"
-msgstr ""
-
-#: inc/builder-elements-extra.php:122
-msgid "Hotspot Image"
-msgstr ""
-
-#: inc/builder-elements-extra.php:127 inc/builder-elements.php:307
-#: inc/builder-elements.php:311
-msgid "Image"
-msgstr ""
-
-#: inc/builder-elements-extra.php:128
-msgid "Point color"
-msgstr ""
-
-#: inc/builder-elements-extra.php:131
-msgid ""
-"Drag a point on the picture to move it. Double-click the picture to add a "
-"point there."
-msgstr ""
-
-#: inc/builder-elements-extra.php:134
-msgid "First point"
-msgstr ""
-
-#: inc/builder-elements-extra.php:134 inc/builder-elements-extra.php:135
-#: inc/builder-elements-extra.php:155
-msgid "Say what is here."
-msgstr ""
-
-#: inc/builder-elements-extra.php:135
-msgid "Second point"
-msgstr ""
-
-#: inc/builder-elements-extra.php:142 inc/builder-elements-extra.php:363
-msgid "Point"
-msgstr ""
-
-#: inc/builder-elements-extra.php:146 inc/builder-elements.php:166
-#: inc/builder-elements.php:201 inc/builder-elements.php:235
+#: inc/builder/elements/accordion.php:37
+#: inc/builder/elements/hotspot-image.php:41
+#: inc/builder/elements/icon-box.php:24 inc/builder/elements/tabs.php:37
 msgid "Title"
 msgstr ""
 
-#: inc/builder-elements-extra.php:147
-msgid "From the left (%)"
+#: inc/builder/elements/accordion.php:38
+msgid "Open at first"
 msgstr ""
 
-#: inc/builder-elements-extra.php:148
-msgid "From the top (%)"
+#: inc/builder/elements/accordion.php:42
+msgid "New question"
 msgstr ""
 
-#: inc/builder-elements-extra.php:152
-msgid ""
-"Drag the point on the picture, or move it with the arrow keys (Shift for "
-"bigger steps)."
+#: inc/builder/elements/button.php:15 inc/builder/elements/button.php:25
+msgid "Button"
 msgstr ""
 
-#: inc/builder-elements-extra.php:154
-msgid "New point"
+#: inc/builder/elements/button.php:20
+msgid "Small"
 msgstr ""
 
-#: inc/builder-elements-extra.php:215
-msgid "Website"
+#: inc/builder/elements/button.php:20
+msgid "Large"
 msgstr ""
 
-#: inc/builder-elements-extra.php:253 inc/builder.php:326
-#: inc/customizer.php:1355
-msgid "Links"
+#: inc/builder/elements/button.php:21
+msgid "In line with other buttons"
 msgstr ""
 
-#: inc/builder-elements-extra.php:279
+#: inc/builder/elements/button.php:21 inc/builder/elements/section.php:21
+msgid "Full width"
+msgstr ""
+
+#: inc/builder/elements/button.php:22
+#: inc/builder/elements/call-to-action.php:24
+#: inc/builder/elements/price-table.php:34
+msgid "Open in a new tab"
+msgstr ""
+
+#: inc/builder/elements/button.php:24 inc/builder/elements/counter.php:23
+#: inc/builder/elements/form.php:56
+msgid "Label"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:19
+msgid "Heading level"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:20
+msgid "First button label"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:21
+msgid "First button link"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:22
+msgid "Second button label"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:23
+msgid "Second button link"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:25
+msgid "Buttons beside the text"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:25
+msgid "Buttons below the text"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:32 inc/builder/templates.php:144
+msgid "Ready to start?"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:32 inc/builder/templates.php:144
+msgid "Contact us"
+msgstr ""
+
+#: inc/builder/elements/call-to-action.php:33 inc/builder/templates.php:144
+msgid "Tell visitors what happens next."
+msgstr ""
+
+#: inc/builder/elements/column.php:15
+msgid "Column"
+msgstr ""
+
+#: inc/builder/elements/column.php:22
+msgid "Width (1-12)"
+msgstr ""
+
+#: inc/builder/elements/column.php:27
+msgid "Card"
+msgstr ""
+
+#: inc/builder/elements/column.php:28
+msgid "Outlined"
+msgstr ""
+
+#: inc/builder/elements/countdown.php:18
+msgid "Countdown"
+msgstr ""
+
+#: inc/builder/elements/countdown.php:21
+msgid "Counts down to"
+msgstr ""
+
+#: inc/builder/elements/countdown.php:22
+msgid "Show seconds"
+msgstr ""
+
+#: inc/builder/elements/countdown.php:23
+msgid "Numbers in boxes"
+msgstr ""
+
+#: inc/builder/elements/countdown.php:26
+msgid "Shown when the time is up"
+msgstr ""
+
+#: inc/builder/elements/countdown.php:29
+msgid "It has started."
+msgstr ""
+
+#: inc/builder/elements/countdown.php:51
 msgid "Days"
 msgstr ""
 
-#: inc/builder-elements-extra.php:280
+#: inc/builder/elements/countdown.php:52
 msgid "Hours"
 msgstr ""
 
-#: inc/builder-elements-extra.php:281
+#: inc/builder/elements/countdown.php:53
 msgid "Minutes"
 msgstr ""
 
-#: inc/builder-elements-extra.php:282
+#: inc/builder/elements/countdown.php:54
 msgid "Seconds"
 msgstr ""
 
-#: inc/builder-elements-extra.php:297
+#: inc/builder/elements/countdown.php:69
 #, php-format
 msgid "Time left until %s"
 msgstr ""
 
-#: inc/builder-elements-extra.php:328
-#, php-format
-msgid "Map: %s"
-msgstr ""
-
-#: inc/builder-elements-extra.php:340
-msgid "Show the map"
-msgstr ""
-
-#: inc/builder-elements.php:18 inc/builder-elements.php:147
-#: inc/customizer.php:62 inc/customizer.php:144 inc/customizer.php:1261
-#: inc/customizer.php:1788 inc/customizer.php:1805 inc/customizer.php:1980
-msgid "Default"
-msgstr ""
-
-#: inc/builder-elements.php:30
-msgid "Section"
-msgstr ""
-
-#: inc/builder-elements.php:36
-msgid "Content width"
-msgstr ""
-
-#: inc/builder-elements.php:36
-msgid "Wide"
-msgstr ""
-
-#: inc/builder-elements.php:36
-msgid "Reading width"
-msgstr ""
-
-#: inc/builder-elements.php:36 inc/builder-elements.php:148
-msgid "Full width"
-msgstr ""
-
-#: inc/builder-elements.php:38
-msgid "Vertical padding"
-msgstr ""
-
-#: inc/builder-elements.php:42 inc/builder-elements.php:86
-#: inc/builder-elements.php:386 inc/customizer.php:174 inc/customizer.php:1775
-#: inc/customizer.php:2063
-msgid "Plain"
-msgstr ""
-
-#: inc/builder-elements.php:43 inc/builder-elements.php:387
-#: inc/customizer.php:1087 inc/customizer.php:1187 inc/customizer.php:1224
-#: inc/customizer.php:1886 inc/customizer.php:2022 inc/customizer.php:2122
-msgid "Light"
-msgstr ""
-
-#: inc/builder-elements.php:44 inc/builder-elements.php:89
-#: inc/builder-elements.php:388 inc/customizer.php:1087 inc/customizer.php:1187
-#: inc/customizer.php:1224 inc/customizer.php:1886 inc/customizer.php:2022
-#: inc/customizer.php:2122
-msgid "Dark"
-msgstr ""
-
-#: inc/builder-elements.php:56
-msgid "Row"
-msgstr ""
-
-#: inc/builder-elements.php:61
-msgid "Column gap"
-msgstr ""
-
-#: inc/builder-elements.php:62 inc/builder-elements.php:382
-msgid "Vertical align"
-msgstr ""
-
-#: inc/builder-elements.php:75
-msgid "Column"
-msgstr ""
-
-#: inc/builder-elements.php:82
-msgid "Width (1-12)"
-msgstr ""
-
-#: inc/builder-elements.php:87
-msgid "Card"
-msgstr ""
-
-#: inc/builder-elements.php:88
-msgid "Outlined"
-msgstr ""
-
-#: inc/builder-elements.php:95
-msgid "Spacer"
-msgstr ""
-
-#: inc/builder-elements.php:105 inc/builder.php:40 inc/customizer.php:175
-#: inc/customizer.php:1176
-msgid "Divider"
-msgstr ""
-
-#: inc/builder-elements.php:109 inc/builder-elements.php:146
-#: inc/customizer.php:729 inc/customizer.php:1783
-msgid "Style"
-msgstr ""
-
-#: inc/builder-elements.php:109
-msgid "Solid"
-msgstr ""
-
-#: inc/builder-elements.php:109
-msgid "Dashed"
-msgstr ""
-
-#: inc/builder-elements.php:109
-msgid "Dotted"
-msgstr ""
-
-#: inc/builder-elements.php:110 inc/customizer.php:1770
-msgid "Color"
-msgstr ""
-
-#: inc/builder-elements.php:111
-msgid "Thickness"
-msgstr ""
-
-#: inc/builder-elements.php:112 inc/builder-form.php:61
-msgid "Width"
-msgstr ""
-
-#: inc/builder-elements.php:125
-msgid "Level"
-msgstr ""
-
-#: inc/builder-elements.php:128
-msgid "Your heading"
-msgstr ""
-
-#: inc/builder-elements.php:137 inc/builder-elements.php:222
-#: inc/builder-elements.php:223 inc/builder-elements.php:240
-#: inc/builder-elements.php:358 inc/builder-elements.php:365
-#: inc/builder-elements.php:392
-msgid "Write your text here."
-msgstr ""
-
-#: inc/builder-elements.php:142 inc/builder-elements.php:152
-msgid "Button"
-msgstr ""
-
-#: inc/builder-elements.php:146 inc/builder.php:34 inc/customizer.php:1776
-msgid "Primary"
-msgstr ""
-
-#: inc/builder-elements.php:147 inc/customizer.php:1798
-msgid "Size"
-msgstr ""
-
-#: inc/builder-elements.php:147
-msgid "Small"
-msgstr ""
-
-#: inc/builder-elements.php:147
-msgid "Large"
-msgstr ""
-
-#: inc/builder-elements.php:148
-msgid "In line with other buttons"
-msgstr ""
-
-#: inc/builder-elements.php:151 inc/builder-elements.php:274
-#: inc/builder-form.php:56
-msgid "Label"
-msgstr ""
-
-#: inc/builder-elements.php:157
-msgid "Icon Box"
-msgstr ""
-
-#: inc/builder-elements.php:160
-msgid "Icon image"
-msgstr ""
-
-#: inc/builder-elements.php:161
-msgid "Icon width"
-msgstr ""
-
-#: inc/builder-elements.php:162
-msgid "Icon position"
-msgstr ""
-
-#: inc/builder-elements.php:164
-msgid "Circle behind the icon"
-msgstr ""
-
-#: inc/builder-elements.php:165
-msgid "Circle color"
-msgstr ""
-
-#: inc/builder-elements.php:172
-msgid "A good reason"
-msgstr ""
-
-#: inc/builder-elements.php:173 inc/builder-templates.php:35
-msgid "Explain it in one or two sentences."
-msgstr ""
-
-#: inc/builder-elements.php:179
-msgid "Accordion"
-msgstr ""
-
-#: inc/builder-elements.php:183
-msgid "Only one open at a time"
-msgstr ""
-
-#: inc/builder-elements.php:188
-msgid "First question"
-msgstr ""
-
-#: inc/builder-elements.php:188 inc/builder-elements.php:189
-#: inc/builder-elements.php:207 inc/builder-templates.php:74
-msgid "Write the answer here."
-msgstr ""
-
-#: inc/builder-elements.php:189
-msgid "Second question"
-msgstr ""
-
-#: inc/builder-elements.php:196
-msgid "Accordion Item"
-msgstr ""
-
-#: inc/builder-elements.php:202
-msgid "Open at first"
-msgstr ""
-
-#: inc/builder-elements.php:206
-msgid "New question"
-msgstr ""
-
-#: inc/builder-elements.php:213 inc/customizer.php:185
-msgid "Tabs"
-msgstr ""
-
-#: inc/builder-elements.php:217
-msgid "Align the tabs"
-msgstr ""
-
-#: inc/builder-elements.php:222
-msgid "First tab"
-msgstr ""
-
-#: inc/builder-elements.php:223
-msgid "Second tab"
-msgstr ""
-
-#: inc/builder-elements.php:230
-msgid "Tab"
-msgstr ""
-
-#: inc/builder-elements.php:239
-msgid "New tab"
-msgstr ""
-
-#: inc/builder-elements.php:246
-msgid "Testimonial"
-msgstr ""
-
-#: inc/builder-elements.php:250
-msgid "Role or company"
-msgstr ""
-
-#: inc/builder-elements.php:252
-msgid "Stars (0 hides them)"
-msgstr ""
-
-#: inc/builder-elements.php:254
-msgid "Show as a card"
-msgstr ""
-
-#: inc/builder-elements.php:256
-msgid "Quote"
-msgstr ""
-
-#: inc/builder-elements.php:259 inc/builder-templates.php:52
-msgid "Customer name"
-msgstr ""
-
-#: inc/builder-elements.php:259 inc/builder-templates.php:52
-msgid "Company"
-msgstr ""
-
-#: inc/builder-elements.php:260 inc/builder-templates.php:52
-msgid "What this customer says about you."
-msgstr ""
-
-#: inc/builder-elements.php:266
+#: inc/builder/elements/counter.php:15
 msgid "Counter"
 msgstr ""
 
-#: inc/builder-elements.php:269 inc/builder-form.php:112
+#: inc/builder/elements/counter.php:18 inc/builder/elements/form.php:112
 msgid "Number"
 msgstr ""
 
-#: inc/builder-elements.php:270
+#: inc/builder/elements/counter.php:19
 msgid "Before the number"
 msgstr ""
 
-#: inc/builder-elements.php:271
+#: inc/builder/elements/counter.php:20
 msgid "After the number"
 msgstr ""
 
-#: inc/builder-elements.php:276
+#: inc/builder/elements/counter.php:25
 msgid "What is counted"
 msgstr ""
 
-#: inc/builder-elements.php:281 inc/builder-templates.php:141
-#: inc/customizer.php:530
-msgid "Call to Action"
+#: inc/builder/elements/divider.php:19
+msgid "Solid"
 msgstr ""
 
-#: inc/builder-elements.php:285
-msgid "Heading level"
+#: inc/builder/elements/divider.php:19
+msgid "Dashed"
 msgstr ""
 
-#: inc/builder-elements.php:286
-msgid "First button label"
+#: inc/builder/elements/divider.php:19
+msgid "Dotted"
 msgstr ""
 
-#: inc/builder-elements.php:287
-msgid "First button link"
+#: inc/builder/elements/divider.php:21
+msgid "Thickness"
 msgstr ""
 
-#: inc/builder-elements.php:288
-msgid "Second button label"
+#: inc/builder/elements/divider.php:22 inc/builder/elements/form.php:61
+msgid "Width"
 msgstr ""
 
-#: inc/builder-elements.php:289
-msgid "Second button link"
-msgstr ""
-
-#: inc/builder-elements.php:291
-msgid "Buttons beside the text"
-msgstr ""
-
-#: inc/builder-elements.php:291
-msgid "Buttons below the text"
-msgstr ""
-
-#: inc/builder-elements.php:292 inc/builder.php:273
-msgid "Background"
-msgstr ""
-
-#: inc/builder-elements.php:293 inc/builder.php:274 inc/customizer.php:1083
-#: inc/customizer.php:1220
-msgid "Text color"
-msgstr ""
-
-#: inc/builder-elements.php:298 inc/builder-templates.php:144
-msgid "Ready to start?"
-msgstr ""
-
-#: inc/builder-elements.php:298 inc/builder-templates.php:144
-msgid "Contact us"
-msgstr ""
-
-#: inc/builder-elements.php:299 inc/builder-templates.php:144
-msgid "Tell visitors what happens next."
-msgstr ""
-
-#: inc/builder-elements.php:312
-msgid "Or image URL"
-msgstr ""
-
-#: inc/builder-elements.php:313
-msgid "Alt text"
-msgstr ""
-
-#: inc/builder-elements.php:315 inc/builder-elements.php:406
-msgid "Max width"
-msgstr ""
-
-#: inc/builder-elements.php:323
-msgid "Gallery"
-msgstr ""
-
-#: inc/builder-elements.php:327
-msgid "Images"
-msgstr ""
-
-#: inc/builder-elements.php:328 inc/builder-elements.php:424
-#: inc/builder-elements.php:442
-msgid "Columns"
-msgstr ""
-
-#: inc/builder-elements.php:329
-msgid "Space between images"
-msgstr ""
-
-#: inc/builder-elements.php:330
-msgid "Image shape"
-msgstr ""
-
-#: inc/builder-elements.php:330
-msgid "Landscape"
-msgstr ""
-
-#: inc/builder-elements.php:330
-msgid "Portrait"
-msgstr ""
-
-#: inc/builder-elements.php:330
-msgid "Original"
-msgstr ""
-
-#: inc/builder-elements.php:332
-msgid "Open the full image on click"
-msgstr ""
-
-#: inc/builder-elements.php:338 inc/builder-elements.php:840
-msgid "Slider"
-msgstr ""
-
-#: inc/builder-elements.php:343
-msgid "Slides at a time"
-msgstr ""
-
-#: inc/builder-elements.php:344
-msgid "Space between slides"
-msgstr ""
-
-#: inc/builder-elements.php:345
-msgid "Show the arrows"
-msgstr ""
-
-#: inc/builder-elements.php:346
-msgid "Show the dots"
-msgstr ""
-
-#: inc/builder-elements.php:347
-msgid "Start again after the last slide"
-msgstr ""
-
-#: inc/builder-elements.php:348
-msgid "Move on its own"
-msgstr ""
-
-#: inc/builder-elements.php:349
-msgid "Seconds between slides"
-msgstr ""
-
-#: inc/builder-elements.php:357
-msgid "First slide"
-msgstr ""
-
-#: inc/builder-elements.php:364
-msgid "Second slide"
-msgstr ""
-
-#: inc/builder-elements.php:374
-msgid "Slide"
-msgstr ""
-
-#: inc/builder-elements.php:398 inc/builder-elements.php:1006
-msgid "Video"
-msgstr ""
-
-#: inc/builder-elements.php:402
-msgid "YouTube or Vimeo address, or a link to a video file"
-msgstr ""
-
-#: inc/builder-elements.php:403
-msgid "Cover image"
-msgstr ""
-
-#: inc/builder-elements.php:404
-msgid "What the video is about"
-msgstr ""
-
-#: inc/builder-elements.php:405
-msgid "Video shape"
-msgstr ""
-
-#: inc/builder-elements.php:405
-msgid "Widescreen (16:9)"
-msgstr ""
-
-#: inc/builder-elements.php:405
-msgid "Standard (4:3)"
-msgstr ""
-
-#: inc/builder-elements.php:405
-msgid "Square (1:1)"
-msgstr ""
-
-#: inc/builder-elements.php:405
-msgid "Upright (9:16)"
-msgstr ""
-
-#: inc/builder-elements.php:405
-msgid "Cinema (21:9)"
-msgstr ""
-
-#: inc/builder-elements.php:409
-msgid "Show the player controls (video file)"
-msgstr ""
-
-#: inc/builder-elements.php:410
-msgid "Play again when it ends (video file)"
-msgstr ""
-
-#: inc/builder-elements.php:411
-msgid "Start with the sound off (video file)"
-msgstr ""
-
-#: inc/builder-elements.php:412
-msgid "Start playing on its own, without sound (video file)"
-msgstr ""
-
-#: inc/builder-elements.php:418 inc/builder-elements.php:474
-msgid "Posts"
-msgstr ""
-
-#: inc/builder-elements.php:421
-msgid "What to show"
-msgstr ""
-
-#: inc/builder-elements.php:422
-msgid "Only these categories or tags (slugs, separated by commas)"
-msgstr ""
-
-#: inc/builder-elements.php:423 inc/builder-elements.php:441
-msgid "How many at a time"
-msgstr ""
-
-#: inc/builder-elements.php:425 inc/customizer.php:1691 inc/customizer.php:2299
-msgid "Grid"
-msgstr ""
-
-#: inc/builder-elements.php:425 inc/customizer.php:1692 inc/customizer.php:2300
-msgid "List"
-msgstr ""
-
-#: inc/builder-elements.php:425
-msgid "Cover"
-msgstr ""
-
-#: inc/builder-elements.php:426 inc/builder-elements.php:443
-msgid "Order"
-msgstr ""
-
-#: inc/builder-elements.php:426 inc/builder-elements.php:443
-msgid "Newest first"
-msgstr ""
-
-#: inc/builder-elements.php:426 inc/builder-elements.php:443
-msgid "Oldest first"
-msgstr ""
-
-#: inc/builder-elements.php:426 inc/builder-elements.php:443
-msgid "By title"
-msgstr ""
-
-#: inc/builder-elements.php:426 inc/builder-elements.php:443
-msgid "Shuffled"
-msgstr ""
-
-#: inc/builder-elements.php:426 inc/builder-elements.php:443
-msgid "The order set in WordPress"
-msgstr ""
-
-#: inc/builder-elements.php:427 inc/builder-elements.php:444
-msgid "Skip the first"
-msgstr ""
-
-#: inc/builder-elements.php:428 inc/builder-elements.php:445
-msgid "When there are more"
-msgstr ""
-
-#: inc/builder-elements.php:428 inc/builder-elements.php:445
-msgid "Show nothing more"
-msgstr ""
-
-#: inc/builder-elements.php:428 inc/builder-elements.php:445
-msgid "A Load more button"
-msgstr ""
-
-#: inc/builder-elements.php:428 inc/builder-elements.php:445
-msgid "Page numbers"
-msgstr ""
-
-#: inc/builder-elements.php:428 inc/builder-elements.php:445
-msgid "Newer and older links"
-msgstr ""
-
-#: inc/builder-elements.php:434
-msgid "Products"
-msgstr ""
-
-#: inc/builder-elements.php:439
-msgid "Which products"
-msgstr ""
-
-#: inc/builder-elements.php:439
-msgid "All"
-msgstr ""
-
-#: inc/builder-elements.php:439
-msgid "Featured"
-msgstr ""
-
-#: inc/builder-elements.php:439
-msgid "On sale"
-msgstr ""
-
-#: inc/builder-elements.php:440
-msgid "Only these product categories or tags (slugs, separated by commas)"
-msgstr ""
-
-#: inc/builder-elements.php:443
-msgid "Price, lowest first"
-msgstr ""
-
-#: inc/builder-elements.php:443
-msgid "Price, highest first"
-msgstr ""
-
-#: inc/builder-elements.php:443
-msgid "Best selling"
-msgstr ""
-
-#: inc/builder-elements.php:443
-msgid "Best rated"
-msgstr ""
-
-#: inc/builder-elements.php:625
-#, php-format
-msgid "Rated %d out of 5"
-msgstr ""
-
-#: inc/builder-elements.php:790
-#, php-format
-msgid "Open image: %s"
-msgstr ""
-
-#: inc/builder-elements.php:823
-msgid "slide"
-msgstr ""
-
-#: inc/builder-elements.php:825
-#, php-format
-msgid "%1$d of %2$d"
-msgstr ""
-
-#: inc/builder-elements.php:839
-msgid "carousel"
-msgstr ""
-
-#: inc/builder-elements.php:864
-msgid "Previous slide"
-msgstr ""
-
-#: inc/builder-elements.php:864
-msgid "Next slide"
-msgstr ""
-
-#: inc/builder-elements.php:878
-#, php-format
-msgid "Go to slide %d"
-msgstr ""
-
-#: inc/builder-elements.php:891
-msgid "Pause the slider"
-msgstr ""
-
-#: inc/builder-elements.php:892
-msgid "Start the slider"
-msgstr ""
-
-#: inc/builder-elements.php:1005
-msgid "Play the video"
-msgstr ""
-
-#: inc/builder-elements.php:1009
-#, php-format
-msgid "Play the video: %s"
-msgstr ""
-
-#: inc/builder-elements.php:1042
-msgid "Nothing to show here yet."
-msgstr ""
-
-#: inc/builder-elements.php:1179
-msgid "Load more"
-msgstr ""
-
-#: inc/builder-elements.php:1199
-msgid "Products navigation"
-msgstr ""
-
-#: inc/builder-elements.php:1199
-msgid "Posts navigation"
-msgstr ""
-
-#: inc/builder-elements.php:1217
-msgid "Products need the shop plugin, which is not active."
-msgstr ""
-
-#: inc/builder-elements.php:1226
-msgid "No products to show here yet."
-msgstr ""
-
-#: inc/builder-form.php:27
+#: inc/builder/elements/form.php:27
 msgid "Contact Form"
 msgstr ""
 
-#: inc/builder-form.php:32
+#: inc/builder/elements/form.php:32
 msgid ""
 "Name and email are always asked. Fields you add come before the message."
 msgstr ""
 
-#: inc/builder-form.php:34
+#: inc/builder/elements/form.php:34
 msgid "Send messages to (empty: the site’s admin email)"
 msgstr ""
 
-#: inc/builder-form.php:35
+#: inc/builder/elements/form.php:35
 msgid "Email subject"
 msgstr ""
 
-#: inc/builder-form.php:36
+#: inc/builder/elements/form.php:36
 msgid "Ask for a phone number"
 msgstr ""
 
-#: inc/builder-form.php:37
+#: inc/builder/elements/form.php:37
 msgid "Ask for a subject"
 msgstr ""
 
-#: inc/builder-form.php:38
+#: inc/builder/elements/form.php:38
 msgid "Message box"
 msgstr ""
 
-#: inc/builder-form.php:38 inc/builder-form.php:59
+#: inc/builder/elements/form.php:38 inc/builder/elements/form.php:59
 msgid "Required"
 msgstr ""
 
-#: inc/builder-form.php:38
+#: inc/builder/elements/form.php:38
 msgid "Optional"
 msgstr ""
 
-#: inc/builder-form.php:38
+#: inc/builder/elements/form.php:38
 msgid "Not asked"
 msgstr ""
 
-#: inc/builder-form.php:39
+#: inc/builder/elements/form.php:39
 msgid "Ask visitors to accept the privacy policy"
 msgstr ""
 
-#: inc/builder-form.php:41
+#: inc/builder/elements/form.php:40 inc/builder/elements/price-table.php:32
+msgid "Button label"
+msgstr ""
+
+#: inc/builder/elements/form.php:41
 msgid "Shown after sending"
 msgstr ""
 
-#: inc/builder-form.php:42
+#: inc/builder/elements/form.php:42
 msgid "Name and email"
 msgstr ""
 
-#: inc/builder-form.php:42
+#: inc/builder/elements/form.php:42
 msgid "Side by side"
 msgstr ""
 
-#: inc/builder-form.php:42
+#: inc/builder/elements/form.php:42
 msgid "One under the other"
 msgstr ""
 
-#: inc/builder-form.php:43
+#: inc/builder/elements/form.php:43
 msgid "Where messages go"
 msgstr ""
 
-#: inc/builder-form.php:43
+#: inc/builder/elements/form.php:43
 msgid "By email and to the dashboard"
 msgstr ""
 
-#: inc/builder-form.php:43
+#: inc/builder/elements/form.php:43
 msgid "By email only"
 msgstr ""
 
-#: inc/builder-form.php:43
+#: inc/builder/elements/form.php:43
 msgid "To the dashboard only"
 msgstr ""
 
-#: inc/builder-form.php:51
+#: inc/builder/elements/form.php:51
 msgid "Form Field"
 msgstr ""
 
-#: inc/builder-form.php:57
+#: inc/builder/elements/form.php:57
 msgid "Kind of answer"
 msgstr ""
 
-#: inc/builder-form.php:58
+#: inc/builder/elements/form.php:58
 msgid "Choices, separated by commas (for lists and choices)"
 msgstr ""
 
-#: inc/builder-form.php:60
+#: inc/builder/elements/form.php:60
 msgid "Hint inside the field"
 msgstr ""
 
-#: inc/builder-form.php:61
+#: inc/builder/elements/form.php:61
 msgid "Full"
 msgstr ""
 
-#: inc/builder-form.php:61
+#: inc/builder/elements/form.php:61
 msgid "Half"
 msgstr ""
 
-#: inc/builder-form.php:63
+#: inc/builder/elements/form.php:63
 msgid "New field"
 msgstr ""
 
-#: inc/builder-form.php:107
+#: inc/builder/elements/form.php:107
 msgid "Short text"
 msgstr ""
 
-#: inc/builder-form.php:108
+#: inc/builder/elements/form.php:108
 msgid "Long text"
 msgstr ""
 
-#: inc/builder-form.php:110 inc/builder-form.php:327 inc/builder-form.php:501
-#: inc/builder-messages.php:101 inc/customizer.php:1837
-msgid "Phone"
-msgstr ""
-
-#: inc/builder-form.php:111
+#: inc/builder/elements/form.php:111
 msgid "Web address"
 msgstr ""
 
-#: inc/builder-form.php:113
+#: inc/builder/elements/form.php:113
 msgid "Date"
 msgstr ""
 
-#: inc/builder-form.php:114
+#: inc/builder/elements/form.php:114
 msgid "Drop-down list"
 msgstr ""
 
-#: inc/builder-form.php:115
+#: inc/builder/elements/form.php:115
 msgid "One of several choices"
 msgstr ""
 
-#: inc/builder-form.php:116
+#: inc/builder/elements/form.php:116
 msgid "Any of several choices"
 msgstr ""
 
-#: inc/builder-form.php:117
+#: inc/builder/elements/form.php:117
 msgid "A single tick box"
 msgstr ""
 
-#: inc/builder-form.php:134
+#: inc/builder/elements/form.php:134
 msgid "Field"
 msgstr ""
 
-#: inc/builder-form.php:173
+#: inc/builder/elements/form.php:173
 msgid "Choose one"
 msgstr ""
 
-#: inc/builder-form.php:242
+#: inc/builder/elements/form.php:242
 msgid "No"
 msgstr ""
 
-#: inc/builder-form.php:242
+#: inc/builder/elements/form.php:242
 msgid "Yes"
 msgstr ""
 
-#: inc/builder-form.php:330 inc/builder-messages.php:102
-#: inc/builder-messages.php:157
+#: inc/builder/elements/form.php:323 inc/builder/elements/form.php:497
+#: inc/builder/elements/team-member.php:28
+#: inc/builder/elements/testimonial.php:18 inc/builder/messages.php:99
+msgid "Name"
+msgstr ""
+
+#: inc/builder/elements/form.php:330 inc/builder/messages.php:102
+#: inc/builder/messages.php:157
 msgid "Subject"
 msgstr ""
 
-#: inc/builder-form.php:335 inc/builder-messages.php:23
-#: inc/builder-messages.php:26 inc/builder-messages.php:109
-#: inc/builder-messages.php:241 inc/builder-messages.php:250
+#: inc/builder/elements/form.php:335 inc/builder/messages.php:23
+#: inc/builder/messages.php:26 inc/builder/messages.php:109
+#: inc/builder/messages.php:241 inc/builder/messages.php:250
 msgid "Message"
 msgstr ""
 
-#: inc/builder-form.php:340
+#: inc/builder/elements/form.php:340
 msgid "I agree that my details are kept to answer my message."
 msgstr ""
 
-#: inc/builder-form.php:342
+#: inc/builder/elements/form.php:342
 #, php-format
 msgid ""
 "I agree that my details are kept to answer my message, as the %s explains."
 msgstr ""
 
-#: inc/builder-form.php:342
+#: inc/builder/elements/form.php:342
 msgid "privacy policy"
 msgstr ""
 
-#: inc/builder-form.php:364
+#: inc/builder/elements/form.php:364
 msgid "Leave this empty"
 msgstr ""
 
-#: inc/builder-form.php:367
+#: inc/builder/elements/form.php:367
 msgid "Send"
 msgstr ""
 
-#: inc/builder-form.php:386
+#: inc/builder/elements/form.php:386
 msgid "Thank you. Your message has been sent."
 msgstr ""
 
-#: inc/builder-form.php:391
+#: inc/builder/elements/form.php:391
 msgid "Please fill in your name, a valid email address and a message."
 msgstr ""
 
-#: inc/builder-form.php:392
+#: inc/builder/elements/form.php:392
 msgid "Please fill in your name and a valid email address."
 msgstr ""
 
-#: inc/builder-form.php:393
+#: inc/builder/elements/form.php:393
 msgid "Please check the fields you filled in and send it again."
 msgstr ""
 
-#: inc/builder-form.php:394
+#: inc/builder/elements/form.php:394
 msgid "Please accept the privacy policy to send your message."
 msgstr ""
 
-#: inc/builder-form.php:395
+#: inc/builder/elements/form.php:395
 msgid ""
 "Too many messages were sent from here. Please try again in a few minutes."
 msgstr ""
 
-#: inc/builder-form.php:396
+#: inc/builder/elements/form.php:396
 msgid "That was very quick. Please wait a moment and send it again."
 msgstr ""
 
-#: inc/builder-form.php:398
+#: inc/builder/elements/form.php:398
 msgid "Your message could not be sent. Please try again later."
 msgstr ""
 
-#: inc/builder-form.php:469
+#: inc/builder/elements/form.php:469
 #, php-format
 msgid "Please check “%s” and send it again."
 msgstr ""
 
-#: inc/builder-form.php:492
+#: inc/builder/elements/form.php:492
 #, php-format
 msgid "New message from %s"
 msgstr ""
 
-#: inc/builder-form.php:509 inc/builder-messages.php:110
-#: inc/builder-messages.php:159 inc/builder-messages.php:255
-#: inc/customizer.php:2284 page.php:12
-msgid "Page"
+#: inc/builder/elements/gallery.php:15
+msgid "Gallery"
 msgstr ""
 
-#: inc/builder-messages.php:22 inc/builder-messages.php:24
+#: inc/builder/elements/gallery.php:19
+msgid "Images"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:20 inc/builder/elements/posts.php:21
+#: inc/builder/elements/products.php:23
+msgid "Columns"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:21
+msgid "Space between images"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:22
+msgid "Image shape"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:22 inc/builder/elements/team-member.php:31
+msgid "Square"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:22
+msgid "Landscape"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:22
+msgid "Portrait"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:22
+msgid "Original"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:24
+msgid "Open the full image on click"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:44
+#, php-format
+msgid "Open image: %s"
+msgstr ""
+
+#: inc/builder/elements/heading.php:19
+msgid "Level"
+msgstr ""
+
+#: inc/builder/elements/heading.php:22
+msgid "Your heading"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:17
+msgid "Hotspot Image"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:22 inc/builder/elements/image.php:15
+#: inc/builder/elements/image.php:19
+msgid "Image"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:23
+msgid "Point color"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:26
+msgid ""
+"Drag a point on the picture to move it. Double-click the picture to add a "
+"point there."
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:29
+msgid "First point"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:29
+#: inc/builder/elements/hotspot-image.php:30
+#: inc/builder/elements/hotspot-image.php:50
+msgid "Say what is here."
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:30
+msgid "Second point"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:37
+#: inc/builder/elements/hotspot-image.php:72
+msgid "Point"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:42
+msgid "From the left (%)"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:43
+msgid "From the top (%)"
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:47
+msgid ""
+"Drag the point on the picture, or move it with the arrow keys (Shift for "
+"bigger steps)."
+msgstr ""
+
+#: inc/builder/elements/hotspot-image.php:49
+msgid "New point"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:15
+msgid "Icon Box"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:18
+msgid "Icon image"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:19
+msgid "Icon width"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:20
+msgid "Icon position"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:22
+msgid "Circle behind the icon"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:23
+msgid "Circle color"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:25 inc/builder/elements/price-table.php:15
+#: inc/builder/elements/team-member.php:15
+msgid "Title level"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:30
+msgid "A good reason"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:31 inc/builder/templates.php:35
+msgid "Explain it in one or two sentences."
+msgstr ""
+
+#: inc/builder/elements/image.php:20
+msgid "Or image URL"
+msgstr ""
+
+#: inc/builder/elements/image.php:21
+msgid "Alt text"
+msgstr ""
+
+#: inc/builder/elements/image.php:23 inc/builder/elements/video.php:23
+msgid "Max width"
+msgstr ""
+
+#: inc/builder/elements/map.php:17
+msgid "Map"
+msgstr ""
+
+#: inc/builder/elements/map.php:21
+msgid "Address or place"
+msgstr ""
+
+#: inc/builder/elements/map.php:22
+msgid "Zoom"
+msgstr ""
+
+#: inc/builder/elements/map.php:25
+msgid "Load the map"
+msgstr ""
+
+#: inc/builder/elements/map.php:25
+msgid "When the visitor asks for it"
+msgstr ""
+
+#: inc/builder/elements/map.php:25
+msgid "When it scrolls into view"
+msgstr ""
+
+#: inc/builder/elements/map.php:27
+msgid "Bangkok, Thailand"
+msgstr ""
+
+#: inc/builder/elements/map.php:46
+#, php-format
+msgid "Map: %s"
+msgstr ""
+
+#: inc/builder/elements/map.php:58
+msgid "Show the map"
+msgstr ""
+
+#: inc/builder/elements/posts.php:15 inc/builder/elements/posts.php:40
+msgid "Posts"
+msgstr ""
+
+#: inc/builder/elements/posts.php:18
+msgid "What to show"
+msgstr ""
+
+#: inc/builder/elements/posts.php:19
+msgid "Only these categories or tags (slugs, separated by commas)"
+msgstr ""
+
+#: inc/builder/elements/posts.php:20 inc/builder/elements/products.php:22
+msgid "How many at a time"
+msgstr ""
+
+#: inc/builder/elements/posts.php:22
+msgid "Cover"
+msgstr ""
+
+#: inc/builder/elements/posts.php:23 inc/builder/elements/products.php:24
+msgid "Order"
+msgstr ""
+
+#: inc/builder/elements/posts.php:23 inc/builder/elements/products.php:24
+msgid "Newest first"
+msgstr ""
+
+#: inc/builder/elements/posts.php:23 inc/builder/elements/products.php:24
+msgid "Oldest first"
+msgstr ""
+
+#: inc/builder/elements/posts.php:23 inc/builder/elements/products.php:24
+msgid "By title"
+msgstr ""
+
+#: inc/builder/elements/posts.php:23 inc/builder/elements/products.php:24
+msgid "Shuffled"
+msgstr ""
+
+#: inc/builder/elements/posts.php:23 inc/builder/elements/products.php:24
+msgid "The order set in WordPress"
+msgstr ""
+
+#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+msgid "Skip the first"
+msgstr ""
+
+#: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+msgid "When there are more"
+msgstr ""
+
+#: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+msgid "Show nothing more"
+msgstr ""
+
+#: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+msgid "A Load more button"
+msgstr ""
+
+#: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+msgid "Page numbers"
+msgstr ""
+
+#: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+msgid "Newer and older links"
+msgstr ""
+
+#: inc/builder/elements/posts.php:61
+msgid "Nothing to show here yet."
+msgstr ""
+
+#: inc/builder/elements/posts.php:198
+msgid "Load more"
+msgstr ""
+
+#: inc/builder/elements/posts.php:218
+msgid "Products navigation"
+msgstr ""
+
+#: inc/builder/elements/posts.php:218
+msgid "Posts navigation"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:19
+msgid "Price Table"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:24
+msgid "Plan name"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:26
+msgid "Before the price (currency)"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:27
+msgid "Price"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:28
+msgid "After the price"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:29
+msgid "Small print under the price"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:30
+msgid "Make this plan stand out"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:31
+msgid "Badge"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:33
+msgid "Button link"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:37
+msgid "What is included"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:40 inc/builder/templates.php:57
+msgid "Business"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:42 inc/builder/templates.php:62
+msgid "/ month"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:43 inc/builder/templates.php:65
+msgid "Choose this plan"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:46 inc/builder/templates.php:67
+msgid "First thing included"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:46 inc/builder/templates.php:67
+msgid "Second thing included"
+msgstr ""
+
+#: inc/builder/elements/price-table.php:46 inc/builder/templates.php:67
+msgid "Third thing included"
+msgstr ""
+
+#: inc/builder/elements/products.php:15
+msgid "Products"
+msgstr ""
+
+#: inc/builder/elements/products.php:20
+msgid "Which products"
+msgstr ""
+
+#: inc/builder/elements/products.php:20
+msgid "All"
+msgstr ""
+
+#: inc/builder/elements/products.php:20
+msgid "Featured"
+msgstr ""
+
+#: inc/builder/elements/products.php:20
+msgid "On sale"
+msgstr ""
+
+#: inc/builder/elements/products.php:21
+msgid "Only these product categories or tags (slugs, separated by commas)"
+msgstr ""
+
+#: inc/builder/elements/products.php:24
+msgid "Price, lowest first"
+msgstr ""
+
+#: inc/builder/elements/products.php:24
+msgid "Price, highest first"
+msgstr ""
+
+#: inc/builder/elements/products.php:24
+msgid "Best selling"
+msgstr ""
+
+#: inc/builder/elements/products.php:24
+msgid "Best rated"
+msgstr ""
+
+#: inc/builder/elements/products.php:47
+msgid "Products need the shop plugin, which is not active."
+msgstr ""
+
+#: inc/builder/elements/products.php:56
+msgid "No products to show here yet."
+msgstr ""
+
+#: inc/builder/elements/row.php:15
+msgid "Row"
+msgstr ""
+
+#: inc/builder/elements/row.php:20
+msgid "Column gap"
+msgstr ""
+
+#: inc/builder/elements/row.php:21 inc/builder/elements/slider.php:59
+msgid "Vertical align"
+msgstr ""
+
+#: inc/builder/elements/section.php:15
+msgid "Section"
+msgstr ""
+
+#: inc/builder/elements/section.php:21
+msgid "Content width"
+msgstr ""
+
+#: inc/builder/elements/section.php:21
+msgid "Wide"
+msgstr ""
+
+#: inc/builder/elements/section.php:21
+msgid "Reading width"
+msgstr ""
+
+#: inc/builder/elements/section.php:23
+msgid "Vertical padding"
+msgstr ""
+
+#: inc/builder/elements/slider.php:15 inc/builder/elements/slider.php:110
+msgid "Slider"
+msgstr ""
+
+#: inc/builder/elements/slider.php:20
+msgid "Slides at a time"
+msgstr ""
+
+#: inc/builder/elements/slider.php:21
+msgid "Space between slides"
+msgstr ""
+
+#: inc/builder/elements/slider.php:22
+msgid "Show the arrows"
+msgstr ""
+
+#: inc/builder/elements/slider.php:23
+msgid "Show the dots"
+msgstr ""
+
+#: inc/builder/elements/slider.php:24
+msgid "Start again after the last slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:25
+msgid "Move on its own"
+msgstr ""
+
+#: inc/builder/elements/slider.php:26
+msgid "Seconds between slides"
+msgstr ""
+
+#: inc/builder/elements/slider.php:34
+msgid "First slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:35 inc/builder/elements/slider.php:42
+#: inc/builder/elements/slider.php:69 inc/builder/elements/tabs.php:24
+#: inc/builder/elements/tabs.php:25 inc/builder/elements/tabs.php:42
+#: inc/builder/elements/text.php:19
+msgid "Write your text here."
+msgstr ""
+
+#: inc/builder/elements/slider.php:41
+msgid "Second slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:51
+msgid "Slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:93
+msgid "slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:95
+#, php-format
+msgid "%1$d of %2$d"
+msgstr ""
+
+#: inc/builder/elements/slider.php:109
+msgid "carousel"
+msgstr ""
+
+#: inc/builder/elements/slider.php:134
+msgid "Previous slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:134
+msgid "Next slide"
+msgstr ""
+
+#: inc/builder/elements/slider.php:148
+#, php-format
+msgid "Go to slide %d"
+msgstr ""
+
+#: inc/builder/elements/slider.php:161
+msgid "Pause the slider"
+msgstr ""
+
+#: inc/builder/elements/slider.php:162
+msgid "Start the slider"
+msgstr ""
+
+#: inc/builder/elements/spacer.php:15
+msgid "Spacer"
+msgstr ""
+
+#: inc/builder/elements/tabs.php:19
+msgid "Align the tabs"
+msgstr ""
+
+#: inc/builder/elements/tabs.php:24
+msgid "First tab"
+msgstr ""
+
+#: inc/builder/elements/tabs.php:25
+msgid "Second tab"
+msgstr ""
+
+#: inc/builder/elements/tabs.php:32
+msgid "Tab"
+msgstr ""
+
+#: inc/builder/elements/tabs.php:41
+msgid "New tab"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:21
+#, php-format
+msgid "%s link"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:24
+msgid "Team Member"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:27
+#: inc/builder/elements/testimonial.php:20
+msgid "Photo"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:29
+#: inc/builder/elements/team-member.php:37
+msgid "Role"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:31
+msgid "Photo shape"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:31
+msgid "Circle"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:31
+msgid "Rounded"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:35
+msgid "About"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:37
+msgid "Full name"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:38
+msgid "One or two sentences about this person."
+msgstr ""
+
+#: inc/builder/elements/team-member.php:48
+msgid "Website"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:15
+msgid "Testimonial"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:19
+msgid "Role or company"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:21
+msgid "Stars (0 hides them)"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:23
+msgid "Show as a card"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:25
+msgid "Quote"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:28 inc/builder/templates.php:52
+msgid "Customer name"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:28 inc/builder/templates.php:52
+msgid "Company"
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:29 inc/builder/templates.php:52
+msgid "What this customer says about you."
+msgstr ""
+
+#: inc/builder/elements/testimonial.php:55
+#, php-format
+msgid "Rated %d out of 5"
+msgstr ""
+
+#: inc/builder/elements/video.php:15 inc/builder/elements/video.php:131
+msgid "Video"
+msgstr ""
+
+#: inc/builder/elements/video.php:19
+msgid "YouTube or Vimeo address, or a link to a video file"
+msgstr ""
+
+#: inc/builder/elements/video.php:20
+msgid "Cover image"
+msgstr ""
+
+#: inc/builder/elements/video.php:21
+msgid "What the video is about"
+msgstr ""
+
+#: inc/builder/elements/video.php:22
+msgid "Video shape"
+msgstr ""
+
+#: inc/builder/elements/video.php:22
+msgid "Widescreen (16:9)"
+msgstr ""
+
+#: inc/builder/elements/video.php:22
+msgid "Standard (4:3)"
+msgstr ""
+
+#: inc/builder/elements/video.php:22
+msgid "Square (1:1)"
+msgstr ""
+
+#: inc/builder/elements/video.php:22
+msgid "Upright (9:16)"
+msgstr ""
+
+#: inc/builder/elements/video.php:22
+msgid "Cinema (21:9)"
+msgstr ""
+
+#: inc/builder/elements/video.php:26
+msgid "Show the player controls (video file)"
+msgstr ""
+
+#: inc/builder/elements/video.php:27
+msgid "Play again when it ends (video file)"
+msgstr ""
+
+#: inc/builder/elements/video.php:28
+msgid "Start with the sound off (video file)"
+msgstr ""
+
+#: inc/builder/elements/video.php:29
+msgid "Start playing on its own, without sound (video file)"
+msgstr ""
+
+#: inc/builder/elements/video.php:130
+msgid "Play the video"
+msgstr ""
+
+#: inc/builder/elements/video.php:134
+#, php-format
+msgid "Play the video: %s"
+msgstr ""
+
+#: inc/builder/messages.php:22 inc/builder/messages.php:24
 msgid "Messages"
 msgstr ""
 
-#: inc/builder-messages.php:25 inc/builder-messages.php:288
+#: inc/builder/messages.php:25 inc/builder/messages.php:288
 msgid "All messages"
 msgstr ""
 
-#: inc/builder-messages.php:27
+#: inc/builder/messages.php:27
 msgid "Search messages"
 msgstr ""
 
-#: inc/builder-messages.php:28
+#: inc/builder/messages.php:28
 msgid "No messages yet. Messages sent with a Zola Builder form appear here."
 msgstr ""
 
-#: inc/builder-messages.php:29
+#: inc/builder/messages.php:29
 msgid "No messages in the trash."
 msgstr ""
 
-#: inc/builder-messages.php:147
+#: inc/builder/messages.php:147
 #, php-format
 msgid "%s new message"
 msgid_plural "%s new messages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/builder-messages.php:158
+#: inc/builder/messages.php:158
 msgid "From"
 msgstr ""
 
-#: inc/builder-messages.php:160 inc/builder-messages.php:262
-#: inc/builder-messages.php:339
+#: inc/builder/messages.php:160 inc/builder/messages.php:262
+#: inc/builder/messages.php:339
 msgid "Received"
 msgstr ""
 
-#: inc/builder-messages.php:182
+#: inc/builder/messages.php:182
 msgid "Read"
 msgstr ""
 
-#: inc/builder-messages.php:212
+#: inc/builder/messages.php:212
 msgid "New"
 msgstr ""
 
-#: inc/builder-messages.php:242
+#: inc/builder/messages.php:242
 msgid "Reply"
 msgstr ""
 
-#: inc/builder-messages.php:273
+#: inc/builder/messages.php:273
 #, php-format
 msgid "Re: %s"
 msgstr ""
 
-#: inc/builder-messages.php:274
+#: inc/builder/messages.php:274
 msgid "Reply by email"
 msgstr ""
 
-#: inc/builder-messages.php:278
+#: inc/builder/messages.php:278
 #, php-format
 msgid "A copy was emailed to %s."
 msgstr ""
 
-#: inc/builder-messages.php:280
+#: inc/builder/messages.php:280
 msgid ""
 "The site could not email this message. Check that it can send email, for "
 "example with an SMTP plugin."
 msgstr ""
 
-#: inc/builder-messages.php:282
+#: inc/builder/messages.php:282
 msgid "This form keeps its messages here only."
 msgstr ""
 
-#: inc/builder-messages.php:286
+#: inc/builder/messages.php:286
 msgid "Move to Trash"
 msgstr ""
 
-#: inc/builder-messages.php:324 inc/builder-messages.php:342
-#: inc/builder-messages.php:355
+#: inc/builder/messages.php:324 inc/builder/messages.php:342
+#: inc/builder/messages.php:355
 msgid "Form messages"
 msgstr ""
 
-#: inc/builder-messages.php:384
+#: inc/builder/messages.php:384
 msgid ""
 "When you send a message with a form on this site, we keep your name, email "
 "address and what you wrote, and any other details the form asks for, "
@@ -2170,1764 +3729,306 @@ msgid ""
 "we will export or erase them."
 msgstr ""
 
-#: inc/builder-rest.php:170
+#: inc/builder/rest.php:170
 msgid "There are no more posts to show."
 msgstr ""
 
-#: inc/builder-rest.php:221
+#: inc/builder/rest.php:221
 msgid "This content was changed somewhere else."
 msgstr ""
 
-#: inc/builder-templates.php:40
+#: inc/builder/templates.php:40
 msgid "Fast"
 msgstr ""
 
-#: inc/builder-templates.php:40
+#: inc/builder/templates.php:40
 msgid "Reliable"
 msgstr ""
 
-#: inc/builder-templates.php:40
+#: inc/builder/templates.php:40
 msgid "Friendly"
 msgstr ""
 
-#: inc/builder-templates.php:45
+#: inc/builder/templates.php:45
 msgid "Projects finished"
 msgstr ""
 
-#: inc/builder-templates.php:45
+#: inc/builder/templates.php:45
 msgid "Happy customers"
 msgstr ""
 
-#: inc/builder-templates.php:45
+#: inc/builder/templates.php:45
 msgid "Years of experience"
 msgstr ""
 
-#: inc/builder-templates.php:57
+#: inc/builder/templates.php:57
 msgid "Starter"
 msgstr ""
 
-#: inc/builder-templates.php:57
+#: inc/builder/templates.php:57
 msgid "Premium"
 msgstr ""
 
-#: inc/builder-templates.php:64
+#: inc/builder/templates.php:64
 msgid "Most popular"
 msgstr ""
 
-#: inc/builder-templates.php:72
+#: inc/builder/templates.php:72
 msgid "How long does it take?"
 msgstr ""
 
-#: inc/builder-templates.php:72
+#: inc/builder/templates.php:72
 msgid "What does it cost?"
 msgstr ""
 
-#: inc/builder-templates.php:72
+#: inc/builder/templates.php:72
 msgid "How do I get help?"
 msgstr ""
 
-#: inc/builder-templates.php:80
+#: inc/builder/templates.php:80
 msgid "Hero"
 msgstr ""
 
-#: inc/builder-templates.php:83
+#: inc/builder/templates.php:83
 msgid "Say what you do in one line"
 msgstr ""
 
-#: inc/builder-templates.php:84
+#: inc/builder/templates.php:84
 msgid "Add one sentence that tells visitors why it matters to them."
 msgstr ""
 
-#: inc/builder-templates.php:85
+#: inc/builder/templates.php:85
 msgid "Get started"
 msgstr ""
 
-#: inc/builder-templates.php:89
+#: inc/builder/templates.php:89
 msgid "Image and text"
 msgstr ""
 
-#: inc/builder-templates.php:95
+#: inc/builder/templates.php:95
 msgid "Tell your story"
 msgstr ""
 
-#: inc/builder-templates.php:96
+#: inc/builder/templates.php:96
 msgid "Describe what the picture shows and why it matters to your visitors."
 msgstr ""
 
-#: inc/builder-templates.php:98
+#: inc/builder/templates.php:98
 msgid "Read our story"
 msgstr ""
 
-#: inc/builder-templates.php:107
+#: inc/builder/templates.php:107
 msgid "Why choose us"
 msgstr ""
 
-#: inc/builder-templates.php:107
+#: inc/builder/templates.php:107
 msgid "Three short reasons work better than ten long ones."
 msgstr ""
 
-#: inc/builder-templates.php:112
+#: inc/builder/templates.php:112
 msgid "Numbers"
 msgstr ""
 
-#: inc/builder-templates.php:117
+#: inc/builder/templates.php:117
 msgid "Testimonials"
 msgstr ""
 
-#: inc/builder-templates.php:120
+#: inc/builder/templates.php:120
 msgid "What customers say"
 msgstr ""
 
-#: inc/builder-templates.php:120
+#: inc/builder/templates.php:120
 msgid "Use real quotes, with a name and a photo."
 msgstr ""
 
-#: inc/builder-templates.php:125
+#: inc/builder/templates.php:125
 msgid "Pricing"
 msgstr ""
 
-#: inc/builder-templates.php:128
+#: inc/builder/templates.php:128
 msgid "Simple pricing"
 msgstr ""
 
-#: inc/builder-templates.php:128
+#: inc/builder/templates.php:128
 msgid "Say what is included and what is not."
 msgstr ""
 
-#: inc/builder-templates.php:133
+#: inc/builder/templates.php:133
 msgid "Questions and answers"
 msgstr ""
 
-#: inc/builder-templates.php:136
+#: inc/builder/templates.php:136
 msgid "Common questions"
 msgstr ""
 
-#: inc/builder-templates.php:148
+#: inc/builder/templates.php:148
 msgid "Contact"
 msgstr ""
 
-#: inc/builder-templates.php:153
+#: inc/builder/templates.php:153
 msgid "Talk to us"
 msgstr ""
 
-#: inc/builder-templates.php:154
+#: inc/builder/templates.php:154
 msgid "Address, phone number, email and opening hours go here."
 msgstr ""
 
-#: inc/builder-templates.php:170
+#: inc/builder/templates.php:170
 msgid "Builder templates"
 msgstr ""
 
-#: inc/builder-templates.php:227
+#: inc/builder/templates.php:227
 msgid "Only a builder element with a name can be saved."
 msgstr ""
 
-#: inc/builder.php:37
-msgid "Headline"
-msgstr ""
-
-#: inc/builder.php:38
-msgid "Dark surface"
-msgstr ""
-
-#: inc/builder.php:41 inc/customizer.php:1778
-msgid "Success"
-msgstr ""
-
-#: inc/builder.php:42 inc/customizer.php:1779
-msgid "Alert"
-msgstr ""
-
-#: inc/builder.php:84 inc/builder.php:97 inc/customizer.php:1834
-msgid "None"
-msgstr ""
-
-#: inc/builder.php:85
-msgid "Fade in"
-msgstr ""
-
-#: inc/builder.php:86
-msgid "Rise"
-msgstr ""
-
-#: inc/builder.php:87
-msgid "Drop"
-msgstr ""
-
-#: inc/builder.php:88
-msgid "From the left"
-msgstr ""
-
-#: inc/builder.php:89
-msgid "From the right"
-msgstr ""
-
-#: inc/builder.php:90
-msgid "Zoom in"
-msgstr ""
-
-#: inc/builder.php:98
-msgid "Tilt"
-msgstr ""
-
-#: inc/builder.php:99
-msgid "Curve"
-msgstr ""
-
-#: inc/builder.php:100
-msgid "Wave"
-msgstr ""
-
-#: inc/builder.php:101
-msgid "Triangle"
-msgstr ""
-
-#: inc/builder.php:102
-msgid "Notch"
-msgstr ""
-
-#: inc/builder.php:250
-msgid "Space above"
-msgstr ""
-
-#: inc/builder.php:251
-msgid "Space below"
-msgstr ""
-
-#: inc/builder.php:252
-msgid "Animation when it scrolls into view"
-msgstr ""
-
-#: inc/builder.php:253
-msgid "How long it takes (ms)"
-msgstr ""
-
-#: inc/builder.php:254
-msgid "Wait before it starts (ms)"
-msgstr ""
-
-#: inc/builder.php:255
-msgid "Hide on desktop"
-msgstr ""
-
-#: inc/builder.php:256
-msgid "Hide on tablet"
-msgstr ""
-
-#: inc/builder.php:257
-msgid "Hide on mobile"
-msgstr ""
-
-#: inc/builder.php:258
-msgid "Anchor for links (#name)"
-msgstr ""
-
-#: inc/builder.php:259
-msgid "CSS classes"
-msgstr ""
-
-#: inc/builder.php:282 inc/builder.php:322
-msgid "Background image"
-msgstr ""
-
-#: inc/builder.php:283
-msgid "Overlay color"
-msgstr ""
-
-#: inc/builder.php:284
-msgid "Overlay opacity (0-100)"
-msgstr ""
-
-#: inc/builder.php:288
-msgid "Padding"
-msgstr ""
-
-#: inc/builder.php:289
-msgid "Minimum height"
-msgstr ""
-
-#: inc/builder.php:294
-msgid "Border width"
-msgstr ""
-
-#: inc/builder.php:295
-msgid "Border color"
-msgstr ""
-
-#: inc/builder.php:299
-msgid "Shape at the top"
-msgstr ""
-
-#: inc/builder.php:300
-msgid "Shape at the bottom"
-msgstr ""
-
-#: inc/builder.php:301
-msgid "Shape color"
-msgstr ""
-
-#: inc/builder.php:302
-msgid "Shape height"
-msgstr ""
-
-#: inc/builder.php:307
-msgid "Text size"
-msgstr ""
-
-#: inc/builder.php:323
-msgid "Shape at the edges"
-msgstr ""
-
-#: inc/builder.php:324
-msgid "Animation"
-msgstr ""
-
-#: inc/builder.php:325
-msgid "Border and corners"
-msgstr ""
-
-#: inc/builder.php:327
-msgid "Spacing, visibility and more"
-msgstr ""
-
-#: inc/cookie-consent.php:26
+#: inc/extensions/cookie-consent/cookie-consent.php:26
 msgid "Cookie notice"
 msgstr ""
 
-#: inc/cookie-consent.php:36
+#: inc/extensions/cookie-consent/cookie-consent.php:36
 msgid "Privacy policy"
 msgstr ""
 
-#: inc/cookie-consent.php:38
+#: inc/extensions/cookie-consent/cookie-consent.php:38
 msgid "Reject"
 msgstr ""
 
-#: inc/cookie-consent.php:39
+#: inc/extensions/cookie-consent/cookie-consent.php:39
 msgid "Accept"
 msgstr ""
 
-#: inc/customizer.php:11
-msgid "System sans serif"
+#: inc/functions/assets.php:39
+msgid "Open navigation"
 msgstr ""
 
-#: inc/customizer.php:28
-msgid "Same as Base Text Font"
+#: inc/functions/assets.php:40
+msgid "Close navigation"
 msgstr ""
 
-#: inc/customizer.php:64
-msgid "regular"
+#: inc/functions/assets.php:41
+msgid "Open submenu"
 msgstr ""
 
-#: inc/customizer.php:145 inc/customizer.php:183 inc/customizer.php:1789
-msgid "Outline"
+#: inc/functions/assets.php:42
+msgid "Close submenu"
 msgstr ""
 
-#: inc/customizer.php:146 inc/customizer.php:178 inc/customizer.php:1790
-msgid "Underline"
+#: inc/functions/assets.php:43
+msgid "Copied"
 msgstr ""
 
-#: inc/customizer.php:147 inc/customizer.php:1791
-msgid "Shade"
+#: inc/functions/setup.php:68 inc/structure/header.php:291
+msgid "Primary navigation"
 msgstr ""
 
-#: inc/customizer.php:148 inc/customizer.php:1792
-msgid "Bevel"
+#: inc/functions/setup.php:69
+msgid "Secondary navigation"
 msgstr ""
 
-#: inc/customizer.php:149 inc/customizer.php:1793
-msgid "Gloss"
+#: inc/functions/setup.php:70
+msgid "Top Bar navigation"
 msgstr ""
 
-#: inc/customizer.php:164
+#: inc/functions/setup.php:85
+msgid "Zola Full Width"
+msgstr ""
+
+#: inc/functions/setup.php:86
+msgid "Zola Canvas (no header/footer)"
+msgstr ""
+
+#: inc/functions/setup.php:100 inc/structure/posts.php:57
+msgid "Blog sidebar"
+msgstr ""
+
+#: inc/functions/setup.php:102
 msgid ""
-"We use cookies to improve your experience. Please choose whether to accept "
-"or reject optional cookies."
+"Widgets shown beside blog archives and single posts when enabled in the Blog "
+"Customizer section."
 msgstr ""
 
-#: inc/customizer.php:176
-msgid "Compact"
+#: inc/structure/breadcrumbs.php:78 index.php:12
+msgid "Latest posts"
 msgstr ""
 
-#: inc/customizer.php:177
-msgid "Overline"
-msgstr ""
-
-#: inc/customizer.php:179 inc/customizer.php:1175
-msgid "Highlight"
-msgstr ""
-
-#: inc/customizer.php:180
-msgid "Pills"
-msgstr ""
-
-#: inc/customizer.php:181
-msgid "Fill"
-msgstr ""
-
-#: inc/customizer.php:182
-msgid "Vertical"
-msgstr ""
-
-#: inc/customizer.php:186
-msgid "Double Line"
-msgstr ""
-
-#: inc/customizer.php:187
-msgid "Shadow"
-msgstr ""
-
-#: inc/customizer.php:188
-msgid "Chevron"
-msgstr ""
-
-#: inc/customizer.php:306
-msgid "Search Form"
-msgstr ""
-
-#: inc/customizer.php:307
-msgid "Main Menu"
-msgstr ""
-
-#: inc/customizer.php:308 inc/template-tags.php:233
-msgid "Languages"
-msgstr ""
-
-#: inc/customizer.php:309 inc/customizer.php:785 inc/customizer.php:2643
-#: inc/woocommerce.php:36
-msgid "Cart"
-msgstr ""
-
-#: inc/customizer.php:310 inc/customizer.php:780 inc/customizer.php:2642
-#: inc/template-tags.php:403
-msgid "Account"
-msgstr ""
-
-#: inc/customizer.php:311
-msgid "Nav Icon"
-msgstr ""
-
-#: inc/customizer.php:312
-msgid "Secondary Menu"
-msgstr ""
-
-#: inc/customizer.php:313
-msgid "Top Bar Menu"
-msgstr ""
-
-#: inc/customizer.php:443
-msgid "Classic"
-msgstr ""
-
-#: inc/customizer.php:444
-msgid "Logo, navigation and call to action."
-msgstr ""
-
-#: inc/customizer.php:456
-msgid "Centered Logo"
-msgstr ""
-
-#: inc/customizer.php:457
-msgid "Place the logo in the middle with navigation below."
-msgstr ""
-
-#: inc/customizer.php:470
-msgid "Split Navigation"
-msgstr ""
-
-#: inc/customizer.php:471
-msgid "Keep the logo at the left and navigation at the right."
-msgstr ""
-
-#: inc/customizer.php:485
-msgid "Search Header"
-msgstr ""
-
-#: inc/customizer.php:486
-msgid "Give the search field a central place in the header."
-msgstr ""
-
-#: inc/customizer.php:500
-msgid "Store Header"
-msgstr ""
-
-#: inc/customizer.php:501
-msgid "Show account and cart links in a slim top row."
-msgstr ""
-
-#: inc/customizer.php:515
-msgid "Two Row Navigation"
-msgstr ""
-
-#: inc/customizer.php:516
-msgid "Separate the main navigation into its own row."
-msgstr ""
-
-#: inc/customizer.php:531
-msgid "Highlight an action button beside the navigation."
-msgstr ""
-
-#: inc/customizer.php:545
-msgid "Utility Top Bar"
-msgstr ""
-
-#: inc/customizer.php:546
-msgid "Keep account and cart links in a compact utility row."
-msgstr ""
-
-#: inc/customizer.php:559
-msgid "Brand + Search"
-msgstr ""
-
-#: inc/customizer.php:560
-msgid "Place a search field beside the logo and navigation."
-msgstr ""
-
-#: inc/customizer.php:574
-msgid "Minimal"
-msgstr ""
-
-#: inc/customizer.php:575
-msgid "A clean single row with only logo and navigation."
-msgstr ""
-
-#: inc/customizer.php:725 inc/site-builder.php:16
-msgid "Header"
-msgstr ""
-
-#: inc/customizer.php:730
-msgid ""
-"Set the shared colors, typography and button shape used across the theme."
-msgstr ""
-
-#: inc/customizer.php:736 inc/customizer.php:2651
-msgid "Presets"
-msgstr ""
-
-#: inc/customizer.php:737
-msgid ""
-"Choose a layout for desktop or mobile, then arrange its elements in Header "
-"Builder."
-msgstr ""
-
-#: inc/customizer.php:742 inc/customizer.php:2618
-msgid "Header Main"
-msgstr ""
-
-#: inc/customizer.php:743
-msgid ""
-"Arrange the main header layout with Header Builder. The builder opens in the "
-"preview area."
-msgstr ""
-
-#: inc/customizer.php:748 inc/customizer.php:2617
-msgid "Top Bar"
-msgstr ""
-
-#: inc/customizer.php:749
-msgid ""
-"Set the Top Bar layout, colors and navigation. Top Bar navigation settings "
-"are independent from Header Main."
-msgstr ""
-
-#: inc/customizer.php:754 inc/customizer.php:2619
-msgid "Header Bottom"
-msgstr ""
-
-#: inc/customizer.php:755
-msgid ""
-"Set the bottom row layout and navigation style. Arrange its elements in "
-"Header Builder."
-msgstr ""
-
-#: inc/customizer.php:760
-msgid "Header Mobile Menu / Overlay"
-msgstr ""
-
-#: inc/customizer.php:765
-msgid "Sticky Header"
-msgstr ""
-
-#: inc/customizer.php:770
-msgid "Dropdown Style"
-msgstr ""
-
-#: inc/customizer.php:775 inc/customizer.php:810 inc/customizer.php:1639
-msgid "Buttons"
-msgstr ""
-
-#: inc/customizer.php:790 inc/customizer.php:2635 search.php:8
-msgid "Search"
-msgstr ""
-
-#: inc/customizer.php:795
-msgid "HTML"
-msgstr ""
-
-#: inc/customizer.php:800
-msgid "Follow Icons"
-msgstr ""
-
-#: inc/customizer.php:805
-msgid "Typography"
-msgstr ""
-
-#: inc/customizer.php:815 inc/customizer.php:860
-msgid "Custom CSS"
-msgstr ""
-
-#: inc/customizer.php:820 index.php:11
-msgid "Blog"
-msgstr ""
-
-#: inc/customizer.php:821
-msgid "Choose how posts appear in blog, search and category listings."
-msgstr ""
-
-#: inc/customizer.php:826
-msgid "Set the shared site and reading widths used by theme templates."
-msgstr ""
-
-#: inc/customizer.php:830 inc/site-builder.php:23
-msgid "Footer"
-msgstr ""
-
-#: inc/customizer.php:831 inc/site-builder.php:24
-msgid "Set the footer menu, copyright text and back to top link."
-msgstr ""
-
-#: inc/customizer.php:835
-msgid "Pages"
-msgstr ""
-
-#: inc/customizer.php:836
-msgid "Control the title block shown on standard WordPress pages."
-msgstr ""
-
-#: inc/customizer.php:841
-msgid ""
-"These archive settings apply to portfolio or project post types registered "
-"by your portfolio plugin."
-msgstr ""
-
-#: inc/customizer.php:845
-msgid "Cookie Consent"
-msgstr ""
-
-#: inc/customizer.php:849 inc/customizer.php:2345 single.php:22
-msgid "Share"
-msgstr ""
-
-#: inc/customizer.php:850
-msgid "Choose which sharing links appear on standard blog posts."
-msgstr ""
-
-#: inc/customizer.php:861
-msgid "Custom Tablet CSS"
-msgstr ""
-
-#: inc/customizer.php:862
-msgid "Custom Mobile CSS"
-msgstr ""
-
-#: inc/customizer.php:937
-msgid "Clear typography cache"
-msgstr ""
-
-#: inc/customizer.php:1022 inc/customizer.php:2672
+#: inc/structure/breadcrumbs.php:83 search.php:8
 #, php-format
-msgid "Hide %s"
+msgid "Results for “%s”"
 msgstr ""
 
-#: inc/customizer.php:1022 inc/customizer.php:2671
-#, php-format
-msgid "Show %s"
-msgstr ""
-
-#: inc/customizer.php:1022 inc/customizer.php:2669
-msgid "Shown"
-msgstr ""
-
-#: inc/customizer.php:1022 inc/customizer.php:2670
-msgid "Hidden"
-msgstr ""
-
-#: inc/customizer.php:1034
-msgid ""
-"Use the Header Builder in the preview area to add, remove and position "
-"header elements."
-msgstr ""
-
-#: inc/customizer.php:1035
-msgid ""
-"Use Header Builder in the preview area to arrange elements in the bottom row."
-msgstr ""
-
-#: inc/customizer.php:1036
-msgid ""
-"Choose Mobile / Tablet in Header Builder to arrange the mobile menu and "
-"header elements."
-msgstr ""
-
-#: inc/customizer.php:1037
-msgid ""
-"Add or remove the Account element and choose its position in Header Builder."
-msgstr ""
-
-#: inc/customizer.php:1038
-msgid ""
-"Add or remove the Cart element and choose its position in Header Builder. "
-"Cart requires WooCommerce."
-msgstr ""
-
-#: inc/customizer.php:1039
-msgid ""
-"Add or remove the Search element and choose its position in Header Builder."
-msgstr ""
-
-#: inc/customizer.php:1051
-msgid "Enable cookie notice"
-msgstr ""
-
-#: inc/customizer.php:1058
-msgid "Custom cookie text"
-msgstr ""
-
-#: inc/customizer.php:1059
-msgid "Add HTML or a shortcode here."
-msgstr ""
-
-#: inc/customizer.php:1067
-msgid "Privacy policy page"
-msgstr ""
-
-#: inc/customizer.php:1068
-msgid "Show a button linked to the privacy policy page."
-msgstr ""
-
-#: inc/customizer.php:1075
-msgid "Button style"
-msgstr ""
-
-#: inc/customizer.php:1092 inc/customizer.php:1111 inc/customizer.php:1953
-msgid "Background color"
-msgstr ""
-
-#: inc/customizer.php:1099
-msgid "Version"
-msgstr ""
-
-#: inc/customizer.php:1100
-msgid ""
-"Change the version to show the notice again to visitors who have already "
-"made a choice."
-msgstr ""
-
-#: inc/customizer.php:1108
-msgid "All Dropdowns"
-msgstr ""
-
-#: inc/customizer.php:1118
-msgid "Add border"
-msgstr ""
-
-#: inc/customizer.php:1125
-msgid "Border Color"
-msgstr ""
-
-#: inc/customizer.php:1132
-msgid "Add shadow"
-msgstr ""
-
-#: inc/customizer.php:1139
-msgid "Dropdown Content Size (%)"
-msgstr ""
-
-#: inc/customizer.php:1151
-msgid "Dropdown radius"
-msgstr ""
-
-#: inc/customizer.php:1160
-msgid "Default Dropdowns"
-msgstr ""
-
-#: inc/customizer.php:1162
-msgid "Add arrow"
-msgstr ""
-
-#: inc/customizer.php:1163
-msgid "Shows a pointer from the dropdown toward its parent menu item."
-msgstr ""
-
-#: inc/customizer.php:1170
-msgid "Link Style"
-msgstr ""
-
-#: inc/customizer.php:1177
-msgid "Pill"
-msgstr ""
-
-#: inc/customizer.php:1183 inc/customizer.php:1882
-msgid "Text Color"
-msgstr ""
-
-#: inc/customizer.php:1192
-msgid "Text Style"
-msgstr ""
-
-#: inc/customizer.php:1196
-msgid "Simple"
-msgstr ""
-
-#: inc/customizer.php:1196 inc/customizer.php:1650
-msgid "UPPERCASE"
-msgstr ""
-
-#: inc/customizer.php:1204
-msgid "Header Width"
-msgstr ""
-
-#: inc/customizer.php:1208
-msgid "Contained"
-msgstr ""
-
-#: inc/customizer.php:1208
-msgid "Full Width"
-msgstr ""
-
-#: inc/customizer.php:1228 inc/customizer.php:1891 inc/customizer.php:2127
-msgid "Background Color"
-msgstr ""
-
-#: inc/customizer.php:1235
-msgid "Add Shadow"
-msgstr ""
-
-#: inc/customizer.php:1242
-msgid "Add Divider"
-msgstr ""
-
-#: inc/customizer.php:1249 inc/customizer.php:1519 inc/customizer.php:1897
-#: inc/customizer.php:1959
-msgid "Navigation"
-msgstr ""
-
-#: inc/customizer.php:1251 inc/customizer.php:1899
-msgid "Navigation Style"
-msgstr ""
-
-#: inc/customizer.php:1267 inc/customizer.php:1986
-msgid "Nav Size"
-msgstr ""
-
-#: inc/customizer.php:1275 inc/customizer.php:1995
-msgid "Nav Spacing"
-msgstr ""
-
-#: inc/customizer.php:1283 inc/customizer.php:1908 inc/customizer.php:2004
-msgid "Uppercase"
-msgstr ""
-
-#: inc/customizer.php:1290 inc/customizer.php:1915 inc/customizer.php:2011
-msgid "Add overlay on hover"
-msgstr ""
-
-#: inc/customizer.php:1291
-msgid ""
-"Show a subtle background when a Header Main navigation item is hovered or "
-"focused."
-msgstr ""
-
-#: inc/customizer.php:1298 inc/customizer.php:1922 inc/customizer.php:1970
-msgid "Nav Height"
-msgstr ""
-
-#: inc/customizer.php:1306
-msgid "Nav Push"
-msgstr ""
-
-#: inc/customizer.php:1314 inc/customizer.php:1930 inc/customizer.php:2027
-msgid "Nav Color"
-msgstr ""
-
-#: inc/customizer.php:1315 inc/customizer.php:1931 inc/customizer.php:2028
-msgid "Nav Color :hover"
-msgstr ""
-
-#: inc/customizer.php:1316
-msgid "Icons Color"
-msgstr ""
-
-#: inc/customizer.php:1317
-msgid "Icons Color :hover"
-msgstr ""
-
-#: inc/customizer.php:1328
-msgid "Transparent Header"
-msgstr ""
-
-#: inc/customizer.php:1330
-msgid "Use a transparent header on the static homepage"
-msgstr ""
-
-#: inc/customizer.php:1331
-msgid "Use this when the first section has a dark or photographic background."
-msgstr ""
-
-#: inc/customizer.php:1338
-msgid "Height - Transparent Header"
-msgstr ""
-
-#: inc/customizer.php:1346
-msgid "Transparent Header Background Color"
-msgstr ""
-
-#: inc/customizer.php:1353
-msgid "Main Colors"
-msgstr ""
-
-#: inc/customizer.php:1354
-msgid "Type"
-msgstr ""
-
-#: inc/customizer.php:1356
-msgid "Tooltip colors"
-msgstr ""
-
-#: inc/customizer.php:1364
-msgid "Primary Color"
-msgstr ""
-
-#: inc/customizer.php:1365
-msgid "Change primary color."
-msgstr ""
-
-#: inc/customizer.php:1372
-msgid "Secondary Color"
-msgstr ""
-
-#: inc/customizer.php:1373
-msgid "Change secondary color."
-msgstr ""
-
-#: inc/customizer.php:1380
-msgid "Success Color"
-msgstr ""
-
-#: inc/customizer.php:1381
-msgid "Change the success color. Used for global success messages."
-msgstr ""
-
-#: inc/customizer.php:1388
-msgid "Alert Color"
-msgstr ""
-
-#: inc/customizer.php:1389
-msgid "Change the alert color. Used for global error messages."
-msgstr ""
-
-#: inc/customizer.php:1396
-msgid "Dark surface color"
-msgstr ""
-
-#: inc/customizer.php:1397
-msgid "Used for dark surfaces and button text."
-msgstr ""
-
-#: inc/customizer.php:1404
-msgid "Site background color"
-msgstr ""
-
-#: inc/customizer.php:1405
-msgid "Used for the main site background."
-msgstr ""
-
-#: inc/customizer.php:1412
-msgid "Base Color"
-msgstr ""
-
-#: inc/customizer.php:1413
-msgid "Used for all normal text."
-msgstr ""
-
-#: inc/customizer.php:1420
-msgid "Headline Color"
-msgstr ""
-
-#: inc/customizer.php:1421
-msgid "Used for all headlines on white backgrounds (H1, H2, H3, etc.)."
-msgstr ""
-
-#: inc/customizer.php:1428
-msgid "Divider Color"
-msgstr ""
-
-#: inc/customizer.php:1429
-msgid "Used for dividers and borders."
-msgstr ""
-
-#: inc/customizer.php:1436
-msgid "Link Colors"
-msgstr ""
-
-#: inc/customizer.php:1443
-msgid "Link Colors :hover"
-msgstr ""
-
-#: inc/customizer.php:1450
-msgid "Widget Link Colors"
-msgstr ""
-
-#: inc/customizer.php:1457
-msgid "Widget Link Colors :hover"
-msgstr ""
-
-#: inc/customizer.php:1464
-msgid "Tooltip color"
-msgstr ""
-
-#: inc/customizer.php:1471
-msgid "Tooltip background color"
-msgstr ""
-
-#: inc/customizer.php:1478 inc/customizer.php:1580 inc/customizer.php:1596
-#: inc/customizer.php:1612
-msgid "Font Family"
-msgstr ""
-
-#: inc/customizer.php:1486
-msgid "Button corner radius (px)"
-msgstr ""
-
-#: inc/customizer.php:1517
-msgid "Headlines"
-msgstr ""
-
-#: inc/customizer.php:1518
-msgid "Base"
-msgstr ""
-
-#: inc/customizer.php:1520
-msgid "Alt Fonts"
-msgstr ""
-
-#: inc/customizer.php:1521
-msgid "Text Transforms"
-msgstr ""
-
-#: inc/customizer.php:1528 inc/customizer.php:1530
-msgid "Font"
-msgstr ""
-
-#: inc/customizer.php:1528
-msgid "This is the font for all H1–H6 titles."
-msgstr ""
-
-#: inc/customizer.php:1529
-msgid "Base Text Font"
-msgstr ""
-
-#: inc/customizer.php:1531
-msgid "Alt font (.alt-font)"
-msgstr ""
-
-#: inc/customizer.php:1531
-msgid "Alt font can be selected in the Format dropdown in Text Editor."
-msgstr ""
-
-#: inc/customizer.php:1539
-msgid "Disable fonts"
-msgstr ""
-
-#: inc/customizer.php:1546
-msgid "Load Google Fonts from CDN"
-msgstr ""
-
-#: inc/customizer.php:1547
-msgid ""
-"Enabling this is not recommended due to GDPR regulations. <a href=\"https://"
-"developers.google.com/fonts/faq/privacy\" target=\"_blank\" rel=\"noopener "
-"noreferrer\">Learn more</a>"
-msgstr ""
-
-#: inc/customizer.php:1554 inc/customizer.php:1588 inc/customizer.php:1604
-#: inc/customizer.php:1620
-msgid "Variant"
-msgstr ""
-
-#: inc/customizer.php:1562
-msgid "Base Font Size"
-msgstr ""
-
-#: inc/customizer.php:1563
-msgid "Set base font size in %."
-msgstr ""
-
-#: inc/customizer.php:1571
-msgid "Mobile Base Font Size"
-msgstr ""
-
-#: inc/customizer.php:1572
-msgid "Set mobile base font size in %."
-msgstr ""
-
-#: inc/customizer.php:1640
-msgid "Navigation / Tabs"
-msgstr ""
-
-#: inc/customizer.php:1641
-msgid "Section Titles"
-msgstr ""
-
-#: inc/customizer.php:1642
-msgid "Widget Titles"
-msgstr ""
-
-#: inc/customizer.php:1650
-msgid "Normal"
-msgstr ""
-
-#: inc/customizer.php:1658
-msgid "Site width (px)"
-msgstr ""
-
-#: inc/customizer.php:1665
-msgid "Reading width (px)"
-msgstr ""
-
-#: inc/customizer.php:1666
-msgid "Maximum width of text in standard pages and posts."
-msgstr ""
-
-#: inc/customizer.php:1673
-msgid "Show breadcrumbs"
-msgstr ""
-
-#: inc/customizer.php:1674
-msgid ""
-"A trail such as Home › Blog › Post above page titles. An SEO plugin’s "
-"breadcrumbs are used when it makes them."
-msgstr ""
-
-#: inc/customizer.php:1686
-msgid "Post layout"
-msgstr ""
-
-#: inc/customizer.php:1693 inc/customizer.php:2301
-msgid "Cover cards"
-msgstr ""
-
-#: inc/customizer.php:1697
-msgid "Post columns"
-msgstr ""
-
-#: inc/customizer.php:1704
-msgid "Excerpt words"
-msgstr ""
-
-#: inc/customizer.php:1711
-msgid "Show post date"
-msgstr ""
-
-#: inc/customizer.php:1717
-msgid "Show post categories"
-msgstr ""
-
-#: inc/customizer.php:1723
-msgid "Show post excerpt"
-msgstr ""
-
-#: inc/customizer.php:1729
-msgid "Show blog sidebar when it has widgets"
-msgstr ""
-
-#: inc/customizer.php:1730
-msgid "Add widgets in the Widgets section below, then enable this option."
-msgstr ""
-
-#: inc/customizer.php:1745 inc/customizer.php:1746 inc/customizer.php:2633
-msgid "Button 1"
-msgstr ""
-
-#: inc/customizer.php:1753 inc/customizer.php:1754 inc/customizer.php:2634
-msgid "Button 2"
-msgstr ""
-
-#: inc/customizer.php:1763
-msgid "Letter case"
-msgstr ""
-
-#: inc/customizer.php:1821
-msgid "Target"
-msgstr ""
-
-#: inc/customizer.php:1822
-msgid "Same window"
-msgstr ""
-
-#: inc/customizer.php:1822
-msgid "New window"
-msgstr ""
-
-#: inc/customizer.php:1825
-msgid "Rel"
-msgstr ""
-
-#: inc/customizer.php:1828
-msgid "Radius (px)"
-msgstr ""
-
-#: inc/customizer.php:1832
-msgid "Icon"
-msgstr ""
-
-#: inc/customizer.php:1835
-msgid "Arrow right"
-msgstr ""
-
-#: inc/customizer.php:1836
-msgid "External link"
-msgstr ""
-
-#: inc/customizer.php:1845
-msgid "Depth"
-msgstr ""
-
-#: inc/customizer.php:1849
-msgid "Depth :hover"
-msgstr ""
-
-#: inc/customizer.php:1866
-msgid "Enable Top Bar"
-msgstr ""
-
-#: inc/customizer.php:1961
-msgid "Nav Style"
-msgstr ""
-
-#: inc/customizer.php:2018
-msgid "Nav Base Color"
-msgstr ""
-
-#: inc/customizer.php:2041
-msgid "Mobile Header Height"
-msgstr ""
-
-#: inc/customizer.php:2049 inc/customizer.php:2520
-msgid "Logo position"
-msgstr ""
-
-#: inc/customizer.php:2058
-msgid "Menu Icon Style"
-msgstr ""
-
-#: inc/customizer.php:2064
-msgid "Circle outline"
-msgstr ""
-
-#: inc/customizer.php:2065
-msgid "Circle fill"
-msgstr ""
-
-#: inc/customizer.php:2066
-msgid "Square fill"
-msgstr ""
-
-#: inc/customizer.php:2067
-msgid "Square outline"
-msgstr ""
-
-#: inc/customizer.php:2073
-msgid "Show Menu title"
-msgstr ""
-
-#: inc/customizer.php:2080
-msgid "Menu Overlay"
-msgstr ""
-
-#: inc/customizer.php:2084
-msgid "Fullscreen"
-msgstr ""
-
-#: inc/customizer.php:2089
-msgid "Menu item behavior"
-msgstr ""
-
-#: inc/customizer.php:2090
-msgid "Choose how a menu item with a submenu responds when tapped."
-msgstr ""
-
-#: inc/customizer.php:2094
-msgid "Open link"
-msgstr ""
-
-#: inc/customizer.php:2094
-msgid "Toggle submenu"
-msgstr ""
-
-#: inc/customizer.php:2098
-msgid "Top content"
-msgstr ""
-
-#: inc/customizer.php:2099
-msgid "Optional HTML or shortcode displayed above the mobile menu."
-msgstr ""
-
-#: inc/customizer.php:2113
-msgid "Menu elements"
-msgstr ""
-
-#: inc/customizer.php:2118
-msgid "Overlay Color"
-msgstr ""
-
-#: inc/customizer.php:2136
-msgid "Header Height on Sticky"
-msgstr ""
-
-#: inc/customizer.php:2144
-msgid "Sticky Logo Padding"
-msgstr ""
-
-#: inc/customizer.php:2152
-msgid "Nav Height on Sticky"
-msgstr ""
-
-#: inc/customizer.php:2160
-msgid "Top Bar - Sticky on Scroll"
-msgstr ""
-
-#: inc/customizer.php:2167
-msgid "Header Main - Sticky on Scroll"
-msgstr ""
-
-#: inc/customizer.php:2174
-msgid "Header Bottom - Sticky on Scroll"
-msgstr ""
-
-#: inc/customizer.php:2181
-msgid "Sticky Style"
-msgstr ""
-
-#: inc/customizer.php:2186
-msgid "Jump Down"
-msgstr ""
-
-#: inc/customizer.php:2187
-msgid "Fade"
-msgstr ""
-
-#: inc/customizer.php:2188
-msgid "Shrink"
-msgstr ""
-
-#: inc/customizer.php:2193
-msgid "Hide sticky when scrolling down"
-msgstr ""
-
-#: inc/customizer.php:2210
-msgid "Custom Sticky Logo"
-msgstr ""
-
-#: inc/customizer.php:2231
-#, php-format
-msgid "HTML %d"
-msgstr ""
-
-#: inc/customizer.php:2232
-msgid ""
-"Add HTML or a shortcode here. HTML is sanitized before it appears in the "
-"header."
-msgstr ""
-
-#: inc/customizer.php:2241
-msgid "Copyright text"
-msgstr ""
-
-#: inc/customizer.php:2242
-msgid ""
-"Use {year} to insert the current year. Leave empty to show the site name."
-msgstr ""
-
-#: inc/customizer.php:2248
-msgid "Show footer menu"
-msgstr ""
-
-#: inc/customizer.php:2254
-msgid "Show back-to-top link"
-msgstr ""
-
-#: inc/customizer.php:2265
-msgid "Footer block"
-msgstr ""
-
-#: inc/customizer.php:2266
-msgid ""
-"Use a saved Block as the footer. Create and edit Blocks in the Blocks menu."
-msgstr ""
-
-#: inc/customizer.php:2275
-msgid "Show default page title block"
-msgstr ""
-
-#: inc/customizer.php:2276
-msgid "Applies to pages that use the default template."
-msgstr ""
-
-#: inc/customizer.php:2282
-msgid "Small label above page title"
-msgstr ""
-
-#: inc/customizer.php:2294
-msgid "Project layout"
-msgstr ""
-
-#: inc/customizer.php:2305
-msgid "Project columns"
-msgstr ""
-
-#: inc/customizer.php:2312
-msgid "Archive label"
-msgstr ""
-
-#: inc/customizer.php:2318
-msgid "Project excerpt words"
-msgstr ""
-
-#: inc/customizer.php:2325
-msgid "Show project date"
-msgstr ""
-
-#: inc/customizer.php:2337
-msgid "Show sharing links on posts"
-msgstr ""
-
-#: inc/customizer.php:2343
-msgid "Sharing label"
-msgstr ""
-
-#: inc/customizer.php:2367
-msgid "Copy link button"
-msgstr ""
-
-#: inc/customizer.php:2380
-msgid "Set the product grid and number of products per shop page."
-msgstr ""
-
-#: inc/customizer.php:2385
-msgid "Product columns"
-msgstr ""
-
-#: inc/customizer.php:2392
-msgid "Products per shop page"
-msgstr ""
-
-#: inc/customizer.php:2399
-msgid "Show the cart contents when pointing at the header cart"
-msgstr ""
-
-#: inc/customizer.php:2405
-msgid "Quick view button on products"
-msgstr ""
-
-#: inc/customizer.php:2411
-msgid "Sale badge"
-msgstr ""
-
-#: inc/customizer.php:2415
-msgid "Discount, such as -20%"
-msgstr ""
-
-#: inc/customizer.php:2415
-msgid "The word “Sale!”"
-msgstr ""
-
-#: inc/customizer.php:2434
-msgid "You are not allowed to clear this cache."
-msgstr ""
-
-#: inc/customizer.php:2437
-msgid "Typography cache cleared."
-msgstr ""
-
-#: inc/customizer.php:2445
-msgid "Logo & Site Identity"
-msgstr ""
-
-#: inc/customizer.php:2464
-msgid "Colors"
-msgstr ""
-
-#: inc/customizer.php:2478
-msgid "Additional CSS"
-msgstr ""
-
-#: inc/customizer.php:2506
-msgid "Logo image"
-msgstr ""
-
-#: inc/customizer.php:2507
-msgid "Upload the standard logo used in the header."
-msgstr ""
-
-#: inc/customizer.php:2511
-msgid "Display below Logo"
-msgstr ""
-
-#: inc/customizer.php:2512
-msgid "Show the site title and tagline beneath the logo."
-msgstr ""
-
-#: inc/customizer.php:2540
-msgid "Logo image - Light Version"
-msgstr ""
-
-#: inc/customizer.php:2541
-msgid "Upload an alternative light logo for dark and transparent headers."
-msgstr ""
-
-#: inc/customizer.php:2547
-msgid "Show the logo in black on light headers"
-msgstr ""
-
-#: inc/customizer.php:2548
-msgid ""
-"For a white logo that cannot be seen on a white header. Dark and transparent "
-"headers keep it as it is."
-msgstr ""
-
-#: inc/customizer.php:2556
-msgid "Logo container width"
-msgstr ""
-
-#: inc/customizer.php:2557
-msgid ""
-"Set the width of the logo area as a percentage of its Header Builder "
-"position."
-msgstr ""
-
-#: inc/customizer.php:2565
-msgid "Logo max width (px)"
-msgstr ""
-
-#: inc/customizer.php:2566
-msgid ""
-"Set a maximum width in pixels. Leave blank to fit the available container."
-msgstr ""
-
-#: inc/customizer.php:2570
-msgid "Auto"
-msgstr ""
-
-#: inc/customizer.php:2574
-msgid "Logo Padding"
-msgstr ""
-
-#: inc/customizer.php:2575
-msgid "Add space around the logo in pixels."
-msgstr ""
-
-#: inc/customizer.php:2583
-msgid "Logo link"
-msgstr ""
-
-#: inc/customizer.php:2584
-msgid "Custom logo link. Leave blank to link to the home page."
-msgstr ""
-
-#: inc/customizer.php:2628
-msgid "Mobile / Tablet"
-msgstr ""
-
-#: inc/customizer.php:2631
-msgid "Site Logo"
-msgstr ""
-
-#: inc/customizer.php:2632
-msgid "Primary Menu"
-msgstr ""
-
-#: inc/customizer.php:2636
-msgid "Social Links"
-msgstr ""
-
-#: inc/customizer.php:2637
-msgid "HTML 1"
-msgstr ""
-
-#: inc/customizer.php:2638
-msgid "HTML 2"
-msgstr ""
-
-#: inc/customizer.php:2639
-msgid "HTML 3"
-msgstr ""
-
-#: inc/customizer.php:2640
-msgid "HTML 4"
-msgstr ""
-
-#: inc/customizer.php:2641
-msgid "HTML 5"
-msgstr ""
-
-#: inc/customizer.php:2646
-msgid "Clear All"
-msgstr ""
-
-#: inc/customizer.php:2647
-msgid "Clear the current device header layout?"
-msgstr ""
-
-#: inc/customizer.php:2649
-msgid "Current layout"
-msgstr ""
-
-#: inc/customizer.php:2650
-msgid "Custom"
-msgstr ""
-
-#: inc/customizer.php:2652 inc/woocommerce.php:102
-msgid "Close"
-msgstr ""
-
-#: inc/customizer.php:2653
-msgid "Tutorial"
-msgstr ""
-
-#: inc/customizer.php:2654
-msgid ""
-"Choose Desktop or Mobile / Tablet, then use Presets to select a layout for "
-"that device. You can also select a position, add an element below or drag "
-"elements between positions."
-msgstr ""
-
-#: inc/customizer.php:2655
-msgid "Reset to default"
-msgstr ""
-
-#: inc/customizer.php:2659
-msgid "Clearing cache…"
-msgstr ""
-
-#: inc/customizer.php:2660
-msgid "Could not clear the typography cache. Please try again."
-msgstr ""
-
-#: inc/customizer.php:2662
-msgid "Drop elements here"
-msgstr ""
-
-#: inc/customizer.php:2663
-msgid "All elements are in this layout."
-msgstr ""
-
-#: inc/customizer.php:2664
-msgid "Settings"
-msgstr ""
-
-#: inc/customizer.php:2665
-msgid "Remove"
-msgstr ""
-
-#: inc/customizer.php:2666
-msgid "Add elements"
-msgstr ""
-
-#: inc/customizer.php:2667
-msgid "Selected position"
-msgstr ""
-
-#: inc/site-builder.php:17
-msgid ""
-"There is one responsive site-wide header. Arrange its desktop and mobile "
-"layout in the Zola Header Builder."
-msgstr ""
-
-#: inc/site-builder.php:19
-msgid "Open Header Builder"
-msgstr ""
-
-#: inc/site-builder.php:26
-msgid "Open footer settings"
-msgstr ""
-
-#: inc/site-builder.php:32
-msgid "Manage the header and footer shown across the whole site."
-msgstr ""
-
-#: inc/template-tags.php:170
+#: inc/structure/header.php:174
 msgid "Close menu"
 msgstr ""
 
-#: inc/template-tags.php:284
+#: inc/structure/header.php:288
 msgid "Menu"
 msgstr ""
 
-#: inc/template-tags.php:285
+#: inc/structure/header.php:289
 msgid "Toggle navigation"
 msgstr ""
 
-#: inc/template-tags.php:311
+#: inc/structure/header.php:315
 #, php-format
 msgid "Button %d"
 msgstr ""
 
-#: inc/template-tags.php:380
+#: inc/structure/header.php:384
 msgid "Social links"
 msgstr ""
 
-#: inc/template-tags.php:529 inc/template-tags.php:610
+#: inc/structure/header.php:472 inc/structure/header.php:553
 msgid "Site logo"
 msgstr ""
 
-#: inc/woocommerce.php:30
+#: inc/woocommerce/woocommerce.php:30
 #, php-format
 msgid "%d item in the cart"
 msgid_plural "%d items in the cart"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/woocommerce.php:75
+#: inc/woocommerce/woocommerce.php:75
 #, php-format
 msgid "Up to -%d%%"
 msgstr ""
 
-#: inc/woocommerce.php:75
+#: inc/woocommerce/woocommerce.php:75
 #, php-format
 msgid "-%d%%"
 msgstr ""
 
-#: inc/woocommerce.php:77
+#: inc/woocommerce/woocommerce.php:77
 #, php-format
 msgid "On sale, %d%% off"
 msgstr ""
 
-#: inc/woocommerce.php:90
+#: inc/woocommerce/woocommerce.php:90
 #, php-format
 msgid "Quick view: %s"
 msgstr ""
 
-#: inc/woocommerce.php:95
+#: inc/woocommerce/woocommerce.php:95
 msgid "Quick view"
 msgstr ""
 
-#: inc/woocommerce.php:103
+#: inc/woocommerce/woocommerce.php:103
 msgid "Loading…"
 msgstr ""
 
-#: inc/woocommerce.php:104
+#: inc/woocommerce/woocommerce.php:104
 msgid "The product could not be loaded."
 msgstr ""
 
-#: inc/woocommerce.php:125
+#: inc/woocommerce/woocommerce.php:125
 msgid "Product not found."
 msgstr ""
 
-#: inc/woocommerce.php:141
+#: inc/woocommerce/woocommerce.php:141
 msgid "View full details"
 msgstr ""
 
-#: inc/woocommerce.php:141
+#: inc/woocommerce/woocommerce.php:141
 msgid "Choose options"
 msgstr ""
 

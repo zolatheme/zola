@@ -105,25 +105,34 @@ See the capability table in [FEATURES.md](FEATURES.md).
 
 ## Key structure
 
-- `inc/admin.php` — the Zola dashboard page and homepage creation
-- `inc/customizer.php` — Customizer sections for Header, Style, Blog, Layout, Footer, Pages, Portfolio, Share, and WooCommerce
-- `functions.php` — theme supports, CSS/JS loading, and the Blog sidebar for Widgets
-- `inc/blocks.php` — the block editor's color palette and the CSS it shares with the site, the **Blocks** menu, `[zola_block]` and the footer block
-- `inc/builder.php` — Zola Builder element registry
-- `inc/builder-content.php` — parses, cleans, stores and renders builder content
-- `inc/builder-rest.php` / `inc/builder-admin.php` — preview and save routes; the editor screen
-- `assets/js/builder-app.js` — the Zola Builder editor (no build step)
-- `inc/builder-elements.php` — the core Zola Builder elements; `inc/builder-elements-extra.php` — Price Table, Team Member, Countdown, Map and Hotspot Image
-- `assets/css/elements/` — the stylesheets of the Icon Box, Testimonial, Counter and Call to Action elements, one each, printed inline only on pages that use them
-- `inc/builder-form.php` — the Contact Form, its fields and the route it sends to; `inc/builder-messages.php` — the Messages screen and its privacy tools
-- `inc/builder-templates.php` — ready-made sections and saved builder items
-- `inc/breadcrumbs.php` — breadcrumbs
-- `inc/woocommerce.php` — mini cart, quick view and sale badges (loaded only with WooCommerce)
+Code is grouped by job. `functions.php` defines the theme constants and loads `inc/init.php`, which loads everything else.
+
+**`inc/`**
+- `functions/` — `setup.php` (translations, theme supports, menus, page templates, the Blog sidebar, shop loop settings, body classes), `fonts.php` (typography settings and the optional Google Fonts), `custom-css.php` (the CSS variables the Customizer prints), `assets.php` (front-end CSS and JS)
+- `admin/` — `admin.php` (the Zola dashboard page and homepage creation), `site-builder.php` (the page collecting Header and Footer shortcuts), `customizer/customizer.php` (Customizer sections for Header, Style, Blog, Layout, Footer, Pages, Portfolio, Share and WooCommerce)
+- `structure/` — what templates print: `head.php` (meta description, canonical addresses of lists, Open Graph / Twitter card tags, font connection hints), `header.php` (the Header Builder, mobile menu and logo), `posts.php` (archive layouts, post card sizes, the blog sidebar, share links, the hidden page title), `breadcrumbs.php`
+- `builder/` — Zola Builder:
+  - `builder.php` — the element registry, shared options and backgrounds
+  - `content.php` — parses, cleans, stores and renders builder content
+  - `elements.php` — helpers the elements share, and the list of elements to load
+  - `elements/` — one file per element (`section.php`, `row.php`, `heading.php`, `icon-box.php`, `slider.php`, `posts.php`, `form.php` …), each registering its element and holding its renderer
+  - `messages.php` — the Messages screen and its privacy tools
+  - `templates.php` — ready-made sections and saved builder items
+  - `rest.php` / `admin.php` — preview, save and Load more routes; the editor screen and its launchers
+- `blocks/blocks.php` — the block editor's color palette and the CSS it shares with the site, the **Blocks** menu, `[zola_block]` and the footer block
+- `extensions/cookie-consent/` — the cookie notice
+- `integrations/` — `multi-language/` (Polylang: Customizer text per language, translated page links), `seo-plugins/` (what SEO plugins such as Rank Math are told about Zola Builder pages)
+- `woocommerce/` — mini cart, quick view and sale badges (loaded only with WooCommerce)
+
+**`assets/`**
+- `css/theme.css` — shared theme styles, responsive layouts and animation; `css/woocommerce.css` — shop styles; `css/blocks.css`, `css/editor.css` — saved blocks and the block editor; `css/rtl.css`
+- `css/builder/` — `content.css` (builder elements on the live site), `extra.css` (the elements that load their own files), `editor.css` and `preview.css` (the editor screen and its frame), `elements/` (the Icon Box, Testimonial, Counter and Call to Action stylesheets, printed inline only on pages that use them)
+- `css/admin/` — the dashboard page and Customizer controls
+- `js/theme.js` — mobile menu, scroll reveal, and theme interactions
+- `js/builder/` — `editor.js` (the Zola Builder editor, no build step), `launch.js` (the button in the post editor), `extra.js` (countdown, map, hotspots and the contact form)
+- `js/admin/` — the Customizer Header Builder and the Rank Math content analysis; `js/extensions/quick-view.js` — the product quick view
+- `img/` — pictures used by Customizer controls
+
+**Elsewhere**
 - `languages/` — translation template and the Thai translation
 - `tests/` — content, browser and speed tests (see `tests/README.md`; not part of the theme zip)
-- `inc/site-builder.php` — the page collecting Header and Footer shortcuts
-- `inc/head.php` — meta description, canonical addresses of lists, Open Graph / Twitter card tags and font connection hints
-- `inc/seo-plugins.php` — what SEO plugins (Rank Math) are told about Zola Builder pages
-- `inc/template-tags.php` — Header Builder rendering, logo, and helpers
-- `assets/css/theme.css` — shared theme styles, responsive layouts and animation; `assets/css/woocommerce.css` — shop styles
-- `assets/js/theme.js` — mobile menu, scroll reveal, and theme interactions

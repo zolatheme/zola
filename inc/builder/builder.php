@@ -467,7 +467,7 @@ add_action( 'init', 'zola_builder_register_shortcodes', 20 );
  * builder elements. Elements rendered anywhere else load them on demand.
  */
 function zola_builder_enqueue_styles(): void {
-	$file = '/assets/css/builder.css';
+	$file = '/assets/css/builder/content.css';
 	wp_register_style( 'zola-builder', ZOLA_URI . $file, array( 'zola-components' ), (string) filemtime( ZOLA_DIR . $file ) );
 	if ( is_singular() ) {
 		zola_builder_enqueue_used( (string) get_queried_object()->post_content );
@@ -575,11 +575,9 @@ function zola_sanitize_css_sides( mixed $value ): string {
 	return implode( ' ', $parts );
 }
 
-require_once ZOLA_DIR . '/inc/builder-content.php';
-require_once ZOLA_DIR . '/inc/builder-elements.php';
-require_once ZOLA_DIR . '/inc/builder-elements-extra.php';
-require_once ZOLA_DIR . '/inc/builder-form.php';
-require_once ZOLA_DIR . '/inc/builder-messages.php';
-require_once ZOLA_DIR . '/inc/builder-templates.php';
-require_once ZOLA_DIR . '/inc/builder-admin.php';
-require_once ZOLA_DIR . '/inc/builder-rest.php';
+require_once ZOLA_DIR . '/inc/builder/content.php';
+require_once ZOLA_DIR . '/inc/builder/elements.php';
+require_once ZOLA_DIR . '/inc/builder/messages.php';
+require_once ZOLA_DIR . '/inc/builder/templates.php';
+require_once ZOLA_DIR . '/inc/builder/admin.php';
+require_once ZOLA_DIR . '/inc/builder/rest.php';

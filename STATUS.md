@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: ต่อยอดฟอร์มและ Hotspot (ช่องฟอร์มกำหนดเอง, กล่องข้อความในหลังบ้าน, ลากจุด Hotspot ในตัวแก้ไข), เฟส 6.6 เสร็จ (Price Table, Team, Countdown, Map, Hotspot, Contact Form + global colors, animation), 6.5 (ชุดสไตล์สำเร็จรูป + รูปทรงที่ขอบ), 6.4 (element Products), 6.3 (element Posts), 6.2 (ตัวควบคุม option), 6.1 (ชุด option ใช้ซ้ำ), Zola Builder เฟส 5.2 (Video), 5.1 (Slider), กู้คืนชุดทดสอบ, เฟส 4, breadcrumbs, WooCommerce, แปลไทย
+> อัปเดต: 2026-12-19 · เวอร์ชันธีม 1.0.0 · ล่าสุด: จัดโครงสร้างไฟล์ใหม่ตามหน้าที่ (`inc/` และ `assets/` แยกโฟลเดอร์, element ของ builder ไฟล์ละตัว), ย้ายบล็อกทั้ง 5 เข้า Zola Builder, ต่อยอดฟอร์มและ Hotspot (ช่องฟอร์มกำหนดเอง, กล่องข้อความในหลังบ้าน, ลากจุด Hotspot ในตัวแก้ไข), เฟส 6.6 เสร็จ (Price Table, Team, Countdown, Map, Hotspot, Contact Form + global colors, animation), 6.5 (ชุดสไตล์สำเร็จรูป + รูปทรงที่ขอบ), 6.4 (element Products), 6.3 (element Posts), 6.2 (ตัวควบคุม option), 6.1 (ชุด option ใช้ซ้ำ), Zola Builder เฟส 5.2 (Video), 5.1 (Slider), กู้คืนชุดทดสอบ, เฟส 4, breadcrumbs, WooCommerce, แปลไทย
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -14,6 +14,31 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ---
 
 ## ✅ ทำแล้ว
+
+### โครงสร้างไฟล์ (จัดใหม่ 2026-12-19, branch `theme-structure`)
+- `functions.php` เหลือแค่ค่าคงที่ แล้วโหลด `inc/init.php` ซึ่งโหลดไฟล์อื่นทั้งหมดตามลำดับเดิม (hook ถูกเพิ่มในลำดับเดิมทุกตัว)
+- `inc/` แยกตามหน้าที่:
+  - `functions/`: `setup.php`, `fonts.php`, `custom-css.php` และ `assets.php` (เดิมอยู่ใน `functions.php`)
+  - `admin/`: dashboard, Site Builder และ `customizer/`
+  - `structure/`: `head.php`, `header.php`, `posts.php` และ `breadcrumbs.php` (`header.php` กับ `posts.php` แยกจาก `template-tags.php` เดิม)
+  - `builder/`
+  - `blocks/`
+  - `extensions/cookie-consent/`
+  - `integrations/`: `multi-language/` และ `seo-plugins/`
+  - `woocommerce/`
+- **element ของ Zola Builder ไฟล์ละตัว** ใน `inc/builder/elements/` (26 ไฟล์ แต่ละไฟล์ลงทะเบียน element ของตัวเองบน `init` ลำดับ 9 และมี renderer ของมันเอง) · `inc/builder/elements.php` เก็บ helper ที่ใช้ร่วมกันและรายชื่อไฟล์ที่ต้องโหลด **ลำดับในรายชื่อ = ลำดับในแผง element** · `inc/builder-elements-extra.php` ถูกรวมเข้ามาแล้ว
+- `assets/` แยกตามหน้าที่:
+  - `css/builder/`: `content.css`, `extra.css`, `editor.css`, `preview.css` และ `elements/`
+  - `css/admin/`
+  - `js/builder/`: `editor.js`, `launch.js` และ `extra.js`
+  - `js/admin/`
+  - `js/extensions/`
+  - `img/` (เดิม `images/`)
+- ชื่อ handle ของ CSS/JS ไม่เปลี่ยน (เช่น `zola-builder`, `zola-builder-extra`, `zola-builder-app`) ธีมลูกที่อ้าง handle จึงไม่พัง
+- ตรวจแล้ว:
+  - ฟังก์ชัน, hook, ทะเบียน element (รวมลำดับ) และ HTML ของ ready-made section กับ preset ทุกตัวเหมือนเดิม (ต่างแค่ค่าที่ขึ้นกับเวลา)
+  - หน้าแรก, ค้นหา, หมวดหมู่, หน้า, โพสต์ ได้ HTML เหมือนเดิม (ต่างแค่ path ของไฟล์)
+  - ข้อความแปลไทย 936/936 เหมือนเดิม
 
 ### โครงสร้าง & Templates
 - **Header Builder** — header เดียวทั้งไซต์ แยก desktop/mobile พร้อม sticky header, store header, search, mobile menu/overlay
@@ -31,11 +56,11 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ### Block editor — ธีมไม่มีบล็อกของตัวเองแล้ว
 - **บล็อกทั้ง 5 (Section, Icon Box, Testimonial, Call to Action, Counter) ย้ายเข้า Zola Builder แล้ว** (เจ้าของสั่ง 2026-12-18) — โฟลเดอร์ `blocks/` และ `assets/js/blocks-editor.js` ถูกลบ:
-  - Icon Box, Testimonial, Call to Action, Counter: เดิม builder เรียก `render.php` ของบล็อกมาวาด ตอนนี้ builder วาดเอง (`inc/builder-elements.php`), CSS อยู่ที่ `assets/css/elements/{icon-box,testimonial,counter,cta}.css` (ตัวละไฟล์ พิมพ์ inline ใน `<head>` เฉพาะหน้าที่ใช้), ตัวนับเลขวิ่งยังอยู่ใน `theme.js` · HTML เหมือนเดิมทุกอย่าง ยกเว้นไม่มี class `wp-block-zola-*`
-  - Section: builder มี element Section ของตัวเองอยู่แล้ว · รูปพื้นหลังและสีทับของ Section/Slide ใน builder เดิมใช้ฟังก์ชันและ CSS ของบล็อก ตอนนี้เป็นของ builder (`zola_builder_background()`, class `zola-el-bg` ใน `builder.css`) · `zola_sanitize_css_length()` / `zola_sanitize_css_sides()` ย้ายไป `inc/builder.php`
+  - Icon Box, Testimonial, Call to Action, Counter: เดิม builder เรียก `render.php` ของบล็อกมาวาด ตอนนี้ builder วาดเอง (`inc/builder/elements/`), CSS อยู่ที่ `assets/css/builder/elements/{icon-box,testimonial,counter,cta}.css` (ตัวละไฟล์ พิมพ์ inline ใน `<head>` เฉพาะหน้าที่ใช้), ตัวนับเลขวิ่งยังอยู่ใน `theme.js` · HTML เหมือนเดิมทุกอย่าง ยกเว้นไม่มี class `wp-block-zola-*`
+  - Section: builder มี element Section ของตัวเองอยู่แล้ว · รูปพื้นหลังและสีทับของ Section/Slide ใน builder เดิมใช้ฟังก์ชันและ CSS ของบล็อก ตอนนี้เป็นของ builder (`zola_builder_background()`, class `zola-el-bg` ใน `assets/css/builder/content.css`) · `zola_sanitize_css_length()` / `zola_sanitize_css_sides()` ย้ายไป `inc/builder/builder.php`
   - สีธีมที่เลือกให้วงกลมหลังไอคอนและสีทับพื้นหลัง ตอนนี้ตามสีใน Customizer (เดิมบล็อกรับได้แค่ hex)
   - ในเว็บไม่มีโพสต์ไหนใช้บล็อกเหล่านี้ ยกเว้น "Zola Footer Demo" (id 74, ไม่ได้ตั้งเป็น footer) ที่ใช้บล็อก Section: ข้อความยังแสดงครบ แต่พื้นสีเข้มและระยะห่างหาย และหน้าแก้ไขจะเตือนว่าไม่รู้จักบล็อกนี้ — ไม่ได้แก้ข้อมูลในเว็บ
-- เมนู **Blocks** จัดการ saved block (synced patterns) + shortcode `[zola_block]` + เลือกเป็น footer ได้ · ชุดสีจาก Customizer เป็น palette ของ block editor (`inc/blocks.php`)
+- เมนู **Blocks** จัดการ saved block (synced patterns) + shortcode `[zola_block]` + เลือกเป็น footer ได้ · ชุดสีจาก Customizer เป็น palette ของ block editor (`inc/blocks/blocks.php`)
 
 ### เอา Elementor ออก
 - ลบ widget, locations/conditions และ theme support ออกจากทุก template, functions, customizer และ template-tags
@@ -75,9 +100,9 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - การ์ดในโพสต์ที่เกี่ยวข้องเป็น h3 (`'heading'` ของ `content-card`), วันที่โพสต์เป็น `<time datetime>`, `article:published_time` / `modified_time`
     - `blocks.css` และ style.css ของ child ถูกใส่ในหน้าเลย (WordPress inline ให้) เหลือ CSS ที่บล็อกการแสดงผลไฟล์เดียวคือ `theme.css`
     - หน้าค้นหา SEO 54 เพราะ WordPress ตั้ง noindex ไว้ ซึ่งถูกต้องแล้ว (ไม่ควรให้ index ผลค้นหา)
-  - **รองรับ Rank Math SEO** (2026-12-18, Rank Math 1.0.285) — `inc/seo-plugins.php`:
+  - **รองรับ Rank Math SEO** (2026-12-18, Rank Math 1.0.285) — `inc/integrations/seo-plugins/seo-plugins.php`:
     - เดิมธีมหลบทันทีที่มี Rank Math แต่ Rank Math ไม่พิมพ์อะไรจนกว่าจะผ่าน setup wizard (เชื่อมบัญชีหรือกด skip) → หน้าเว็บไม่มี description/OG เลย ตอนนี้ธีมหลบเมื่อ Rank Math ทำงานจริง (`rank_math()->frontend`) และมี filter `zola_has_seo_plugin`
-    - ส่งให้ Rank Math: `%excerpt%` จากข้อความใน builder (Rank Math ตัด shortcode ทิ้งก่อนส่งให้ filter จึงอ่านเนื้อหาจริงเอง), รูปแรกของ builder เป็น og:image, รูปทั้งหมดใน image sitemap, HTML จริงให้ link counter, HTML จริงให้ content analysis ในหน้าแก้ไขโพสต์ (`rank_math_content`, `assets/js/seo-plugins.js`), เลขหน้าของ Posts/Products ใน canonical, description ของรายการที่ Rank Math ปล่อยว่าง
+    - ส่งให้ Rank Math: `%excerpt%` จากข้อความใน builder (Rank Math ตัด shortcode ทิ้งก่อนส่งให้ filter จึงอ่านเนื้อหาจริงเอง), รูปแรกของ builder เป็น og:image, รูปทั้งหมดใน image sitemap, HTML จริงให้ link counter, HTML จริงให้ content analysis ในหน้าแก้ไขโพสต์ (`rank_math_content`, `assets/js/admin/seo-plugins.js`), เลขหน้าของ Posts/Products ใน canonical, description ของรายการที่ Rank Math ปล่อยว่าง
     - breadcrumbs ไม่ว่างเปล่าเมื่อปิดใน Rank Math (เดิมพิมพ์ `<nav>` เปล่า) และไม่ซ้อน `<nav>` สองชั้น; การ์ดโพสต์แสดง primary category ของ Rank Math/Yoast
     - ทดสอบแบบ Rank Math ทำงานจริงใน process แยก (`tests/seo-plugin-head.php`) โดยไม่แก้ค่าในเว็บ: tag ทุกตัวมีครั้งเดียว ไม่ซ้ำกับธีม
     - ฝั่งเว็บ: ต้องทำ setup wizard ของ Rank Math ให้เสร็จ (เชื่อมบัญชีฟรีหรือ skip) Rank Math จึงจะเริ่มทำงาน
@@ -90,7 +115,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ### 🎯 เป้าหมายหลัก: Zola Builder (page builder ของเราเอง แบบลากวางแก้หน้าเว็บสด)
 ลากวางแก้หน้าเว็บสด (ไม่ใช่แค่ block editor) — เก็บเนื้อหาเป็น shortcode ซ้อนกัน render ผ่าน `do_shortcode`
 
-- [x] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image) — เสร็จ: `inc/builder.php`, `inc/builder-elements.php`
+- [x] **เฟส 1 — Element Engine:** ลงทะเบียน element + render shortcode ซ้อน + element หลัก (Section, Row, Column, Text, Button, Image) — เสร็จ: `inc/builder/builder.php`, `inc/builder/elements/`
 - [x] **เฟส 2 — Builder Shell:** ปุ่ม "Edit with Zola Builder" (admin bar + รายการ Pages/Posts) เปิดหน้าจอเต็มที่ `?zola_builder=ID` พร้อมพรีวิวสด, Elements, Layers และสลับ desktop/tablet/mobile
 - [x] **เฟส 3 — แก้ไขและบันทึก:** แผง options, ลากวาง (จาก Elements, บนหน้า และใน Layers), ดับเบิลคลิกแก้ข้อความบนหน้า, เลือกรูปจากคลังสื่อ, undo/redo, บันทึกลง `post_content` พร้อมเตือนเมื่อหน้าถูกแก้จากที่อื่น — Row ซ้อน Row ได้ และเนื้อหาเดิมที่ไม่ได้ทำด้วย builder ถูกเก็บไว้ตามเดิม
 - [x] **เฟส 4.1 — element เพิ่ม:** Heading, Spacer, Divider, Icon Box, Accordion, Tabs, Testimonial, Counter, Call to Action, Gallery (รวม 16 ตัว จัดกลุ่ม Layout / Content / Media) + เลือก page template จากแถบบนของ builder
@@ -105,7 +130,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
   - [x] **6.3 element รายการโพสต์ (query)** — element **Posts** · เลือก post type ได้ทุกชนิดที่เปิดสาธารณะ, กรองตาม slug ของหมวดหมู่/แท็ก, กำหนดจำนวนและคอลัมน์แยกจอ, เลย์เอาต์ ตาราง/รายการ/ภาพเต็มใบ, การเรียงลำดับ 5 แบบ และข้าม N รายการแรก · ใช้ **การ์ดโพสต์ของธีมเอง** (`template-parts/content-card.php`) เลย markup กับหน้า blog ตรงกัน · ส่วนท้ายเลือกได้: เลขหน้า / ลิงก์ใหม่กว่า-เก่ากว่า / ปุ่มโหลดเพิ่ม (ปิด JavaScript ปุ่มก็ยังเป็นลิงก์ไปหน้าถัดไปตามปกติ) · **query สร้างจาก option ของ element เท่านั้น ไม่รับจาก request** — route `GET zola/v1/posts/<id>` รับแค่ลำดับที่ของ element ในหน้ากับเลขหน้า
   - [x] **6.4 element Products** — element **Products** ต่อยอดจาก 6.3 · เลือกได้ว่าจะแสดงสินค้าทั้งหมด / สินค้าแนะนำ / ที่ลดราคา, กรองตาม slug ของหมวดหมู่และแท็กสินค้า, จำนวนและคอลัมน์แยกจอ (มือถือ 2 คอลัมน์), เรียงได้ 9 แบบ รวมราคาต่ำ-สูง ขายดี และคะแนน · ใช้ **การ์ดสินค้าของปลั๊กอินร้านค้าเอง** (`content-product.php`) markup จึงตรงกับหน้าร้าน และปุ่มเพิ่มลงตะกร้า/quick view/ป้ายลดราคาของธีมทำงานตามปกติ · เคารพการตั้งค่าของร้าน: สินค้าที่ซ่อนจากแคตตาล็อกไม่ถูกแสดง และถ้าร้านตั้งให้ซ่อนของหมดสต็อกก็ซ่อนตาม · ส่วนท้ายใช้ชุดเดียวกับ Posts (เลขหน้า / ใหม่กว่า-เก่ากว่า / โหลดเพิ่ม) · route เปลี่ยนเป็น `GET zola/v1/list/<posts|products>/<id>` ใช้ร่วมกันทั้งสอง element · ถ้าไม่ได้เปิดปลั๊กอินร้านค้า element จะไม่โผล่ในแผงแทรก และในหน้าเว็บจะว่าง (เฉพาะคนที่แก้ไขหน้าได้จะเห็นคำอธิบายว่าทำไม)
   - [x] **6.5 preset ต่อ element + shape divider** — **ชุดสไตล์สำเร็จรูป**: element ประกาศ `presets` (ชื่อ → label + atts) แล้วแผง options แสดงเป็น **แผ่นตัวอย่างหนึ่งใบต่อหนึ่งสไตล์ วาดจากค่าที่สไตล์นั้นตั้งเอง** (สีพื้น สีตัวอักษร มุมโค้ง เส้นขอบ) คลิกเดียวตั้งทุก option พร้อมกันเป็น undo ก้อนเดียว และใบที่ตรงกับค่าปัจจุบันถูกทำเครื่องหมายไว้ · ตอนนี้ Section (เรียบ/สว่าง/เข้ม/สีหลัก), Column (เรียบ/การ์ด/มีเส้นขอบ/เข้ม) และ Slide (4 แบบ) · กฎที่บังคับด้วยชุดทดสอบ: ทุกสไตล์ของ element เดียวกันต้องตั้ง option ชุดเดียวกัน สลับไปมาจึงไม่มีค่าค้าง · **รูปทรงที่ขอบ (shape divider)**: ชุด option ใหม่ `shapes` — เลือกรูปทรงที่ขอบบน/ขอบล่างได้อย่างละแบบจาก 5 แบบ (เอียง โค้ง คลื่น สามเหลี่ยม บาก) พร้อมสีและความสูงแยกจอ · เป็น SVG ที่เขียนเอง ใช้ path ชุดเดียวทั้งสองขอบ (ขอบบนคือรูปเดิมพลิกกลับ) ซ่อนจาก screen reader และไม่ขวางการคลิก
-  - [x] **6.6 element ปลายทาง** — ไฟล์ `inc/builder-elements-extra.php` + `inc/builder-form.php` · CSS/JS แยก (`assets/css/builder-extra.css`, `assets/js/builder-extra.js`) **โหลดเฉพาะหน้าที่ใช้** ผ่าน argument ใหม่ `scripts` ของ element · Lighthouse หน้าที่มีครบทั้ง 6 ตัว: มือถือและเดสก์ท็อป Performance 100, Accessibility 100, Best Practices 96 (ขาด Site Icon), SEO 100
+  - [x] **6.6 element ปลายทาง** — ไฟล์ใน `inc/builder/elements/` (`price-table.php`, `team-member.php`, `countdown.php`, `map.php`, `hotspot-image.php`, `form.php`) · CSS/JS แยก (`assets/css/builder/extra.css`, `assets/js/builder/extra.js`) **โหลดเฉพาะหน้าที่ใช้** ผ่าน argument ใหม่ `scripts` ของ element · Lighthouse หน้าที่มีครบทั้ง 6 ตัว: มือถือและเดสก์ท็อป Performance 100, Accessibility 100, Best Practices 96 (ขาด Site Icon), SEO 100
     - [x] **Price Table** — ชื่อแพ็กเกจ ราคา (สกุลเงิน/หลังราคา/ข้อความเล็ก) รายการสิ่งที่รวม ป้าย และปุ่ม · "เน้นแพ็กเกจนี้" ทำกรอบสีหลัก + ปุ่มหลัก · ใช้ชุด option colors + box · section สำเร็จรูป "ราคา" เปลี่ยนมาใช้ element นี้
     - [x] **Team Member** — รูป (วงกลม/มุมมน/สี่เหลี่ยม) ชื่อ ตำแหน่ง ข้อความแนะนำ และลิงก์ (อีเมล, เว็บไซต์, LinkedIn, Facebook, Instagram, X, YouTube, LINE) ในกลุ่ม "ลิงก์" · อีเมลถูกเข้ารหัสด้วย `antispambot()` ไม่โผล่เป็นข้อความตรง ๆ
     - [x] **Countdown** — ชนิด option ใหม่ `datetime` (ตัวเลือกวันเวลาในแผง, ใช้เขตเวลาของเว็บ, ตัดวันที่ไม่มีจริงทิ้ง) · server พิมพ์เวลาที่เหลือไว้ จึงเห็นแม้ปิด JS · JS นับต่อจากนาฬิกาผู้ชม เลยถูกต้องแม้หน้าเว็บมาจาก cache · หมดเวลาแล้วแสดงข้อความที่ตั้งไว้ · `role="timer"`
@@ -113,7 +138,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - [x] **Hotspot Image** — รูป + จุด (element ลูก Point: ตำแหน่ง x/y %, หัวข้อ, ข้อความ) · แต่ละจุดเป็น `<details>` เปิดปิดได้โดยไม่ต้องใช้ JS · การ์ดเปิดเข้าหากลางรูปเมื่อจุดอยู่ใกล้ขอบ · JS แค่ปิดจุดอื่น/ปิดด้วย Escape/คลิกที่อื่น · **ในตัวแก้ไข: ลากจุดบนรูปเพื่อย้าย, ดับเบิลคลิกที่รูปเพื่อเพิ่มจุดตรงนั้น, ปุ่มลูกศรเลื่อนจุดที่เลือก (Shift = ทีละ 5%)** · การกดลูกศรต่อเนื่อง undo รวมเป็นครั้งเดียว · ระหว่างแก้ไขการ์ดแสดงเฉพาะจุดที่เลือก จึงไม่บังรูป
     - [x] **Contact Form** — ชื่อ อีเมล ข้อความ (+ เบอร์โทร, หัวเรื่อง, ยอมรับนโยบายความเป็นส่วนตัว เลือกได้) ส่งด้วย `wp_mail` พร้อม Reply-To · **อีเมลผู้รับไม่เคยรับจาก request**: ค่าตั้งของฟอร์มถูกปิดผนึก (sodium secretbox, กุญแจจาก salt ของเว็บ) ไว้ในหน้า อ่านหรือแก้ไม่ได้ · กันสแปม: ช่องดักบอท, เวลาที่ลงนามไว้ (ส่งเร็วกว่า 3 วินาทีถูกปฏิเสธ), จำกัด 5 ข้อความ/10 นาที/ผู้ชม (filter `zola_form_limit`) · ปิด JS ก็ส่งได้ (POST แล้ว redirect กลับเฉพาะในเว็บตัวเอง) · มี JS ส่งในที่และแสดงผลใน `aria-live` · ตอบกลับเป็นภาษาของหน้าที่ฟอร์มอยู่ · hook: `zola_form_send_email` (เก็บที่อื่นแทนอีเมล), `zola_form_sent` · section สำเร็จรูป "ติดต่อ" ใช้ฟอร์มนี้แทนข้อความให้วาง shortcode
     - [x] **ช่องฟอร์มกำหนดเอง** — element ลูก **Form Field** (ปุ่ม "เพิ่ม: ช่องในฟอร์ม" ในแผงตั้งค่าของฟอร์ม) · 11 ชนิด: ข้อความสั้น/ยาว, อีเมล, โทรศัพท์, ที่อยู่เว็บ, ตัวเลข, วันที่, รายการเลื่อนลง, เลือกข้อเดียว, เลือกหลายข้อ, ช่องติ๊กช่องเดียว · ตั้งได้ว่าต้องกรอกไหม, คำแนะนำในช่อง, กว้างเต็มหรือครึ่ง (ครึ่งสองช่องอยู่แถวเดียวกัน บนมือถือเรียงลงมา) · ช่องที่ซ่อนบางจอจะไม่บังคับกรอก · **สิ่งที่ช่องถามถูกปิดผนึกไปกับฟอร์ม** เซิร์ฟเวอร์จึงตรวจคำตอบกับฟอร์มตามที่แสดงจริง: ตัวเลือกที่ไม่ได้เสนอ, อีเมล/URL/ตัวเลข/วันที่ผิดรูป, ยาวเกิน ถูกปฏิเสธพร้อมบอกชื่อช่อง · ช่องข้อความหลักตั้งได้ว่า ต้องกรอก/ไม่บังคับ/ไม่ถาม · ฟอร์มเดิมที่ไม่มีช่องเพิ่มทำงานเหมือนเดิม
-    - [x] **ข้อความในหลังบ้าน** (`inc/builder-messages.php`) — ฟอร์มเลือกได้ว่าส่งไป **อีเมลและหลังบ้าน (ค่าเริ่มต้น) / อีเมลเท่านั้น / หลังบ้านเท่านั้น** · เมนู "ข้อความติดต่อ" พร้อมตัวเลขข้อความใหม่ · รายการ: หัวเรื่อง, ผู้ส่ง, หน้าที่ส่งมา, วันที่ · เปิดอ่านแล้วหายจากข้อความใหม่ · หน้าข้อความแสดงทุกคำตอบ, ปุ่มตอบกลับทางอีเมล, บอกว่าส่งอีเมลสำเร็จไหม · **เก็บก่อนส่งอีเมล** ถ้าเว็บส่งอีเมลไม่ได้ ข้อความก็ไม่หาย · post type ส่วนตัว ไม่มีหน้าบนเว็บ ไม่อยู่ใน REST อ่านได้เฉพาะ Editor/Admin เขียนเองไม่ได้ · ต่อกับเครื่องมือ **Export/Erase Personal Data** ของ WordPress ตามอีเมล และเพิ่มข้อความแนะนำในหน้านโยบายความเป็นส่วนตัว
+    - [x] **ข้อความในหลังบ้าน** (`inc/builder/messages.php`) — ฟอร์มเลือกได้ว่าส่งไป **อีเมลและหลังบ้าน (ค่าเริ่มต้น) / อีเมลเท่านั้น / หลังบ้านเท่านั้น** · เมนู "ข้อความติดต่อ" พร้อมตัวเลขข้อความใหม่ · รายการ: หัวเรื่อง, ผู้ส่ง, หน้าที่ส่งมา, วันที่ · เปิดอ่านแล้วหายจากข้อความใหม่ · หน้าข้อความแสดงทุกคำตอบ, ปุ่มตอบกลับทางอีเมล, บอกว่าส่งอีเมลสำเร็จไหม · **เก็บก่อนส่งอีเมล** ถ้าเว็บส่งอีเมลไม่ได้ ข้อความก็ไม่หาย · post type ส่วนตัว ไม่มีหน้าบนเว็บ ไม่อยู่ใน REST อ่านได้เฉพาะ Editor/Admin เขียนเองไม่ได้ · ต่อกับเครื่องมือ **Export/Erase Personal Data** ของ WordPress ตามอีเมล และเพิ่มข้อความแนะนำในหน้านโยบายความเป็นส่วนตัว
     - [x] แก้บั๊กที่เจอระหว่างทาง: element ที่ตัวแก้ไขสั่ง render ผ่าน REST ไม่ถูกนับเป็น preview (Hotspot ที่ยังไม่มีรูปไม่แสดงจุด, Map แบบโหลดเมื่อเห็นจะโหลด Google ในตัวแก้ไข) · ที่อยู่หน้าของฟอร์มซ้อน `/wordpress/wordpress/` บนเว็บที่ติดตั้งในโฟลเดอร์ย่อย (ส่งแบบไม่มี JS แล้วกลับไปหน้า 404) · การ์ด Hotspot ที่เปิดขึ้นด้านบนบังจุดของตัวเอง
     - ถัดไป (ยังไม่เริ่ม): ส่งออกข้อความเป็น CSV, ช่องแนบไฟล์ในฟอร์ม (ต้องออกแบบเรื่องความปลอดภัยก่อน)
     - [x] **global colors ใน builder** — ทุก option สีเลือกได้ว่าจะ "ใส่สีตายตัว" หรือ **ชี้ไปที่สีของธีม** (หลัก, สีรอง, ข้อความ, หัวข้อ, พื้นผิวเข้ม, พื้นหลังหน้า, เส้นคั่น, สำเร็จ, เตือน) · แผง options แสดงจุดสีของธีมใต้ทุกช่องสี คลิกแล้วเก็บเป็นชื่อ (`global:accent`) ไม่ใช่ค่าสี · หน้าเว็บได้ `var(--zola-accent,#2563eb)` ซึ่งเป็นตัวแปรที่ธีมพิมพ์อยู่แล้ว **แก้สีใน Customizer ครั้งเดียวย้ายทุก element ที่ชี้ไว้** · ค่าที่ไม่ใช่ทั้งชื่อสีของธีมและไม่ใช่ hex ถูกตัดทิ้งทั้งตอนบันทึกและตอน render
@@ -151,6 +176,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - `main` (= `origin/main`, `5540062`) รวมทุกอย่างถึงเฟส 6.6 (global colors + animation) แล้ว — เฟส 5–6.6 เข้ามาใน commit `[ADD]` ก้อนเดียวจากอีกเครื่อง
 - ⚠️ commit `aa52861` เผลอเพิ่ม `tests/node_modules` และภาพหน้าจอเข้า repo จากนั้น `c1aad59` ลบทั้งโฟลเดอร์ `tests/` ทิ้ง (รวมไฟล์ทดสอบด้วย) — **ชุดทดสอบกู้คืนแล้วบน branch `builder-leaf-elements`** และเพิ่ม `.gitignore` ที่ root กันไม่ให้ `node_modules`/`.output` ถูก commit อีก · ไฟล์ใหญ่ยังค้างอยู่ในประวัติ git (ลบออกได้ด้วยการเขียนประวัติใหม่ ซึ่งเป็นการตัดสินใจของเจ้าของ)
 - ไฟล์ทดสอบของเฟส 5–6 ที่เคยเขียนบนเครื่องอื่น (`content-bundles.php` ฯลฯ) ไม่เคยถูก commit — เขียนใหม่รวมเป็น `tests/content-features.php`
-- **กู้ชุดทดสอบ + element ปลายทางของ 6.6 + ช่องฟอร์มกำหนดเอง, ข้อความในหลังบ้าน, ลากจุด Hotspot** อยู่บน branch `builder-leaf-elements` (รอเจ้าของรีวิวและ merge)
+- **กู้ชุดทดสอบ + element ปลายทางของ 6.6 + ช่องฟอร์มกำหนดเอง, ข้อความในหลังบ้าน, ลากจุด Hotspot** merge เข้า `main` แล้ว
+- **ย้ายบล็อกทั้ง 5 เข้า Zola Builder** อยู่บน `main` แล้ว (`af966bc`, `f1427f5`, `29cf661`)
+- **จัดโครงสร้างไฟล์ใหม่** อยู่บน branch `theme-structure` (รอเจ้าของรีวิวและ merge)
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`
 - **เจ้าของรีโปเป็นคน push เอง** — AI คอมมิตไว้บน branch ในเครื่องเท่านั้น ไม่ต้อง push

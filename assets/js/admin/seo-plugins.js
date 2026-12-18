@@ -2,7 +2,8 @@
  * Rank Math scores a post's content in the editor. Zola Builder elements are
  * stored in Shortcode blocks, so it would score shortcode tags: give it each
  * block's HTML as visitors see it (window.zolaSeoContent.pairs, from
- * inc/seo-plugins.php). A block edited since the page opened stays as written.
+ * inc/integrations/seo-plugins/seo-plugins.php). A block edited since the page
+ * opened stays as written.
  */
 ( function ( hooks, data ) {
 	if ( ! hooks || ! data || ! Array.isArray( data.pairs ) || ! data.pairs.length ) {

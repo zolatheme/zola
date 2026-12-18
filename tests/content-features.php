@@ -45,7 +45,7 @@ $out = $html( '[zola_text animation="up" animation_time="800" animation_delay="1
 zola_check( 'animation: the class and timing reach the page', str_contains( $out, 'zola-anim zola-anim--up' ) && str_contains( $out, '--zb-anim-dur:800ms' ) && str_contains( $out, '--zb-anim-delay:100ms' ), $out );
 $out = $html( '[zola_text animation="spin" animation_time="99999"]<p>x</p>[/zola_text]' );
 zola_check( 'animation: unknown names are dropped', ! str_contains( $out, 'zola-anim' ), $out );
-$theme_css = (string) file_get_contents( get_template_directory() . '/assets/css/builder.css' );
+$theme_css = (string) file_get_contents( get_template_directory() . '/assets/css/builder/content.css' );
 zola_check( 'animation: nothing is hidden until the script marks the page', ! preg_match( '~(^|\})\s*\.zola-anim[^{]*\{[^}]*opacity:\s*0~', $theme_css ) );
 
 // Edge shapes.

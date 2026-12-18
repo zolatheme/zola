@@ -1,0 +1,148 @@
+<?php
+/**
+ * Theme setup: translations, theme supports, menus, page templates, sidebars, shop loop settings and body classes.
+ *
+ * @package Zola
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Loads the theme's translations, again whenever the language changes
+ * (switch_to_locale(), language plugins).
+ *
+ * A file in wp-content/languages/themes (from a translation plugin or
+ * WordPress.org) is loaded first, so its strings win. The theme's own file
+ * is loaded after it and fills every string the other file leaves out: an
+ * empty or partial file from a plugin no longer hides the bundled one.
+ *
+ * @param string $locale Locale to load. Default: the current one.
+ */
+function zola_load_textdomain( string $locale = '' ): void {
+	global $wp_textdomain_registry;
+
+	$locale = $locale ? $locale : determine_locale();
+	$wp_textdomain_registry->set_custom_path( 'zola', ZOLA_DIR . '/languages' );
+	unload_textdomain( 'zola', true );
+	foreach ( array( WP_LANG_DIR . '/themes/zola-' . $locale . '.mo', ZOLA_DIR . '/languages/' . $locale . '.mo' ) as $file ) {
+		if ( is_readable( $file ) || is_readable( substr( $file, 0, -3 ) . '.l10n.php' ) ) {
+			load_textdomain( 'zola', $file, $locale );
+		}
+	}
+}
+add_action( 'change_locale', 'zola_load_textdomain' );
+
+/** Theme supports and navigation locations. */
+function zola_setup(): void {
+	zola_load_textdomain();
+
+	add_theme_support( 'title-tag' );
+	add_theme_support( 'post-thumbnails' );
+	add_theme_support( 'automatic-feed-links' );
+	add_theme_support( 'responsive-embeds' );
+	add_theme_support( 'customize-selective-refresh-widgets' );
+	add_theme_support( 'custom-logo', array(
+		'height'      => 96,
+		'width'       => 280,
+		'flex-height' => true,
+		'flex-width'  => true,
+	) );
+	add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+	add_theme_support( 'woocommerce', array(
+		'product_grid' => array(
+			'default_rows'    => 3,
+			'min_rows'        => 1,
+			'max_rows'        => 8,
+			'default_columns' => 3,
+			'min_columns'     => 1,
+			'max_columns'     => 4,
+		),
+	) );
+	add_theme_support( 'wc-product-gallery-zoom' );
+	add_theme_support( 'wc-product-gallery-lightbox' );
+	add_theme_support( 'wc-product-gallery-slider' );
+
+	register_nav_menus( array(
+		'primary'   => esc_html__( 'Primary navigation', 'zola' ),
+		'secondary' => esc_html__( 'Secondary navigation', 'zola' ),
+		'top_bar'   => esc_html__( 'Top Bar navigation', 'zola' ),
+		'footer'    => esc_html__( 'Footer navigation', 'zola' ),
+	) );
+}
+add_action( 'after_setup_theme', 'zola_setup' );
+
+/**
+ * Translated names for the theme's page templates. WordPress reads them from
+ * the file headers, which the translation tools do not collect.
+ *
+ * @param array<string, string> $templates Template file => name.
+ * @return array<string, string>
+ */
+function zola_page_template_names( array $templates ): array {
+	$names = array(
+		'template-full-width.php' => __( 'Zola Full Width', 'zola' ),
+		'template-canvas.php'     => __( 'Zola Canvas (no header/footer)', 'zola' ),
+	);
+	foreach ( $names as $file => $name ) {
+		if ( isset( $templates[ $file ] ) ) {
+			$templates[ $file ] = $name;
+		}
+	}
+	return $templates;
+}
+add_filter( 'theme_page_templates', 'zola_page_template_names' );
+
+/** Register the optional blog sidebar displayed by the theme layouts. */
+function zola_register_sidebars(): void {
+	register_sidebar( array(
+		'name'          => esc_html__( 'Blog sidebar', 'zola' ),
+		'id'            => 'zola-blog-sidebar',
+		'description'   => esc_html__( 'Widgets shown beside blog archives and single posts when enabled in the Blog Customizer section.', 'zola' ),
+		'before_widget' => '<section id="%1$s" class="widget %2$s">',
+		'after_widget'  => '</section>',
+		'before_title'  => '<h2 class="widget__title">',
+		'after_title'   => '</h2>',
+	) );
+}
+add_action( 'widgets_init', 'zola_register_sidebars' );
+
+/** Keep the WooCommerce loop settings available to site owners from the Customizer. */
+function zola_woocommerce_columns(): int {
+	return min( 4, max( 2, absint( get_theme_mod( 'zola_shop_columns', 3 ) ) ) );
+}
+add_filter( 'loop_shop_columns', 'zola_woocommerce_columns' );
+
+function zola_woocommerce_products_per_page(): int {
+	$per_page = absint( get_theme_mod( 'zola_shop_per_page', 12 ) );
+	return in_array( $per_page, array( 6, 9, 12, 18, 24 ), true ) ? $per_page : 12;
+}
+add_filter( 'loop_shop_per_page', 'zola_woocommerce_products_per_page', 20 );
+
+/** Set the default width for embeds and large images. */
+function zola_content_width(): void {
+	$GLOBALS['content_width'] = apply_filters( 'zola_content_width', 1240 );
+}
+add_action( 'after_setup_theme', 'zola_content_width', 0 );
+
+/** Add the body classes used by the theme header and dropdown styles. */
+function zola_body_classes( array $classes ): array {
+	if ( is_front_page() ) {
+		$classes[] = 'zola-home';
+	}
+	if ( ! zola_is_sticky_header_enabled() ) {
+		$classes[] = 'zola-nonsticky-header';
+	}
+	$dropdown_link_style = zola_sanitize_dropdown_link_style( get_theme_mod( 'zola_dropdown_link_style', 'divider' ) );
+	$classes[] = 'zola-dropdown-link-style--' . sanitize_html_class( $dropdown_link_style );
+	$dropdown_text_style = zola_sanitize_dropdown_text_style( get_theme_mod( 'zola_dropdown_text_style', 'simple' ) );
+	if ( 'uppercase' === $dropdown_text_style ) {
+		$classes[] = 'zola-dropdown-text--uppercase';
+	}
+	if ( wp_validate_boolean( get_theme_mod( 'zola_dropdown_add_arrow', true ) ) ) {
+		$classes[] = 'zola-dropdown-has-arrow';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'zola_body_classes' );

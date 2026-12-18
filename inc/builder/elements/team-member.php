@@ -1,0 +1,93 @@
+<?php
+/**
+ * Zola Builder element: Team Member.
+ *
+ * @package Zola
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Register the Team Member element. */
+function zola_builder_register_team_member_element(): void {
+	$align  = array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => array( 'left' => __( 'Left', 'zola' ), 'center' => __( 'Center', 'zola' ) ), 'control' => 'buttons' );
+	$level  = array( 'type' => 'select', 'label' => __( 'Title level', 'zola' ), 'default' => '3', 'choices' => zola_builder_choices( 'level' ) );
+	$assets = zola_builder_extra_assets();
+
+	$links = array();
+	foreach ( zola_builder_team_networks() as $key => $label ) {
+		/* translators: %s: a website, such as LinkedIn. */
+		$links[ $key ] = array( 'type' => 'url', 'label' => sprintf( __( '%s link', 'zola' ), $label ), 'group' => 'links' );
+	}
+	zola_builder_register_element( 'zola_team', array(
+		'title'   => __( 'Team Member', 'zola' ),
+		'icon'    => 'id',
+		'options' => array(
+			'id'    => array( 'type' => 'image', 'label' => __( 'Photo', 'zola' ) ),
+			'name'  => array( 'type' => 'text', 'label' => __( 'Name', 'zola' ) ),
+			'role'  => array( 'type' => 'text', 'label' => __( 'Role', 'zola' ) ),
+			'level' => $level,
+			'shape' => array( 'type' => 'select', 'label' => __( 'Photo shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'rounded' => __( 'Rounded', 'zola' ), 'square' => __( 'Square', 'zola' ) ), 'control' => 'buttons' ),
+			'align' => $align,
+			'email' => array( 'type' => 'email', 'label' => __( 'Email', 'zola' ), 'group' => 'links' ),
+		) + $links,
+		'content' => array( 'type' => 'rich', 'label' => __( 'About', 'zola' ), 'target' => 'zola-el-team__bio' ),
+		'preset'  => array(
+			'atts'    => array( 'name' => __( 'Full name', 'zola' ), 'role' => __( 'Role', 'zola' ) ),
+			'content' => '<p>' . esc_html__( 'One or two sentences about this person.', 'zola' ) . '</p>',
+		),
+		'render'  => 'zola_builder_render_team',
+	) + $assets );
+}
+add_action( 'init', 'zola_builder_register_team_member_element', 9 );
+
+/** Sites a team member can link to, key => name. */
+function zola_builder_team_networks(): array {
+	return array(
+		'website'   => __( 'Website', 'zola' ),
+		'linkedin'  => 'LinkedIn',
+		'facebook'  => 'Facebook',
+		'instagram' => 'Instagram',
+		'x'         => 'X',
+		'youtube'   => 'YouTube',
+		'line'      => 'LINE',
+	);
+}
+
+function zola_builder_render_team( array $atts, string $inner ): string {
+	$html = '';
+	$id   = absint( $atts['id'] );
+	if ( $id && wp_attachment_is_image( $id ) ) {
+		$html .= wp_get_attachment_image( $id, 'medium', false, array( 'class' => 'zola-el-team__photo', 'alt' => '', 'sizes' => '(max-width: 600px) 50vw, 240px' ) );
+	}
+	if ( '' !== $atts['name'] ) {
+		$html .= sprintf( '<h%1$d class="zola-el-team__name">%2$s</h%1$d>', (int) $atts['level'], esc_html( $atts['name'] ) );
+	}
+	if ( '' !== $atts['role'] ) {
+		$html .= '<p class="zola-el-team__role">' . esc_html( $atts['role'] ) . '</p>';
+	}
+	if ( '' !== trim( $inner ) ) {
+		$html .= '<div class="zola-el-team__bio">' . zola_builder_rich( $inner ) . '</div>';
+	}
+
+	$links = array();
+	if ( '' !== $atts['email'] ) {
+		$email   = antispambot( $atts['email'] );
+		$links[] = '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html__( 'Email', 'zola' ) . '</a>';
+	}
+	foreach ( zola_builder_team_networks() as $key => $label ) {
+		$url = esc_url( $atts[ $key ] );
+		if ( '' !== $url ) {
+			$links[] = '<a href="' . $url . '" rel="noopener">' . esc_html( $label ) . '</a>';
+		}
+	}
+	if ( $links ) {
+		$name  = '' === $atts['name'] ? __( 'Links', 'zola' ) : $atts['name'];
+		$html .= '<ul class="zola-el-team__links" aria-label="' . esc_attr( $name ) . '"><li>' . implode( '</li><li>', $links ) . '</li></ul>';
+	}
+	if ( '' === $html ) {
+		return '';
+	}
+	return sprintf( '<div class="zola-el-team zola-el-team--%s zola-el-team--%s">%s</div>', esc_attr( $atts['align'] ), esc_attr( $atts['shape'] ), $html );
+}

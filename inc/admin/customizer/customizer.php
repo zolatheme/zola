@@ -975,13 +975,13 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 									<?php if ( 'header-width' === $this->visual_type ) : ?>
 										<span class="zola-header-visual-choice__page"><i></i></span>
 									<?php elseif ( 'text-color' === $this->visual_type ) : ?>
-										<img src="<?php echo esc_url( ZOLA_URI . '/assets/images/' . ( 'light' === $value ? 'text-light.svg' : 'text-dark.svg' ) ); ?>" width="70" height="51" alt="" decoding="async">
+										<img src="<?php echo esc_url( ZOLA_URI . '/assets/img/' . ( 'light' === $value ? 'text-light.svg' : 'text-dark.svg' ) ); ?>" width="70" height="51" alt="" decoding="async">
 									<?php elseif ( 'dropdown-link-style' === $this->visual_type ) : ?>
 										<?php
 										$dropdown_icon_index = array_search( $value, array( 'highlight', 'divider', 'pill' ), true );
 										$dropdown_icon_index = false === $dropdown_icon_index ? 1 : $dropdown_icon_index + 1;
 										?>
-										<img src="<?php echo esc_url( ZOLA_URI . '/assets/images/dropdown-style-' . absint( $dropdown_icon_index ) . '.svg' ); ?>" width="72" height="52" alt="" decoding="async">
+										<img src="<?php echo esc_url( ZOLA_URI . '/assets/img/dropdown-style-' . absint( $dropdown_icon_index ) . '.svg' ); ?>" width="72" height="52" alt="" decoding="async">
 					<?php elseif ( in_array( $this->visual_type, array( 'logo-position', 'mobile-logo-position' ), true ) ) : ?>
 						<span class="zola-logo-position-preview"><i></i><b></b></span>
 					<?php elseif ( 'menu-icon-style' === $this->visual_type ) : ?>
@@ -2595,21 +2595,21 @@ function zola_customize_controls_enqueue_styles(): void {
 	wp_enqueue_style( 'dashicons' );
 	wp_enqueue_style(
 		'zola-customizer-controls',
-		ZOLA_URI . '/assets/css/customizer-controls.css',
+		ZOLA_URI . '/assets/css/admin/customizer-controls.css',
 		array( 'customize-controls', 'dashicons' ),
-		(string) filemtime( ZOLA_DIR . '/assets/css/customizer-controls.css' )
+		(string) filemtime( ZOLA_DIR . '/assets/css/admin/customizer-controls.css' )
 	);
 	wp_enqueue_style(
 		'zola-header-builder-controls',
-		ZOLA_URI . '/assets/css/customizer-header-builder.css',
+		ZOLA_URI . '/assets/css/admin/customizer-header-builder.css',
 		array( 'zola-customizer-controls' ),
-		(string) filemtime( ZOLA_DIR . '/assets/css/customizer-header-builder.css' )
+		(string) filemtime( ZOLA_DIR . '/assets/css/admin/customizer-header-builder.css' )
 	);
 	wp_enqueue_script(
 		'zola-header-builder-controls',
-		ZOLA_URI . '/assets/js/customizer-header-builder.js',
+		ZOLA_URI . '/assets/js/admin/customizer-header-builder.js',
 		array( 'customize-controls' ),
-		(string) filemtime( ZOLA_DIR . '/assets/js/customizer-header-builder.js' ),
+		(string) filemtime( ZOLA_DIR . '/assets/js/admin/customizer-header-builder.js' ),
 		true
 	);
 	wp_localize_script( 'zola-header-builder-controls', 'ZolaHeaderBuilder', array(

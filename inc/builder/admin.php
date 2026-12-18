@@ -6,8 +6,8 @@
  * and a full-screen shell that shows the post's live preview in an iframe next
  * to an element inserter and a layers tree built from the element registry.
  *
- * The interface itself is built by assets/js/builder-app.js; it renders and
- * saves through the REST routes in inc/builder-rest.php.
+ * The interface itself is built by assets/js/builder/editor.js; it renders and
+ * saves through the REST routes in inc/builder/rest.php.
  *
  * @package Zola
  */
@@ -103,7 +103,7 @@ function zola_builder_block_editor_button(): void {
 	if ( ! $post || ! zola_builder_user_can_edit( (int) $post->ID ) ) {
 		return;
 	}
-	$file = '/assets/js/builder-launch.js';
+	$file = '/assets/js/builder/launch.js';
 	wp_enqueue_script( 'zola-builder-launch', ZOLA_URI . $file, array( 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins' ), (string) filemtime( ZOLA_DIR . $file ), true );
 	wp_add_inline_script( 'zola-builder-launch', 'window.zolaBuilderLaunch = ' . wp_json_encode( array( 'url' => zola_builder_launch_url( (int) $post->ID ) ) ) . ';', 'before' );
 	wp_set_script_translations( 'zola-builder-launch', 'zola', ZOLA_DIR . '/languages' );
@@ -336,8 +336,8 @@ function zola_builder_render_shell( int $post_id ): void {
 		'i18n'         => zola_builder_ui_strings(),
 	);
 
-	$style  = '/assets/css/builder-app.css';
-	$script = '/assets/js/builder-app.js';
+	$style  = '/assets/css/builder/editor.css';
+	$script = '/assets/js/builder/editor.js';
 
 	if ( $data['canUpload'] ) {
 		wp_enqueue_media( array( 'post' => $post_id ) );

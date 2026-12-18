@@ -92,7 +92,7 @@ function zola_builder_preview_template( string $template ): void {
 
 /** Load the editor outlines inside the preview frame. */
 function zola_builder_enqueue_preview_styles(): void {
-	$file = '/assets/css/builder-preview.css';
+	$file = '/assets/css/builder/preview.css';
 	array_map( 'zola_builder_enqueue_element', zola_builder_get_elements() );
 	wp_enqueue_style( 'zola-builder-preview', ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
 }

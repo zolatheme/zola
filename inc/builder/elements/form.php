@@ -6,13 +6,13 @@
  * travel in the page sealed with a key from the site's salts, so a visitor
  * can neither read the address nor change it. A hidden field, a short wait
  * and a limit per visitor keep most automated messages out. The form posts
- * to a REST route, so it also works with no script; builder-extra.js sends
- * it in place and shows the answer.
+ * to a REST route, so it also works with no script; assets/js/builder/extra.js
+ * sends it in place and shows the answer.
  *
  * Name, email and, unless turned off, a message are always asked. Any other
  * field is a Form Field inside the form; its settings travel sealed too, so
  * what is sent is checked against the form as it was shown. Messages go by
- * email, into the dashboard (inc/builder-messages.php), or both.
+ * email, into the dashboard (inc/builder/messages.php), or both.
  *
  * @package Zola
  */

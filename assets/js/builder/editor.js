@@ -1,8 +1,8 @@
 /**
  * Zola Builder — the editor.
  *
- * Edits the node tree in window.ZolaBuilder (see inc/builder-content.php for the
- * node format). Every change re-renders the tree on the server and swaps the
+ * Edits the node tree in window.ZolaBuilder (see inc/builder/content.php for
+ * the node format). Every change re-renders the tree on the server and swaps the
  * result into the preview frame, so the page always shows the real front-end
  * markup. The frame is same-origin: this script works on its document directly.
  *

@@ -1,0 +1,130 @@
+<?php
+/**
+ * Typography: the font settings, their CSS and the optional Google Fonts.
+ *
+ * @package Zola
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/** Read and validate the typography settings used by the front end. */
+function zola_get_typography_settings(): array {
+	return array(
+		'disable_fonts'       => wp_validate_boolean( get_theme_mod( 'zola_typography_disable_fonts', false ) ),
+		'google_fonts_cdn'    => wp_validate_boolean( get_theme_mod( 'zola_typography_google_fonts_cdn', false ) ),
+		'base_family'         => zola_sanitize_typography_font_family( get_theme_mod( 'zola_font_family', 'sans' ) ),
+		'base_weight'         => zola_sanitize_typography_font_weight( get_theme_mod( 'zola_typography_base_font_weight', 'regular' ) ),
+		'base_size'           => zola_sanitize_typography_scale( get_theme_mod( 'zola_typography_base_font_size', 100 ) ),
+		'mobile_base_size'    => zola_sanitize_typography_scale( get_theme_mod( 'zola_typography_mobile_base_font_size', 100 ) ),
+		'headings_family'     => zola_sanitize_typography_font_family( get_theme_mod( 'zola_typography_headlines_font_family', 'base' ) ),
+		'headings_weight'     => zola_sanitize_typography_font_weight( get_theme_mod( 'zola_typography_headlines_font_weight', 'inherit' ) ),
+		'navigation_family'   => zola_sanitize_typography_font_family( get_theme_mod( 'zola_typography_navigation_font_family', 'base' ) ),
+		'navigation_weight'   => zola_sanitize_typography_font_weight( get_theme_mod( 'zola_typography_navigation_font_weight', 'inherit' ) ),
+		'alt_family'          => zola_sanitize_typography_font_family( get_theme_mod( 'zola_typography_alt_font_family', 'base' ) ),
+		'alt_weight'          => zola_sanitize_typography_font_weight( get_theme_mod( 'zola_typography_alt_font_weight', 'inherit' ) ),
+		'transform_breadcrumbs' => zola_sanitize_typography_transform( get_theme_mod( 'zola_typography_transform_breadcrumbs', 'normal' ) ),
+		'transform_buttons'     => zola_sanitize_typography_transform( get_theme_mod( 'zola_typography_transform_buttons', 'normal' ) ),
+		'transform_navigation'  => zola_sanitize_typography_transform( get_theme_mod( 'zola_typography_transform_navigation', 'normal' ) ),
+		'transform_sections'    => zola_sanitize_typography_transform( get_theme_mod( 'zola_typography_transform_section_titles', 'normal' ) ),
+		'transform_widgets'     => zola_sanitize_typography_transform( get_theme_mod( 'zola_typography_transform_widget_titles', 'normal' ) ),
+	);
+}
+
+function zola_typography_weight_value( string $weight ): string {
+	if ( 'regular' === $weight ) {
+		return '400';
+	}
+	return ctype_digit( $weight ) ? $weight : '';
+}
+
+function zola_typography_scale_css( int $scale ): string {
+	$size = rtrim( rtrim( number_format( 16 * $scale / 100, 2, '.', '' ), '0' ), '.' );
+	return $size . 'px';
+}
+
+/** Build the typography CSS variables. */
+function zola_typography_css_variables( array $settings ): string {
+	$catalog    = zola_typography_font_catalog();
+	$base_family = $settings['disable_fonts'] ? $catalog['sans']['css'] : zola_typography_css_family( $settings['base_family'] );
+	$heading_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['headings_family'], $settings['base_family'] );
+	$navigation_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['navigation_family'], $settings['base_family'] );
+	$alt_family = $settings['disable_fonts'] ? $base_family : zola_typography_css_family( $settings['alt_family'], $settings['base_family'] );
+	$base_weight = zola_typography_weight_value( $settings['base_weight'] );
+	return ':root{--zola-font:' . $base_family . ';--zola-headings-font:' . $heading_family . ';--zola-navigation-font:' . $navigation_family . ';--zola-alt-font:' . $alt_family . ';--zola-base-font-weight:' . ( $base_weight ? $base_weight : '400' ) . ';--zola-base-font-size:' . zola_typography_scale_css( $settings['base_size'] ) . ';--zola-transform-breadcrumbs:' . ( 'uppercase' === $settings['transform_breadcrumbs'] ? 'uppercase' : 'none' ) . ';--zola-transform-buttons:' . ( 'uppercase' === $settings['transform_buttons'] ? 'uppercase' : 'none' ) . ';--zola-transform-navigation:' . ( 'uppercase' === $settings['transform_navigation'] ? 'uppercase' : 'none' ) . ';--zola-transform-sections:' . ( 'uppercase' === $settings['transform_sections'] ? 'uppercase' : 'none' ) . ';--zola-transform-widgets:' . ( 'uppercase' === $settings['transform_widgets'] ? 'uppercase' : 'none' ) . ';}';
+}
+
+/** Build cached CSS variables and component rules for typography controls. */
+function zola_typography_inline_css( array $settings ): string {
+	// Include the file time so cached CSS is rebuilt after a theme update.
+	$signature = md5( (string) wp_json_encode( $settings ) . (string) filemtime( __FILE__ ) );
+	if ( ! is_customize_preview() ) {
+		$cached = get_transient( 'zola_typography_inline_css' );
+		if ( is_array( $cached ) && isset( $cached['signature'], $cached['css'] ) && hash_equals( $cached['signature'], $signature ) ) {
+			return (string) $cached['css'];
+		}
+	}
+
+	$css = zola_typography_css_variables( $settings );
+	$css .= 'body{font-size:var(--zola-base-font-size,16px);font-weight:var(--zola-base-font-weight,400);}';
+	$css .= ':root body :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-family:var(--zola-headings-font,var(--zola-font));}';
+	$css .= ':root body :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.mobile-menu a){font-family:var(--zola-navigation-font,var(--zola-font));}';
+	$css .= ':root body .alt-font{font-family:var(--zola-alt-font,var(--zola-font));}';
+	$heading_weight = zola_typography_weight_value( $settings['headings_weight'] );
+	if ( $heading_weight ) {
+		$css .= ':root body :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-weight:' . $heading_weight . ';}';
+	}
+	$navigation_weight = zola_typography_weight_value( $settings['navigation_weight'] );
+	if ( $navigation_weight ) {
+		$css .= ':root body :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.mobile-menu a){font-weight:' . $navigation_weight . ';}';
+	}
+	$alt_weight = zola_typography_weight_value( $settings['alt_weight'] );
+	if ( $alt_weight ) {
+		$css .= ':root body .alt-font{font-weight:' . $alt_weight . ';}';
+	}
+	$css .= ':root body :is(.breadcrumb,.breadcrumbs,.woocommerce-breadcrumb){text-transform:var(--zola-transform-breadcrumbs,none);}';
+	$css .= ':root body :is(button,input[type=submit],.button,.wp-block-button__link,.site-header-builder__button){text-transform:var(--zola-transform-buttons,none);}';
+	$css .= ':root body :is(.site-header-builder .site-nav a,.mobile-menu a,.nav-tabs a,.tabs a,.woocommerce-tabs .tabs a){text-transform:var(--zola-transform-navigation,none);}';
+	$css .= ':root body :is(.section-title,.page-title,.entry-title){text-transform:var(--zola-transform-sections,none);}';
+	$css .= ':root body :is(.widget-title,.widget__title,.widget_block .wp-block-heading){text-transform:var(--zola-transform-widgets,none);}';
+	$css .= '@media(max-width:782px){body{font-size:' . zola_typography_scale_css( $settings['mobile_base_size'] ) . ';}}';
+
+	if ( ! is_customize_preview() ) {
+		set_transient( 'zola_typography_inline_css', array( 'signature' => $signature, 'css' => $css ), DAY_IN_SECONDS );
+	}
+	return $css;
+}
+
+/** Enqueue selected Google Fonts only after the site owner opts in. */
+function zola_enqueue_google_fonts( array $settings ): void {
+	if ( $settings['disable_fonts'] || ! $settings['google_fonts_cdn'] ) {
+		return;
+	}
+	$roles = array(
+		array( 'family' => $settings['base_family'], 'weight' => $settings['base_weight'] ),
+		array( 'family' => $settings['headings_family'], 'weight' => $settings['headings_weight'] ),
+		array( 'family' => $settings['navigation_family'], 'weight' => $settings['navigation_weight'] ),
+		array( 'family' => $settings['alt_family'], 'weight' => $settings['alt_weight'] ),
+	);
+	$google_weights = array();
+	foreach ( $roles as $role ) {
+		$family = 'base' === $role['family'] ? $settings['base_family'] : $role['family'];
+		$google = zola_typography_google_family( $family );
+		if ( ! $google ) {
+			continue;
+		}
+		$weight = 'inherit' === $role['weight'] ? $settings['base_weight'] : $role['weight'];
+		$weight = zola_typography_weight_value( $weight );
+		$font_key = sanitize_key( str_replace( ' ', '-', strtolower( $google ) ) );
+		$google_weights[ $font_key ]['family'] = $google;
+		$google_weights[ $font_key ]['weights'][] = $weight ? $weight : '400';
+	}
+	foreach ( $google_weights as $font_key => $font ) {
+		$weights = array_values( array_unique( $font['weights'] ) );
+		// The fonts service rejects weights that are not in ascending order.
+		sort( $weights, SORT_NUMERIC );
+		$url = 'https://fonts.googleapis.com/css2?family=' . rawurlencode( $font['family'] ) . ':wght@' . implode( ';', $weights ) . '&display=swap';
+		wp_enqueue_style( 'zola-google-font-' . $font_key, $url, array(), null );
+	}
+}

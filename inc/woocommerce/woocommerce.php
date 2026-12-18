@@ -95,7 +95,7 @@ function zola_quick_view_button(): void {
 		esc_attr__( 'Quick view', 'zola' )
 	);
 	if ( ! wp_script_is( 'zola-quick-view' ) ) {
-		$file = '/assets/js/quick-view.js';
+		$file = '/assets/js/extensions/quick-view.js';
 		wp_enqueue_script( 'zola-quick-view', ZOLA_URI . $file, array(), (string) filemtime( ZOLA_DIR . $file ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 		wp_add_inline_script( 'zola-quick-view', 'window.zolaQuickView = ' . wp_json_encode( array(
 			'url'     => rest_url( 'zola/v1/quick-view/' ),

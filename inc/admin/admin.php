@@ -38,7 +38,7 @@ function zola_enqueue_admin_assets( string $hook_suffix ): void {
 	if ( false === strpos( $hook_suffix, 'zola' ) ) {
 		return;
 	}
-	wp_enqueue_style( 'zola-admin', ZOLA_URI . '/assets/css/admin.css', array( 'dashicons' ), (string) filemtime( ZOLA_DIR . '/assets/css/admin.css' ) );
+	wp_enqueue_style( 'zola-admin', ZOLA_URI . '/assets/css/admin/admin.css', array( 'dashicons' ), (string) filemtime( ZOLA_DIR . '/assets/css/admin/admin.css' ) );
 }
 add_action( 'admin_enqueue_scripts', 'zola_enqueue_admin_assets' );
 

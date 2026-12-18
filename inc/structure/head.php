@@ -202,7 +202,7 @@ function zola_print_social_meta(): void {
 		'og:type'      => is_singular( 'post' ) ? 'article' : 'website',
 		'og:site_name' => wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ),
 		'og:title'     => $singular ? wp_specialchars_decode( single_post_title( '', false ), ENT_QUOTES ) : wp_specialchars_decode( wp_get_document_title(), ENT_QUOTES ),
-		/** This filter is documented in inc/head.php */
+		/** This filter is documented in inc/structure/head.php */
 		'og:description' => (string) apply_filters( 'zola_meta_description', zola_get_meta_description() ),
 		'og:url'       => $id ? (string) wp_get_canonical_url( $id ) : zola_listing_url(),
 	);

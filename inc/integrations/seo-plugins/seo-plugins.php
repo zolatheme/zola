@@ -57,7 +57,7 @@ function zola_rank_math_list_description( $description ) {
 	if ( ! is_string( $description ) || '' !== trim( $description ) || is_singular() || is_search() || is_404() ) {
 		return $description;
 	}
-	/** This filter is documented in inc/head.php */
+	/** This filter is documented in inc/structure/head.php */
 	return (string) apply_filters( 'zola_meta_description', zola_get_meta_description() );
 }
 add_filter( 'rank_math/frontend/description', 'zola_rank_math_list_description' );
@@ -160,7 +160,7 @@ function zola_rank_math_editor_content( string $hook ): void {
 		return;
 	}
 
-	$file = '/assets/js/seo-plugins.js';
+	$file = '/assets/js/admin/seo-plugins.js';
 	wp_enqueue_script( 'zola-seo-plugins', ZOLA_URI . $file, array( 'wp-hooks' ), (string) filemtime( ZOLA_DIR . $file ), true );
 	wp_add_inline_script( 'zola-seo-plugins', 'window.zolaSeoContent = ' . wp_json_encode( array( 'pairs' => $pairs ) ) . ';', 'before' );
 }
