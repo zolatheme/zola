@@ -136,8 +136,67 @@ function zola_builder_register_routes(): void {
 			'template' => array( 'type' => 'string', 'default' => '' ),
 		),
 	) + $shared );
+
+	// The next page of a Posts or Products element. Public, read-only, and the
+	// query comes from the element's own stored options: the request only says
+	// which element on which page, and which page of its list.
+	register_rest_route( 'zola/v1', '/list/(?P<element>[a-z]+)/(?P<id>\d+)', array(
+		'methods'             => WP_REST_Server::READABLE,
+		'callback'            => 'zola_builder_rest_list',
+		'permission_callback' => '__return_true',
+		'args'                => array(
+			'element' => array( 'type' => 'string', 'enum' => array( 'posts', 'products' ) ),
+			'index'   => array( 'type' => 'integer', 'default' => 1, 'minimum' => 1, 'maximum' => 50 ),
+			'page'    => array( 'type' => 'integer', 'default' => 2, 'minimum' => 2, 'maximum' => 200 ),
+		),
+	) );
 }
 add_action( 'rest_api_init', 'zola_builder_register_routes' );
+
+/** One more page of cards for a Posts or Products element in a published page. */
+function zola_builder_rest_list( WP_REST_Request $request ) {
+	$kinds = array(
+		'posts'    => array( 'zola_posts', 'zola_builder_posts_cards' ),
+		'products' => array( 'zola_products', 'zola_builder_products_cards' ),
+	);
+	$kind = $kinds[ (string) $request['element'] ] ?? null;
+	$post = get_post( (int) $request['id'] );
+	$gone = new WP_Error( 'zola_builder_no_posts', __( 'There are no more posts to show.', 'zola' ), array( 'status' => 404 ) );
+	if ( ! $kind || ! $post || '' !== $post->post_password || ! is_post_publicly_viewable( $post ) ) {
+		return $gone;
+	}
+
+	$node = zola_builder_list_node( $post, $kind[0], (int) $request['index'] );
+	if ( ! $node ) {
+		return $gone;
+	}
+
+	$pages = 0;
+	$atts  = zola_builder_parse_atts( zola_builder_get_element( $kind[0] )['options'], $node['atts'] );
+	$html  = $kind[1]( $atts, (int) $request['page'], $pages );
+	return new WP_REST_Response( array( 'html' => $html, 'pages' => $pages ) );
+}
+
+/**
+ * The nth element of one tag in a page's content, counted the way it is rendered.
+ *
+ * @param WP_Post $post  The page the list lives in.
+ * @param string  $tag   The element to look for, such as zola_posts.
+ * @param int     $index Which one of them, from 1.
+ */
+function zola_builder_list_node( WP_Post $post, string $tag, int $index ): ?array {
+	$found = array();
+	$walk  = static function ( array $nodes ) use ( &$walk, &$found, $tag ): void {
+		foreach ( $nodes as $node ) {
+			if ( $tag === $node['tag'] ) {
+				$found[] = $node;
+			}
+			$walk( $node['children'] ?? array() );
+		}
+	};
+	$walk( zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ) );
+	return $found[ $index - 1 ] ?? null;
+}
 
 /** Render an unsaved tree for the preview frame. */
 function zola_builder_rest_preview( WP_REST_Request $request ): WP_REST_Response {

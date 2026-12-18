@@ -78,6 +78,27 @@
 	font: 600 13px/1.4 sans-serif;
 }
 
+/* Every slide shows while editing, stacked, so each one can be reached. */
+.zola-el-slider[data-zb-id] > .zola-el-slider__track {
+	display: block;
+	overflow: visible;
+	scroll-snap-type: none;
+}
+
+.zola-el-slider[data-zb-id] > .zola-el-slider__track > .zola-el-slide[data-zb-id] {
+	margin-block-start: 12px;
+	border: 1px dashed #94a3b8;
+}
+
+.zola-el-slider[data-zb-id] > :is(.zola-el-slider__arrow, .zola-el-slider__controls) {
+	display: none;
+}
+
+/* Nothing is played while editing: the cover stands in for the video, and a click selects the element. */
+.zola-el-video[data-zb-id] .zola-el-video__start {
+	pointer-events: none;
+}
+
 /* A spacer is invisible otherwise. */
 .zola-el-spacer[data-zb-id] {
 	background: repeating-linear-gradient(45deg, rgb(148 163 184 / 18%) 0 6px, transparent 6px 12px);
@@ -94,4 +115,14 @@
 
 @media (max-width: 600px) {
 	.zb-hide-mobile { opacity: .35; }
+}
+
+/*
+ * No animation while editing. An element the editor has just drawn again would
+ * otherwise sit invisible, because nothing is watching it for a second time.
+ */
+:root .zola-anim {
+	opacity: 1;
+	transform: none;
+	transition: none;
 }

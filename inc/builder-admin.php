@@ -140,6 +140,35 @@ function zola_builder_registry_for_ui(): array {
 			'parents'   => $element['parents'],
 			'children'  => $element['children'],
 			'preset'    => (object) $element['preset'],
+			'presets'   => zola_builder_presets_for_ui( $element['presets'] ),
+		);
+	}
+	return $ui;
+}
+
+/** The ready-made looks of one element, each with the style of the tile that stands for it. */
+function zola_builder_presets_for_ui( array $presets ): array {
+	$ui = array();
+	foreach ( $presets as $name => $preset ) {
+		$atts = (array) ( $preset['atts'] ?? array() );
+		$ui[] = array(
+			'name'  => (string) $name,
+			'label' => (string) ( $preset['label'] ?? $name ),
+			'atts'  => (object) array_map( 'strval', $atts ),
+			'style' => zola_builder_preset_style( $atts ),
+		);
+	}
+	return $ui;
+}
+
+/** The theme's own colors, offered as swatches by every color option. */
+function zola_builder_colors_for_ui(): array {
+	$ui = array();
+	foreach ( zola_builder_global_colors() as $name => $color ) {
+		$ui[] = array(
+			'name'  => $name,
+			'label' => $color['label'],
+			'value' => $color['value'],
 		);
 	}
 	return $ui;
@@ -152,6 +181,15 @@ function zola_builder_groups_for_ui(): array {
 		array( 'name' => 'content', 'label' => __( 'Content', 'zola' ) ),
 		array( 'name' => 'media', 'label' => __( 'Media', 'zola' ) ),
 	);
+}
+
+/** The headings for the collapsible groups in the options panel, in the order they appear. */
+function zola_builder_option_groups_for_ui(): array {
+	$groups = array();
+	foreach ( zola_builder_option_groups() as $name => $label ) {
+		$groups[] = array( 'name' => $name, 'label' => $label );
+	}
+	return $groups;
 }
 
 /** Page templates this post can use, as choices. Empty when there is nothing to choose. */
@@ -193,12 +231,15 @@ function zola_builder_ui_strings(): array {
 		'templateSaved' => __( 'Template saved', 'zola' ),
 		'templateError' => __( 'The template could not be changed. Please try again.', 'zola' ),
 		'pageTemplate' => __( 'Page template', 'zola' ),
-		'advanced'     => __( 'Spacing, visibility and more', 'zola' ),
 		/* translators: %s: element name, e.g. "Tab". */
 		'addChild'     => __( 'Add: %s', 'zola' ),
 		/* translators: %s: device name, e.g. "Tablet". */
 		'perDevice'    => __( 'This value is for: %s. Click to change the screen size.', 'zola' ),
 		'inherit'      => __( 'Same as on larger screens', 'zola' ),
+		'looks'        => __( 'Look', 'zola' ),
+		'themeColors'  => __( 'Theme colors', 'zola' ),
+		/* translators: %s: the name of a color set in the Customizer, such as Primary. */
+		'themeColor'   => __( '%s, from the theme', 'zola' ),
 		'chooseImages' => __( 'Choose images', 'zola' ),
 		'earlier'      => __( 'Move earlier', 'zola' ),
 		'later'        => __( 'Move later', 'zola' ),
@@ -228,6 +269,11 @@ function zola_builder_ui_strings(): array {
 		'parent'       => __( 'Select the parent element', 'zola' ),
 		'clear'        => __( 'Clear', 'zola' ),
 		'chooseImage'  => __( 'Choose image', 'zola' ),
+		'chooseFile'   => __( 'Choose file', 'zola' ),
+		'top'          => __( 'Top', 'zola' ),
+		'right'        => __( 'Right', 'zola' ),
+		'bottom'       => __( 'Bottom', 'zola' ),
+		'left'         => __( 'Left', 'zola' ),
 		'replaceImage' => __( 'Replace image', 'zola' ),
 		'removeImage'  => __( 'Remove image', 'zola' ),
 		'lengthHint'   => __( 'Use a size such as 24px, 2rem or 50%.', 'zola' ),
@@ -263,25 +309,27 @@ function zola_builder_render_shell( int $post_id ): void {
 	$title    = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
 	$data = array(
-		'title'      => $title,
-		'viewUrl'    => $view_url,
-		'previewUrl' => $preview_url,
-		'editUrl'    => $edit_url ? $edit_url : home_url( '/' ),
-		'restUrl'    => rest_url( 'zola/v1/builder/' . $post_id ),
-		'nonce'      => wp_create_nonce( 'wp_rest' ),
-		'nonceUrl'   => admin_url( 'admin-ajax.php?action=rest-nonce' ),
-		'hash'       => zola_builder_content_hash( $post ),
-		'canUpload'  => current_user_can( 'upload_files' ),
-		'elements'   => zola_builder_registry_for_ui(),
-		'groups'     => zola_builder_groups_for_ui(),
-		'ready'      => zola_builder_ready_for_ui(),
-		'saved'      => zola_builder_saved_items(),
-		'canSave'    => current_user_can( 'publish_posts' ),
-		'saveUrl'    => rest_url( 'zola/v1/builder-templates' ),
-		'templates'  => zola_builder_page_templates( $post ),
-		'template'   => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
-		'tree'       => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
-		'i18n'       => zola_builder_ui_strings(),
+		'title'        => $title,
+		'viewUrl'      => $view_url,
+		'previewUrl'   => $preview_url,
+		'editUrl'      => $edit_url ? $edit_url : home_url( '/' ),
+		'restUrl'      => rest_url( 'zola/v1/builder/' . $post_id ),
+		'nonce'        => wp_create_nonce( 'wp_rest' ),
+		'nonceUrl'     => admin_url( 'admin-ajax.php?action=rest-nonce' ),
+		'hash'         => zola_builder_content_hash( $post ),
+		'canUpload'    => current_user_can( 'upload_files' ),
+		'elements'     => zola_builder_registry_for_ui(),
+		'groups'       => zola_builder_groups_for_ui(),
+		'optionGroups' => zola_builder_option_groups_for_ui(),
+		'colors'       => zola_builder_colors_for_ui(),
+		'ready'        => zola_builder_ready_for_ui(),
+		'saved'        => zola_builder_saved_items(),
+		'canSave'      => current_user_can( 'publish_posts' ),
+		'saveUrl'      => rest_url( 'zola/v1/builder-templates' ),
+		'templates'    => zola_builder_page_templates( $post ),
+		'template'     => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
+		'tree'         => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
+		'i18n'         => zola_builder_ui_strings(),
 	);
 
 	$style  = '/assets/css/builder-app.css';

@@ -352,7 +352,8 @@
 
 	const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	if (!reduceMotion && 'IntersectionObserver' in window) {
-		const revealItems = document.querySelectorAll('[data-reveal]');
+		// The theme's own reveal, and any builder element given an animation of its own.
+		const revealItems = document.querySelectorAll('[data-reveal], .zola-anim');
 		if (revealItems.length) {
 			const viewportHeight = window.innerHeight || root.clientHeight;
 			const deferredRevealItems = [];
@@ -486,5 +487,280 @@
 		});
 		show(linked > 0 ? linked : 0);
 		tabs.classList.add('is-ready');
+	});
+})();
+
+/* Sliders made with the Zola Builder. Scrolling and swiping need no script; this adds the arrows, the dots and moving on its own. */
+(function () {
+	const slow = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	document.querySelectorAll('.zola-el-slider').forEach(function (slider) {
+		// Inside the builder the slides are stacked for editing, so leave them be.
+		if (slider.hasAttribute('data-zb-id')) {
+			return;
+		}
+		const track = slider.querySelector(':scope > .zola-el-slider__track');
+		const slides = track ? Array.from(track.children).filter(function (child) {
+			return child.classList.contains('zola-el-slide');
+		}) : [];
+		if (slides.length < 2) {
+			return;
+		}
+
+		const dots = Array.from(slider.querySelectorAll(':scope > .zola-el-slider__controls .zola-el-slider__dot'));
+		const prev = slider.querySelector(':scope > .zola-el-slider__arrow--prev');
+		const next = slider.querySelector(':scope > .zola-el-slider__arrow--next');
+		const pause = slider.querySelector(':scope > .zola-el-slider__controls .zola-el-slider__pause');
+		const loop = slider.dataset.loop === '1';
+		const wait = Math.min(30, Math.max(2, parseInt(slider.dataset.interval, 10) || 5)) * 1000;
+		const auto = slider.classList.contains('zola-el-slider--autoplay') && !slow.matches;
+		let current = 0;
+		let timer = 0;
+		let held = false;
+		let onScreen = true;
+
+		// Slides sit to the right of the first one, and to its left in a right-to-left language.
+		function offset(index) {
+			return slides[index].offsetLeft - slides[0].offsetLeft;
+		}
+
+		// The last slide that can still reach the start of the strip.
+		function lastIndex() {
+			const room = track.scrollWidth - track.clientWidth;
+			let last = 0;
+			for (let i = 0; i < slides.length; i++) {
+				if (Math.abs(offset(i)) <= room + 1) {
+					last = i;
+				}
+			}
+			return last;
+		}
+
+		function setCurrent(index) {
+			current = index;
+			dots.forEach(function (dot, position) {
+				dot.classList.toggle('is-active', position === index);
+				if (position === index) {
+					dot.setAttribute('aria-current', 'true');
+				} else {
+					dot.removeAttribute('aria-current');
+				}
+			});
+			if (!loop) {
+				const last = lastIndex();
+				if (prev) {
+					prev.disabled = index <= 0;
+				}
+				if (next) {
+					next.disabled = index >= last;
+				}
+			}
+		}
+
+		// No behavior is passed, so the stylesheet decides whether it glides.
+		function go(index) {
+			const last = lastIndex();
+			if (index > last) {
+				index = loop ? 0 : last;
+			} else if (index < 0) {
+				index = loop ? last : 0;
+			}
+			track.scrollTo({ left: offset(index) });
+		}
+
+		function stop() {
+			window.clearInterval(timer);
+			timer = 0;
+		}
+
+		function start() {
+			stop();
+			if (!auto || held || !onScreen) {
+				return;
+			}
+			timer = window.setInterval(function () {
+				if (!loop && current >= lastIndex()) {
+					stop();
+					return;
+				}
+				go(current + 1);
+			}, wait);
+		}
+
+		// Which slide is at the start, however the visitor got there.
+		const shown = new Set();
+		const watcher = new IntersectionObserver(function (entries) {
+			entries.forEach(function (entry) {
+				const index = slides.indexOf(entry.target);
+				if (index < 0) {
+					return;
+				}
+				if (entry.isIntersecting) {
+					shown.add(index);
+				} else {
+					shown.delete(index);
+				}
+			});
+			if (shown.size) {
+				setCurrent(Math.min.apply(null, Array.from(shown)));
+			}
+		}, { root: track, threshold: 0.6 });
+		slides.forEach(function (slide) {
+			watcher.observe(slide);
+		});
+
+		if (prev) {
+			prev.addEventListener('click', function () {
+				go(current - 1);
+			});
+		}
+		if (next) {
+			next.addEventListener('click', function () {
+				go(current + 1);
+			});
+		}
+		dots.forEach(function (dot, index) {
+			dot.addEventListener('click', function () {
+				go(index);
+			});
+		});
+
+		if (pause) {
+			pause.addEventListener('click', function () {
+				held = !held;
+				pause.setAttribute('aria-pressed', held ? 'true' : 'false');
+				pause.setAttribute('aria-label', held ? pause.dataset.play : pause.dataset.pause);
+				if (held) {
+					stop();
+				} else {
+					start();
+				}
+			});
+		}
+
+		if (auto) {
+			['pointerenter', 'focusin'].forEach(function (name) {
+				slider.addEventListener(name, stop);
+			});
+			['pointerleave', 'focusout'].forEach(function (name) {
+				slider.addEventListener(name, start);
+			});
+			// Nothing moves while the slider is off screen.
+			new IntersectionObserver(function (entries) {
+				onScreen = entries[0].isIntersecting;
+				start();
+			}, { threshold: 0 }).observe(slider);
+		}
+
+		setCurrent(0);
+		slider.classList.add('is-ready');
+	});
+})();
+
+/* Videos made with the Zola Builder. YouTube and Vimeo are not contacted until the visitor asks for the video; with no script the cover is a link to the video's own page. */
+(function () {
+	const slow = window.matchMedia('(prefers-reduced-motion: reduce)');
+	const inBuilder = function (element) {
+		return !! element.closest('[data-zb-id]');
+	};
+
+	document.querySelectorAll('.zola-el-video--embed > .zola-el-video__start').forEach(function (start) {
+		// Inside the builder a click picks the element, so leave the cover as it is.
+		if (inBuilder(start) || ! start.dataset.embed) {
+			return;
+		}
+		start.addEventListener('click', function (event) {
+			// Let the visitor still open the video's own page in a tab of their own.
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) {
+				return;
+			}
+			event.preventDefault();
+			const frame = document.createElement('iframe');
+			frame.className = 'zola-el-video__frame';
+			frame.title = start.dataset.title || '';
+			frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen';
+			frame.allowFullscreen = true;
+			frame.src = start.dataset.embed;
+			start.replaceWith(frame);
+			frame.focus();
+		});
+	});
+
+	document.querySelectorAll('.zola-el-video__media[data-autoplay]').forEach(function (video) {
+		// Nothing starts on its own for anyone who asked for less movement.
+		if (inBuilder(video) || slow.matches) {
+			return;
+		}
+		video.muted = true;
+		// It starts once it is on screen and stops again when it leaves, so nothing plays out of sight.
+		new IntersectionObserver(function (entries) {
+			entries.forEach(function (entry) {
+				if (! entry.isIntersecting) {
+					video.pause();
+					return;
+				}
+				const playing = video.play();
+				if (playing && playing.catch) {
+					playing.catch(function () {});
+				}
+			});
+		}, { threshold: 0.25 }).observe(video);
+	});
+})();
+
+/* Posts: "Load more" asks the server for the next page of cards and adds them
+   below. Without this script the same element is a plain link to that page. */
+(function () {
+	document.querySelectorAll('.zola-el-posts__more').forEach(function (link) {
+		// In the builder a click selects the element instead.
+		if (link.closest('[data-zb-id]')) {
+			return;
+		}
+		link.addEventListener('click', function (event) {
+			// Let the visitor open the next page in its own tab if they ask for that.
+			if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button > 0) {
+				return;
+			}
+			event.preventDefault();
+			const list = link.closest('.zola-el-posts, .zola-el-products');
+			const grid = list && list.querySelector('.post-grid, ul.products');
+			if (!grid || link.getAttribute('aria-busy') === 'true') {
+				return;
+			}
+			const next = Number(link.dataset.page) + 1;
+			// Built this way so it also works where the REST address itself carries a query.
+			const ask = new URL(link.dataset.url, window.location.href);
+			ask.searchParams.set('index', link.dataset.index);
+			ask.searchParams.set('page', String(next));
+			link.setAttribute('aria-busy', 'true');
+			fetch(ask.toString(), { credentials: 'same-origin' }).then(function (response) {
+				return response.ok ? response.json() : Promise.reject(response.status);
+			}).then(function (result) {
+				// The markup is what the server would have printed for that page itself.
+				const box = document.createElement('div');
+				box.innerHTML = result.html || '';
+				const cards = Array.prototype.slice.call(box.children);
+				cards.forEach(function (card) {
+					grid.appendChild(card);
+				});
+				link.dataset.page = String(next);
+				link.removeAttribute('aria-busy');
+				if (!cards.length || next >= Number(result.pages || link.dataset.pages)) {
+					// Focus would be lost with the button, so it moves to the first new card.
+					const first = cards.length ? cards[0].querySelector('a') : null;
+					link.remove();
+					if (first) {
+						first.setAttribute('tabindex', '-1');
+						first.focus();
+					}
+					return;
+				}
+				const address = new URL(link.href, window.location.href);
+				address.searchParams.set(link.dataset.var, String(next + 1));
+				link.href = address.toString();
+			}).catch(function () {
+				window.location.href = link.href;
+			});
+		});
 	});
 })();

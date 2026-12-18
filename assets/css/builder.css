@@ -18,10 +18,17 @@
 	padding-block: var(--zb-pad, 72px);
 }
 
-.zola-el-section--media {
+.zola-el-section--media,
+.zola-el-section--shaped {
 	position: relative;
 	z-index: 0;
 	display: flow-root;
+}
+
+/* The content sits above a shape that reaches into the section. */
+.zola-el-section--shaped > .zola-el-section__inner {
+	position: relative;
+	z-index: 2;
 }
 
 .zola-el-section[style*="--zb-min"] {
@@ -76,13 +83,17 @@
 	--zb-col-pad: initial;
 	--zb-col-pad-t: initial;
 	--zb-col-pad-m: initial;
+	--zb-col-min: initial;
+	--zb-col-min-t: initial;
+	--zb-col-min-m: initial;
 	grid-column: span var(--zb-span, 12);
+	min-height: var(--zb-col-min, 0);
 	min-width: 0;
 	padding: var(--zb-col-pad, 0);
 }
 
 /* Space between stacked elements. Zero specificity: any other margin wins. */
-:where(.zola-el-col, .zola-el-section__inner, .zola-el-accordion__body, .zola-el-tab) > :where(* + *) {
+:where(.zola-el-col, .zola-el-section__inner, .zola-el-accordion__body, .zola-el-tab, .zola-el-slide__inner) > :where(* + *) {
 	margin-block-start: 20px;
 }
 
@@ -344,6 +355,319 @@
 	object-fit: cover;
 }
 
+/* ---------- slider ---------- */
+.zola-el-slider {
+	--zb-per: initial;
+	--zb-per-t: initial;
+	--zb-per-m: initial;
+	--zb-slider-gap: initial;
+	--zb-slider-gap-t: initial;
+	--zb-slider-gap-m: initial;
+	position: relative;
+}
+
+/* The strip itself: it snaps as it scrolls, with or without the script. */
+.zola-el-slider__track {
+	display: flex;
+	gap: var(--zb-slider-gap, 24px);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	scrollbar-width: none;
+}
+
+.zola-el-slider__track::-webkit-scrollbar {
+	display: none;
+}
+
+.zola-el-slide {
+	--zb-slide-pad: initial;
+	--zb-slide-pad-t: initial;
+	--zb-slide-pad-m: initial;
+	--zb-slide-min: initial;
+	--zb-slide-min-t: initial;
+	--zb-slide-min-m: initial;
+	display: flex;
+	flex: 0 0 calc((100% - (var(--zb-per, 1) - 1) * var(--zb-slider-gap, 24px)) / var(--zb-per, 1));
+	min-width: 0;
+	min-height: var(--zb-slide-min, 0);
+	padding: var(--zb-slide-pad, 0);
+	scroll-snap-align: start;
+}
+
+.zola-el-slide--media {
+	position: relative;
+	z-index: 0;
+}
+
+.zola-el-slide--v-center {
+	align-items: center;
+}
+
+.zola-el-slide--v-bottom {
+	align-items: end;
+}
+
+.zola-el-slide__inner {
+	width: 100%;
+	min-width: 0;
+}
+
+.zola-el-slider__arrow {
+	position: absolute;
+	inset-block-start: 50%;
+	z-index: 2;
+	display: none;
+	width: 40px;
+	height: 40px;
+	padding: 0;
+	transform: translateY(-50%);
+	border: 0;
+	border-radius: 50%;
+	background: rgb(255 255 255 / 92%);
+	box-shadow: 0 1px 6px rgb(0 0 0 / 18%);
+	color: #1f2937;
+	cursor: pointer;
+}
+
+.zola-el-slider__arrow--prev { inset-inline-start: 8px; }
+.zola-el-slider__arrow--next { inset-inline-end: 8px; }
+
+.zola-el-slider__arrow::before {
+	content: "";
+	display: block;
+	width: 10px;
+	height: 10px;
+	margin-inline: auto;
+	border-block-start: 2px solid currentColor;
+	border-inline-start: 2px solid currentColor;
+}
+
+.zola-el-slider__arrow--prev::before { transform: rotate(-45deg) translate(1px, 1px); }
+.zola-el-slider__arrow--next::before { transform: rotate(135deg) translate(1px, 1px); }
+
+.zola-el-slider__arrow[disabled] {
+	opacity: .35;
+	cursor: default;
+}
+
+.zola-el-slider__controls {
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-block-start: 16px;
+}
+
+.zola-el-slider__dots {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+}
+
+.zola-el-slider__dot {
+	width: 10px;
+	height: 10px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--zola-line, #d9dce3);
+	cursor: pointer;
+}
+
+.zola-el-slider__dot.is-active {
+	background: var(--zola-accent, #2563eb);
+}
+
+.zola-el-slider__pause {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+/* Two bars while it is moving, a triangle once it is paused. */
+.zola-el-slider__pause::before {
+	content: "";
+	display: block;
+	width: 8px;
+	height: 10px;
+	margin-inline: auto;
+	border-inline: 3px solid currentColor;
+}
+
+.zola-el-slider__pause[aria-pressed="true"]::before {
+	width: 0;
+	height: 0;
+	border-block: 5px solid transparent;
+	border-inline-start: 8px solid currentColor;
+	border-inline-end: 0;
+}
+
+/* The controls do nothing without the script, so they only show with it. */
+.has-js :is(.zola-el-slider__arrow, .zola-el-slider__controls) {
+	display: flex;
+}
+
+/* ---------- posts ---------- */
+.zola-el-posts {
+	--zb-cols: initial;
+	--zb-cols-t: initial;
+	--zb-cols-m: initial;
+}
+
+/* The list and cover layouts set their own columns. */
+.zola-el-posts :is(.post-grid--grid, .post-grid--cover) {
+	grid-template-columns: repeat(var(--zb-cols, 3), minmax(0, 1fr));
+}
+
+.zola-el-posts__empty {
+	margin: 0;
+	color: var(--zola-muted, inherit);
+}
+
+.zola-el-posts__nav {
+	justify-content: center;
+}
+
+.zola-el-posts__more-line {
+	margin-block: 28px 0;
+	text-align: center;
+}
+
+.zola-el-posts__more[aria-busy="true"] {
+	opacity: .6;
+	pointer-events: none;
+}
+
+/* ---------- shape at an edge ---------- */
+.zola-el-shape {
+	--zb-shape-h: initial;
+	--zb-shape-h-t: initial;
+	--zb-shape-h-m: initial;
+	position: absolute;
+	z-index: 1;
+	right: 0;
+	left: 0;
+	line-height: 0;
+	pointer-events: none;
+}
+
+.zola-el-shape--top {
+	top: 0;
+}
+
+.zola-el-shape--bottom {
+	bottom: 0;
+}
+
+.zola-el-shape svg {
+	display: block;
+	width: 100%;
+	height: var(--zb-shape-h, 80px);
+}
+
+/* One set of paths serves both edges: the top one is the same shape turned over. */
+.zola-el-shape--top svg {
+	transform: scaleY(-1);
+}
+
+/* ---------- products ---------- */
+.zola-el-products {
+	--zb-cols: initial;
+	--zb-cols-t: initial;
+	--zb-cols-m: initial;
+}
+
+/* Beats the shop plugin's own column count, which the shop page sets site-wide. */
+.zola-el-products ul.products {
+	grid-template-columns: repeat(var(--zb-cols, 4), minmax(0, 1fr));
+	margin-block-end: 0;
+}
+
+.zola-el-products__empty {
+	margin: 0;
+	color: var(--zola-muted, inherit);
+}
+
+/* ---------- video ---------- */
+.zola-el-video {
+	--zb-width: initial;
+	--zb-width-t: initial;
+	--zb-width-m: initial;
+	--zb-radius: initial;
+	--zb-ratio: initial;
+	width: 100%;
+	max-width: min(100%, var(--zb-width, 100%));
+}
+
+/* The cover, the browser's own player and the player that replaces the cover all keep the chosen shape. */
+.zola-el-video__start,
+.zola-el-video__media,
+.zola-el-video__frame {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: var(--zb-ratio, 16 / 9);
+	border: 0;
+	border-radius: var(--zb-radius, 0);
+	background-color: #111827;
+}
+
+.zola-el-video__media {
+	object-fit: cover;
+}
+
+/* Until it is clicked, the cover is a plain link to the video's own page. */
+.zola-el-video__start {
+	position: relative;
+	overflow: hidden;
+}
+
+.zola-el-video__poster {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.zola-el-video__play {
+	position: absolute;
+	inset: 50% auto auto 50%;
+	translate: -50% -50%;
+	width: 68px;
+	height: 68px;
+	border-radius: 50%;
+	background-color: rgb(17 24 39 / 62%);
+	box-shadow: 0 2px 14px rgb(0 0 0 / 35%);
+	transition: background-color 0.2s ease, scale 0.2s ease;
+}
+
+.zola-el-video__play::before {
+	content: "";
+	position: absolute;
+	inset: 50% auto auto 50%;
+	translate: -38% -50%;
+	border-style: solid;
+	border-width: 11px 0 11px 19px;
+	border-color: transparent transparent transparent #fff;
+}
+
+.zola-el-video__start:hover .zola-el-video__play,
+.zola-el-video__start:focus-visible .zola-el-video__play {
+	background-color: rgb(17 24 39 / 88%);
+	scale: 1.08;
+}
+
+.zola-el-video__start:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
 /* ---------- options every element has ---------- */
 .zola-mt { margin-block-start: var(--zb-mt) !important; }
 .zola-mb { margin-block-end: var(--zb-mb) !important; }
@@ -370,7 +694,20 @@
 
 	.zola-el-col {
 		grid-column: span var(--zb-span-t, var(--zb-span, 12));
+		min-height: var(--zb-col-min-t, var(--zb-col-min, 0));
 		padding: var(--zb-col-pad-t, var(--zb-col-pad, 0));
+	}
+
+	.zola-el-posts :is(.post-grid--grid, .post-grid--cover) {
+		grid-template-columns: repeat(var(--zb-cols-t, var(--zb-cols, 2)), minmax(0, 1fr));
+	}
+
+	.zola-el-products ul.products {
+		grid-template-columns: repeat(var(--zb-cols-t, var(--zb-cols, 3)), minmax(0, 1fr));
+	}
+
+	.zola-el-shape svg {
+		height: var(--zb-shape-h-t, var(--zb-shape-h, 80px));
 	}
 
 	.zola-el-heading,
@@ -394,6 +731,20 @@
 		grid-template-columns: repeat(var(--zb-columns-t, var(--zb-columns, 3)), minmax(0, 1fr));
 	}
 
+	.zola-el-slider__track {
+		gap: var(--zb-slider-gap-t, var(--zb-slider-gap, 24px));
+	}
+
+	.zola-el-video {
+		max-width: min(100%, var(--zb-width-t, var(--zb-width, 100%)));
+	}
+
+	.zola-el-slide {
+		flex-basis: calc((100% - (var(--zb-per-t, var(--zb-per, 1)) - 1) * var(--zb-slider-gap-t, var(--zb-slider-gap, 24px))) / var(--zb-per-t, var(--zb-per, 1)));
+		min-height: var(--zb-slide-min-t, var(--zb-slide-min, 0));
+		padding: var(--zb-slide-pad-t, var(--zb-slide-pad, 0));
+	}
+
 	.zola-mt-t { margin-block-start: var(--zb-mt-t) !important; }
 	.zola-mb-t { margin-block-end: var(--zb-mb-t) !important; }
 }
@@ -413,7 +764,22 @@
 	/* Columns stack unless a width was chosen for phones. */
 	.zola-el-col {
 		grid-column: span var(--zb-span-m, 12);
+		min-height: var(--zb-col-min-m, var(--zb-col-min-t, var(--zb-col-min, 0)));
 		padding: var(--zb-col-pad-m, var(--zb-col-pad-t, var(--zb-col-pad, 0)));
+	}
+
+	/* Columns stack unless a number was chosen for phones. */
+	.zola-el-posts :is(.post-grid--grid, .post-grid--cover) {
+		grid-template-columns: repeat(var(--zb-cols-m, 1), minmax(0, 1fr));
+	}
+
+	/* Two products side by side on phones unless another number was chosen. */
+	.zola-el-products ul.products {
+		grid-template-columns: repeat(var(--zb-cols-m, 2), minmax(0, 1fr));
+	}
+
+	.zola-el-shape svg {
+		height: var(--zb-shape-h-m, var(--zb-shape-h-t, var(--zb-shape-h, 80px)));
 	}
 
 	.zola-el-heading,
@@ -437,13 +803,75 @@
 		grid-template-columns: repeat(var(--zb-columns-m, 2), minmax(0, 1fr));
 	}
 
+	.zola-el-slider__track {
+		gap: var(--zb-slider-gap-m, var(--zb-slider-gap-t, var(--zb-slider-gap, 24px)));
+	}
+
+	.zola-el-video {
+		max-width: min(100%, var(--zb-width-m, var(--zb-width-t, var(--zb-width, 100%))));
+	}
+
+	.zola-el-video__play {
+		width: 54px;
+		height: 54px;
+	}
+
+	/* One slide at a time on phones unless another number was chosen for them. */
+	.zola-el-slide {
+		flex-basis: calc((100% - (var(--zb-per-m, 1) - 1) * var(--zb-slider-gap-m, var(--zb-slider-gap-t, var(--zb-slider-gap, 24px)))) / var(--zb-per-m, 1));
+		min-height: var(--zb-slide-min-m, var(--zb-slide-min-t, var(--zb-slide-min, 0)));
+		padding: var(--zb-slide-pad-m, var(--zb-slide-pad-t, var(--zb-slide-pad, 0)));
+	}
+
 	.zola-mt-m { margin-block-start: var(--zb-mt-m) !important; }
 	.zola-mb-m { margin-block-end: var(--zb-mb-m) !important; }
 	.zola-hide-mobile { display: none !important; }
 }
 
+/*
+ * The animation an element plays when it scrolls into view.
+ *
+ * Nothing is hidden until theme.js puts has-motion on the page, so an element
+ * without JavaScript, or on a device asking for less motion, simply shows.
+ */
+.has-motion .zola-anim {
+	--zb-anim-move: 24px;
+
+	opacity: 0;
+	transition:
+		opacity var(--zb-anim-dur, 500ms) var(--zola-ease, ease) var(--zb-anim-delay, 0ms),
+		transform var(--zb-anim-dur, 500ms) var(--zola-ease, ease) var(--zb-anim-delay, 0ms);
+}
+
+/* Each one starts where it comes from and ends in its own place. */
+.has-motion .zola-anim--up { transform: translateY(var(--zb-anim-move)); }
+.has-motion .zola-anim--down { transform: translateY(calc(var(--zb-anim-move) * -1)); }
+.has-motion .zola-anim--left { transform: translateX(calc(var(--zb-anim-move) * -1)); }
+.has-motion .zola-anim--right { transform: translateX(var(--zb-anim-move)); }
+.has-motion .zola-anim--zoom { transform: scale(.94); }
+
+.has-motion .zola-anim.is-visible {
+	opacity: 1;
+	transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.zola-el-accordion__title::after {
+		transition: none;
+	}
+
+	/* Should the class ever be on the page here, the element still just shows. */
+	.has-motion .zola-anim {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
+
+	.zola-el-slider__track {
+		scroll-behavior: auto;
+	}
+
+	.zola-el-video__play {
 		transition: none;
 	}
 }

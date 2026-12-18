@@ -478,6 +478,161 @@
 	gap: 8px;
 }
 
+/* A few choices as buttons in a row, in place of a dropdown. */
+.zb-choices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.zb-choice {
+	flex: 1 1 auto;
+	min-height: 32px;
+	padding: 4px 8px;
+	border: 1px solid #8b919e;
+	border-radius: 6px;
+	background: #fff;
+	color: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.zb-choice:hover {
+	border-color: var(--zb-accent);
+}
+
+.zb-choice[aria-pressed="true"] {
+	border-color: var(--zb-accent);
+	background: var(--zb-accent);
+	color: #fff;
+}
+
+/* The theme's own colours, offered under every colour control. */
+.zb-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 5px;
+	margin-top: 6px;
+}
+
+.zb-swatch {
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border: 1px solid rgba(0, 0, 0, .2);
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+.zb-swatch:hover {
+	transform: scale(1.15);
+}
+
+/* The chosen colour keeps a ring around it, so it reads without relying on size alone. */
+.zb-swatch[aria-pressed="true"] {
+	box-shadow: 0 0 0 2px var(--zb-panel), 0 0 0 4px var(--zb-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zb-swatch:hover {
+		transform: none;
+	}
+}
+
+/* Ready-made looks: a tile each, drawn in the colours the look sets. */
+.zb-presets {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.zb-preset {
+	display: grid;
+	gap: 4px;
+	padding: 4px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.zb-preset:hover {
+	border-color: var(--zb-accent);
+}
+
+.zb-preset[aria-pressed="true"] {
+	border-color: var(--zb-accent);
+	box-shadow: inset 0 0 0 1px var(--zb-accent);
+}
+
+/* The tile carries the look's own background, text colour and corners. */
+.zb-preset__art {
+	display: grid;
+	align-content: center;
+	gap: 4px;
+	height: 38px;
+	padding: 6px;
+	border-color: inherit;
+	background-color: #fff;
+	color: #111827;
+}
+
+/* A look that sets no background of its own says so with a chequerboard. */
+.zb-preset__art--bare {
+	background-image: linear-gradient(45deg, #e6e8ec 25%, transparent 25%, transparent 75%, #e6e8ec 75%), linear-gradient(45deg, #e6e8ec 25%, transparent 25%, transparent 75%, #e6e8ec 75%);
+	background-position: 0 0, 6px 6px;
+	background-size: 12px 12px;
+}
+
+/* Two bars stand in for text, so the look's text colour can be seen. */
+.zb-preset__line {
+	height: 3px;
+	border-radius: 2px;
+	background: currentColor;
+	opacity: .7;
+}
+
+.zb-preset__line:last-child {
+	width: 60%;
+}
+
+.zb-preset__name {
+	overflow: hidden;
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A number dragged on a slider, with its value beside it. */
+.zb-field:has(.zb-range) {
+	display: grid;
+	grid-template-columns: 1fr 4ch;
+	gap: 4px 8px;
+	align-items: center;
+}
+
+.zb-field:has(.zb-range) .zb-field__label {
+	grid-column: 1 / -1;
+}
+
+.zb-range__value {
+	text-align: end;
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* Four sides of one value: top, right, bottom, left. */
+.zb-sides {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 4px;
+}
+
+.zb-sides input {
+	text-align: center;
+}
+
 .zb-field__label {
 	display: block;
 	margin-bottom: 4px;

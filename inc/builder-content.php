@@ -219,10 +219,18 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 	switch ( $field['type'] ?? 'text' ) {
 		case 'color':
 		case 'length':
+		case 'sides':
 			if ( '' === $value ) {
 				return '';
 			}
-			$clean = 'color' === $field['type'] ? (string) sanitize_hex_color( $value ) : zola_sanitize_css_length( $value );
+			if ( 'color' === $field['type'] ) {
+				// Either one of the theme's own colors, by name, or a plain hex color.
+				$clean = '' === zola_builder_global_color_name( $value )
+					? (string) sanitize_hex_color( $value )
+					: $value;
+			} else {
+				$clean = 'sides' === $field['type'] ? zola_sanitize_css_sides( $value ) : zola_sanitize_css_length( $value );
+			}
 			return '' === $clean ? $default : $clean;
 		case 'select':
 			return array_key_exists( $value, $field['choices'] ?? array() ) ? $value : $default;
@@ -436,7 +444,12 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 
 /** Put the options every element has (spacing, visibility, anchor, classes) on its root tag. */
 function zola_builder_apply_common( string $html, array $atts, bool $preview ): string {
-	$used = array_filter( array_intersect_key( $atts, array_flip( array( 'mt', 'mt_t', 'mt_m', 'mb', 'mb_t', 'mb_m', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'anchor', 'class' ) ) ), 'strlen' );
+	$common = array( 'mt', 'mt_t', 'mt_m', 'mb', 'mb_t', 'mb_m', 'animation', 'animation_time', 'animation_delay', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'anchor', 'class' );
+	$used   = array_filter( array_intersect_key( $atts, array_flip( $common ) ), 'strlen' );
+	if ( '' === (string) ( $atts['animation'] ?? '' ) ) {
+		// How long it takes and how long it waits mean nothing without an animation to time.
+		unset( $used['animation_time'], $used['animation_delay'] );
+	}
 	$tags = $used ? new WP_HTML_Tag_Processor( $html ) : null;
 	if ( ! $tags || ! $tags->next_tag() ) {
 		return $html;
@@ -450,6 +463,12 @@ function zola_builder_apply_common( string $html, array $atts, bool $preview ): 
 			foreach ( explode( ' ', $value ) as $class ) {
 				$tags->add_class( $class );
 			}
+		} elseif ( 'animation' === $key ) {
+			// theme.js watches for this class and adds is-visible once the element is in view.
+			$tags->add_class( 'zola-anim' );
+			$tags->add_class( 'zola-anim--' . $value );
+		} elseif ( 'animation_time' === $key || 'animation_delay' === $key ) {
+			$style .= '--zb-anim-' . ( 'animation_time' === $key ? 'dur' : 'delay' ) . ':' . (int) $value . 'ms;';
 		} elseif ( str_starts_with( $key, 'hide_' ) ) {
 			// The editor only fades the element, so it can still be selected.
 			$tags->add_class( ( $preview ? 'zb-hide-' : 'zola-hide-' ) . substr( $key, 5 ) );

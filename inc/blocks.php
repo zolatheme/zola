@@ -114,6 +114,25 @@ function zola_sanitize_css_length( mixed $value ): string {
 }
 
 /**
+ * Clean one to four CSS lengths given as one value, the way padding is written:
+ * "16px", "16px 24px", or all four sides in the order top right bottom left.
+ * Anything that is not a length makes the whole value invalid.
+ */
+function zola_sanitize_css_sides( mixed $value ): string {
+	$parts = preg_split( '/\s+/', is_scalar( $value ) ? trim( (string) $value ) : '', -1, PREG_SPLIT_NO_EMPTY );
+	if ( ! $parts || count( $parts ) > 4 ) {
+		return '';
+	}
+	foreach ( $parts as $i => $part ) {
+		$parts[ $i ] = zola_sanitize_css_length( $part );
+		if ( '' === $parts[ $i ] ) {
+			return '';
+		}
+	}
+	return implode( ' ', $parts );
+}
+
+/**
  * Turn per-device values into CSS variables.
  *
  * Desktop uses --name, tablet --name-t and mobile --name-m. Devices without a

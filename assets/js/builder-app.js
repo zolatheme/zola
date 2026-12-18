@@ -40,7 +40,7 @@
 		device: DEVICES[ 0 ],
 		template: data.template,
 		savedTemplate: data.template,
-		advancedOpen: false,
+		groupsOpen: {},
 		collapsed: {},
 		past: [],
 		future: [],
@@ -376,6 +376,39 @@
 				node.atts[ field.key ] = value;
 			}
 		}, 'option:' + node.id + ':' + field.key );
+	}
+
+	/** What an element's options are worth when nothing has been set. */
+	function optionDefaults( node ) {
+		var defaults = {};
+		( defs[ node.tag ] ? defs[ node.tag ].options : [] ).forEach( function ( field ) {
+			defaults[ field.key ] = String( field.default || '' );
+		} );
+		return defaults;
+	}
+
+	/** Apply a ready-made look: every option it names, as one undo step. */
+	function applyPreset( node, preset ) {
+		var defaults = optionDefaults( node );
+		commit( function () {
+			Object.keys( preset.atts ).forEach( function ( key ) {
+				var value = String( preset.atts[ key ] );
+				if ( value === ( defaults[ key ] || '' ) ) {
+					delete node.atts[ key ];
+				} else {
+					node.atts[ key ] = value;
+				}
+			} );
+		} );
+	}
+
+	/** Whether the element already looks the way this look sets it. */
+	function presetOn( node, preset ) {
+		var defaults = optionDefaults( node );
+		return Object.keys( preset.atts ).every( function ( key ) {
+			var now = undefined === node.atts[ key ] ? ( defaults[ key ] || '' ) : String( node.atts[ key ] );
+			return now === String( preset.atts[ key ] );
+		} );
 	}
 
 	function setContent( node, value ) {
@@ -1097,6 +1130,9 @@
 			body.appendChild( el( 'p', { class: 'zb-muted', text: t.existingHint } ) );
 			return;
 		}
+		if ( def.presets && def.presets.length ) {
+			body.appendChild( presetsField( node, def.presets ) );
+		}
 		if ( def.content ) {
 			body.appendChild( 'rich' === def.content.type ? richField( node, def.content.label ) : plainField( node, def.content.label ) );
 			body.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.inlineHint } ) );
@@ -1107,9 +1143,13 @@
 			} } ) );
 		}
 
-		var advanced = el( 'details', { class: 'zb-advanced', open: state.advancedOpen, toggle: function () {
-			state.advancedOpen = advanced.open;
-		} }, [ el( 'summary', { text: t.advanced } ) ] );
+		var groups = {};
+		( data.optionGroups || [] ).forEach( function ( heading ) {
+			var box = el( 'details', { class: 'zb-advanced', open: !! state.groupsOpen[ heading.name ], toggle: function () {
+				state.groupsOpen[ heading.name ] = box.open;
+			} }, [ el( 'summary', { text: heading.label } ) ] );
+			groups[ heading.name ] = box;
+		} );
 		def.options.forEach( function ( field ) {
 			// The values for tablet and mobile are reached by switching device.
 			if ( field.device ) {
@@ -1124,9 +1164,36 @@
 					setDevice( DEVICES[ ( DEVICES.indexOf( state.device ) + 1 ) % DEVICES.length ] );
 				} ) );
 			}
-			( 'advanced' === field.group ? advanced : body ).appendChild( control );
+			( groups[ field.group ] || body ).appendChild( control );
 		} );
-		body.appendChild( advanced );
+		// A heading with nothing under it holds only its own summary, so it is left out.
+		( data.optionGroups || [] ).forEach( function ( heading ) {
+			if ( groups[ heading.name ].children.length > 1 ) {
+				body.appendChild( groups[ heading.name ] );
+			}
+		} );
+	}
+
+	/** One tile per ready-made look, drawn from the options the look sets. */
+	function presetsField( node, presets ) {
+		var tiles = presets.map( function ( preset ) {
+			return el( 'button', {
+				type: 'button',
+				class: 'zb-preset',
+				title: preset.label,
+				'aria-pressed': String( presetOn( node, preset ) ),
+				click: function () {
+					applyPreset( node, preset );
+				},
+			}, [
+				el( 'span', { class: 'zb-preset__art' + ( preset.atts.bg ? '' : ' zb-preset__art--bare' ), style: preset.style }, [
+					el( 'span', { class: 'zb-preset__line' } ),
+					el( 'span', { class: 'zb-preset__line' } ),
+				] ),
+				el( 'span', { class: 'zb-preset__name', text: preset.label } ),
+			] );
+		} );
+		return group( t.looks, [ el( 'div', { class: 'zb-presets' }, tiles ) ] );
 	}
 
 	/** The field that holds a per-device option on the device being edited. */
@@ -1174,6 +1241,9 @@
 						return '' !== choice.value;
 					} ) );
 				}
+				if ( 'buttons' === field.control ) {
+					return choicesField( node, field, value, choices );
+				}
 				input = el( 'select', { change: update }, choices.map( function ( choice ) {
 					return el( 'option', { value: choice.value, text: choice.label } );
 				} ) );
@@ -1188,6 +1258,9 @@
 				return el( 'label', { class: 'zb-field zb-field--toggle' }, [ input, el( 'span', { text: field.label } ) ] );
 
 			case 'number':
+				if ( 'range' === field.control ) {
+					return rangeField( node, field, value );
+				}
 				input = el( 'input', { type: 'number', min: field.min, max: field.max, placeholder: field.inherited, input: function () {
 					if ( ( input.value || undefined !== field.inherited ) && input.checkValidity() ) {
 						update();
@@ -1210,6 +1283,9 @@
 				input.value = value;
 				return labelled( field.label, input, hint );
 
+			case 'sides':
+				return sidesField( node, field, value );
+
 			case 'color':
 				return colorField( node, field, value );
 
@@ -1222,8 +1298,110 @@
 			default:
 				input = el( 'input', { type: 'url' === field.type ? 'url' : 'text', input: update } );
 				input.value = value;
-				return labelled( field.label, input );
+				return labelled( field.label, input, field.library ? fileButton( node, field, input ) : null );
 		}
+	}
+
+	/** A few choices as buttons in a row: quicker to read and to hit than a dropdown. */
+	function choicesField( node, field, value, choices ) {
+		var buttons = choices.map( function ( choice ) {
+			return el( 'button', {
+				type: 'button',
+				class: 'zb-choice',
+				text: choice.label,
+				title: choice.label,
+				'aria-pressed': String( choice.value === value ),
+				click: function () {
+					buttons.forEach( function ( other ) {
+						other.setAttribute( 'aria-pressed', 'false' );
+					} );
+					buttons[ choices.indexOf( choice ) ].setAttribute( 'aria-pressed', 'true' );
+					setOption( node, field, choice.value );
+				},
+			} );
+		} );
+		return group( field.label, [ el( 'div', { class: 'zb-choices' }, buttons ) ] );
+	}
+
+	/** A number with a small, fixed range: drag it and read the value beside it. */
+	function rangeField( node, field, value ) {
+		var readout = el( 'output', { class: 'zb-range__value', text: value } );
+		var input = el( 'input', { type: 'range', class: 'zb-range', min: field.min, max: field.max, input: function () {
+			readout.textContent = input.value;
+			setOption( node, field, input.value );
+		} } );
+		input.value = value;
+		return labelled( field.label, input, readout );
+	}
+
+	/** Up to four lengths in one value: top, right, bottom and left, as CSS writes them. */
+	function sidesField( node, field, value ) {
+		var names = [ t.top, t.right, t.bottom, t.left ];
+		var parts = String( value || '' ).trim().split( /\s+/ ).filter( Boolean );
+		var hint = el( 'span', { class: 'zb-field__error', text: t.lengthHint, hidden: true } );
+		var boxes = names.map( function ( name, index ) {
+			// One value is every side; two are top/bottom then left/right.
+			var start = parts.length ? ( parts[ index ] || parts[ index - 2 ] || parts[ 0 ] ) : '';
+			var box = el( 'input', { type: 'text', 'aria-label': field.label + ' — ' + name, placeholder: name, input: function () {
+				var entered = boxes.map( function ( one ) {
+					return one.value.trim();
+				} );
+				var bad = entered.some( function ( one ) {
+					return one && ! LENGTH.test( one );
+				} );
+				hint.hidden = ! bad;
+				box.setAttribute( 'aria-invalid', bad ? 'true' : 'false' );
+				if ( ! bad ) {
+					setOption( node, field, shortestSides( entered ) );
+				}
+			} } );
+			box.value = start;
+			return box;
+		} );
+		return group( field.label, [ el( 'div', { class: 'zb-sides' }, boxes ), hint ] );
+	}
+
+	/** The shortest way to write four sides: one value, two, or all four. */
+	function shortestSides( values ) {
+		if ( ! values.join( '' ) ) {
+			return '';
+		}
+		var sides = values.map( function ( one ) {
+			return one || '0px';
+		} );
+		if ( sides[ 0 ] === sides[ 2 ] && sides[ 1 ] === sides[ 3 ] ) {
+			return sides[ 0 ] === sides[ 1 ] ? sides[ 0 ] : sides[ 0 ] + ' ' + sides[ 1 ];
+		}
+		return sides.join( ' ' );
+	}
+
+	/** Pick a file of any kind from the media library and put its address in the box. */
+	function fileButton( node, field, input ) {
+		var library = window.wp && window.wp.media;
+		if ( ! library || ! data.canUpload ) {
+			return null;
+		}
+		return el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.chooseFile, click: function () {
+			var frame = library( {
+				title: t.chooseFile,
+				library: 'any' === field.library ? {} : { type: field.library },
+				multiple: false,
+			} );
+			frame.on( 'select', function () {
+				var file = frame.state().get( 'selection' ).first().toJSON();
+				input.value = file.url;
+				setOption( node, field, file.url );
+			} );
+			frame.open();
+		} } );
+	}
+
+	/** The theme color a stored value names, or null when it holds a plain color. */
+	function themeColor( value ) {
+		var name = 0 === String( value ).indexOf( 'global:' ) ? value.slice( 7 ) : '';
+		return ( data.colors || [] ).filter( function ( color ) {
+			return color.name === name;
+		} )[ 0 ] || null;
 	}
 
 	function colorField( node, field, value ) {
@@ -1232,29 +1410,73 @@
 			return 4 === hex.length ? hex.replace( /[0-9a-f]/gi, '$&$&' ) : hex;
 		}
 		var picker = el( 'input', { type: 'color', 'aria-label': field.label, input: function () {
-			text.value = picker.value;
-			setOption( node, field, picker.value );
+			put( picker.value );
 		} } );
 		var text = el( 'input', { type: 'text', 'aria-label': field.label, placeholder: '#', input: function () {
 			var entered = text.value.trim();
 			var valid = ! entered || isHex.test( entered );
 			text.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
 			if ( valid ) {
-				picker.value = entered ? long( entered ) : '#ffffff';
-				setOption( node, field, entered );
+				put( entered, true );
 			}
 		} } );
-		picker.value = value ? long( value ) : '#ffffff';
-		text.value = value;
-		return group( field.label, [ el( 'div', { class: 'zb-inline' }, [
+		// One swatch per color set in the Customizer. Naming one keeps this element tied to
+		// that setting, so changing the theme's color later moves every element that named it.
+		var swatches = ( data.colors || [] ).map( function ( color ) {
+			return el( 'button', {
+				type: 'button',
+				class: 'zb-swatch',
+				style: 'background-color:' + color.value,
+				title: color.label,
+				'aria-label': t.themeColor.replace( '%s', color.label ),
+				'aria-pressed': 'false',
+				click: function () {
+					// Clicking the color this field already uses puts it back to no color.
+					put( 'global:' + color.name === value ? '' : 'global:' + color.name );
+				},
+			} );
+		} );
+
+		/**
+		 * Show one value in all three controls at once.
+		 *
+		 * typed is set when the box itself holds the new value already, so that
+		 * writing it back does not move the caret to the end of what is typed.
+		 */
+		function show( next, typed ) {
+			var named = themeColor( next );
+			value = next;
+			// A theme color is shown by name, and the box is locked so the name cannot be half typed over.
+			text.readOnly = !! named;
+			if ( ! typed ) {
+				text.value = named ? named.label : next;
+			}
+			text.setAttribute( 'aria-invalid', 'false' );
+			picker.value = named || isHex.test( next ) ? long( named ? named.value : next ) : '#ffffff';
+			swatches.forEach( function ( swatch, at ) {
+				swatch.setAttribute( 'aria-pressed', named && data.colors[ at ].name === named.name ? 'true' : 'false' );
+			} );
+		}
+
+		/** Store a value and show it. */
+		function put( next, typed ) {
+			show( next, typed );
+			setOption( node, field, next );
+		}
+
+		show( value );
+
+		var rows = [ el( 'div', { class: 'zb-inline' }, [
 			picker,
 			text,
 			iconButton( 'no-alt', t.clear, function () {
-				text.value = '';
-				picker.value = '#ffffff';
-				setOption( node, field, '' );
+				put( '' );
 			} ),
-		] ) ] );
+		] ) ];
+		if ( swatches.length ) {
+			rows.push( el( 'div', { class: 'zb-swatches', role: 'group', 'aria-label': t.themeColors }, swatches ) );
+		}
+		return group( field.label, rows );
 	}
 
 	function imageField( node, field, value ) {

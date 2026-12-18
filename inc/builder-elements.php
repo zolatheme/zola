@@ -31,17 +31,19 @@ function zola_builder_register_core_elements(): void {
 		'icon'      => 'align-wide',
 		'group'     => 'layout',
 		'container' => true,
+		'bundles'   => array( 'background', 'spacing', 'shapes' ),
 		'options'   => array(
-			'bg'              => array( 'type' => 'color', 'label' => __( 'Background', 'zola' ) ),
-			'color'           => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
-			'bg_image'        => array( 'type' => 'image', 'label' => __( 'Background image', 'zola' ) ),
-			'overlay'         => array( 'type' => 'color', 'label' => __( 'Overlay color', 'zola' ) ),
-			'overlay_opacity' => array( 'type' => 'number', 'label' => __( 'Overlay opacity (0-100)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 100 ),
-			'padding'         => array( 'type' => 'length', 'label' => __( 'Vertical padding', 'zola' ), 'default' => '72px', 'responsive' => true ),
-			'min_height'      => array( 'type' => 'length', 'label' => __( 'Minimum height', 'zola' ), 'responsive' => true ),
-			'width'           => array( 'type' => 'select', 'label' => __( 'Content width', 'zola' ), 'default' => 'wide', 'choices' => array( 'wide' => __( 'Wide', 'zola' ), 'content' => __( 'Reading width', 'zola' ), 'full' => __( 'Full width', 'zola' ) ) ),
+			'width'   => array( 'type' => 'select', 'label' => __( 'Content width', 'zola' ), 'default' => 'wide', 'choices' => array( 'wide' => __( 'Wide', 'zola' ), 'content' => __( 'Reading width', 'zola' ), 'full' => __( 'Full width', 'zola' ) ) ),
+			// The shared field takes all four sides; a section pads the top and bottom only.
+			'padding' => array( 'type' => 'length', 'label' => __( 'Vertical padding', 'zola' ), 'default' => '72px' ),
 		),
 		'parents'   => array( '' ),
+		'presets'   => array(
+			'plain'  => array( 'label' => __( 'Plain', 'zola' ), 'atts' => array( 'bg' => '', 'color' => '' ) ),
+			'light'  => array( 'label' => __( 'Light', 'zola' ), 'atts' => array( 'bg' => '#f5f6f8', 'color' => '' ) ),
+			'dark'   => array( 'label' => __( 'Dark', 'zola' ), 'atts' => array( 'bg' => '#111827', 'color' => '#f9fafb' ) ),
+			'accent' => array( 'label' => __( 'Accent', 'zola' ), 'atts' => array( 'bg' => '#1d4ed8', 'color' => '#ffffff' ) ),
+		),
 		'preset'    => array(
 			'children' => array(
 				array( 'tag' => 'zola_row', 'children' => array( array( 'tag' => 'zola_col' ) ) ),
@@ -57,7 +59,7 @@ function zola_builder_register_core_elements(): void {
 		'container' => true,
 		'options'   => array(
 			'gap'    => array( 'type' => 'length', 'label' => __( 'Column gap', 'zola' ), 'default' => '24px', 'responsive' => true ),
-			'valign' => array( 'type' => 'select', 'label' => __( 'Vertical align', 'zola' ), 'default' => 'top', 'choices' => array( 'top' => __( 'Top', 'zola' ), 'center' => __( 'Center', 'zola' ), 'bottom' => __( 'Bottom', 'zola' ) ) ),
+			'valign' => array( 'type' => 'select', 'label' => __( 'Vertical align', 'zola' ), 'default' => 'top', 'choices' => array( 'top' => __( 'Top', 'zola' ), 'center' => __( 'Center', 'zola' ), 'bottom' => __( 'Bottom', 'zola' ) ), 'control' => 'buttons' ),
 		),
 		'children'  => array( 'zola_col' ),
 		'preset'    => array(
@@ -70,19 +72,23 @@ function zola_builder_register_core_elements(): void {
 	) );
 
 	zola_builder_register_element( 'zola_col', array(
-		'title'     => __( 'Column', 'zola' ),
-		'icon'      => 'table-col-after',
-		'group'     => 'layout',
-		'container' => true,
-		'options'   => array(
-			'span'    => array( 'type' => 'number', 'label' => __( 'Width (1-12)', 'zola' ), 'default' => '12', 'min' => 1, 'max' => 12, 'responsive' => true, 'mobile' => '12' ),
-			'bg'      => array( 'type' => 'color', 'label' => __( 'Background', 'zola' ) ),
-			'color'   => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
-			'padding' => array( 'type' => 'length', 'label' => __( 'Padding', 'zola' ), 'responsive' => true ),
-			'radius'  => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ) ),
+		'title'      => __( 'Column', 'zola' ),
+		'icon'       => 'table-col-after',
+		'group'      => 'layout',
+		'container'  => true,
+		'bundles'    => array( 'colors', 'spacing', 'box' ),
+		'var_prefix' => 'col',
+		'options'    => array(
+			'span' => array( 'type' => 'number', 'label' => __( 'Width (1-12)', 'zola' ), 'default' => '12', 'min' => 1, 'max' => 12, 'responsive' => true, 'mobile' => '12' ),
 		),
-		'parents'   => array( 'zola_row' ),
-		'render'    => 'zola_builder_render_col',
+		'parents'    => array( 'zola_row' ),
+		'presets'    => array(
+			'plain'   => array( 'label' => __( 'Plain', 'zola' ), 'atts' => array( 'bg' => '', 'color' => '', 'padding' => '', 'radius' => '', 'border_width' => '', 'border_color' => '' ) ),
+			'card'    => array( 'label' => __( 'Card', 'zola' ), 'atts' => array( 'bg' => '#f5f6f8', 'color' => '', 'padding' => '24px', 'radius' => '12px', 'border_width' => '', 'border_color' => '' ) ),
+			'outline' => array( 'label' => __( 'Outlined', 'zola' ), 'atts' => array( 'bg' => '', 'color' => '', 'padding' => '24px', 'radius' => '12px', 'border_width' => '1px', 'border_color' => '#e3e6eb' ) ),
+			'dark'    => array( 'label' => __( 'Dark', 'zola' ), 'atts' => array( 'bg' => '#111827', 'color' => '#f9fafb', 'padding' => '24px', 'radius' => '12px', 'border_width' => '', 'border_color' => '' ) ),
+		),
+		'render'     => 'zola_builder_render_col',
 	) );
 
 	zola_builder_register_element( 'zola_spacer', array(
@@ -104,7 +110,7 @@ function zola_builder_register_core_elements(): void {
 			'color'     => array( 'type' => 'color', 'label' => __( 'Color', 'zola' ) ),
 			'thickness' => array( 'type' => 'length', 'label' => __( 'Thickness', 'zola' ), 'default' => '1px' ),
 			'width'     => array( 'type' => 'length', 'label' => __( 'Width', 'zola' ), 'default' => '100%' ),
-			'align'     => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ) ),
+			'align'     => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 		),
 		'render'  => 'zola_builder_render_divider',
 	) );
@@ -114,11 +120,9 @@ function zola_builder_register_core_elements(): void {
 	zola_builder_register_element( 'zola_heading', array(
 		'title'   => __( 'Heading', 'zola' ),
 		'icon'    => 'heading',
+		'bundles' => array( 'typography' ),
 		'options' => array(
 			'level' => array( 'type' => 'select', 'label' => __( 'Level', 'zola' ), 'default' => '2', 'choices' => array( '1' => 'H1' ) + zola_builder_choices( 'level' ) ),
-			'align' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'choices' => zola_builder_choices( 'align_or_default' ), 'responsive' => true ),
-			'size'  => array( 'type' => 'length', 'label' => __( 'Text size', 'zola' ), 'responsive' => true ),
-			'color' => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
 		),
 		'content' => array( 'type' => 'text', 'label' => __( 'Heading', 'zola' ) ),
 		'preset'  => array( 'content' => __( 'Your heading', 'zola' ) ),
@@ -128,11 +132,7 @@ function zola_builder_register_core_elements(): void {
 	zola_builder_register_element( 'zola_text', array(
 		'title'   => __( 'Text', 'zola' ),
 		'icon'    => 'editor-paragraph',
-		'options' => array(
-			'align' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'choices' => zola_builder_choices( 'align_or_default' ), 'responsive' => true ),
-			'size'  => array( 'type' => 'length', 'label' => __( 'Text size', 'zola' ), 'responsive' => true ),
-			'color' => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
-		),
+		'bundles' => array( 'typography' ),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ) ),
 		'preset'  => array( 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ),
 		'render'  => 'zola_builder_render_text',
@@ -160,7 +160,7 @@ function zola_builder_register_core_elements(): void {
 			'id'           => array( 'type' => 'image', 'label' => __( 'Icon image', 'zola' ) ),
 			'icon_width'   => array( 'type' => 'length', 'label' => __( 'Icon width', 'zola' ), 'default' => '72px' ),
 			'layout'       => array( 'type' => 'select', 'label' => __( 'Icon position', 'zola' ), 'default' => 'top', 'choices' => array( 'top' => __( 'Top', 'zola' ), 'left' => __( 'Left', 'zola' ), 'right' => __( 'Right', 'zola' ) ) ),
-			'align'        => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ) ),
+			'align'        => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 			'circle'       => array( 'type' => 'toggle', 'label' => __( 'Circle behind the icon', 'zola' ) ),
 			'circle_color' => array( 'type' => 'color', 'label' => __( 'Circle color', 'zola' ) ),
 			'title'        => array( 'type' => 'text', 'label' => __( 'Title', 'zola' ) ),
@@ -214,7 +214,7 @@ function zola_builder_register_core_elements(): void {
 		'icon'      => 'index-card',
 		'container' => true,
 		'options'   => array(
-			'align' => array( 'type' => 'select', 'label' => __( 'Align the tabs', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ) ),
+			'align' => array( 'type' => 'select', 'label' => __( 'Align the tabs', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 		),
 		'children'  => array( 'zola_tab' ),
 		'preset'    => array(
@@ -249,8 +249,8 @@ function zola_builder_register_core_elements(): void {
 			'name'   => array( 'type' => 'text', 'label' => __( 'Name', 'zola' ) ),
 			'role'   => array( 'type' => 'text', 'label' => __( 'Role or company', 'zola' ) ),
 			'id'     => array( 'type' => 'image', 'label' => __( 'Photo', 'zola' ) ),
-			'rating' => array( 'type' => 'number', 'label' => __( 'Stars (0 hides them)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 5 ),
-			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ) ),
+			'rating' => array( 'type' => 'number', 'label' => __( 'Stars (0 hides them)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 5, 'control' => 'range' ),
+			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 			'card'   => array( 'type' => 'toggle', 'label' => __( 'Show as a card', 'zola' ) ),
 		),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Quote', 'zola' ), 'target' => 'zola-testimonial__quote' ),
@@ -269,7 +269,7 @@ function zola_builder_register_core_elements(): void {
 			'number' => array( 'type' => 'text', 'label' => __( 'Number', 'zola' ) ),
 			'prefix' => array( 'type' => 'text', 'label' => __( 'Before the number', 'zola' ) ),
 			'suffix' => array( 'type' => 'text', 'label' => __( 'After the number', 'zola' ) ),
-			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ) ),
+			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 		),
 		'content' => array( 'type' => 'text', 'label' => __( 'Label', 'zola' ), 'target' => 'zola-counter__label' ),
 		'styles'  => array( 'zola-counter-style' ),
@@ -313,7 +313,7 @@ function zola_builder_register_core_elements(): void {
 			'alt'    => array( 'type' => 'text', 'label' => __( 'Alt text', 'zola' ) ),
 			'link'   => array( 'type' => 'url', 'label' => __( 'Link', 'zola' ) ),
 			'width'  => array( 'type' => 'length', 'label' => __( 'Max width', 'zola' ), 'responsive' => true ),
-			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ) ),
+			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 			'radius' => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ) ),
 		),
 		'render'  => 'zola_builder_render_image',
@@ -333,27 +333,142 @@ function zola_builder_register_core_elements(): void {
 		),
 		'render'  => 'zola_builder_render_gallery',
 	) );
+
+	zola_builder_register_element( 'zola_slider', array(
+		'title'     => __( 'Slider', 'zola' ),
+		'icon'      => 'images-alt2',
+		'group'     => 'media',
+		'container' => true,
+		'options'   => array(
+			'per_view' => array( 'type' => 'number', 'label' => __( 'Slides at a time', 'zola' ), 'default' => '1', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1' ),
+			'gap'      => array( 'type' => 'length', 'label' => __( 'Space between slides', 'zola' ), 'default' => '24px', 'responsive' => true ),
+			'arrows'   => array( 'type' => 'toggle', 'label' => __( 'Show the arrows', 'zola' ), 'default' => '1' ),
+			'dots'     => array( 'type' => 'toggle', 'label' => __( 'Show the dots', 'zola' ), 'default' => '1' ),
+			'loop'     => array( 'type' => 'toggle', 'label' => __( 'Start again after the last slide', 'zola' ), 'default' => '1' ),
+			'autoplay' => array( 'type' => 'toggle', 'label' => __( 'Move on its own', 'zola' ) ),
+			'interval' => array( 'type' => 'number', 'label' => __( 'Seconds between slides', 'zola' ), 'default' => '5', 'min' => 2, 'max' => 30, 'control' => 'range' ),
+		),
+		'children'  => array( 'zola_slide' ),
+		'preset'    => array(
+			'children' => array(
+				array(
+					'tag'      => 'zola_slide',
+					'children' => array(
+						array( 'tag' => 'zola_heading', 'content' => __( 'First slide', 'zola' ) ),
+						array( 'tag' => 'zola_text', 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ),
+					),
+				),
+				array(
+					'tag'      => 'zola_slide',
+					'children' => array(
+						array( 'tag' => 'zola_heading', 'content' => __( 'Second slide', 'zola' ) ),
+						array( 'tag' => 'zola_text', 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ),
+					),
+				),
+			),
+		),
+		'render'    => 'zola_builder_render_slider',
+	) );
+
+	zola_builder_register_element( 'zola_slide', array(
+		'title'      => __( 'Slide', 'zola' ),
+		'icon'       => 'format-image',
+		'group'      => 'media',
+		'listed'     => false,
+		'container'  => true,
+		'bundles'    => array( 'background', 'spacing', 'box' ),
+		'var_prefix' => 'slide',
+		'options'    => array(
+			'valign' => array( 'type' => 'select', 'label' => __( 'Vertical align', 'zola' ), 'default' => 'top', 'choices' => array( 'top' => __( 'Top', 'zola' ), 'center' => __( 'Center', 'zola' ), 'bottom' => __( 'Bottom', 'zola' ) ), 'control' => 'buttons' ),
+		),
+		'parents'    => array( 'zola_slider' ),
+		'presets'    => array(
+			'plain'  => array( 'label' => __( 'Plain', 'zola' ), 'atts' => array( 'bg' => '', 'color' => '', 'padding' => '' ) ),
+			'light'  => array( 'label' => __( 'Light', 'zola' ), 'atts' => array( 'bg' => '#f5f6f8', 'color' => '', 'padding' => '32px' ) ),
+			'dark'   => array( 'label' => __( 'Dark', 'zola' ), 'atts' => array( 'bg' => '#111827', 'color' => '#f9fafb', 'padding' => '32px' ) ),
+			'accent' => array( 'label' => __( 'Accent', 'zola' ), 'atts' => array( 'bg' => '#1d4ed8', 'color' => '#ffffff', 'padding' => '32px' ) ),
+		),
+		'preset'     => array(
+			'children' => array( array( 'tag' => 'zola_text', 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ) ),
+		),
+		'render'     => 'zola_builder_render_slide',
+	) );
+
+	zola_builder_register_element( 'zola_video', array(
+		'title'   => __( 'Video', 'zola' ),
+		'icon'    => 'format-video',
+		'group'   => 'media',
+		'options' => array(
+			'url'      => array( 'type' => 'url', 'label' => __( 'YouTube or Vimeo address, or a link to a video file', 'zola' ), 'library' => 'video' ),
+			'poster'   => array( 'type' => 'image', 'label' => __( 'Cover image', 'zola' ) ),
+			'label'    => array( 'type' => 'text', 'label' => __( 'What the video is about', 'zola' ) ),
+			'ratio'    => array( 'type' => 'select', 'label' => __( 'Video shape', 'zola' ), 'default' => '16/9', 'choices' => array( '16/9' => __( 'Widescreen (16:9)', 'zola' ), '4/3' => __( 'Standard (4:3)', 'zola' ), '1/1' => __( 'Square (1:1)', 'zola' ), '9/16' => __( 'Upright (9:16)', 'zola' ), '21/9' => __( 'Cinema (21:9)', 'zola' ) ) ),
+			'width'    => array( 'type' => 'length', 'label' => __( 'Max width', 'zola' ), 'responsive' => true ),
+			'align'    => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
+			'radius'   => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ) ),
+			'controls' => array( 'type' => 'toggle', 'label' => __( 'Show the player controls (video file)', 'zola' ), 'default' => '1' ),
+			'loop'     => array( 'type' => 'toggle', 'label' => __( 'Play again when it ends (video file)', 'zola' ) ),
+			'muted'    => array( 'type' => 'toggle', 'label' => __( 'Start with the sound off (video file)', 'zola' ) ),
+			'autoplay' => array( 'type' => 'toggle', 'label' => __( 'Start playing on its own, without sound (video file)', 'zola' ) ),
+		),
+		'render'  => 'zola_builder_render_video',
+	) );
+
+	zola_builder_register_element( 'zola_posts', array(
+		'title'   => __( 'Posts', 'zola' ),
+		'icon'    => 'grid-view',
+		'options' => array(
+			'type'       => array( 'type' => 'select', 'label' => __( 'What to show', 'zola' ), 'default' => 'post', 'choices' => zola_builder_post_type_choices() ),
+			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these categories or tags (slugs, separated by commas)', 'zola' ) ),
+			'count'      => array( 'type' => 'number', 'label' => __( 'How many at a time', 'zola' ), 'default' => '6', 'min' => 1, 'max' => 24, 'control' => 'range' ),
+			'columns'    => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1' ),
+			'layout'     => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'grid', 'choices' => array( 'grid' => __( 'Grid', 'zola' ), 'list' => __( 'List', 'zola' ), 'cover' => __( 'Cover', 'zola' ) ), 'control' => 'buttons' ),
+			'order'      => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'new', 'choices' => array( 'new' => __( 'Newest first', 'zola' ), 'old' => __( 'Oldest first', 'zola' ), 'title' => __( 'By title', 'zola' ), 'random' => __( 'Shuffled', 'zola' ), 'menu' => __( 'The order set in WordPress', 'zola' ) ) ),
+			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
+			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
+		),
+		'render'  => 'zola_builder_render_posts',
+	) );
+
+	zola_builder_register_element( 'zola_products', array(
+		'title'   => __( 'Products', 'zola' ),
+		'icon'    => 'cart',
+		// Content keeps the element either way; the editor only offers it where there is a shop.
+		'listed'  => class_exists( 'WooCommerce' ),
+		'options' => array(
+			'show'       => array( 'type' => 'select', 'label' => __( 'Which products', 'zola' ), 'default' => 'all', 'choices' => array( 'all' => __( 'All', 'zola' ), 'featured' => __( 'Featured', 'zola' ), 'sale' => __( 'On sale', 'zola' ) ), 'control' => 'buttons' ),
+			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these product categories or tags (slugs, separated by commas)', 'zola' ) ),
+			'count'      => array( 'type' => 'number', 'label' => __( 'How many at a time', 'zola' ), 'default' => '8', 'min' => 1, 'max' => 24, 'control' => 'range' ),
+			'columns'    => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '4', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '2' ),
+			'order'      => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'new', 'choices' => array( 'new' => __( 'Newest first', 'zola' ), 'old' => __( 'Oldest first', 'zola' ), 'title' => __( 'By title', 'zola' ), 'cheap' => __( 'Price, lowest first', 'zola' ), 'dear' => __( 'Price, highest first', 'zola' ), 'sales' => __( 'Best selling', 'zola' ), 'rating' => __( 'Best rated', 'zola' ), 'random' => __( 'Shuffled', 'zola' ), 'menu' => __( 'The order set in WordPress', 'zola' ) ) ),
+			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
+			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
+		),
+		'render'  => 'zola_builder_render_products',
+	) );
 }
-add_action( 'init', 'zola_builder_register_core_elements', 5 );
+add_action( 'init', 'zola_builder_register_core_elements', 9 );
+
+/** The post types a visitor can be shown, for the Posts element. */
+function zola_builder_post_type_choices(): array {
+	$choices = array();
+	foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
+		if ( 'attachment' !== $type->name ) {
+			$choices[ $type->name ] = $type->labels->name;
+		}
+	}
+	return $choices ? $choices : array( 'post' => __( 'Posts', 'zola' ) );
+}
 
 /* ---------- renderers ---------- */
 
 function zola_builder_render_section( array $atts, string $inner ): string {
-	$style = zola_builder_style( array(
-		'background-color' => $atts['bg'],
-		'color'            => $atts['color'],
-	) + zola_builder_device_vars( 'pad', $atts, 'padding' ) + zola_builder_device_vars( 'min', $atts, 'min_height' ) );
-	$media = zola_block_background( array(
-		'mediaId'        => $atts['bg_image'],
-		'overlayColor'   => $atts['overlay'],
-		'overlayOpacity' => $atts['overlay_opacity'],
-	) );
+	$parts = zola_builder_bundle_parts( 'zola_section', $atts );
 	return sprintf(
-		'<section class="zola-el-section%s%s alignfull"%s>%s<div class="zola-el-section__inner zola-el-section__inner--%s">%s</div></section>',
-		'' === $atts['color'] ? '' : ' zola-el-colored',
-		'' === $media ? '' : ' zola-el-section--media',
-		zola_builder_style_attr( $style ),
-		$media,
+		'<section class="zola-el-section%s alignfull"%s>%s<div class="zola-el-section__inner zola-el-section__inner--%s">%s</div></section>',
+		$parts['class'],
+		zola_builder_style_attr( zola_builder_style( $parts['style'] ) ),
+		$parts['media'],
 		esc_attr( $atts['width'] ),
 		$inner
 	);
@@ -369,12 +484,9 @@ function zola_builder_render_row( array $atts, string $inner ): string {
 }
 
 function zola_builder_render_col( array $atts, string $inner ): string {
-	$style = zola_builder_style( zola_builder_device_vars( 'span', $atts, 'span' ) + array(
-		'background-color' => $atts['bg'],
-		'color'            => $atts['color'],
-		'border-radius'    => $atts['radius'],
-	) + zola_builder_device_vars( 'col-pad', $atts, 'padding' ) );
-	return sprintf( '<div class="zola-el-col%s"%s>%s</div>', '' === $atts['color'] ? '' : ' zola-el-colored', zola_builder_style_attr( $style ), $inner );
+	$parts = zola_builder_bundle_parts( 'zola_col', $atts );
+	$style = zola_builder_style( zola_builder_device_vars( 'span', $atts, 'span' ) + $parts['style'] );
+	return sprintf( '<div class="zola-el-col%s"%s>%s</div>', $parts['class'], zola_builder_style_attr( $style ), $inner );
 }
 
 function zola_builder_render_spacer( array $atts ): string {
@@ -383,7 +495,7 @@ function zola_builder_render_spacer( array $atts ): string {
 
 function zola_builder_render_divider( array $atts ): string {
 	$style = zola_builder_style( array(
-		'border-top' => ( '' === $atts['thickness'] ? '1px' : $atts['thickness'] ) . ' ' . $atts['style'] . ' ' . ( '' === $atts['color'] ? 'var(--zola-line, #d9dce3)' : $atts['color'] ),
+		'border-top' => ( '' === $atts['thickness'] ? '1px' : $atts['thickness'] ) . ' ' . $atts['style'] . ' ' . ( '' === $atts['color'] ? 'var(--zola-line, #d9dce3)' : zola_builder_color( $atts['color'] ) ),
 		'width'      => $atts['width'],
 	) );
 	return '<hr class="zola-el-divider zola-el-at-' . esc_attr( $atts['align'] ) . '"' . zola_builder_style_attr( $style ) . '>';
@@ -393,24 +505,20 @@ function zola_builder_render_heading( array $atts, string $inner ): string {
 	if ( '' === $inner ) {
 		return '';
 	}
-	$style = zola_builder_style( array( 'color' => $atts['color'] ) + zola_builder_device_vars( 'align', $atts, 'align' ) + zola_builder_device_vars( 'size', $atts, 'size' ) );
-	return sprintf( '<h%1$d class="zola-el-heading%2$s"%3$s>%4$s</h%1$d>', (int) $atts['level'], zola_builder_size_class( $atts ), zola_builder_style_attr( $style ), $inner );
-}
-
-/** A class for each device that has its own text size; the others keep the theme's. */
-function zola_builder_size_class( array $atts ): string {
-	$class = '';
-	foreach ( array( '', '_t', '_m' ) as $suffix ) {
-		$class .= '' === $atts[ 'size' . $suffix ] ? '' : ' zola-size' . str_replace( '_', '-', $suffix );
-	}
-	return $class;
+	$parts = zola_builder_bundle_parts( 'zola_heading', $atts );
+	return sprintf(
+		'<h%1$d class="zola-el-heading%2$s"%3$s>%4$s</h%1$d>',
+		(int) $atts['level'],
+		$parts['class'],
+		zola_builder_style_attr( zola_builder_style( $parts['style'] ) ),
+		$inner
+	);
 }
 
 function zola_builder_render_text( array $atts, string $inner ): string {
 	$html  = do_shortcode( shortcode_unautop( wpautop( wp_kses_post( $inner ) ) ) );
-	$style = zola_builder_style( array( 'color' => $atts['color'] ) + zola_builder_device_vars( 'align', $atts, 'align' ) + zola_builder_device_vars( 'size', $atts, 'size' ) );
-	$class = 'zola-el-text' . zola_builder_size_class( $atts ) . ( '' === $atts['color'] ? '' : ' zola-el-colored' );
-	return '<div class="' . $class . '"' . zola_builder_style_attr( $style ) . '>' . $html . '</div>';
+	$parts = zola_builder_bundle_parts( 'zola_text', $atts );
+	return '<div class="zola-el-text' . $parts['class'] . '"' . zola_builder_style_attr( zola_builder_style( $parts['style'] ) ) . '>' . $html . '</div>';
 }
 
 function zola_builder_render_button( array $atts, string $inner ): string {
@@ -447,7 +555,8 @@ function zola_builder_render_icon_box( array $atts, string $inner ): string {
 		'layout'      => $atts['layout'],
 		'textAlign'   => $atts['align'],
 		'circle'      => '' !== $atts['circle'],
-		'circleColor' => $atts['circle_color'],
+		// The block paints the circle through a color attribute, which takes a plain color only.
+		'circleColor' => zola_builder_color_hex( $atts['circle_color'] ),
 		'title'       => esc_html( $atts['title'] ),
 		'titleLevel'  => (int) $atts['level'],
 		'text'        => $inner,
@@ -492,7 +601,10 @@ function zola_builder_render_cta( array $atts, string $inner ): string {
 	if ( '' === $atts['bg'] . $atts['color'] || ! $tags->next_tag() ) {
 		return $html;
 	}
-	$tags->set_attribute( 'style', zola_builder_style( array( 'background-color' => $atts['bg'], 'color' => $atts['color'] ) ) );
+	$tags->set_attribute( 'style', zola_builder_style( array(
+		'background-color' => zola_builder_color( $atts['bg'] ),
+		'color'            => zola_builder_color( $atts['color'] ),
+	) ) );
 	if ( '' !== $atts['color'] ) {
 		$tags->add_class( 'zola-el-colored' );
 	}
@@ -598,4 +710,533 @@ function zola_builder_render_gallery( array $atts ): string {
 		'--zb-radius'      => $atts['radius'],
 	) );
 	return '<div class="zola-el-gallery"' . zola_builder_style_attr( $style ) . '>' . $items . '</div>';
+}
+
+/**
+ * A slider is a strip of slides that snaps as it scrolls, so swiping and
+ * scrolling work with no script at all. The script in theme.js adds the
+ * arrows, the dots and moving on its own; CSS hides those until it runs.
+ */
+function zola_builder_render_slider( array $atts, string $inner ): string {
+	$count = zola_builder_slider_count( $inner );
+	if ( $count > 0 ) {
+		$tags  = new WP_HTML_Tag_Processor( $inner );
+		$index = 0;
+		while ( $tags->next_tag( array( 'class_name' => 'zola-el-slide' ) ) ) {
+			// Slides of a slider inside this one already carry their label.
+			if ( null !== $tags->get_attribute( 'aria-roledescription' ) ) {
+				continue;
+			}
+			++$index;
+			$tags->set_attribute( 'role', 'group' );
+			$tags->set_attribute( 'aria-roledescription', __( 'slide', 'zola' ) );
+			/* translators: 1: number of this slide, 2: how many slides there are. */
+			$tags->set_attribute( 'aria-label', sprintf( __( '%1$d of %2$d', 'zola' ), $index, $count ) );
+		}
+		$inner = $tags->get_updated_html();
+	}
+
+	$style = zola_builder_style( zola_builder_device_vars( 'per', $atts, 'per_view' ) + zola_builder_device_vars( 'slider-gap', $atts, 'gap' ) );
+	$data  = '' === $atts['loop'] ? '' : ' data-loop="1"';
+	if ( '' !== $atts['autoplay'] ) {
+		$data .= ' data-interval="' . max( 2, (int) $atts['interval'] ) . '"';
+	}
+
+	return sprintf(
+		'<div class="zola-el-slider%s" role="group" aria-roledescription="%s" aria-label="%s"%s%s><div class="zola-el-slider__track" tabindex="0">%s</div>%s</div>',
+		'' === $atts['autoplay'] ? '' : ' zola-el-slider--autoplay',
+		esc_attr__( 'carousel', 'zola' ),
+		esc_attr__( 'Slider', 'zola' ),
+		$data,
+		zola_builder_style_attr( $style ),
+		$inner,
+		$count > 1 ? zola_builder_slider_controls( $atts, $count ) : ''
+	);
+}
+
+/** How many slides this slider has of its own, leaving out those of a slider inside it. */
+function zola_builder_slider_count( string $inner ): int {
+	$count = 0;
+	$tags  = new WP_HTML_Tag_Processor( $inner );
+	while ( $tags->next_tag( array( 'class_name' => 'zola-el-slide' ) ) ) {
+		if ( null === $tags->get_attribute( 'aria-roledescription' ) ) {
+			++$count;
+		}
+	}
+	return $count;
+}
+
+/** The arrows, the dots and the pause button. They stay hidden until the script runs. */
+function zola_builder_slider_controls( array $atts, int $count ): string {
+	$html = '';
+	if ( '' !== $atts['arrows'] ) {
+		foreach ( array( 'prev' => __( 'Previous slide', 'zola' ), 'next' => __( 'Next slide', 'zola' ) ) as $way => $label ) {
+			$html .= sprintf(
+				'<button type="button" class="zola-el-slider__arrow zola-el-slider__arrow--%s" aria-label="%s"></button>',
+				esc_attr( $way ),
+				esc_attr( $label )
+			);
+		}
+	}
+
+	$row = '';
+	if ( '' !== $atts['dots'] ) {
+		$dots = '';
+		for ( $i = 1; $i <= $count; $i++ ) {
+			/* translators: %d: number of the slide the button goes to. */
+			$label = sprintf( __( 'Go to slide %d', 'zola' ), $i );
+			$dots .= sprintf(
+				'<button type="button" class="zola-el-slider__dot%s" aria-label="%s"%s></button>',
+				1 === $i ? ' is-active' : '',
+				esc_attr( $label ),
+				1 === $i ? ' aria-current="true"' : ''
+			);
+		}
+		$row .= '<div class="zola-el-slider__dots">' . $dots . '</div>';
+	}
+	if ( '' !== $atts['autoplay'] ) {
+		$row .= sprintf(
+			'<button type="button" class="zola-el-slider__pause" aria-label="%1$s" aria-pressed="false" data-pause="%1$s" data-play="%2$s"></button>',
+			esc_attr__( 'Pause the slider', 'zola' ),
+			esc_attr__( 'Start the slider', 'zola' )
+		);
+	}
+
+	return '' === $row ? $html : $html . '<div class="zola-el-slider__controls">' . $row . '</div>';
+}
+
+function zola_builder_render_slide( array $atts, string $inner ): string {
+	$parts = zola_builder_bundle_parts( 'zola_slide', $atts );
+	return sprintf(
+		'<div class="zola-el-slide zola-el-slide--v-%s%s"%s>%s<div class="zola-el-slide__inner">%s</div></div>',
+		esc_attr( $atts['valign'] ),
+		$parts['class'],
+		zola_builder_style_attr( zola_builder_style( $parts['style'] ) ),
+		$parts['media'],
+		$inner
+	);
+}
+
+/**
+ * A video, either from YouTube or Vimeo or a file the site serves itself.
+ *
+ * Nothing is fetched from YouTube or Vimeo until the visitor asks for the
+ * video: the cover image stands in for the player, and the script in theme.js
+ * puts the real player in its place on the first click. With no script the
+ * cover is a plain link to the video's own page, so it still works.
+ */
+function zola_builder_render_video( array $atts ): string {
+	$source = zola_builder_video_source( $atts['url'] );
+	if ( '' === $source['kind'] ) {
+		return '';
+	}
+
+	$style = zola_builder_style( zola_builder_device_vars( 'width', $atts, 'width' ) + array(
+		'--zb-radius' => $atts['radius'],
+		'--zb-ratio'  => $atts['ratio'],
+	) );
+
+	return sprintf(
+		'<div class="zola-el-video zola-el-video--%s zola-el-at-%s"%s>%s</div>',
+		'file' === $source['kind'] ? 'file' : 'embed',
+		esc_attr( $atts['align'] ),
+		zola_builder_style_attr( $style ),
+		'file' === $source['kind'] ? zola_builder_video_file( $atts, $source ) : zola_builder_video_cover( $atts, $source )
+	);
+}
+
+/**
+ * Work out what an address points at.
+ *
+ * Returns the kind ( youtube, vimeo, file or an empty string ), the address of
+ * the player to put on the page, and the address of the video's own page. The
+ * player address is built from the id this reads out of the link, never from
+ * the link itself.
+ *
+ * @param string $url Address the visitor typed into the options panel.
+ * @return array{kind:string,embed:string,page:string}
+ */
+function zola_builder_video_source( string $url ): array {
+	$none = array( 'kind' => '', 'embed' => '', 'page' => '' );
+	$url  = trim( $url );
+	if ( '' === $url || ! in_array( strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ), array( 'http', 'https' ), true ) ) {
+		return $none;
+	}
+	$host = preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) );
+	$path = (string) wp_parse_url( $url, PHP_URL_PATH );
+	wp_parse_str( (string) wp_parse_url( $url, PHP_URL_QUERY ), $query );
+
+	$video = '';
+	if ( 'youtu.be' === $host ) {
+		$video = trim( $path, '/' );
+	} elseif ( in_array( $host, array( 'youtube.com', 'm.youtube.com', 'youtube-nocookie.com' ), true ) ) {
+		$video = isset( $query['v'] ) && is_string( $query['v'] ) ? $query['v'] : '';
+		if ( '' === $video && preg_match( '~^/(?:embed|shorts|live|v)/([^/?#]+)~', $path, $found ) ) {
+			$video = $found[1];
+		}
+	}
+	if ( '' !== $video && preg_match( '/^[A-Za-z0-9_-]{11}$/', $video ) ) {
+		return array(
+			// youtube-nocookie.com so the visitor is not tracked before the video starts.
+			'kind'  => 'youtube',
+			'embed' => 'https://www.youtube-nocookie.com/embed/' . $video . '?autoplay=1&rel=0',
+			'page'  => 'https://www.youtube.com/watch?v=' . $video,
+		);
+	}
+
+	if ( in_array( $host, array( 'vimeo.com', 'player.vimeo.com' ), true ) && preg_match( '~/(\d{6,})(?:/|$)~', $path . '/', $found ) ) {
+		return array(
+			// dnt=1 asks Vimeo not to track the visitor either.
+			'kind'  => 'vimeo',
+			'embed' => 'https://player.vimeo.com/video/' . $found[1] . '?autoplay=1&dnt=1',
+			'page'  => 'https://vimeo.com/' . $found[1],
+		);
+	}
+
+	if ( preg_match( '/\.(mp4|webm|ogv|ogg|mov|m4v)$/i', $path ) ) {
+		return array( 'kind' => 'file', 'embed' => '', 'page' => $url );
+	}
+
+	return $none;
+}
+
+/** The cover that stands in for a YouTube or Vimeo player until the visitor clicks it. */
+function zola_builder_video_cover( array $atts, array $source ): string {
+	$poster = absint( $atts['poster'] );
+	$image  = $poster && wp_attachment_is_image( $poster )
+		? wp_get_attachment_image( $poster, 'large', false, array(
+			'class' => 'zola-el-video__poster',
+			'alt'   => '',
+			'sizes' => zola_builder_image_sizes(),
+		) )
+		: '';
+	if ( '' === $atts['label'] ) {
+		$label = __( 'Play the video', 'zola' );
+		$title = __( 'Video', 'zola' );
+	} else {
+		/* translators: %s: what the video is about, as the editor filled it in. */
+		$label = sprintf( __( 'Play the video: %s', 'zola' ), $atts['label'] );
+		$title = $atts['label'];
+	}
+
+	return sprintf(
+		'<a class="zola-el-video__start" href="%s" aria-label="%s" data-embed="%s" data-title="%s">%s<span class="zola-el-video__play" aria-hidden="true"></span></a>',
+		esc_url( $source['page'] ),
+		esc_attr( $label ),
+		esc_url( $source['embed'] ),
+		esc_attr( $title ),
+		$image
+	);
+}
+
+/** A video file the site serves itself, played by the browser's own player. */
+/**
+ * A list of posts, laid out with the theme's own post cards.
+ *
+ * The query is built from the element's stored options only. The address can
+ * change nothing but which page of the list is shown, and the Load more button
+ * asks for the next page by the element's position in the content, so no query
+ * can be sent in from outside.
+ */
+function zola_builder_render_posts( array $atts ): string {
+	static $seen = 0;
+	$index = ++$seen;
+	$var   = 'zb-posts-' . $index;
+	$page  = isset( $_GET[ $var ] ) ? max( 1, absint( wp_unslash( $_GET[ $var ] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A page number on a public list.
+	$pages = 0;
+	$cards = zola_builder_posts_cards( $atts, $page, $pages );
+	$style = zola_builder_style_attr( zola_builder_style( zola_builder_device_vars( 'cols', $atts, 'columns' ) ) );
+
+	if ( '' === $cards ) {
+		return '<div class="zola-el-posts"' . $style . '><p class="zola-el-posts__empty">' . esc_html__( 'Nothing to show here yet.', 'zola' ) . '</p></div>';
+	}
+	return sprintf(
+		'<div class="zola-el-posts"%s><div class="post-grid post-grid--%s">%s</div>%s</div>',
+		$style,
+		esc_attr( $atts['layout'] ),
+		$cards,
+		zola_builder_posts_nav( $atts, $var, $page, $pages, $index )
+	);
+}
+
+/**
+ * The cards for one page of the list, and how many pages there are in all.
+ *
+ * @param array $atts  The element's clean options.
+ * @param int   $page  Which page to render, from 1.
+ * @param int   $pages Set to the number of pages the list has.
+ */
+function zola_builder_posts_cards( array $atts, int $page, int &$pages ): string {
+	$count = max( 1, (int) $atts['count'] );
+	$skip  = max( 0, (int) $atts['skip'] );
+	$type  = post_type_exists( $atts['type'] ) ? $atts['type'] : 'post';
+	$order = array(
+		'new'    => array( 'orderby' => 'date', 'order' => 'DESC' ),
+		'old'    => array( 'orderby' => 'date', 'order' => 'ASC' ),
+		'title'  => array( 'orderby' => 'title', 'order' => 'ASC' ),
+		'random' => array( 'orderby' => 'rand', 'order' => 'ASC' ),
+		'menu'   => array( 'orderby' => 'menu_order title', 'order' => 'ASC' ),
+	);
+	$args = array(
+		'post_type'           => $type,
+		'post_status'         => 'publish',
+		'posts_per_page'      => $count,
+		'offset'              => $skip + ( $page - 1 ) * $count,
+		'ignore_sticky_posts' => true,
+		'has_password'        => false,
+	) + ( $order[ $atts['order'] ] ?? $order['new'] );
+
+	$slugs = array_values( array_filter( array_map( 'sanitize_title', explode( ',', $atts['terms'] ) ) ) );
+	if ( $slugs ) {
+		$taxonomies = array( 'relation' => 'OR' );
+		foreach ( get_object_taxonomies( $type, 'objects' ) as $taxonomy ) {
+			if ( $taxonomy->public ) {
+				$taxonomies[] = array( 'taxonomy' => $taxonomy->name, 'field' => 'slug', 'terms' => $slugs );
+			}
+		}
+		if ( count( $taxonomies ) > 1 ) {
+			$args['tax_query'] = $taxonomies; // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_tax_query -- The slugs come from the element, not the request.
+		}
+	}
+
+	$query = new WP_Query( $args );
+	$pages = (int) ceil( max( 0, (int) $query->found_posts - $skip ) / $count );
+	$html  = '';
+	while ( $query->have_posts() ) {
+		$query->the_post();
+		ob_start();
+		// The first card of the first page holds the image the visitor sees first.
+		get_template_part( 'template-parts/content', 'card', array( 'prioritize_image' => 1 === $page && '' === $html ) );
+		$html .= (string) ob_get_clean();
+	}
+	wp_reset_postdata();
+	return $html;
+}
+
+/**
+ * Page numbers, newer/older links, or a Load more button under a list.
+ *
+ * Shared by the Posts and Products elements, which both read a page number from
+ * the address and both ask the same route for one more page of cards.
+ *
+ * @param array  $atts  The element's clean options.
+ * @param string $var   The name the page number has in the address.
+ * @param int    $page  Which page is shown, from 1.
+ * @param int    $pages How many pages the list has.
+ * @param int    $index Which list of its kind this is in the content, from 1.
+ * @param string $kind  posts or products.
+ */
+function zola_builder_posts_nav( array $atts, string $var, int $page, int $pages, int $index, string $kind = 'posts' ): string {
+	if ( $pages < 2 || 'none' === $atts['pagination'] ) {
+		return '';
+	}
+	$hash = '' === $atts['anchor'] ? '' : '#' . $atts['anchor'];
+	$link = static fn( int $to, string $text ): string => sprintf(
+		'<a class="page-numbers" href="%s">%s</a>',
+		esc_url( add_query_arg( $var, $to ) . $hash ),
+		esc_html( $text )
+	);
+
+	if ( 'more' === $atts['pagination'] ) {
+		if ( $page >= $pages ) {
+			return '';
+		}
+		// Without JavaScript this is a plain link to the next page; the script
+		// in theme.js turns it into a button that adds the next cards below.
+		return sprintf(
+			'<p class="zola-el-posts__more-line" aria-live="polite"><a class="zola-el-posts__more zola-el-button zola-el-button--secondary" href="%s" data-url="%s" data-var="%s" data-index="%d" data-page="%d" data-pages="%d">%s</a></p>',
+			esc_url( add_query_arg( $var, $page + 1 ) . $hash ),
+			esc_url( rest_url( 'zola/v1/list/' . $kind . '/' . get_the_ID() ) ),
+			esc_attr( $var ),
+			$index,
+			$page,
+			$pages,
+			esc_html__( 'Load more', 'zola' )
+		);
+	}
+
+	$links = '';
+	if ( 'numbers' === $atts['pagination'] ) {
+		$links = (string) paginate_links( array(
+			'base'      => esc_url_raw( add_query_arg( $var, '%#%' ) ) . $hash,
+			'format'    => '',
+			'current'   => $page,
+			'total'     => $pages,
+			'mid_size'  => 1,
+			'type'      => 'plain',
+			'prev_text' => esc_html__( 'Newer', 'zola' ),
+			'next_text' => esc_html__( 'Older', 'zola' ),
+		) );
+	} else {
+		$links .= $page > 1 ? $link( $page - 1, __( 'Newer', 'zola' ) ) : '';
+		$links .= $page < $pages ? $link( $page + 1, __( 'Older', 'zola' ) ) : '';
+	}
+	$label = 'products' === $kind ? __( 'Products navigation', 'zola' ) : __( 'Posts navigation', 'zola' );
+	return '' === $links ? '' : '<nav class="zola-el-posts__nav nav-links" aria-label="' . esc_attr( $label ) . '">' . $links . '</nav>';
+}
+
+/**
+ * A list of products, laid out with the shop plugin's own product cards.
+ *
+ * Like the Posts element, the query is built from the element's stored options
+ * only: the address can change nothing but which page of the list is shown.
+ */
+function zola_builder_render_products( array $atts ): string {
+	static $seen = 0;
+	$index = ++$seen;
+	$var   = 'zb-products-' . $index;
+	$style = zola_builder_style_attr( zola_builder_style( zola_builder_device_vars( 'cols', $atts, 'columns' ) ) );
+
+	if ( ! function_exists( 'wc_get_template_part' ) ) {
+		// The page keeps the element when the shop plugin is off; only someone who can edit is told why it is empty.
+		$why = current_user_can( 'edit_posts' ) ? '<p class="zola-el-products__empty">' . esc_html__( 'Products need the shop plugin, which is not active.', 'zola' ) . '</p>' : '';
+		return '<div class="zola-el-products">' . $why . '</div>';
+	}
+
+	$page  = isset( $_GET[ $var ] ) ? max( 1, absint( wp_unslash( $_GET[ $var ] ) ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- A page number on a public list.
+	$pages = 0;
+	$cards = zola_builder_products_cards( $atts, $page, $pages );
+
+	if ( '' === $cards ) {
+		return '<div class="zola-el-products"' . $style . '><p class="zola-el-products__empty">' . esc_html__( 'No products to show here yet.', 'zola' ) . '</p></div>';
+	}
+	return sprintf(
+		'<div class="zola-el-products woocommerce"%s><ul class="products columns-%d">%s</ul>%s</div>',
+		$style,
+		max( 1, (int) $atts['columns'] ),
+		$cards,
+		zola_builder_posts_nav( $atts, $var, $page, $pages, $index, 'products' )
+	);
+}
+
+/**
+ * The product cards for one page of the list, and how many pages there are in all.
+ *
+ * Products the shop hides from its catalogue are left out, and so are products
+ * that are out of stock when the shop is set to hide those.
+ *
+ * @param array $atts  The element's clean options.
+ * @param int   $page  Which page to render, from 1.
+ * @param int   $pages Set to the number of pages the list has.
+ */
+function zola_builder_products_cards( array $atts, int $page, int &$pages ): string {
+	if ( ! function_exists( 'wc_get_template_part' ) ) {
+		return '';
+	}
+	$count = max( 1, (int) $atts['count'] );
+	$skip  = max( 0, (int) $atts['skip'] );
+	$order = array(
+		'new'    => array( 'orderby' => 'date', 'order' => 'DESC' ),
+		'old'    => array( 'orderby' => 'date', 'order' => 'ASC' ),
+		'title'  => array( 'orderby' => 'title', 'order' => 'ASC' ),
+		'cheap'  => array( 'orderby' => 'meta_value_num', 'order' => 'ASC', 'meta_key' => '_price' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the price in meta and indexes it.
+		'dear'   => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => '_price' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the price in meta and indexes it.
+		'sales'  => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => 'total_sales' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the sales count in meta.
+		'rating' => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => '_wc_average_rating' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the rating in meta.
+		'random' => array( 'orderby' => 'rand', 'order' => 'ASC' ),
+		'menu'   => array( 'orderby' => 'menu_order title', 'order' => 'ASC' ),
+	);
+	$args = array(
+		'post_type'           => 'product',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $count,
+		'offset'              => $skip + ( $page - 1 ) * $count,
+		'ignore_sticky_posts' => true,
+		'has_password'        => false,
+		'tax_query'           => zola_builder_products_tax_query( $atts ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_tax_query -- The terms come from the element, not the request.
+	) + ( $order[ $atts['order'] ] ?? $order['new'] );
+
+	if ( 'sale' === $atts['show'] ) {
+		// 0 keeps the list empty when nothing is on sale, instead of showing everything.
+		$args['post__in'] = array_merge( array( 0 ), wc_get_product_ids_on_sale() );
+	}
+
+	$query = new WP_Query( $args );
+	$pages = (int) ceil( max( 0, (int) $query->found_posts - $skip ) / $count );
+	if ( ! $query->have_posts() ) {
+		wp_reset_postdata();
+		return '';
+	}
+
+	// The shop plugin's card template reads the column count and the page from the loop.
+	wc_setup_loop( array(
+		'columns'      => max( 1, (int) $atts['columns'] ),
+		'name'         => 'zola_products',
+		'is_shortcode' => true,
+		'is_search'    => false,
+		'is_paginated' => 'none' !== $atts['pagination'],
+		'is_filtered'  => false,
+		'total'        => (int) $query->found_posts,
+		'total_pages'  => $pages,
+		'per_page'     => $count,
+		'current_page' => $page,
+	) );
+	ob_start();
+	while ( $query->have_posts() ) {
+		$query->the_post();
+		wc_get_template_part( 'content', 'product' );
+	}
+	$html = (string) ob_get_clean();
+	wc_reset_loop();
+	wp_reset_postdata();
+	return $html;
+}
+
+/** Which products the shop lets a visitor see, narrowed to the chosen categories or tags. */
+function zola_builder_products_tax_query( array $atts ): array {
+	$hidden = array( 'exclude-from-catalog' );
+	if ( 'yes' === get_option( 'woocommerce_hide_out_of_stock_items' ) ) {
+		$hidden[] = 'outofstock';
+	}
+	$query = array(
+		'relation' => 'AND',
+		array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => $hidden, 'operator' => 'NOT IN' ),
+	);
+	if ( 'featured' === $atts['show'] ) {
+		$query[] = array( 'taxonomy' => 'product_visibility', 'field' => 'name', 'terms' => array( 'featured' ) );
+	}
+
+	$slugs = array_values( array_filter( array_map( 'sanitize_title', explode( ',', $atts['terms'] ) ) ) );
+	if ( $slugs ) {
+		$terms = array( 'relation' => 'OR' );
+		foreach ( array( 'product_cat', 'product_tag' ) as $taxonomy ) {
+			if ( taxonomy_exists( $taxonomy ) ) {
+				$terms[] = array( 'taxonomy' => $taxonomy, 'field' => 'slug', 'terms' => $slugs );
+			}
+		}
+		if ( count( $terms ) > 1 ) {
+			$query[] = $terms;
+		}
+	}
+	return $query;
+}
+
+function zola_builder_video_file( array $atts, array $source ): string {
+	$auto  = '' !== $atts['autoplay'];
+	$flags = ' preload="metadata" playsinline';
+	if ( $auto || '' !== $atts['muted'] ) {
+		$flags .= ' muted';
+	}
+	if ( '' !== $atts['loop'] ) {
+		$flags .= ' loop';
+	}
+	// A video that starts on its own must stay stoppable, so the controls stay.
+	if ( $auto || '' !== $atts['controls'] ) {
+		$flags .= ' controls';
+	}
+	if ( $auto ) {
+		// theme.js starts it, and leaves it alone for anyone who asked for less movement.
+		$flags .= ' data-autoplay="1"';
+	}
+
+	$poster = absint( $atts['poster'] );
+	$cover  = $poster && wp_attachment_is_image( $poster ) ? (string) wp_get_attachment_image_url( $poster, 'large' ) : '';
+
+	return sprintf(
+		'<video class="zola-el-video__media" src="%s"%s%s%s></video>',
+		esc_url( $source['page'] ),
+		'' === $atts['label'] ? '' : ' aria-label="' . esc_attr( $atts['label'] ) . '"',
+		'' === $cover ? '' : ' poster="' . esc_url( $cover ) . '"',
+		$flags
+	);
 }

@@ -20,46 +20,207 @@ function &zola_builder_elements_store(): array {
 }
 
 /**
+ * The theme colors every color option may point at instead of a fixed value.
+ *
+ * Storing "global:accent" instead of a hex keeps the element tied to the
+ * Customizer, so changing the theme's primary color moves every element that
+ * named it. The names match the CSS variables the theme prints, so the value
+ * never has to be looked up again on the front end.
+ *
+ * @return array<string, array{label: string, value: string}>
+ */
+function zola_builder_global_colors(): array {
+	$colors = array(
+		'accent'    => array( __( 'Primary', 'zola' ), 'zola_accent_color', '#2563eb' ),
+		'secondary' => array( __( 'Secondary', 'zola' ), 'zola_secondary_color', '#202124' ),
+		'text'      => array( __( 'Text', 'zola' ), 'zola_text_color', '#202126' ),
+		'headline'  => array( __( 'Headline', 'zola' ), 'zola_headline_color', '#202126' ),
+		'ink'       => array( __( 'Dark surface', 'zola' ), 'zola_ink_color', '#202124' ),
+		'paper'     => array( __( 'Page background', 'zola' ), 'zola_paper_color', '#ffffff' ),
+		'divider'   => array( __( 'Divider', 'zola' ), 'zola_divider_color', '#dcdcde' ),
+		'success'   => array( __( 'Success', 'zola' ), 'zola_success_color', '#198754' ),
+		'alert'     => array( __( 'Alert', 'zola' ), 'zola_alert_color', '#dc3545' ),
+	);
+	return array_map(
+		static fn( array $color ): array => array(
+			'label' => $color[0],
+			'value' => zola_get_theme_mod_color_value( $color[1], $color[2] ),
+		),
+		$colors
+	);
+}
+
+/** The theme color a stored option names, or an empty string when it holds a plain color. */
+function zola_builder_global_color_name( string $value ): string {
+	$name = str_starts_with( $value, 'global:' ) ? substr( $value, 7 ) : '';
+	return isset( zola_builder_global_colors()[ $name ] ) ? $name : '';
+}
+
+/**
+ * A stored color option as a CSS value.
+ *
+ * A theme color becomes its variable, so the page follows the Customizer, with
+ * the color it holds right now written behind it for anywhere the theme's own
+ * variables are not in scope, such as the options panel. Anything else has to
+ * be a plain color, here as well as where it was stored, because these values
+ * are written straight into a style attribute.
+ */
+function zola_builder_color( string $value ): string {
+	$name = zola_builder_global_color_name( $value );
+	return '' === $name
+		? (string) sanitize_hex_color( $value )
+		: 'var(--zola-' . $name . ',' . zola_builder_global_colors()[ $name ]['value'] . ')';
+}
+
+/** The plain color behind a stored option, for the few places that cannot hold a variable. */
+function zola_builder_color_hex( string $value ): string {
+	$name = zola_builder_global_color_name( $value );
+	return '' === $name ? (string) sanitize_hex_color( $value ) : zola_builder_global_colors()[ $name ]['value'];
+}
+
+/** The ways an element can come into view, for the animation every element has. */
+function zola_builder_animation_choices(): array {
+	return array(
+		''      => __( 'None', 'zola' ),
+		'fade'  => __( 'Fade in', 'zola' ),
+		'up'    => __( 'Rise', 'zola' ),
+		'down'  => __( 'Drop', 'zola' ),
+		'left'  => __( 'From the left', 'zola' ),
+		'right' => __( 'From the right', 'zola' ),
+		'zoom'  => __( 'Zoom in', 'zola' ),
+	);
+}
+
+/** The shapes an edge can be cut into, for the shapes bundle. */
+function zola_builder_shape_choices(): array {
+	return array(
+		''         => __( 'None', 'zola' ),
+		'tilt'     => __( 'Tilt', 'zola' ),
+		'curve'    => __( 'Curve', 'zola' ),
+		'wave'     => __( 'Wave', 'zola' ),
+		'triangle' => __( 'Triangle', 'zola' ),
+		'notch'    => __( 'Notch', 'zola' ),
+	);
+}
+
+/**
+ * The shape drawn at one edge, or nothing.
+ *
+ * Each path has its mass along the bottom of the box, and the shape at the top
+ * is the same path turned over, so one set of paths serves both edges.
+ *
+ * @param array  $atts  The element's clean options.
+ * @param string $where top or bottom.
+ */
+function zola_builder_shape( array $atts, string $where ): string {
+	$paths = array(
+		'tilt'     => 'M0,120 L1200,0 L1200,120 Z',
+		'curve'    => 'M0,120 C300,0 900,0 1200,120 Z',
+		'wave'     => 'M0,70 C200,120 400,20 600,70 C800,120 1000,20 1200,70 L1200,120 L0,120 Z',
+		'triangle' => 'M0,120 L600,0 L1200,120 Z',
+		'notch'    => 'M0,120 L0,24 L492,24 L600,104 L708,24 L1200,24 L1200,120 Z',
+	);
+	$shape = (string) ( $atts[ 'shape_' . $where ] ?? '' );
+	if ( ! isset( $paths[ $shape ] ) ) {
+		return '';
+	}
+	// The path is filled with currentColor, so one colour on the holder paints it.
+	$style = zola_builder_style( zola_builder_device_vars( 'shape-h', $atts, 'shape_height' ) + array(
+		'color' => '' === $atts['shape_color'] ? '#ffffff' : zola_builder_color( $atts['shape_color'] ),
+	) );
+	return sprintf(
+		'<span class="zola-el-shape zola-el-shape--%s" aria-hidden="true"%s><svg viewBox="0 0 1200 120" preserveAspectRatio="none" focusable="false"><path d="%s" fill="currentColor"></path></svg></span>',
+		esc_attr( $where ),
+		zola_builder_style_attr( $style ),
+		esc_attr( $paths[ $shape ] )
+	);
+}
+
+/** The style of the tile that stands for a ready-made look in the options panel. */
+function zola_builder_preset_style( array $atts ): string {
+	return zola_builder_style( array(
+		'background-color' => zola_builder_color( (string) ( $atts['bg'] ?? '' ) ),
+		'color'            => zola_builder_color( (string) ( $atts['color'] ?? '' ) ),
+		'border-radius'    => zola_sanitize_css_length( (string) ( $atts['radius'] ?? '' ) ),
+		'border-style'     => empty( $atts['border_width'] ) ? '' : 'solid',
+		'border-width'     => zola_sanitize_css_length( (string) ( $atts['border_width'] ?? '' ) ),
+		'border-color'     => zola_builder_color( (string) ( $atts['border_color'] ?? '' ) ),
+	) );
+}
+
+/**
  * Register one builder element.
  *
  * @param string $tag  Shortcode tag, e.g. "zola_section".
  * @param array  $args {
- *     @type string   $title     Name shown in the editor.
- *     @type string   $icon      Dashicon name without its prefix.
- *     @type string   $group     Heading it is listed under in the editor: layout, content or media.
- *     @type bool     $listed    Whether the editor lists it. Off for parts such as a single tab.
- *     @type bool     $container Whether it holds other elements.
- *     @type callable $render    Receives ( array $atts, string $inner, string $tag, array $node ) and escapes its
- *                               output. The values in $atts are already clean. Returns one root tag.
- *     @type array    $options   Option key => field: type, label, default, choices (value => label), min, max, and
- *                               "responsive" for a value per device, stored as key, key_t (tablet) and key_m
- *                               (mobile). "mobile" is the value phones use when none is set.
- *     @type array    $content   For leaf elements with inner content: type ("rich" or "text"), label, and target,
- *                               the class of the tag that holds it when that is not the root tag.
- *     @type array    $styles    Extra stylesheet handles the element needs.
- *     @type array    $parents   Tags it may sit in; '' is the page itself. Empty means anywhere.
- *     @type array    $children  Tags it accepts. Empty means any.
- *     @type array    $preset    Starting atts, content and children for a newly added element.
+ *     @type string   $title      Name shown in the editor.
+ *     @type string   $icon       Dashicon name without its prefix.
+ *     @type string   $group      Heading it is listed under in the editor: layout, content or media.
+ *     @type bool     $listed     Whether the editor lists it. Off for parts such as a single tab.
+ *     @type bool     $container  Whether it holds other elements.
+ *     @type callable $render     Receives ( array $atts, string $inner, string $tag, array $node ) and escapes its
+ *                                output. The values in $atts are already clean. Returns one root tag.
+ *     @type array    $options    Option key => field: type, label, default, choices (value => label), min, max, and
+ *                                "responsive" for a value per device, stored as key, key_t (tablet) and key_m
+ *                                (mobile). "mobile" is the value phones use when none is set. Types: text, url,
+ *                                color, length, sides (one to four lengths, as CSS writes padding), select,
+ *                                number, toggle, image, images, class, anchor. Three keys change how the panel
+ *                                draws the field: "control" => "buttons" shows a select as buttons in a row and
+ *                                "range" shows a number as a slider; "library" on a url field adds a button that
+ *                                picks a file of that kind ("video", "audio", "any", …) from the media library;
+ *                                "group" puts the field in one of zola_builder_option_groups() instead of the
+ *                                main list.
+ *     @type array    $bundles    Names of the shared field sets this element reuses, from
+ *                                zola_builder_option_bundles(). Their options come after the element's own ones,
+ *                                and zola_builder_bundle_parts() turns the saved values into styles, classes and
+ *                                background markup, so the renderer does not repeat them. An option of the same
+ *                                key in $options overrides parts of the bundle's field, such as its default.
+ *     @type string   $var_prefix Goes in front of the CSS variables those bundles emit, so a nested element does
+ *                                not read an ancestor's value: "slide" gives --zb-slide-pad. Empty for bare names.
+ *     @type array    $content    For leaf elements with inner content: type ("rich" or "text"), label, and target,
+ *                                the class of the tag that holds it when that is not the root tag.
+ *     @type array    $styles     Extra stylesheet handles the element needs.
+ *     @type array    $parents    Tags it may sit in; '' is the page itself. Empty means anywhere.
+ *     @type array    $children   Tags it accepts. Empty means any.
+ *     @type array    $preset     Starting atts, content and children for a newly added element.
+ *     @type array    $presets    Ready-made looks, name => array( label, atts ). The options panel shows one tile
+ *                                each, drawn from the options the look sets, and a click applies them in one step.
+ *                                Name the same keys in every look of an element, so switching between them leaves
+ *                                nothing behind.
  * }
  */
 function zola_builder_register_element( string $tag, array $args ): void {
 	$args = wp_parse_args( $args, array(
-		'title'     => $tag,
-		'icon'      => 'block-default',
-		'group'     => 'content',
-		'listed'    => true,
-		'container' => false,
-		'render'    => '__return_empty_string',
-		'options'   => array(),
-		'content'   => array(),
-		'styles'    => array(),
-		'parents'   => array(),
-		'children'  => array(),
-		'preset'    => array(),
+		'title'      => $tag,
+		'icon'       => 'block-default',
+		'group'      => 'content',
+		'listed'     => true,
+		'container'  => false,
+		'render'     => '__return_empty_string',
+		'options'    => array(),
+		'bundles'    => array(),
+		'var_prefix' => '',
+		'content'    => array(),
+		'styles'     => array(),
+		'parents'    => array(),
+		'children'   => array(),
+		'preset'     => array(),
+		'presets'    => array(),
 	) );
 
+	// A bundle field the element also lists is merged with that list's entry, so an element can change
+	// one part of it, such as a default, without writing the whole field out again.
+	$own    = $args['options'];
+	$shared = zola_builder_bundle_options( $args['bundles'] );
+	foreach ( $shared as $key => $field ) {
+		if ( isset( $own[ $key ] ) ) {
+			$shared[ $key ] = $own[ $key ] + $field;
+			unset( $own[ $key ] );
+		}
+	}
+
 	$options = array();
-	foreach ( $args['options'] + zola_builder_common_options() as $key => $field ) {
+	foreach ( $own + $shared + zola_builder_common_options() as $key => $field ) {
 		$options[ $key ] = $field;
 		if ( ! empty( $field['responsive'] ) ) {
 			foreach ( array( '_t', '_m' ) as $suffix ) {
@@ -79,6 +240,9 @@ function zola_builder_common_options(): array {
 	$common = array(
 		'mt'           => array( 'type' => 'length', 'label' => __( 'Space above', 'zola' ), 'responsive' => true ),
 		'mb'           => array( 'type' => 'length', 'label' => __( 'Space below', 'zola' ), 'responsive' => true ),
+		'animation'       => array( 'type' => 'select', 'label' => __( 'Animation when it scrolls into view', 'zola' ), 'choices' => zola_builder_animation_choices(), 'group' => 'motion' ),
+		'animation_time'  => array( 'type' => 'number', 'label' => __( 'How long it takes (ms)', 'zola' ), 'default' => '500', 'min' => 100, 'max' => 2000, 'control' => 'range', 'group' => 'motion' ),
+		'animation_delay' => array( 'type' => 'number', 'label' => __( 'Wait before it starts (ms)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 2000, 'control' => 'range', 'group' => 'motion' ),
 		'hide_desktop' => array( 'type' => 'toggle', 'label' => __( 'Hide on desktop', 'zola' ) ),
 		'hide_tablet'  => array( 'type' => 'toggle', 'label' => __( 'Hide on tablet', 'zola' ) ),
 		'hide_mobile'  => array( 'type' => 'toggle', 'label' => __( 'Hide on mobile', 'zola' ) ),
@@ -86,6 +250,159 @@ function zola_builder_common_options(): array {
 		'class'        => array( 'type' => 'class', 'label' => __( 'CSS classes', 'zola' ) ),
 	);
 	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common );
+}
+
+/**
+ * The shared field sets an element can reuse by naming them in "bundles".
+ *
+ * Each set is a group of options that several elements need in the same shape:
+ * naming it gives the element the fields, their cleaning, and the styles and
+ * markup they stand for, instead of every renderer writing them out again.
+ */
+function zola_builder_option_bundles(): array {
+	$colors = array(
+		'bg'    => array( 'type' => 'color', 'label' => __( 'Background', 'zola' ) ),
+		'color' => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
+	);
+	$behind = array( 'group' => 'background' );
+	return array(
+		// A background colour and text colour.
+		'colors'     => $colors,
+		// The same, plus an image behind the content with a colour over it.
+		'background' => $colors + array(
+			'bg_image'        => array( 'type' => 'image', 'label' => __( 'Background image', 'zola' ) ) + $behind,
+			'overlay'         => array( 'type' => 'color', 'label' => __( 'Overlay color', 'zola' ) ) + $behind,
+			'overlay_opacity' => array( 'type' => 'number', 'label' => __( 'Overlay opacity (0-100)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 100, 'control' => 'range' ) + $behind,
+		),
+		// Room inside the element and how short it may get.
+		'spacing'    => array(
+			'padding'    => array( 'type' => 'sides', 'label' => __( 'Padding', 'zola' ), 'responsive' => true ),
+			'min_height' => array( 'type' => 'length', 'label' => __( 'Minimum height', 'zola' ), 'responsive' => true ),
+		),
+		// Corners and a border around the element.
+		'box'        => array(
+			'radius'       => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ), 'group' => 'border' ),
+			'border_width' => array( 'type' => 'length', 'label' => __( 'Border width', 'zola' ), 'group' => 'border' ),
+			'border_color' => array( 'type' => 'color', 'label' => __( 'Border color', 'zola' ), 'group' => 'border' ),
+		),
+		// A shape cut into the top or bottom edge.
+		'shapes'     => array(
+			'shape_top'    => array( 'type' => 'select', 'label' => __( 'Shape at the top', 'zola' ), 'choices' => zola_builder_shape_choices(), 'group' => 'shape' ),
+			'shape_bottom' => array( 'type' => 'select', 'label' => __( 'Shape at the bottom', 'zola' ), 'choices' => zola_builder_shape_choices(), 'group' => 'shape' ),
+			'shape_color'  => array( 'type' => 'color', 'label' => __( 'Shape color', 'zola' ), 'group' => 'shape' ),
+			'shape_height' => array( 'type' => 'length', 'label' => __( 'Shape height', 'zola' ), 'responsive' => true, 'group' => 'shape' ),
+		),
+		// How the element's own text is set.
+		'typography' => array(
+			'align' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'choices' => zola_builder_choices( 'align_or_default' ), 'responsive' => true, 'control' => 'buttons' ),
+			'size'  => array( 'type' => 'length', 'label' => __( 'Text size', 'zola' ), 'responsive' => true ),
+			'color' => $colors['color'],
+		),
+	);
+}
+
+/**
+ * The headings the options panel puts its collapsible groups under.
+ *
+ * A field with 'group' => <name> is shown inside that group instead of the
+ * main list. Groups appear in the order given here, after the ungrouped
+ * fields, and a group with no fields is not shown at all.
+ */
+function zola_builder_option_groups(): array {
+	return array(
+		'background' => __( 'Background image', 'zola' ),
+		'shape'      => __( 'Shape at the edges', 'zola' ),
+		'motion'     => __( 'Animation', 'zola' ),
+		'border'     => __( 'Border and corners', 'zola' ),
+		'advanced'   => __( 'Spacing, visibility and more', 'zola' ),
+	);
+}
+
+/** The options of the named bundles, in the order the bundles are named. Unknown names are ignored. */
+function zola_builder_bundle_options( array $names ): array {
+	$bundles = zola_builder_option_bundles();
+	$options = array();
+	foreach ( $names as $name ) {
+		$options += $bundles[ $name ] ?? array();
+	}
+	return $options;
+}
+
+/**
+ * What an element's bundles put on its root tag.
+ *
+ * Returns the style pairs for zola_builder_style(), the classes to add to the
+ * root tag, and the background markup that goes first inside it. A renderer
+ * adds its own pairs and classes to these.
+ *
+ * @param string $tag  The element's shortcode tag.
+ * @param array  $atts Its clean options.
+ * @return array{style: array, class: string, media: string}
+ */
+function zola_builder_bundle_parts( string $tag, array $atts ): array {
+	$element = zola_builder_get_element( $tag );
+	$prefix  = '' === (string) ( $element['var_prefix'] ?? '' ) ? '' : $element['var_prefix'] . '-';
+	$parts   = array( 'style' => array(), 'class' => '', 'media' => '' );
+
+	foreach ( (array) ( $element['bundles'] ?? array() ) as $name ) {
+		switch ( $name ) {
+			case 'colors':
+			case 'background':
+				$parts['style'] += array(
+					'background-color' => zola_builder_color( $atts['bg'] ),
+					'color'            => zola_builder_color( $atts['color'] ),
+				);
+				if ( '' !== $atts['color'] ) {
+					$parts['class'] .= ' zola-el-colored';
+				}
+				if ( 'background' === $name ) {
+					$parts['media'] = zola_block_background( array(
+						'mediaId'        => $atts['bg_image'],
+						// The overlay is painted on a span of its own, which takes a plain color only.
+						'overlayColor'   => zola_builder_color_hex( $atts['overlay'] ),
+						'overlayOpacity' => $atts['overlay_opacity'],
+					) );
+					if ( '' !== $parts['media'] ) {
+						// Section becomes zola-el-section--media, slide zola-el-slide--media.
+						$parts['class'] .= ' zola-el-' . str_replace( '_', '-', substr( $tag, 5 ) ) . '--media';
+					}
+				}
+				break;
+			case 'shapes':
+				$shapes = zola_builder_shape( $atts, 'top' ) . zola_builder_shape( $atts, 'bottom' );
+				if ( '' !== $shapes ) {
+					$parts['media'] .= $shapes;
+					// Section becomes zola-el-section--shaped, so it can hold the shapes in place.
+					$parts['class'] .= ' zola-el-' . str_replace( '_', '-', substr( $tag, 5 ) ) . '--shaped';
+				}
+				break;
+			case 'spacing':
+				$parts['style'] += zola_builder_device_vars( $prefix . 'pad', $atts, 'padding' )
+					+ zola_builder_device_vars( $prefix . 'min', $atts, 'min_height' );
+				break;
+			case 'box':
+				$parts['style'] += array(
+					'border-radius' => $atts['radius'],
+					'border-style'  => '' === $atts['border_width'] ? '' : 'solid',
+					'border-width'  => $atts['border_width'],
+					'border-color'  => zola_builder_color( $atts['border_color'] ),
+				);
+				break;
+			case 'typography':
+				$parts['style'] += zola_builder_device_vars( 'align', $atts, 'align' )
+					+ zola_builder_device_vars( 'size', $atts, 'size' )
+					+ array( 'color' => zola_builder_color( $atts['color'] ) );
+				// A class per device that has its own text size; the others keep the theme's.
+				foreach ( array( '', '_t', '_m' ) as $suffix ) {
+					$parts['class'] .= '' === $atts[ 'size' . $suffix ] ? '' : ' zola-size' . str_replace( '_', '-', $suffix );
+				}
+				if ( '' !== $atts['color'] ) {
+					$parts['class'] .= ' zola-el-colored';
+				}
+				break;
+		}
+	}
+	return $parts;
 }
 
 /** All registered elements. */
