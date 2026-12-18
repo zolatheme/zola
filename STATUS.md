@@ -52,7 +52,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ### i18n & รองรับ
 - text domain `zola`, ไฟล์ `languages/zola.pot`, รองรับ Polylang/Loco Translate, RTL, `prefers-reduced-motion`
 - **แปลไทยครบทุกข้อความ** (`languages/th.po` + `.mo` + `.l10n.php` + JSON ของสคริปต์ block editor) — ไฟล์จาก Loco/WordPress.org ใน `wp-content/languages/themes` โหลดก่อนและชนะ แต่ข้อความที่ไฟล์นั้นไม่มีจะใช้ของธีม; สร้างไฟล์ที่ compile ใหม่ด้วย `php tests/translations.php`
-  - ⚠️ ข้อความใหม่ 16 ข้อของ **Video (เฟส 5.2)** แปลไทยใน `th.po` เรียบร้อยแล้ว แต่ **ยังไม่ได้ compile** (เครื่องที่ใช้อยู่ไม่มี WordPress/gettext) — บนไซต์ภาษาไทยจะยังเห็นเป็นอังกฤษจนกว่าจะรัน `php tests/translations.php` บนเครื่องที่มี WordPress
+  - compile แล้วครบ 841 ข้อความ รวมของเฟส 5–6.6 (2026-12-18) — ถ้าเครื่องไหนไม่มี WordPress ให้แก้ `th.po` ไว้ แล้วรัน `php tests/translations.php` บนเครื่องที่มี
 
 ### Blog / WooCommerce / Performance
 - `comments.php` — รายการคอมเมนต์ ฟอร์มตอบกลับ และสไตล์ของธีม
@@ -105,7 +105,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - [ ] ตั้งค่าฝั่งไซต์ (ไม่ใช่โค้ด): ใส่ Tagline และ Site Icon เพื่อให้ SEO/Best Practices หน้าแรกได้ 100
 
 ### การทดสอบ (`tests/`, ไม่ถูกรวมใน zip ของธีม)
-- `php tests/content.php` — parse/sanitize/render ของ builder, breadcrumbs, ชุด option ใช้ซ้ำ, posts, slider และ video (`content-bundles.php`, `content-posts.php`, `content-presets.php`, `content-products.php`, `content-slider.php`, `content-video.php`)
+- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`)
 - `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + block editor
 - `npm run speed` — Lighthouse มือถือ+เดสก์ท็อป ต่ำกว่า 95 = fail
 - `tests/shop/setup.sh` + `node tests/shop.mjs` — ร้าน WooCommerce ชั่วคราว (นอก web root) สำหรับทดสอบ mini-cart/quick view/ป้ายลดราคา และ element Products ของ builder
@@ -121,13 +121,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ---
 
 ## หมายเหตุ git
-- `main` (= `origin/main`) รวม: เอา Elementor ออก, security hardening, บล็อก Gutenberg 5 ตัว และเอกสาร STATUS.md/CLAUDE.md — merge + push แล้ว
-- Zola Builder เฟส 3 และงานคะแนนความเร็ว merge เข้า `main` แล้ว
-- **เฟส 4, breadcrumbs, WooCommerce, งานจิปาถะ, ชุดทดสอบ และแปลไทย** merge เข้า `main` แล้ว (`e005dec`) และ **เฟส 5.1 Slider** อยู่บน `main` แล้วเช่นกัน (`ae046e3`)
-- **เฟส 5.2 Video, โรดแมปเฟส 6 และ 6.1** merge เข้า `main` แล้ว (`3078bf0`)
-- **เฟส 6.2 และ 6.3** merge เข้า `main` แล้ว (`4582aba`)
-- **เฟส 6.4** merge เข้า `main` แล้ว (`0017037`)
-- **เฟส 6.5** merge เข้า `main` แล้ว (`fb68d93`)
-- **เฟส 6.6** กำลังทำบน branch `builder-globals` — รอเจ้าของรีวิวและ merge
+- `main` (= `origin/main`, `5540062`) รวมทุกอย่างถึงเฟส 6.6 (global colors + animation) แล้ว — เฟส 5–6.6 เข้ามาใน commit `[ADD]` ก้อนเดียวจากอีกเครื่อง
+- ⚠️ commit `aa52861` เผลอเพิ่ม `tests/node_modules` และภาพหน้าจอเข้า repo จากนั้น `c1aad59` ลบทั้งโฟลเดอร์ `tests/` ทิ้ง (รวมไฟล์ทดสอบด้วย) — **ชุดทดสอบกู้คืนแล้วบน branch `builder-leaf-elements`** และเพิ่ม `.gitignore` ที่ root กันไม่ให้ `node_modules`/`.output` ถูก commit อีก · ไฟล์ใหญ่ยังค้างอยู่ในประวัติ git (ลบออกได้ด้วยการเขียนประวัติใหม่ ซึ่งเป็นการตัดสินใจของเจ้าของ)
+- ไฟล์ทดสอบของเฟส 5–6 ที่เคยเขียนบนเครื่องอื่น (`content-bundles.php` ฯลฯ) ไม่เคยถูก commit — เขียนใหม่รวมเป็น `tests/content-features.php`
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`
 - **เจ้าของรีโปเป็นคน push เอง** — AI คอมมิตไว้บน branch ในเครื่องเท่านั้น ไม่ต้อง push

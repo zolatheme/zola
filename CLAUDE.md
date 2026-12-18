@@ -51,7 +51,8 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 
 ## Current state (full inventory in STATUS.md)
 - Elementor fully removed.
-- Zola Builder phases 1–5 landed and are merged into `main`, along with phases 6.1 to 6.5. Phase 6.6 is being built on its own branch.
+- Zola Builder phases 1–5 and 6.1–6.5 are on `main`, plus the first part of 6.6 (global colors, animation). The leaf elements of 6.6 are next.
+- **Commit `tests/` with the code** (but never `tests/node_modules` or `tests/.output`, which `.gitignore` excludes). The folder was once lost from `main` because only the code was committed.
 - The owner pushes to GitHub himself: commit to a branch locally and stop there — do not run `git push`.
 - Breadcrumbs, WooCommerce mini cart / quick view / sale badges (`inc/woocommerce.php`, `assets/css/woocommerce.css`), complete Thai translation.
 - Five Gutenberg blocks exist as a **separate track**: Section, Icon Box, Testimonial, Call to Action, Counter (`blocks/*`). Keep them; confirm with the owner before changing how they relate to the builder.
