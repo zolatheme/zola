@@ -22,8 +22,9 @@ function zola_builder_user_can_edit( int $post_id ): bool {
 	if ( ! $post || 'trash' === $post->post_status || ! post_type_supports( $post->post_type, 'editor' ) ) {
 		return false;
 	}
-	// The preview needs a page of its own that prints the post's content.
-	if ( ! is_post_type_viewable( $post->post_type ) || (int) get_option( 'page_for_posts' ) === $post_id ) {
+	// The preview needs a page of its own that prints the post's content. Saved Blocks get one from the builder.
+	$viewable = is_post_type_viewable( $post->post_type ) || 'wp_block' === $post->post_type;
+	if ( ! $viewable || (int) get_option( 'page_for_posts' ) === $post_id ) {
 		return false;
 	}
 	return current_user_can( 'edit_post', $post_id );
@@ -96,6 +97,19 @@ function zola_builder_maybe_launch(): void {
 }
 add_action( 'template_redirect', 'zola_builder_maybe_launch' );
 
+/** Add an "Edit with Zola Builder" button to the block editor. */
+function zola_builder_block_editor_button(): void {
+	$post = get_post();
+	if ( ! $post || ! zola_builder_user_can_edit( (int) $post->ID ) ) {
+		return;
+	}
+	$file = '/assets/js/builder-launch.js';
+	wp_enqueue_script( 'zola-builder-launch', ZOLA_URI . $file, array( 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins' ), (string) filemtime( ZOLA_DIR . $file ), true );
+	wp_add_inline_script( 'zola-builder-launch', 'window.zolaBuilderLaunch = ' . wp_json_encode( array( 'url' => zola_builder_launch_url( (int) $post->ID ) ) ) . ';', 'before' );
+	wp_set_script_translations( 'zola-builder-launch', 'zola', ZOLA_DIR . '/languages' );
+}
+add_action( 'enqueue_block_editor_assets', 'zola_builder_block_editor_button' );
+
 /* ---------- shell data ---------- */
 
 /** The element registry as the editor needs it. */
@@ -118,6 +132,8 @@ function zola_builder_registry_for_ui(): array {
 			'tag'       => $tag,
 			'title'     => $element['title'],
 			'icon'      => $element['icon'],
+			'group'     => $element['group'],
+			'listed'    => (bool) $element['listed'],
 			'container' => (bool) $element['container'],
 			'options'   => $options,
 			'content'   => $element['content'] ? $element['content'] : null,
@@ -129,12 +145,63 @@ function zola_builder_registry_for_ui(): array {
 	return $ui;
 }
 
+/** Headings of the element list, in order. */
+function zola_builder_groups_for_ui(): array {
+	return array(
+		array( 'name' => 'layout', 'label' => __( 'Layout', 'zola' ) ),
+		array( 'name' => 'content', 'label' => __( 'Content', 'zola' ) ),
+		array( 'name' => 'media', 'label' => __( 'Media', 'zola' ) ),
+	);
+}
+
+/** Page templates this post can use, as choices. Empty when there is nothing to choose. */
+function zola_builder_page_templates( WP_Post $post ): array {
+	$choices = array();
+	foreach ( wp_get_theme()->get_page_templates( $post ) as $file => $name ) {
+		$choices[] = array( 'value' => $file, 'label' => $name );
+	}
+	if ( $choices ) {
+		array_unshift( $choices, array( 'value' => 'default', 'label' => __( 'Default template', 'zola' ) ) );
+	}
+	return $choices;
+}
+
+/** Ready-made sections for the editor. */
+function zola_builder_ready_for_ui(): array {
+	$items = array();
+	foreach ( zola_builder_ready_sections() as $name => $section ) {
+		$items[] = array( 'name' => $name ) + $section;
+	}
+	return $items;
+}
+
 /** Interface text for the editor. */
 function zola_builder_ui_strings(): array {
 	return array(
 		'elements'     => __( 'Elements', 'zola' ),
 		'layers'       => __( 'Layers', 'zola' ),
 		'inspector'    => __( 'Options', 'zola' ),
+		'templates'    => __( 'Templates', 'zola' ),
+		'ready'        => __( 'Ready-made sections', 'zola' ),
+		'mine'         => __( 'Saved by you', 'zola' ),
+		'readyHint'    => __( 'Click a section to add it, or drag it onto the page. Then change its text and colors.', 'zola' ),
+		'mineEmpty'    => __( 'Select an element and press the star to save it here for other pages.', 'zola' ),
+		'saveTemplate' => __( 'Save for reuse', 'zola' ),
+		'namePrompt'   => __( 'Name of the template', 'zola' ),
+		/* translators: %s: template name. */
+		'deleteAsk'    => __( 'Delete the template “%s”? Pages that use it keep their content.', 'zola' ),
+		'templateSaved' => __( 'Template saved', 'zola' ),
+		'templateError' => __( 'The template could not be changed. Please try again.', 'zola' ),
+		'pageTemplate' => __( 'Page template', 'zola' ),
+		'advanced'     => __( 'Spacing, visibility and more', 'zola' ),
+		/* translators: %s: element name, e.g. "Tab". */
+		'addChild'     => __( 'Add: %s', 'zola' ),
+		/* translators: %s: device name, e.g. "Tablet". */
+		'perDevice'    => __( 'This value is for: %s. Click to change the screen size.', 'zola' ),
+		'inherit'      => __( 'Same as on larger screens', 'zola' ),
+		'chooseImages' => __( 'Choose images', 'zola' ),
+		'earlier'      => __( 'Move earlier', 'zola' ),
+		'later'        => __( 'Move later', 'zola' ),
 		'elementsHint' => __( 'Click an element to add it, or drag it onto the page.', 'zola' ),
 		'layersEmpty'  => __( 'This page is empty. Add a Section from the Elements tab to start.', 'zola' ),
 		'canvasEmpty'  => __( 'Drag an element here to start', 'zola' ),
@@ -185,14 +252,20 @@ function zola_builder_ui_strings(): array {
 /** Output the full-screen builder shell for a post, then the caller exits. */
 function zola_builder_render_shell( int $post_id ): void {
 	$post     = get_post( $post_id );
-	$view_url = 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post );
+	if ( 'wp_block' === $post->post_type ) {
+		$view_url    = '';
+		$preview_url = add_query_arg( array( 'zola_builder_block' => $post_id, 'zola_builder_preview' => '1' ), home_url( '/' ) );
+	} else {
+		$view_url    = 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post );
+		$preview_url = add_query_arg( 'zola_builder_preview', '1', $view_url );
+	}
 	$edit_url = get_edit_post_link( $post_id, 'raw' );
 	$title    = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
 	$data = array(
 		'title'      => $title,
 		'viewUrl'    => $view_url,
-		'previewUrl' => add_query_arg( 'zola_builder_preview', '1', $view_url ),
+		'previewUrl' => $preview_url,
 		'editUrl'    => $edit_url ? $edit_url : home_url( '/' ),
 		'restUrl'    => rest_url( 'zola/v1/builder/' . $post_id ),
 		'nonce'      => wp_create_nonce( 'wp_rest' ),
@@ -200,6 +273,13 @@ function zola_builder_render_shell( int $post_id ): void {
 		'hash'       => zola_builder_content_hash( $post ),
 		'canUpload'  => current_user_can( 'upload_files' ),
 		'elements'   => zola_builder_registry_for_ui(),
+		'groups'     => zola_builder_groups_for_ui(),
+		'ready'      => zola_builder_ready_for_ui(),
+		'saved'      => zola_builder_saved_items(),
+		'canSave'    => current_user_can( 'publish_posts' ),
+		'saveUrl'    => rest_url( 'zola/v1/builder-templates' ),
+		'templates'  => zola_builder_page_templates( $post ),
+		'template'   => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
 		'tree'       => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
 		'i18n'       => zola_builder_ui_strings(),
 	);

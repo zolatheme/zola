@@ -1,10 +1,37 @@
-/* Zola Builder — front-end styles for builder elements. */
+/*
+ * Zola Builder — front-end styles for builder elements.
+ *
+ * An option with a value per device arrives as --zb-name, --zb-name-t (tablet)
+ * and --zb-name-m (mobile). Each element clears its own first, so a nested
+ * element never picks up a value from the one around it.
+ */
+
+/* ---------- section, row, column ---------- */
 .zola-el-section {
+	--zb-pad: initial;
+	--zb-pad-t: initial;
+	--zb-pad-m: initial;
+	--zb-min: initial;
+	--zb-min-t: initial;
+	--zb-min-m: initial;
+	min-height: var(--zb-min, 0);
 	padding-block: var(--zb-pad, 72px);
 }
 
-/* Headings and links follow the text color chosen for the section. */
-.zola-el-section--colored {
+.zola-el-section--media {
+	position: relative;
+	z-index: 0;
+	display: flow-root;
+}
+
+.zola-el-section[style*="--zb-min"] {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+}
+
+/* Headings and links follow the text color chosen for the element. */
+.zola-el-colored {
 	--zola-headline: currentColor;
 	--zola-link-color: currentColor;
 	--zola-link-hover-color: currentColor;
@@ -24,9 +51,14 @@
 }
 
 .zola-el-row {
+	--zb-gap: initial;
+	--zb-gap-t: initial;
+	--zb-gap-m: initial;
 	display: grid;
-	grid-template-columns: repeat(12, 1fr);
+	grid-template-columns: repeat(12, minmax(0, 1fr));
 	gap: var(--zb-gap, 24px);
+	/* Twelve columns have eleven gaps: a wide one must not push the row off a small screen. */
+	column-gap: min(var(--zb-gap, 24px), 8%);
 }
 
 .zola-el-row--v-center {
@@ -38,20 +70,60 @@
 }
 
 .zola-el-col {
+	--zb-span: initial;
+	--zb-span-t: initial;
+	--zb-span-m: initial;
+	--zb-col-pad: initial;
+	--zb-col-pad-t: initial;
+	--zb-col-pad-m: initial;
 	grid-column: span var(--zb-span, 12);
 	min-width: 0;
+	padding: var(--zb-col-pad, 0);
 }
 
-@media (max-width: 600px) {
-	.zola-el-col {
-		grid-column: span 12;
-	}
+/* Space between stacked elements. Zero specificity: any other margin wins. */
+:where(.zola-el-col, .zola-el-section__inner, .zola-el-accordion__body, .zola-el-tab) > :where(* + *) {
+	margin-block-start: 20px;
 }
 
-.zola-el-text--left { text-align: left; }
-.zola-el-text--center { text-align: center; }
-.zola-el-text--right { text-align: right; }
+:where(.zola-el-col) > :where(.zola-el-button + .zola-el-button) {
+	margin-block-start: 0;
+	margin-inline-start: 12px;
+}
 
+/* ---------- text and headings ---------- */
+.zola-el-heading,
+.zola-el-text {
+	--zb-align: initial;
+	--zb-align-t: initial;
+	--zb-align-m: initial;
+	text-align: var(--zb-align, inherit);
+}
+
+.zola-el-heading {
+	margin-block: 0;
+	overflow-wrap: break-word;
+}
+
+.zola-size {
+	font-size: var(--zb-size);
+}
+
+.zola-el-text > :first-child,
+.zola-icon-box__text > :first-child,
+.zola-cta__description > :first-child,
+.zola-testimonial__quote > :first-child {
+	margin-block-start: 0;
+}
+
+.zola-el-text > :last-child,
+.zola-icon-box__text > :last-child,
+.zola-cta__description > :last-child,
+.zola-testimonial__quote > :last-child {
+	margin-block-end: 0;
+}
+
+/* ---------- button ---------- */
 .zola-el-button {
 	display: inline-flex;
 	align-items: center;
@@ -61,6 +133,16 @@
 	font-weight: 600;
 	line-height: 1.2;
 	text-decoration: none;
+}
+
+.zola-el-button--small {
+	padding: 0.5em 1.1em;
+	font-size: 0.875em;
+}
+
+.zola-el-button--large {
+	padding: 0.85em 1.9em;
+	font-size: 1.125em;
 }
 
 .zola-el-button--primary {
@@ -83,11 +165,285 @@
 	opacity: 0.9;
 }
 
+.zola-el-button-line--left { text-align: left; }
+.zola-el-button-line--center { text-align: center; }
+.zola-el-button-line--right { text-align: right; }
+
+.zola-el-button-line--full .zola-el-button {
+	display: flex;
+}
+
+/* Cards on a section with its own text color are tinted with it, so the text stays readable. */
+.zola-el-colored :is(.zola-cta, .zola-testimonial--card) {
+	background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+/* ---------- spacer and divider ---------- */
+.zola-el-spacer {
+	--zb-height: initial;
+	--zb-height-t: initial;
+	--zb-height-m: initial;
+	height: var(--zb-height, 40px);
+	margin-block: 0;
+}
+
+.zola-el-spacer + * {
+	margin-block-start: 0;
+}
+
+.zola-el-divider {
+	max-width: 100%;
+	height: 0;
+	margin-block: 24px;
+	border: 0;
+}
+
+.zola-el-at-left { margin-inline: 0 auto; }
+.zola-el-at-center { margin-inline: auto; }
+.zola-el-at-right { margin-inline: auto 0; }
+
+/* ---------- accordion ---------- */
+.zola-el-accordion {
+	border-block-start: 1px solid var(--zola-line, #d9dce3);
+}
+
+.zola-el-accordion__item {
+	border-block-end: 1px solid var(--zola-line, #d9dce3);
+}
+
+.zola-el-accordion__title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding-block: 16px;
+	font-weight: 600;
+	list-style: none;
+	cursor: pointer;
+}
+
+.zola-el-accordion__title::-webkit-details-marker {
+	display: none;
+}
+
+.zola-el-accordion__title::after {
+	content: "";
+	flex: none;
+	width: 9px;
+	height: 9px;
+	margin-inline-end: 4px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	transform: translateY(-2px) rotate(45deg);
+	transition: transform .2s ease;
+}
+
+.zola-el-accordion__item[open] > .zola-el-accordion__title::after {
+	transform: translateY(2px) rotate(225deg);
+}
+
+.zola-el-accordion__body {
+	padding-block-end: 20px;
+}
+
+/* ---------- tabs ---------- */
+.zola-el-tabs__list {
+	display: none;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-block-end: 20px;
+	border-block-end: 1px solid var(--zola-line, #d9dce3);
+}
+
+.zola-el-tabs__list--center { justify-content: center; }
+.zola-el-tabs__list--right { justify-content: end; }
+
+.zola-el-tabs__button {
+	margin-block-end: -1px;
+	padding: 12px 16px;
+	border: 0;
+	border-block-end: 2px solid transparent;
+	border-radius: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.zola-el-tabs__button.is-active {
+	border-block-end-color: var(--zola-accent, #2563eb);
+}
+
+.zola-el-tab__title {
+	font-weight: 600;
+}
+
+.zola-el-tab + .zola-el-tab {
+	margin-block-start: 24px;
+}
+
+/* With scripts on, only one panel shows, from the first paint. */
+.has-js .zola-el-tabs__list {
+	display: flex;
+}
+
+.has-js .zola-el-tab__title,
+.has-js .zola-el-tabs:not(.is-ready) > .zola-el-tab ~ .zola-el-tab,
+.has-js .zola-el-tabs.is-ready > .zola-el-tab:not(.is-active) {
+	display: none;
+}
+
+.has-js .zola-el-tab__title + * {
+	margin-block-start: 0;
+}
+
+.has-js .zola-el-tabs > .zola-el-tab {
+	margin-block-start: 0;
+}
+
+/* ---------- image and gallery ---------- */
 .zola-el-image {
-	margin: 0;
+	--zb-width: initial;
+	--zb-width-t: initial;
+	--zb-width-m: initial;
+	--zb-radius: initial;
+	width: fit-content;
+	max-width: min(100%, var(--zb-width, 100%));
+	margin-block: 0;
 }
 
 .zola-el-image__img {
+	display: block;
 	height: auto;
 	max-width: 100%;
+	border-radius: var(--zb-radius, 0);
+}
+
+.zola-el-gallery {
+	--zb-columns: initial;
+	--zb-columns-t: initial;
+	--zb-columns-m: initial;
+	--zb-gallery-gap: initial;
+	--zb-ratio: initial;
+	--zb-radius: initial;
+	display: grid;
+	grid-template-columns: repeat(var(--zb-columns, 3), minmax(0, 1fr));
+	gap: var(--zb-gallery-gap, 12px);
+}
+
+.zola-el-gallery__img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--zb-radius, 0);
+}
+
+.zola-el-gallery[style*="--zb-ratio"] .zola-el-gallery__img {
+	aspect-ratio: var(--zb-ratio);
+	object-fit: cover;
+}
+
+/* ---------- options every element has ---------- */
+.zola-mt { margin-block-start: var(--zb-mt) !important; }
+.zola-mb { margin-block-end: var(--zb-mb) !important; }
+
+@media (min-width: 783px) {
+	.zola-hide-desktop { display: none !important; }
+}
+
+@media (min-width: 601px) and (max-width: 782px) {
+	.zola-hide-tablet { display: none !important; }
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 782px) {
+	.zola-el-section {
+		min-height: var(--zb-min-t, var(--zb-min, 0));
+		padding-block: var(--zb-pad-t, var(--zb-pad, 72px));
+	}
+
+	.zola-el-row {
+		gap: var(--zb-gap-t, var(--zb-gap, 24px));
+		column-gap: min(var(--zb-gap-t, var(--zb-gap, 24px)), 8%);
+	}
+
+	.zola-el-col {
+		grid-column: span var(--zb-span-t, var(--zb-span, 12));
+		padding: var(--zb-col-pad-t, var(--zb-col-pad, 0));
+	}
+
+	.zola-el-heading,
+	.zola-el-text {
+		text-align: var(--zb-align-t, var(--zb-align, inherit));
+	}
+
+	.zola-size-t {
+		font-size: var(--zb-size-t);
+	}
+
+	.zola-el-spacer {
+		height: var(--zb-height-t, var(--zb-height, 40px));
+	}
+
+	.zola-el-image {
+		max-width: min(100%, var(--zb-width-t, var(--zb-width, 100%)));
+	}
+
+	.zola-el-gallery {
+		grid-template-columns: repeat(var(--zb-columns-t, var(--zb-columns, 3)), minmax(0, 1fr));
+	}
+
+	.zola-mt-t { margin-block-start: var(--zb-mt-t) !important; }
+	.zola-mb-t { margin-block-end: var(--zb-mb-t) !important; }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 600px) {
+	.zola-el-section {
+		min-height: var(--zb-min-m, var(--zb-min-t, var(--zb-min, 0)));
+		padding-block: var(--zb-pad-m, var(--zb-pad-t, var(--zb-pad, 72px)));
+	}
+
+	.zola-el-row {
+		gap: var(--zb-gap-m, var(--zb-gap-t, var(--zb-gap, 24px)));
+		column-gap: min(var(--zb-gap-m, var(--zb-gap-t, var(--zb-gap, 24px))), 8%);
+	}
+
+	/* Columns stack unless a width was chosen for phones. */
+	.zola-el-col {
+		grid-column: span var(--zb-span-m, 12);
+		padding: var(--zb-col-pad-m, var(--zb-col-pad-t, var(--zb-col-pad, 0)));
+	}
+
+	.zola-el-heading,
+	.zola-el-text {
+		text-align: var(--zb-align-m, var(--zb-align-t, var(--zb-align, inherit)));
+	}
+
+	.zola-size-m {
+		font-size: var(--zb-size-m);
+	}
+
+	.zola-el-spacer {
+		height: var(--zb-height-m, var(--zb-height-t, var(--zb-height, 40px)));
+	}
+
+	.zola-el-image {
+		max-width: min(100%, var(--zb-width-m, var(--zb-width-t, var(--zb-width, 100%))));
+	}
+
+	.zola-el-gallery {
+		grid-template-columns: repeat(var(--zb-columns-m, 2), minmax(0, 1fr));
+	}
+
+	.zola-mt-m { margin-block-start: var(--zb-mt-m) !important; }
+	.zola-mb-m { margin-block-end: var(--zb-mb-m) !important; }
+	.zola-hide-mobile { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zola-el-accordion__title::after {
+		transition: none;
+	}
 }

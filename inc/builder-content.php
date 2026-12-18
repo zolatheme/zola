@@ -236,8 +236,14 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 		case 'image':
 			$id = absint( $value );
 			return $id ? (string) $id : '';
+		case 'images':
+			return implode( ',', array_filter( wp_parse_id_list( $value ) ) );
 		case 'url':
 			return esc_url_raw( $value );
+		case 'class':
+			return implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', $value ) ) ) );
+		case 'anchor':
+			return (string) preg_replace( '/[^\p{L}\p{M}\p{N}_-]+/u', '', str_replace( ' ', '-', $value ) );
 		default:
 			return html_entity_decode( sanitize_text_field( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
@@ -373,10 +379,20 @@ function zola_builder_serialize_tree( array $tree ): string {
 
 /* ---------- rendering ---------- */
 
-/** The part of the page width, from 0 to 1, given to the element being rendered. */
-function &zola_builder_width_share(): float {
-	static $share = 1.0;
+/** The part of the page width, from 0 to 1, given to the element being rendered, per device. */
+function &zola_builder_width_share(): array {
+	static $share = array(
+		'desktop' => 1.0,
+		'tablet'  => 1.0,
+		'mobile'  => 1.0,
+	);
 	return $share;
+}
+
+/** The "sizes" attribute for an image that fills its place, so no more than needed is downloaded. */
+function zola_builder_image_sizes( array $columns = array( 'desktop' => 1, 'tablet' => 1, 'mobile' => 1 ) ): string {
+	$size = static fn( string $device ): int => (int) ceil( zola_builder_width_share()[ $device ] / $columns[ $device ] * 100 );
+	return sprintf( '(max-width: 600px) %dvw, (max-width: 782px) %dvw, %dvw', $size( 'mobile' ), $size( 'tablet' ), $size( 'desktop' ) );
 }
 
 /** Render a node. In the editor preview the markup also carries the node's id. */
@@ -393,11 +409,15 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 		return '';
 	}
 
+	$atts = zola_builder_parse_atts( $element['options'], $node['atts'] );
 	if ( $element['container'] ) {
 		$share       =& zola_builder_width_share();
 		$outer_share = $share;
 		if ( 'zola_col' === $tag ) {
-			$share *= (int) zola_builder_parse_atts( $element['options'], $node['atts'] )['span'] / 12;
+			$tablet            = '' === $atts['span_t'] ? $atts['span'] : $atts['span_t'];
+			$share['desktop'] *= (int) $atts['span'] / 12;
+			$share['tablet']  *= (int) $tablet / 12;
+			$share['mobile']  *= '' === $atts['span_m'] ? 1 : (int) $atts['span_m'] / 12;
 		}
 		$inner = '';
 		foreach ( $node['children'] as $child ) {
@@ -408,9 +428,42 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 		$inner = 'text' === ( $element['content']['type'] ?? '' ) ? esc_html( $node['content'] ) : $node['content'];
 	}
 
-	wp_enqueue_style( 'zola-builder' );
-	$html = (string) call_user_func( $element['render'], zola_builder_parse_atts( $element['options'], $node['atts'] ), $inner, $tag );
+	zola_builder_enqueue_element( $element );
+	$html = (string) call_user_func( $element['render'], $atts, $inner, $tag, $node );
+	$html = zola_builder_apply_common( $html, $atts, $preview );
 	return $preview ? zola_builder_mark_element( $html, $node, $element ) : $html;
+}
+
+/** Put the options every element has (spacing, visibility, anchor, classes) on its root tag. */
+function zola_builder_apply_common( string $html, array $atts, bool $preview ): string {
+	$used = array_filter( array_intersect_key( $atts, array_flip( array( 'mt', 'mt_t', 'mt_m', 'mb', 'mb_t', 'mb_m', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'anchor', 'class' ) ) ), 'strlen' );
+	$tags = $used ? new WP_HTML_Tag_Processor( $html ) : null;
+	if ( ! $tags || ! $tags->next_tag() ) {
+		return $html;
+	}
+
+	$style = '';
+	foreach ( $used as $key => $value ) {
+		if ( 'anchor' === $key ) {
+			$tags->set_attribute( 'id', $value );
+		} elseif ( 'class' === $key ) {
+			foreach ( explode( ' ', $value ) as $class ) {
+				$tags->add_class( $class );
+			}
+		} elseif ( str_starts_with( $key, 'hide_' ) ) {
+			// The editor only fades the element, so it can still be selected.
+			$tags->add_class( ( $preview ? 'zb-hide-' : 'zola-hide-' ) . substr( $key, 5 ) );
+		} else {
+			$name   = str_replace( '_', '-', $key );
+			$style .= '--zb-' . $name . ':' . $value . ';';
+			$tags->add_class( 'zola-' . $name );
+		}
+	}
+	if ( '' !== $style ) {
+		$own = rtrim( (string) $tags->get_attribute( 'style' ), '; ' );
+		$tags->set_attribute( 'style', ( '' === $own ? '' : $own . ';' ) . $style );
+	}
+	return $tags->get_updated_html();
 }
 
 /** Wrap verbatim content in markers so the editor can tell which nodes it made. */
@@ -436,9 +489,17 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 	if ( $element['container'] && ! $node['children'] ) {
 		$tags->set_attribute( 'data-zb-empty', $element['title'] );
 	}
-	$type = $element['content']['type'] ?? '';
+	if ( 'DETAILS' === $tags->get_tag() ) {
+		// Clicks select elements in the editor, so it could not be opened there.
+		$tags->set_attribute( 'open', true );
+		$tags->remove_attribute( 'name' );
+	}
+	$type   = $element['content']['type'] ?? '';
+	$target = $element['content']['target'] ?? '';
 	if ( '' !== $type && ! $tags->has_class( 'zb-placeholder' ) && ! str_contains( $node['content'], '[' ) ) {
-		$tags->set_attribute( 'data-zb-inline', $type );
+		if ( '' === $target || $tags->has_class( $target ) || $tags->next_tag( array( 'class_name' => $target ) ) ) {
+			$tags->set_attribute( 'data-zb-inline', $type );
+		}
 	}
 	return $tags->get_updated_html();
 }
@@ -487,6 +548,23 @@ function zola_builder_extract_elements( string $content ): string {
 	return $output;
 }
 add_filter( 'the_content', 'zola_builder_extract_elements', 1 );
+
+/**
+ * Render builder elements in Shortcode blocks outside page content, such as a
+ * saved Block used as the footer. The block would otherwise add paragraphs to
+ * the markup and leave the shortcodes unrendered.
+ */
+function zola_builder_render_shortcode_block( $output, array $block ) {
+	if ( null !== $output || 'core/shortcode' !== $block['blockName'] || ! zola_builder_tokenize( (string) $block['innerHTML'] ) ) {
+		return $output;
+	}
+	$html = '';
+	foreach ( zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( (string) $block['innerHTML'] ) ) as $node ) {
+		$html .= '' === $node['tag'] ? do_shortcode( wpautop( $node['content'] ) ) : zola_builder_render_node( $node );
+	}
+	return $html;
+}
+add_filter( 'pre_render_block', 'zola_builder_render_shortcode_block', 10, 2 );
 
 /** Put the rendered elements back, once paragraphs and shortcodes are done. */
 function zola_builder_restore_elements( string $content ): string {

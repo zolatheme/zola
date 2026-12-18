@@ -63,3 +63,35 @@
 	background: rgb(37 99 235 / 18%);
 	box-shadow: inset 0 0 0 2px #2563eb;
 }
+
+/* Every tab shows while editing, under its own title. */
+.has-js .zola-el-tabs[data-zb-id] > .zola-el-tab[data-zb-id] {
+	display: block;
+	margin-block-start: 12px;
+	padding: 12px;
+	border: 1px dashed #94a3b8;
+}
+
+.has-js [data-zb-id] > .zola-el-tab__title {
+	display: block;
+	color: #64748b;
+	font: 600 13px/1.4 sans-serif;
+}
+
+/* A spacer is invisible otherwise. */
+.zola-el-spacer[data-zb-id] {
+	background: repeating-linear-gradient(45deg, rgb(148 163 184 / 18%) 0 6px, transparent 6px 12px);
+}
+
+/* Elements hidden on the device being previewed stay within reach. */
+@media (min-width: 783px) {
+	.zb-hide-desktop { opacity: .35; }
+}
+
+@media (min-width: 601px) and (max-width: 782px) {
+	.zb-hide-tablet { opacity: .35; }
+}
+
+@media (max-width: 600px) {
+	.zb-hide-mobile { opacity: .35; }
+}

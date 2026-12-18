@@ -269,6 +269,21 @@
 		});
 	});
 
+	// A third-level menu that would leave the screen opens on the other side.
+	document.querySelectorAll('.site-nav .sub-menu .menu-item-has-children').forEach(function (item) {
+		const nested = item.querySelector(':scope > .sub-menu');
+		const place = function () {
+			if (!nested || window.innerWidth <= 782) {
+				return;
+			}
+			nested.classList.remove('is-flipped');
+			const box = nested.getBoundingClientRect();
+			nested.classList.toggle('is-flipped', box.right > document.documentElement.clientWidth || box.left < 0);
+		};
+		item.addEventListener('mouseenter', place);
+		item.addEventListener('focusin', place);
+	});
+
 	submenuToggles.forEach(function (toggle) {
 		toggle.addEventListener('click', function () {
 			const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
@@ -409,5 +424,67 @@
 
 	numbers.forEach(function (node) {
 		observer.observe(node);
+	});
+})();
+
+/* Tabs made with the Zola Builder. The server prints the buttons and panels; this adds the behavior. */
+(function () {
+	document.querySelectorAll('.zola-el-tabs').forEach(function (tabs, number) {
+		const list = tabs.querySelector('.zola-el-tabs__list');
+		const buttons = Array.from(list.children);
+		const panels = Array.from(tabs.children).filter(function (child) {
+			return child.classList.contains('zola-el-tab');
+		});
+		if (!panels.length || buttons.length !== panels.length) {
+			return;
+		}
+
+		function show(index) {
+			buttons.forEach(function (button, position) {
+				const isActive = position === index;
+				button.classList.toggle('is-active', isActive);
+				button.setAttribute('aria-selected', String(isActive));
+				button.tabIndex = isActive ? 0 : -1;
+				panels[position].classList.toggle('is-active', isActive);
+			});
+		}
+
+		list.setAttribute('role', 'tablist');
+		buttons.forEach(function (button, index) {
+			const id = 'zola-tab-' + number + '-' + index;
+			button.id = id;
+			button.setAttribute('role', 'tab');
+			panels[index].id = panels[index].id || id + '-panel';
+			panels[index].setAttribute('role', 'tabpanel');
+			panels[index].setAttribute('aria-labelledby', id);
+			button.setAttribute('aria-controls', panels[index].id);
+			button.addEventListener('click', function () {
+				show(index);
+			});
+		});
+		list.addEventListener('keydown', function (event) {
+			const rtl = getComputedStyle(list).direction === 'rtl';
+			const current = buttons.indexOf(document.activeElement);
+			const moves = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+			let next = current + (moves[event.key] || 0);
+			if (event.key === 'Home') {
+				next = 0;
+			} else if (event.key === 'End') {
+				next = buttons.length - 1;
+			} else if (!moves[event.key]) {
+				return;
+			}
+			event.preventDefault();
+			next = (next + buttons.length) % buttons.length;
+			show(next);
+			buttons[next].focus();
+		});
+
+		// A link to a tab's anchor opens that tab.
+		const linked = panels.findIndex(function (panel) {
+			return ['#' + panel.id, '#' + encodeURIComponent(panel.id)].includes(window.location.hash);
+		});
+		show(linked > 0 ? linked : 0);
+		tabs.classList.add('is-ready');
 	});
 })();

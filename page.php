@@ -8,7 +8,7 @@ get_header();
 	<?php while ( have_posts() ) : the_post(); ?>
 		<article <?php post_class( 'page-content' ); ?>>
 			<?php if ( ! is_front_page() && get_theme_mod( 'zola_page_show_title', true ) ) : ?>
-				<header class="page-intro"><div class="wrap"><?php $page_eyebrow = trim( (string) get_theme_mod( 'zola_page_title_eyebrow', __( 'Page', 'zola' ) ) ); ?><?php if ( $page_eyebrow ) : ?><p class="eyebrow" data-reveal><?php echo esc_html( $page_eyebrow ); ?></p><?php endif; ?><h1 data-reveal><?php echo esc_html( get_the_title() ); ?></h1></div></header>
+				<header class="page-intro"><div class="wrap"><?php zola_breadcrumbs(); ?><?php $page_eyebrow = trim( (string) get_theme_mod( 'zola_page_title_eyebrow', __( 'Page', 'zola' ) ) ); ?><?php if ( $page_eyebrow ) : ?><p class="eyebrow" data-reveal><?php echo esc_html( $page_eyebrow ); ?></p><?php endif; ?><h1 data-reveal><?php echo esc_html( get_the_title() ); ?></h1></div></header>
 			<?php endif; ?>
 			<div class="entry-content wrap entry-content--standard">
 				<?php the_content(); ?>

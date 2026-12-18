@@ -7,6 +7,7 @@ get_header();
 ?>
 <main id="main-content" class="site-main page-main woocommerce-main">
 	<div class="wrap">
+		<?php zola_breadcrumbs(); ?>
 		<?php woocommerce_content(); ?>
 	</div>
 </main>

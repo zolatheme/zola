@@ -1669,6 +1669,13 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'sanitize'    => 'zola_sanitize_content_width',
 			'input_attrs' => array( 'min' => 560, 'max' => 1100, 'step' => 20 ),
 		),
+		'zola_breadcrumbs' => array(
+			'label'       => esc_html__( 'Show breadcrumbs', 'zola' ),
+			'description' => esc_html__( 'A trail such as Home › Blog › Post above page titles. An SEO plugin’s breadcrumbs are used when it makes them.', 'zola' ),
+			'type'        => 'checkbox',
+			'default'     => false,
+			'sanitize'    => 'wp_validate_boolean',
+		),
 	);
 	foreach ( $layout_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_layout', $setting_id, $control );
@@ -2388,6 +2395,25 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 				'sanitize' => 'absint',
 				'choices' => array( 6 => 6, 9 => 9, 12 => 12, 18 => 18, 24 => 24 ),
 			),
+			'zola_shop_mini_cart' => array(
+				'label'    => esc_html__( 'Show the cart contents when pointing at the header cart', 'zola' ),
+				'type'     => 'checkbox',
+				'default'  => true,
+				'sanitize' => 'wp_validate_boolean',
+			),
+			'zola_shop_quick_view' => array(
+				'label'    => esc_html__( 'Quick view button on products', 'zola' ),
+				'type'     => 'checkbox',
+				'default'  => true,
+				'sanitize' => 'wp_validate_boolean',
+			),
+			'zola_shop_sale_badge' => array(
+				'label'    => esc_html__( 'Sale badge', 'zola' ),
+				'type'     => 'select',
+				'default'  => 'percent',
+				'sanitize' => 'zola_sanitize_sale_badge',
+				'choices'  => array( 'percent' => esc_html__( 'Discount, such as -20%', 'zola' ), 'text' => esc_html__( 'The word “Sale!”', 'zola' ) ),
+			),
 		);
 		foreach ( $shop_controls as $setting_id => $control ) {
 			zola_add_customizer_control( $wp_customize, 'zola_shop', $setting_id, $control );
@@ -2395,6 +2421,11 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	}
 }
 add_action( 'customize_register', 'zola_customize_register', 20 );
+
+/** Keep the sale badge setting to its two choices. */
+function zola_sanitize_sale_badge( $value ): string {
+	return 'text' === $value ? 'text' : 'percent';
+}
 
 /** Clear the cached typography CSS from the Customizer button. */
 function zola_ajax_clear_typography_cache(): void {
@@ -2511,6 +2542,15 @@ function zola_customize_register_logo_identity_controls( WP_Customize_Manager $w
 		'mime_type'   => 'image',
 		'priority'    => 50,
 	) ) );
+
+	zola_add_customizer_control( $wp_customize, 'title_tagline', 'zola_logo_darken', array(
+		'label'       => esc_html__( 'Show the logo in black on light headers', 'zola' ),
+		'description' => esc_html__( 'For a white logo that cannot be seen on a white header. Dark and transparent headers keep it as it is.', 'zola' ),
+		'type'        => 'checkbox',
+		'default'     => false,
+		'sanitize'    => 'wp_validate_boolean',
+		'priority'    => 55,
+	) );
 
 	zola_add_customizer_control( $wp_customize, 'title_tagline', 'zola_logo_container_width', array(
 		'label'       => esc_html__( 'Logo container width', 'zola' ),

@@ -63,11 +63,15 @@
 }
 
 .zola-cta__button--primary {
+	--zola-link-color: #fff;
+	--zola-link-hover-color: #fff;
 	background: var(--zola-accent, #2563eb);
 	color: #fff;
 }
 
 .zola-cta__button--secondary {
+	--zola-link-color: currentColor;
+	--zola-link-hover-color: currentColor;
 	background: transparent;
 	color: currentColor;
 	box-shadow: inset 0 0 0 2px currentColor;

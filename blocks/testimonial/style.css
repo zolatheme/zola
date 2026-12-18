@@ -27,10 +27,11 @@
 	line-height: 1;
 }
 
-.zola-testimonial__quote {
+.zola-testimonial .zola-testimonial__quote {
 	margin: 0;
 	border: 0;
 	padding: 0;
+	background: none;
 	font-size: clamp(1.1rem, 2vw, 1.35rem);
 	line-height: 1.6;
 	quotes: none;

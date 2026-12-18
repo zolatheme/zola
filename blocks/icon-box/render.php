@@ -65,7 +65,7 @@ if ( '' === $zola_icon && '' === $zola_title && '' === $zola_text ) {
 				printf( '<h%1$d class="zola-icon-box__title">%2$s</h%1$d>', $zola_level, $zola_title ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Level is an integer; title sanitized with wp_kses_post.
 			}
 			if ( '' !== $zola_text ) {
-				echo '<p class="zola-icon-box__text">' . $zola_text . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized with wp_kses_post.
+				echo zola_block_text( $zola_text, 'zola-icon-box__text' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized with wp_kses_post.
 			}
 			?>
 		</div>
