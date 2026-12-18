@@ -39,9 +39,9 @@
 	background-color: var(--zola-accent);
 }
 
-/* Block widths in the Full Width and Canvas templates. */
-.entry-content--builder > :not(.alignfull, .alignleft, .alignright),
-.canvas-content > :not(.alignfull, .alignleft, .alignright) {
+/* Block widths in the Full Width and Canvas templates. The main heading kept for search engines stays hidden. */
+.entry-content--builder > :not(.alignfull, .alignleft, .alignright, .screen-reader-text),
+.canvas-content > :not(.alignfull, .alignleft, .alignright, .screen-reader-text) {
 	width: min(100% - var(--zola-gutter) * 2, var(--zola-content-width));
 	margin-inline: auto;
 }

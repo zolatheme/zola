@@ -1,0 +1,61 @@
+import { fixture, t } from '../lib.mjs';
+
+// What search engines and speed tests look at: one main heading, share tags, tap targets and motion.
+export default async function ( ui, check ) {
+	const { page, frame, site } = ui;
+
+	// The editor says when a page has no main heading, or more than one.
+	await ui.open();
+	const note = page.locator( '.zb-headings' );
+	const headings = () => frame.locator( 'h1' ).count();
+	const start = await headings();
+	check( 'the heading note matches the page', 1 === start ? await note.isHidden() : await note.isVisible(), String( start ) );
+	await ui.add( 'zola_heading' );
+	await ui.field( 'level' ).locator( 'select' ).selectOption( '1' );
+	await ui.settled();
+	const many = await headings();
+	check( 'a second main heading is pointed out', start + 1 === many && await note.isVisible() && t( 'This page has %d main headings (H1). Keep one and set the others to H2.' ).replace( '%d', many ) === await note.textContent(), await note.textContent() );
+	check( 'the note never gets in the way of the page', 'none' === await note.evaluate( ( node ) => getComputedStyle( node ).pointerEvents ) );
+	await ui.undo( 2 );
+	check( 'it goes once the heading does', start === await headings() && ( 1 === start ) === await note.isHidden() );
+
+	// On a live page of this test's own, with no main heading in its content.
+	const made = JSON.parse( fixture( 'page', 'SEO test', `<!-- wp:shortcode -->
+[zola_section anchor="seo-test"][zola_heading]Section[/zola_heading][zola_slider][zola_slide]<p>One</p>[/zola_slide][zola_slide]<p>Two</p>[/zola_slide][zola_slide]<p>Three</p>[/zola_slide][/zola_slider][zola_hotspot id="${ site.image }"][zola_hotspot_point x="50" y="50" title="Here"]<p>Point</p>[/zola_hotspot_point][/zola_hotspot][/zola_section]
+<!-- /wp:shortcode -->` ) );
+	const live = await ui.context.newPage();
+	await live.goto( made.url );
+
+	const dots = await live.locator( '#seo-test .zola-el-slider__dot' ).evaluateAll( ( nodes ) => nodes.map( ( node ) => {
+		const box = node.getBoundingClientRect();
+		return [ box.width, box.height ];
+	} ) );
+	check( 'slider dots are big enough to tap', 3 === dots.length && dots.every( ( [ width, height ] ) => width >= 24 && height >= 24 ), JSON.stringify( dots ) );
+
+	const pulse = () => live.locator( '#seo-test .zola-el-hotspot__dot' ).evaluate( ( node ) => [ getComputedStyle( node ).animationName, getComputedStyle( node, '::before' ).animationName ] );
+	check( 'the hotspot pulse moves a ring of its own, which the browser draws without repainting', [ 'none', 'zola-hotspot-pulse' ].join() === ( await pulse() ).join(), String( await pulse() ) );
+	await live.emulateMedia( { reducedMotion: 'reduce' } );
+	check( 'and it stops for visitors who ask for less motion', 'none' === ( await pulse() )[ 1 ] );
+	await live.emulateMedia( { reducedMotion: null } );
+
+	const meta = ( name ) => live.locator( `meta[property="${ name }"], meta[name="${ name }"]` ).getAttribute( 'content' );
+	check( 'shared links get a title, an address and a summary', 'SEO test' === await meta( 'og:title' ) && made.url === await meta( 'og:url' ) && /^Section One Two Three/.test( await meta( 'og:description' ) ), await meta( 'og:description' ) );
+	check( 'and the first picture on the page', /zola-builder-test/.test( await meta( 'og:image' ) ), await meta( 'og:image' ) );
+	const listed = () => live.evaluate( () => [ ...document.querySelectorAll( 'h1' ) ].map( ( node ) => node.outerHTML + ' ' + node.getBoundingClientRect().width ).join( ' | ' ) );
+	check( 'one main heading, the page title', 1 === await live.locator( 'h1' ).count() && 'SEO test' === ( await live.locator( 'h1' ).textContent() ).trim(), await listed() );
+
+	// A template without a title still gives search engines one main heading, out of sight.
+	for ( const template of [ 'template-full-width.php', 'template-canvas.php' ] ) {
+		fixture( 'template', made.id, template );
+		await live.reload();
+		const heading = live.locator( 'h1' );
+		check( `${ template }: one main heading, for machines only`, 1 === await heading.count() && 'SEO test' === await heading.textContent() && await heading.evaluate( ( node ) => node.classList.contains( 'screen-reader-text' ) && node.getBoundingClientRect().width <= 1 ), await listed() );
+	}
+
+	// Unless the page has one of its own.
+	const own = JSON.parse( fixture( 'page', 'SEO test 2', '<!-- wp:shortcode -->\n[zola_heading level="1"]Our own title[/zola_heading]\n<!-- /wp:shortcode -->' ) );
+	fixture( 'template', own.id, 'template-full-width.php' );
+	await live.goto( own.url );
+	check( 'a page with its own main heading gets no second one', 1 === await live.locator( 'h1' ).count() && 'Our own title' === await live.locator( 'h1' ).textContent(), await listed() );
+	await live.close();
+}

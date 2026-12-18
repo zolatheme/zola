@@ -657,11 +657,20 @@
 			node.setAttribute( 'draggable', node.classList.contains( 'zola-el-hotspot__point' ) ? 'false' : 'true' );
 		} );
 		markSelected();
+		checkHeadings( doc );
 		var added = previewElement( scrollTo );
 		scrollTo = null;
 		if ( added ) {
 			added.scrollIntoView( { block: 'nearest' } );
 		}
+	}
+
+	/** Search engines read one main heading per page best: say so when there is none, or more than one. */
+	function checkHeadings( doc ) {
+		var count = doc.querySelectorAll( 'h1' ).length;
+		var text = 0 === count ? t.noMainHeading : ( count > 1 ? t.manyMainHeadings.replace( '%d', count ) : '' );
+		refs.headings.textContent = text;
+		refs.headings.hidden = '' === text;
 	}
 
 	function markSelected() {
@@ -1920,7 +1929,9 @@
 		// With src set from the start, the frame does not fire a load event for a blank page first.
 		refs.iframe = el( 'iframe', { class: 'zb-preview', title: data.title, src: data.previewUrl, load: bindPreview } );
 		refs.device = el( 'div', { class: 'zb-device zb-device--desktop' }, [ refs.iframe ] );
-		refs.canvas = el( 'main', { class: 'zb-canvas' }, [ refs.device ] );
+		refs.headings = el( 'p', { class: 'zb-headings', role: 'status' } );
+		refs.headings.hidden = true;
+		refs.canvas = el( 'main', { class: 'zb-canvas' }, [ refs.device, refs.headings ] );
 		refs.inspector = el( 'div', { class: 'zb-inspector__body' } );
 
 		document.body.appendChild( el( 'div', { class: 'zb-app' }, [

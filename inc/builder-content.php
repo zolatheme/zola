@@ -529,6 +529,60 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 	return $tags->get_updated_html();
 }
 
+/* ---------- plain text, for search engines and summaries ---------- */
+
+/**
+ * The words of some content as a reader sees them: the text inside builder
+ * elements is kept, their tags and every other shortcode are dropped.
+ */
+function zola_builder_plain_text( string $content ): string {
+	$tags = implode( '|', array_map( static fn( string $tag ): string => preg_quote( $tag, '~' ), array_keys( zola_builder_get_elements() ) ) );
+	$text = strip_shortcodes( (string) preg_replace( '~\[/?(?:' . $tags . ')(?![\w-])[^\]]*\]~', ' ', $content ) );
+	// A space before every tag keeps "<h2>Title</h2><p>Text" from running together as "TitleText".
+	$text = html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', $text ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+}
+
+/** The first picture builder content shows, in page order, or 0. Used for sharing a page with no featured image. */
+function zola_builder_first_image( array $nodes ): int {
+	foreach ( $nodes as $node ) {
+		$element = zola_builder_get_element( $node['tag'] );
+		foreach ( $element['options'] ?? array() as $key => $field ) {
+			if ( ! isset( $field['device'] ) && in_array( $field['type'] ?? '', array( 'image', 'images' ), true ) ) {
+				$id = (int) ( wp_parse_id_list( (string) ( $node['atts'][ $key ] ?? '' ) )[0] ?? 0 );
+				if ( $id && wp_attachment_is_image( $id ) ) {
+					return $id;
+				}
+			}
+		}
+		$id = zola_builder_first_image( $node['children'] );
+		if ( $id ) {
+			return $id;
+		}
+	}
+	return 0;
+}
+
+/**
+ * WordPress makes an excerpt by deleting every shortcode with what is inside
+ * it, so a post made with the builder would have none: no summary on cards,
+ * in search results or in feeds. Make it from the builder's text instead.
+ */
+function zola_builder_excerpt( $excerpt, $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post || '' !== trim( $post->post_excerpt ) || ! str_contains( $post->post_content, '[zola_' ) || post_password_required( $post ) ) {
+		return $excerpt;
+	}
+	// The same length and ending as WordPress' own excerpts, in the site's language.
+	/** This filter is documented in wp-includes/formatting.php */
+	// WordPress' own length, as its translation sets it (read without _x() so it stays out of the theme's strings).
+	$length = (int) apply_filters( 'excerpt_length', (int) translate_with_gettext_context( '55', 'excerpt_length', 'default' ) ); // phpcs:ignore WordPress.WP.I18n -- WordPress' own string.
+	/** This filter is documented in wp-includes/formatting.php */
+	$more = (string) apply_filters( 'excerpt_more', ' [&hellip;]' );
+	return wp_trim_words( zola_builder_plain_text( $post->post_content ), $length, $more );
+}
+add_filter( 'get_the_excerpt', 'zola_builder_excerpt', 11, 2 );
+
 /** Whether a tree is being rendered for the editor right now; see zola_builder_is_preview(). */
 function &zola_builder_rendering_for_editor(): bool {
 	static $rendering = false;

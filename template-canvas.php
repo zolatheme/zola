@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 <body id="top" <?php body_class( 'zola-canvas' ); ?>>
 <?php wp_body_open(); ?>
 <main id="main-content" class="canvas-content">
-	<?php while ( have_posts() ) : the_post(); the_content(); endwhile; ?>
+	<?php while ( have_posts() ) : the_post(); zola_the_content_with_title(); endwhile; ?>
 </main>
 <?php wp_footer(); ?>
 </body>

@@ -94,7 +94,8 @@ function zola_builder_ready_sections(): array {
 					zola_builder_part( 'col', $half, array(
 						zola_builder_part( 'heading', array(), __( 'Tell your story', 'zola' ) ),
 						zola_builder_part( 'text', array(), '<p>' . esc_html__( 'Describe what the picture shows and why it matters to your visitors.', 'zola' ) . '</p>' ),
-						zola_builder_part( 'button', array( 'link' => '#' ), __( 'Read more', 'zola' ) ),
+						// "Read more" says nothing about where it leads, and search engines mark it down.
+						zola_builder_part( 'button', array( 'link' => '#' ), __( 'Read our story', 'zola' ) ),
 					) ),
 				) ),
 			) ),

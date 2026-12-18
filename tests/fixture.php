@@ -8,6 +8,8 @@
  *   php fixture.php append <page> <text>
  *   php fixture.php meta <page> <key>
  *   php fixture.php publish <page>     prints the page's address
+ *   php fixture.php page <title> <content>  makes a published page, prints JSON: id and address
+ *   php fixture.php template <page> <file>  sets the page template (empty for the default)
  *   php fixture.php forget-sends      lets this computer send form messages again at once
  *   php fixture.php delete            removes everything the tests made
  *
@@ -51,7 +53,7 @@ function zola_tests_delete(): void {
 $command = $argv[1] ?? '';
 $page    = (int) ( $argv[2] ?? 0 );
 
-if ( in_array( $command, array( 'append', 'publish' ), true ) && get_userdata( (int) get_post_field( 'post_author', $page ) )?->user_login !== ZOLA_TEST_LOGIN ) {
+if ( in_array( $command, array( 'append', 'publish', 'template' ), true ) && get_userdata( (int) get_post_field( 'post_author', $page ) )?->user_login !== ZOLA_TEST_LOGIN ) {
 	fwrite( STDERR, "That page was not made by the tests.\n" );
 	exit( 1 );
 }
@@ -114,6 +116,20 @@ switch ( $command ) {
 	case 'translate':
 		// Interface text in the site's language, so the browser checks pass on a translated site.
 		echo __( $argv[2] ?? '', 'zola' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+		break;
+	case 'page':
+		// A published page of a test's own: prints its id and address.
+		$user = get_user_by( 'login', ZOLA_TEST_LOGIN );
+		if ( ! $user ) {
+			fwrite( STDERR, "Run create first.\n" );
+			exit( 1 );
+		}
+		$id = wp_insert_post( wp_slash( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $argv[2] ?? 'Test page', 'post_author' => $user->ID, 'post_content' => $argv[3] ?? '' ) ) );
+		echo wp_json_encode( array( 'id' => $id, 'url' => get_permalink( $id ) ) );
+		break;
+	case 'template':
+		// The page template, such as template-full-width.php; empty for the default.
+		update_post_meta( $page, '_wp_page_template', sanitize_file_name( $argv[3] ?? '' ) ?: 'default' );
 		break;
 	case 'forget-sends':
 		zola_tests_forget_sends();

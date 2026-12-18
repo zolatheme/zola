@@ -131,6 +131,9 @@
 .zola-el-hotspot__point[data-zb-id] > .zola-el-hotspot__dot {
 	cursor: move;
 	touch-action: none;
+}
+
+.zola-el-hotspot__point[data-zb-id] > .zola-el-hotspot__dot::before {
 	animation: none;
 }
 

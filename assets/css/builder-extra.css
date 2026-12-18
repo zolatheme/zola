@@ -334,16 +334,28 @@
 }
 
 .zola-el-hotspot__dot {
+	position: relative;
 	display: block;
 	width: 28px;
 	height: 28px;
 	border: 3px solid #fff;
 	border-radius: 50%;
 	background-color: var(--zb-point, var(--zola-accent, #2563eb));
-	box-shadow: 0 0 0 0 color-mix(in srgb, var(--zb-point, var(--zola-accent, #2563eb)) 55%, transparent), 0 4px 12px rgb(17 24 39 / 35%);
+	box-shadow: 0 4px 12px rgb(17 24 39 / 35%);
 	translate: -50% -50%;
 	cursor: pointer;
 	list-style: none;
+}
+
+/* The pulse is a ring that grows and fades: only transform and opacity change, so it never repaints the page. */
+.zola-el-hotspot__dot::before {
+	content: "";
+	position: absolute;
+	inset: -6px;
+	border: 2px solid var(--zb-point, var(--zola-accent, #2563eb));
+	border-radius: 50%;
+	opacity: 0;
+	pointer-events: none;
 	animation: zola-hotspot-pulse 2.4s ease-out infinite;
 }
 
@@ -372,8 +384,8 @@
 }
 
 @keyframes zola-hotspot-pulse {
-	70% { box-shadow: 0 0 0 12px transparent, 0 4px 12px rgb(17 24 39 / 35%); }
-	100% { box-shadow: 0 0 0 0 transparent, 0 4px 12px rgb(17 24 39 / 35%); }
+	0% { opacity: .7; transform: scale(.85); }
+	70%, 100% { opacity: 0; transform: scale(1.6); }
 }
 
 .zola-el-hotspot__card {
@@ -407,7 +419,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.zola-el-hotspot__dot {
+	.zola-el-hotspot__dot::before {
 		animation: none;
 	}
 }

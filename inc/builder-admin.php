@@ -249,6 +249,9 @@ function zola_builder_ui_strings(): array {
 		'canvasEmpty'  => __( 'Drag an element here to start', 'zola' ),
 		'selectHint'   => __( 'Select an element on the page to edit its options.', 'zola' ),
 		'inlineHint'   => __( 'You can also double-click the element on the page to edit it there.', 'zola' ),
+		'noMainHeading'    => __( 'This page has no main heading (H1). Search engines are given the page title instead; set one Heading to H1 for the best result.', 'zola' ),
+		/* translators: %d: number of main headings on the page. */
+		'manyMainHeadings' => __( 'This page has %d main headings (H1). Keep one and set the others to H2.', 'zola' ),
 		'existing'     => __( 'Existing content', 'zola' ),
 		'existingHint' => __( 'This content was made outside the Zola Builder. You can move or delete it here; edit it in the WordPress editor.', 'zola' ),
 		'reload'       => __( 'Reload preview', 'zola' ),

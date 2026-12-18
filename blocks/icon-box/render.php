@@ -35,11 +35,13 @@ $zola_wrapper = get_block_wrapper_attributes( array(
 $zola_icon     = '';
 $zola_media_id = absint( $attributes['mediaId'] ?? 0 );
 if ( $zola_media_id && wp_attachment_is_image( $zola_media_id ) ) {
-	$zola_icon = wp_get_attachment_image( $zola_media_id, 'full', false, array(
+	// The picture shows at the icon's width (72px unless set), so the browser picks a file near that size.
+	$zola_icon = wp_get_attachment_image( $zola_media_id, 'medium', false, array(
 		'class'    => 'zola-icon-box__img',
 		'alt'      => '',
 		'loading'  => 'lazy',
 		'decoding' => 'async',
+		'sizes'    => preg_match( '/^\d+(\.\d+)?(px|r?em|vw)$/', $zola_width ) ? $zola_width : ( '' === $zola_width ? '72px' : '100vw' ),
 	) );
 } elseif ( ! empty( $attributes['mediaUrl'] ) && is_string( $attributes['mediaUrl'] ) ) {
 	$zola_icon = '<img class="zola-icon-box__img" src="' . esc_url( $attributes['mediaUrl'] ) . '" alt="" loading="lazy" decoding="async">';

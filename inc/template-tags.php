@@ -593,3 +593,17 @@ function zola_site_brand( bool $footer = false ): void {
 	<?php
 }
 
+/**
+ * Print the content of a template that leaves the title to it (Zola Full
+ * Width, Zola Canvas). A page reads best to search engines and screen readers
+ * with one main heading: when the content has none, the title becomes one
+ * that only they read. The builder tells the editor when a page has none, or
+ * more than one, while the preview is open.
+ */
+function zola_the_content_with_title(): void {
+	$html = str_replace( ']]>', ']]&gt;', (string) apply_filters( 'the_content', get_the_content() ) );
+	if ( ! preg_match( '/<h1[\s>]/i', $html ) && ! zola_builder_is_preview() ) {
+		echo '<h1 class="screen-reader-text">' . esc_html( get_the_title() ) . '</h1>';
+	}
+	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The content, as the_content() prints it.
+}

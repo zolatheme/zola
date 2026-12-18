@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 20:47+0700\n"
+"POT-Creation-Date: 2026-12-18 21:16+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -37,12 +37,12 @@ msgstr "ผลงาน"
 msgid "Archive"
 msgstr "คลังเนื้อหา"
 
-#: archive.php:17 inc/builder-elements.php:1067 inc/builder-elements.php:1071
+#: archive.php:17 inc/builder-elements.php:1091 inc/builder-elements.php:1095
 #: index.php:21
 msgid "Newer"
 msgstr "ใหม่กว่า"
 
-#: archive.php:17 inc/builder-elements.php:1068 inc/builder-elements.php:1072
+#: archive.php:17 inc/builder-elements.php:1092 inc/builder-elements.php:1096
 #: index.php:21
 msgid "Older"
 msgstr "เก่ากว่า"
@@ -142,7 +142,7 @@ msgstr "ตัวสร้างส่วนหัว"
 msgid "Site Builder"
 msgstr "ตัวสร้างเว็บไซต์"
 
-#: inc/admin.php:21 inc/builder-templates.php:103
+#: inc/admin.php:21 inc/builder-templates.php:104
 msgid "Features"
 msgstr "ความสามารถ"
 
@@ -466,7 +466,7 @@ msgstr "แก้ไขด้วย Zola Builder"
 msgid "Open the Zola Builder"
 msgstr "เปิด Zola Builder"
 
-#: inc/builder-admin.php:72 inc/builder-admin.php:91 inc/builder-admin.php:357
+#: inc/builder-admin.php:72 inc/builder-admin.php:91 inc/builder-admin.php:360
 msgid "Zola Builder"
 msgstr "Zola Builder"
 
@@ -611,182 +611,191 @@ msgid "You can also double-click the element on the page to edit it there."
 msgstr "ดับเบิลคลิกองค์ประกอบบนหน้าเพื่อแก้ไขตรงนั้นได้เช่นกัน"
 
 #: inc/builder-admin.php:252
+msgid "This page has no main heading (H1). Search engines are given the page title instead; set one Heading to H1 for the best result."
+msgstr "หน้านี้ยังไม่มีหัวข้อหลัก (H1) เครื่องมือค้นหาจะได้ชื่อหน้าไปใช้แทน เพื่อผลที่ดีที่สุดให้ตั้งหัวข้อหนึ่งเป็น H1"
+
+#: inc/builder-admin.php:254
+#, php-format
+msgid "This page has %d main headings (H1). Keep one and set the others to H2."
+msgstr "หน้านี้มีหัวข้อหลัก (H1) %d หัวข้อ ให้เก็บไว้หัวข้อเดียว และเปลี่ยนหัวข้ออื่นเป็น H2"
+
+#: inc/builder-admin.php:255
 msgid "Existing content"
 msgstr "เนื้อหาเดิม"
 
-#: inc/builder-admin.php:253
+#: inc/builder-admin.php:256
 msgid "This content was made outside the Zola Builder. You can move or delete it here; edit it in the WordPress editor."
 msgstr "เนื้อหานี้สร้างนอก Zola Builder คุณย้ายหรือลบได้ที่นี่ และแก้ไขได้ในตัวแก้ไขของ WordPress"
 
-#: inc/builder-admin.php:254
+#: inc/builder-admin.php:257
 msgid "Reload preview"
 msgstr "โหลดตัวอย่างใหม่"
 
-#: inc/builder-admin.php:255
+#: inc/builder-admin.php:258
 msgid "View page"
 msgstr "ดูหน้า"
 
-#: inc/builder-admin.php:256
+#: inc/builder-admin.php:259
 msgid "Exit to WordPress"
 msgstr "กลับไปที่ WordPress"
 
-#: inc/builder-admin.php:257
+#: inc/builder-admin.php:260
 msgid "Save"
 msgstr "บันทึก"
 
-#: inc/builder-admin.php:258
+#: inc/builder-admin.php:261
 msgid "Saving…"
 msgstr "กำลังบันทึก…"
 
-#: inc/builder-admin.php:259
+#: inc/builder-admin.php:262
 msgid "Saved"
 msgstr "บันทึกแล้ว"
 
-#: inc/builder-admin.php:260
+#: inc/builder-admin.php:263
 msgid "Unsaved changes"
 msgstr "มีการเปลี่ยนแปลงที่ยังไม่บันทึก"
 
-#: inc/builder-admin.php:261
+#: inc/builder-admin.php:264
 msgid "Undo"
 msgstr "เลิกทำ"
 
-#: inc/builder-admin.php:262
+#: inc/builder-admin.php:265
 msgid "Redo"
 msgstr "ทำซ้ำ"
 
-#: inc/builder-admin.php:263 inc/customizer.php:2627
+#: inc/builder-admin.php:266 inc/customizer.php:2627
 #: assets/js/blocks-editor.js:108
 msgid "Desktop"
 msgstr "เดสก์ท็อป"
 
-#: inc/builder-admin.php:264 assets/js/blocks-editor.js:109
+#: inc/builder-admin.php:267 assets/js/blocks-editor.js:109
 msgid "Tablet"
 msgstr "แท็บเล็ต"
 
-#: inc/builder-admin.php:265 assets/js/blocks-editor.js:110
+#: inc/builder-admin.php:268 assets/js/blocks-editor.js:110
 msgid "Mobile"
 msgstr "มือถือ"
 
-#: inc/builder-admin.php:266
+#: inc/builder-admin.php:269
 msgid "Move up"
 msgstr "เลื่อนขึ้น"
 
-#: inc/builder-admin.php:267
+#: inc/builder-admin.php:270
 msgid "Move down"
 msgstr "เลื่อนลง"
 
-#: inc/builder-admin.php:268
+#: inc/builder-admin.php:271
 msgid "Duplicate"
 msgstr "ทำสำเนา"
 
-#: inc/builder-admin.php:269
+#: inc/builder-admin.php:272
 msgid "Delete"
 msgstr "ลบ"
 
-#: inc/builder-admin.php:270
+#: inc/builder-admin.php:273
 msgid "Select the parent element"
 msgstr "เลือกองค์ประกอบที่ครอบอยู่"
 
-#: inc/builder-admin.php:271
+#: inc/builder-admin.php:274
 msgid "Clear"
 msgstr "ล้าง"
 
-#: inc/builder-admin.php:272 assets/js/blocks-editor.js:174
+#: inc/builder-admin.php:275 assets/js/blocks-editor.js:174
 msgid "Choose image"
 msgstr "เลือกรูปภาพ"
 
-#: inc/builder-admin.php:273
+#: inc/builder-admin.php:276
 msgid "Choose file"
 msgstr "เลือกไฟล์"
 
-#: inc/builder-admin.php:274 inc/builder-elements.php:62
+#: inc/builder-admin.php:277 inc/builder-elements.php:62
 #: inc/builder-elements.php:162 inc/builder-elements.php:382
 msgid "Top"
 msgstr "บน"
 
-#: inc/builder-admin.php:275 inc/builder-elements.php:16
+#: inc/builder-admin.php:278 inc/builder-elements.php:16
 #: inc/builder-elements.php:162 inc/customizer.php:2084 inc/customizer.php:2624
 msgid "Right"
 msgstr "ขวา"
 
-#: inc/builder-admin.php:276 inc/builder-elements.php:62
+#: inc/builder-admin.php:279 inc/builder-elements.php:62
 #: inc/builder-elements.php:382
 msgid "Bottom"
 msgstr "ล่าง"
 
-#: inc/builder-admin.php:277 inc/builder-elements-extra.php:28
+#: inc/builder-admin.php:280 inc/builder-elements-extra.php:28
 #: inc/builder-elements.php:16 inc/builder-elements.php:162
 #: inc/customizer.php:2053 inc/customizer.php:2084 inc/customizer.php:2525
 #: inc/customizer.php:2622
 msgid "Left"
 msgstr "ซ้าย"
 
-#: inc/builder-admin.php:278 assets/js/blocks-editor.js:174
+#: inc/builder-admin.php:281 assets/js/blocks-editor.js:174
 #: assets/js/blocks-editor.js:229
 msgid "Replace image"
 msgstr "เปลี่ยนรูปภาพ"
 
-#: inc/builder-admin.php:279 assets/js/blocks-editor.js:186
+#: inc/builder-admin.php:282 assets/js/blocks-editor.js:186
 msgid "Remove image"
 msgstr "นำรูปภาพออก"
 
-#: inc/builder-admin.php:280
+#: inc/builder-admin.php:283
 msgid "Use a size such as 24px, 2rem or 50%."
 msgstr "ใช้ขนาดเช่น 24px, 2rem หรือ 50%"
 
-#: inc/builder-admin.php:281
+#: inc/builder-admin.php:284
 msgid "Paragraph"
 msgstr "ย่อหน้า"
 
-#: inc/builder-admin.php:282 inc/builder-elements.php:121
+#: inc/builder-admin.php:285 inc/builder-elements.php:121
 #: inc/builder-elements.php:127 inc/builder-elements.php:284
 msgid "Heading"
 msgstr "หัวข้อ"
 
-#: inc/builder-admin.php:283 inc/customizer.php:184
+#: inc/builder-admin.php:286 inc/customizer.php:184
 msgid "Bold"
 msgstr "ตัวหนา"
 
-#: inc/builder-admin.php:284
+#: inc/builder-admin.php:287
 msgid "Italic"
 msgstr "ตัวเอียง"
 
-#: inc/builder-admin.php:285
+#: inc/builder-admin.php:288
 msgid "Bulleted list"
 msgstr "รายการแบบจุด"
 
-#: inc/builder-admin.php:286
+#: inc/builder-admin.php:289
 msgid "Numbered list"
 msgstr "รายการแบบตัวเลข"
 
-#: inc/builder-admin.php:287 inc/builder-elements.php:145
+#: inc/builder-admin.php:290 inc/builder-elements.php:145
 #: inc/builder-elements.php:314 inc/customizer.php:150 inc/customizer.php:1794
 #: inc/customizer.php:1818 assets/js/blocks-editor.js:571
 #: assets/js/blocks-editor.js:577
 msgid "Link"
 msgstr "ลิงก์"
 
-#: inc/builder-admin.php:288
+#: inc/builder-admin.php:291
 msgid "Link address (leave empty to remove the link)"
 msgstr "ที่อยู่ลิงก์ (เว้นว่างเพื่อเอาลิงก์ออก)"
 
-#: inc/builder-admin.php:289
+#: inc/builder-admin.php:292
 msgid "Edit as HTML"
 msgstr "แก้ไขเป็น HTML"
 
-#: inc/builder-admin.php:290
+#: inc/builder-admin.php:293
 msgid "The preview could not be updated."
 msgstr "อัปเดตตัวอย่างไม่สำเร็จ"
 
-#: inc/builder-admin.php:291
+#: inc/builder-admin.php:294
 msgid "The preview page does not show this content, so it cannot be edited on the page. Use the Layers tab instead."
 msgstr "หน้าตัวอย่างไม่ได้แสดงเนื้อหานี้ จึงแก้ไขบนหน้าไม่ได้ ใช้แท็บเลเยอร์แทน"
 
-#: inc/builder-admin.php:292
+#: inc/builder-admin.php:295
 msgid "Saving failed. Your changes are still here; please try again."
 msgstr "บันทึกไม่สำเร็จ การเปลี่ยนแปลงของคุณยังอยู่ กรุณาลองอีกครั้ง"
 
-#: inc/builder-admin.php:293
+#: inc/builder-admin.php:296
 msgid "This content was changed somewhere else since you opened it. Overwrite it with your version?"
 msgstr "เนื้อหานี้ถูกแก้ไขจากที่อื่นหลังจากที่คุณเปิด ต้องการเขียนทับด้วยเวอร์ชันของคุณหรือไม่?"
 
@@ -927,7 +936,7 @@ msgstr "สี่เหลี่ยมจัตุรัส"
 
 #: inc/builder-elements-extra.php:79 inc/builder-elements-extra.php:244
 #: inc/builder-form.php:109 inc/builder-form.php:324 inc/builder-form.php:498
-#: inc/builder-messages.php:100 inc/builder-messages.php:244
+#: inc/builder-messages.php:100 inc/builder-messages.php:253
 #: inc/customizer.php:1838
 msgid "Email"
 msgstr "อีเมล"
@@ -1404,7 +1413,7 @@ msgstr "หลังตัวเลข"
 msgid "What is counted"
 msgstr "สิ่งที่นับ"
 
-#: inc/builder-elements.php:281 inc/builder-templates.php:140
+#: inc/builder-elements.php:281 inc/builder-templates.php:141
 #: inc/customizer.php:530
 msgid "Call to Action"
 msgstr "ชวนให้ลงมือ"
@@ -1447,15 +1456,15 @@ msgstr "พื้นหลัง"
 msgid "Text color"
 msgstr "สีตัวอักษร"
 
-#: inc/builder-elements.php:298 inc/builder-templates.php:143
+#: inc/builder-elements.php:298 inc/builder-templates.php:144
 msgid "Ready to start?"
 msgstr "พร้อมเริ่มหรือยัง?"
 
-#: inc/builder-elements.php:298 inc/builder-templates.php:143
+#: inc/builder-elements.php:298 inc/builder-templates.php:144
 msgid "Contact us"
 msgstr "ติดต่อเรา"
 
-#: inc/builder-elements.php:299 inc/builder-templates.php:143
+#: inc/builder-elements.php:299 inc/builder-templates.php:144
 msgid "Tell visitors what happens next."
 msgstr "บอกผู้เข้าชมว่าขั้นตอนต่อไปคืออะไร"
 
@@ -1776,23 +1785,23 @@ msgstr "เล่นวิดีโอ: %s"
 msgid "Nothing to show here yet."
 msgstr "ยังไม่มีอะไรให้แสดงที่นี่"
 
-#: inc/builder-elements.php:1054
+#: inc/builder-elements.php:1078
 msgid "Load more"
 msgstr "โหลดเพิ่ม"
 
-#: inc/builder-elements.php:1074
+#: inc/builder-elements.php:1098
 msgid "Products navigation"
 msgstr "การนำทางรายการสินค้า"
 
-#: inc/builder-elements.php:1074
+#: inc/builder-elements.php:1098
 msgid "Posts navigation"
 msgstr "การนำทางรายการโพสต์"
 
-#: inc/builder-elements.php:1092
+#: inc/builder-elements.php:1116
 msgid "Products need the shop plugin, which is not active."
 msgstr "element สินค้าต้องใช้ปลั๊กอินร้านค้า ซึ่งยังไม่ได้เปิดใช้งาน"
 
-#: inc/builder-elements.php:1101
+#: inc/builder-elements.php:1125
 msgid "No products to show here yet."
 msgstr "ยังไม่มีสินค้าให้แสดงที่นี่"
 
@@ -1954,13 +1963,13 @@ msgid "Yes"
 msgstr "ใช่"
 
 #: inc/builder-form.php:330 inc/builder-messages.php:102
-#: inc/builder-messages.php:154
+#: inc/builder-messages.php:157
 msgid "Subject"
 msgstr "หัวเรื่อง"
 
 #: inc/builder-form.php:335 inc/builder-messages.php:23
 #: inc/builder-messages.php:26 inc/builder-messages.php:109
-#: inc/builder-messages.php:232 inc/builder-messages.php:241
+#: inc/builder-messages.php:241 inc/builder-messages.php:250
 msgid "Message"
 msgstr "ข้อความ"
 
@@ -2028,7 +2037,7 @@ msgid "New message from %s"
 msgstr "ข้อความใหม่จาก %s"
 
 #: inc/builder-form.php:509 inc/builder-messages.php:110
-#: inc/builder-messages.php:156 inc/builder-messages.php:246
+#: inc/builder-messages.php:159 inc/builder-messages.php:255
 #: inc/customizer.php:2284 page.php:11
 msgid "Page"
 msgstr "หน้า"
@@ -2037,7 +2046,7 @@ msgstr "หน้า"
 msgid "Messages"
 msgstr "ข้อความติดต่อ"
 
-#: inc/builder-messages.php:25 inc/builder-messages.php:279
+#: inc/builder-messages.php:25 inc/builder-messages.php:288
 msgid "All messages"
 msgstr "ข้อความทั้งหมด"
 
@@ -2053,65 +2062,65 @@ msgstr "ยังไม่มีข้อความ ข้อความท�
 msgid "No messages in the trash."
 msgstr "ไม่มีข้อความในถังขยะ"
 
-#: inc/builder-messages.php:144
+#: inc/builder-messages.php:147
 #, php-format
 msgid "%s new message"
 msgid_plural "%s new messages"
 msgstr[0] "ข้อความใหม่ %s ข้อความ"
 
-#: inc/builder-messages.php:155
+#: inc/builder-messages.php:158
 msgid "From"
 msgstr "จาก"
 
-#: inc/builder-messages.php:157 inc/builder-messages.php:253
-#: inc/builder-messages.php:330
+#: inc/builder-messages.php:160 inc/builder-messages.php:262
+#: inc/builder-messages.php:339
 msgid "Received"
 msgstr "ได้รับเมื่อ"
 
-#: inc/builder-messages.php:179
+#: inc/builder-messages.php:182
 msgid "Read"
 msgstr "อ่าน"
 
-#: inc/builder-messages.php:203
+#: inc/builder-messages.php:212
 msgid "New"
 msgstr "ใหม่"
 
-#: inc/builder-messages.php:233
+#: inc/builder-messages.php:242
 msgid "Reply"
 msgstr "ตอบกลับ"
 
-#: inc/builder-messages.php:264
+#: inc/builder-messages.php:273
 #, php-format
 msgid "Re: %s"
 msgstr "Re: %s"
 
-#: inc/builder-messages.php:265
+#: inc/builder-messages.php:274
 msgid "Reply by email"
 msgstr "ตอบกลับทางอีเมล"
 
-#: inc/builder-messages.php:269
+#: inc/builder-messages.php:278
 #, php-format
 msgid "A copy was emailed to %s."
 msgstr "ส่งสำเนาทางอีเมลไปที่ %s แล้ว"
 
-#: inc/builder-messages.php:271
+#: inc/builder-messages.php:280
 msgid "The site could not email this message. Check that it can send email, for example with an SMTP plugin."
 msgstr "เว็บไซต์ส่งข้อความนี้ทางอีเมลไม่สำเร็จ ตรวจดูว่าเว็บไซต์ส่งอีเมลได้ เช่น ใช้ปลั๊กอิน SMTP"
 
-#: inc/builder-messages.php:273
+#: inc/builder-messages.php:282
 msgid "This form keeps its messages here only."
 msgstr "ฟอร์มนี้เก็บข้อความไว้ที่นี่เท่านั้น"
 
-#: inc/builder-messages.php:277
+#: inc/builder-messages.php:286
 msgid "Move to Trash"
 msgstr "ย้ายไปถังขยะ"
 
-#: inc/builder-messages.php:315 inc/builder-messages.php:333
-#: inc/builder-messages.php:346
+#: inc/builder-messages.php:324 inc/builder-messages.php:342
+#: inc/builder-messages.php:355
 msgid "Form messages"
 msgstr "ข้อความจากฟอร์ม"
 
-#: inc/builder-messages.php:375
+#: inc/builder-messages.php:384
 msgid "When you send a message with a form on this site, we keep your name, email address and what you wrote, and any other details the form asks for, together with the page you sent it from and when. We use them only to answer you. Messages can be kept by email and in the site’s dashboard; ask us and we will export or erase them."
 msgstr "เมื่อคุณส่งข้อความผ่านฟอร์มบนเว็บไซต์นี้ เราจะเก็บชื่อ อีเมล ข้อความที่คุณเขียน และรายละเอียดอื่นที่ฟอร์มถาม พร้อมหน้าที่คุณส่งและเวลาที่ส่ง เราใช้ข้อมูลเหล่านี้เพื่อตอบกลับคุณเท่านั้น ข้อความอาจถูกเก็บไว้ในอีเมลและในหลังบ้านของเว็บไซต์ หากคุณขอ เราจะส่งออกหรือลบข้อมูลเหล่านี้ให้"
 
@@ -2199,71 +2208,71 @@ msgstr "เล่าเรื่องราวของคุณ"
 msgid "Describe what the picture shows and why it matters to your visitors."
 msgstr "อธิบายว่ารูปนี้แสดงอะไร และทำไมจึงสำคัญกับผู้เข้าชม"
 
-#: inc/builder-templates.php:97
-msgid "Read more"
-msgstr "อ่านต่อ"
+#: inc/builder-templates.php:98
+msgid "Read our story"
+msgstr "อ่านเรื่องราวของเรา"
 
-#: inc/builder-templates.php:106
+#: inc/builder-templates.php:107
 msgid "Why choose us"
 msgstr "ทำไมต้องเลือกเรา"
 
-#: inc/builder-templates.php:106
+#: inc/builder-templates.php:107
 msgid "Three short reasons work better than ten long ones."
 msgstr "เหตุผลสั้น ๆ สามข้อได้ผลกว่ายาว ๆ สิบข้อ"
 
-#: inc/builder-templates.php:111
+#: inc/builder-templates.php:112
 msgid "Numbers"
 msgstr "ตัวเลข"
 
-#: inc/builder-templates.php:116
+#: inc/builder-templates.php:117
 msgid "Testimonials"
 msgstr "คำรับรองจากลูกค้า"
 
-#: inc/builder-templates.php:119
+#: inc/builder-templates.php:120
 msgid "What customers say"
 msgstr "ลูกค้าพูดถึงเราอย่างไร"
 
-#: inc/builder-templates.php:119
+#: inc/builder-templates.php:120
 msgid "Use real quotes, with a name and a photo."
 msgstr "ใช้คำพูดจริง พร้อมชื่อและรูปถ่าย"
 
-#: inc/builder-templates.php:124
+#: inc/builder-templates.php:125
 msgid "Pricing"
 msgstr "ราคา"
 
-#: inc/builder-templates.php:127
+#: inc/builder-templates.php:128
 msgid "Simple pricing"
 msgstr "ราคาที่เข้าใจง่าย"
 
-#: inc/builder-templates.php:127
+#: inc/builder-templates.php:128
 msgid "Say what is included and what is not."
 msgstr "บอกว่ารวมอะไรบ้างและไม่รวมอะไร"
 
-#: inc/builder-templates.php:132
+#: inc/builder-templates.php:133
 msgid "Questions and answers"
 msgstr "คำถามและคำตอบ"
 
-#: inc/builder-templates.php:135
+#: inc/builder-templates.php:136
 msgid "Common questions"
 msgstr "คำถามที่พบบ่อย"
 
-#: inc/builder-templates.php:147
+#: inc/builder-templates.php:148
 msgid "Contact"
 msgstr "ติดต่อ"
 
-#: inc/builder-templates.php:152
+#: inc/builder-templates.php:153
 msgid "Talk to us"
 msgstr "คุยกับเรา"
 
-#: inc/builder-templates.php:153
+#: inc/builder-templates.php:154
 msgid "Address, phone number, email and opening hours go here."
 msgstr "ใส่ที่อยู่ เบอร์โทร อีเมล และเวลาทำการที่นี่"
 
-#: inc/builder-templates.php:169
+#: inc/builder-templates.php:170
 msgid "Builder templates"
 msgstr "เทมเพลตของ Builder"
 
-#: inc/builder-templates.php:226
+#: inc/builder-templates.php:227
 msgid "Only a builder element with a name can be saved."
 msgstr "บันทึกได้เฉพาะองค์ประกอบของ Builder ที่มีชื่อ"
 
