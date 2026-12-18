@@ -29,17 +29,15 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - หมวด: Header (+ Main / Bottom / Mobile Menu / Sticky / Store / Search / Dropdown), Style, Blog, Layout, Footer, Pages, Portfolio, Share, WooCommerce, Cookie Consent
 - Custom CSS (desktop/tablet/mobile), typography, สี, button radius, site/reading width
 
-### Zola Blocks (5 ตัว) — server-rendered, หมวด **Zola**
+### บล็อก Section (block editor) — server-rendered, หมวด **Zola**
 | บล็อก | ทำอะไร |
 |---|---|
 | **Section** | คอนเทนเนอร์ พื้นหลัง/overlay/padding แยกจอ |
-| **Icon Box** | ไอคอน/รูป + หัวข้อ + ข้อความ (ฟีเจอร์/บริการ) |
-| **Testimonial** | คำรีวิว + คะแนนดาว + ชื่อ/รูปผู้พูด |
-| **Call to Action** | แถบ CTA หัวข้อ + ข้อความ + ปุ่มหลัก/รอง |
-| **Counter** | ตัวเลขสถิติ นับเลขวิ่งเมื่อเลื่อนถึง |
+
+- **Icon Box, Testimonial, Call to Action, Counter ย้ายเข้า Zola Builder แล้ว** (เจ้าของสั่ง 2026-12-18): เดิมเป็นบล็อก Gutenberg ที่ builder เรียก `render.php` ของบล็อกมาวาด ตอนนี้ builder วาดเอง (`inc/builder-elements.php`), CSS อยู่ที่ `assets/css/elements/{icon-box,testimonial,counter,cta}.css` (ตัวละไฟล์ พิมพ์ inline ใน `<head>` เฉพาะหน้าที่ใช้), ตัวนับเลขวิ่งยังอยู่ใน `theme.js` · HTML ที่ได้เหมือนเดิมทุกอย่าง ยกเว้นไม่มี class `wp-block-zola-*` และวงกลมหลังไอคอนที่เลือกสีธีมตอนนี้ตามสีใน Customizer (เดิมบล็อกรับได้แค่ hex) · ในเว็บไม่มีโพสต์ไหนใช้ 4 บล็อกนี้ (ตรวจแล้ว) · บล็อก Section ยังอยู่เพราะ "Zola Footer Demo" ใช้
 
 - เมนู **Blocks** จัดการ saved block (synced patterns) + shortcode `[zola_block]` + เลือกเป็น footer ได้
-- โครงสร้างบล็อก: `blocks/<name>/{block.json, render.php, style.css}`, editor UI รวมใน `assets/js/blocks-editor.js`, ลงทะเบียนผ่าน array ใน `inc/blocks.php`
+- โครงสร้างบล็อก: `blocks/section/{block.json, render.php, style.css}`, editor UI ใน `assets/js/blocks-editor.js`, ลงทะเบียนใน `inc/blocks.php`
 
 ### เอา Elementor ออก
 - ลบ widget, locations/conditions และ theme support ออกจากทุก template, functions, customizer และ template-tags
@@ -123,15 +121,15 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - [x] **global colors ใน builder** — ทุก option สีเลือกได้ว่าจะ "ใส่สีตายตัว" หรือ **ชี้ไปที่สีของธีม** (หลัก, สีรอง, ข้อความ, หัวข้อ, พื้นผิวเข้ม, พื้นหลังหน้า, เส้นคั่น, สำเร็จ, เตือน) · แผง options แสดงจุดสีของธีมใต้ทุกช่องสี คลิกแล้วเก็บเป็นชื่อ (`global:accent`) ไม่ใช่ค่าสี · หน้าเว็บได้ `var(--zola-accent,#2563eb)` ซึ่งเป็นตัวแปรที่ธีมพิมพ์อยู่แล้ว **แก้สีใน Customizer ครั้งเดียวย้ายทุก element ที่ชี้ไว้** · ค่าที่ไม่ใช่ทั้งชื่อสีของธีมและไม่ใช่ hex ถูกตัดทิ้งทั้งตอนบันทึกและตอน render
     - [x] **ตัวเลือก animation** — **ทุก element** เลือกอนิเมชันตอนเลื่อนมาเห็นได้ (ค่อยๆ ปรากฏ, ลอยขึ้น, ร่วงลง, มาจากซ้าย, มาจากขวา, ขยายเข้า) พร้อมความยาวและเวลารอของตัวเอง · ใช้ตัวเฝ้าดูเดิมของธีมที่มีอยู่แล้ว ไม่เพิ่ม JS ใหม่ · **ไม่มีอะไรถูกซ่อนจนกว่า `theme.js` จะติดเครื่องหมายให้หน้า** เนื้อหาจึงแสดงปกติเมื่อปิด JavaScript และบนเครื่องที่ขอ motion น้อย · ในตัวแก้ไขปิดอนิเมชันไว้ เพราะ element ที่เพิ่งวาดใหม่จะไม่มีใครเฝ้าดูและค้างล่องหน · element ที่ยังอยู่บนจอตอนเปิดหน้าจะแสดงทันทีไม่รอเลื่อน (กันภาพกระพริบ)
 
-### ชุด Block Gutenberg (แทร็กแยก ยังทำต่อได้)
-- [ ] Accordion / FAQ, Tabs, Pricing table, Team member, Gallery / Logo grid
+### ชุด Block Gutenberg
+- เหลือบล็อก Section ตัวเดียว: element อื่นทั้งหมดอยู่ใน Zola Builder (Accordion, Tabs, Price Table, Team Member, Gallery มีเป็น element แล้ว)
 
 ---
 
 ## ❌ ยังไม่ได้ทำ / ช่องว่างที่รู้
 
 ### ในโค้ดธีม
-- [x] Breadcrumbs, บล็อกทั้ง 5 ทดสอบใน block editor จริงแล้ว (`tests/e2e/04-block-editor.mjs`), โลโก้ขาวบน header ขาว, เมนู 3 ชั้น, ย่อ `screenshot`/`logo.png`, ปุ่ม Create homepage ไม่สร้างร่างซ้ำแล้ว
+- [x] Breadcrumbs, บล็อก Section ทดสอบใน block editor จริงแล้ว (`tests/e2e/04-block-editor.mjs`), โลโก้ขาวบน header ขาว, เมนู 3 ชั้น, ย่อ `screenshot`/`logo.png`, ปุ่ม Create homepage ไม่สร้างร่างซ้ำแล้ว
 - [ ] ทดสอบ builder บน **Firefox** — ยังไม่ได้ (Firefox ของ Playwright เปิดในเครื่องนี้ไม่ได้); Chrome และ WebKit (Safari) ผ่านทั้งหมด
 - [ ] ตั้งค่าฝั่งไซต์ (ไม่ใช่โค้ด): ใส่ Tagline และ Site Icon เพื่อให้ SEO/Best Practices หน้าแรกได้ 100
 

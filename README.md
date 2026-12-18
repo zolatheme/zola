@@ -58,6 +58,7 @@ Build pages by dragging elements onto a live preview. Open it with **Edit with Z
 - **Add:** click an element in the **Elements** tab, or drag it onto the page. Elements are grouped as Layout (Section, Row, Column, Spacer, Divider), Content (Heading, Text, Button, Icon Box, Accordion, Tabs, Testimonial, Counter, Call to Action, Posts, Products, Price Table, Team Member, Countdown, Contact Form) and Media (Image, Gallery, Slider, Video, Map, Hotspot Image). Rows can be nested inside columns.
 - **Contact Form:** name and email are always asked; the message box can be required, optional or left out. Add more questions with **Add: Form Field** in the form's options: short or long text, email, phone, web address, number, date, a drop-down list, one or several of a set of choices, or a single tick box, each full or half width and required or not. Messages go by email to the address set on the element (or the site's admin email), to **Messages** in the dashboard, or both, which is the default. The address never appears in the page. A hidden field, a short wait and a limit of five messages per visitor in ten minutes keep most robots out, and the form also works with JavaScript turned off. Check that your site can send email (an SMTP plugin is a good idea); a message kept in the dashboard is not lost when it cannot. Developers can keep messages elsewhere with the `zola_form_send_email` filter and the `zola_form_sent` action.
 - **Messages:** editors and administrators read what the forms received under **Messages** in the dashboard, where new ones are counted until they are opened. Each shows every answer, the page it came from, a **Reply by email** button and whether the email copy went out. WordPress' **Export Personal Data** and **Erase Personal Data** tools include them, found by the sender's email address.
+- **Icon Box, Testimonial, Counter and Call to Action:** an icon or picture with a heading and text, with the icon on top, left or right and an optional circle behind it; a customer review with 0–5 stars, a name, a role and a photo, optionally as a card; a large number with text before and after it and a label, which counts up as it scrolls into view (and simply shows on a device set to reduce motion); and a strip with a heading, text and up to two buttons, beside the text or below it. Each brings a small stylesheet of its own, printed inside the page only where it is used.
 - **Hotspot Image:** drag a point on the picture to move it, double-click the picture to add a point there, or move the chosen point with the arrow keys (Shift for bigger steps). While editing, only the chosen point shows its card.
 - **Map and Video:** nothing is loaded from Google, YouTube or Vimeo until the visitor clicks, which keeps pages fast and avoids tracking before consent.
 - **Edit:** select an element to change its options on the right. Double-click text or a button to type on the page itself. Options that belong together — a background image, a border, spacing and visibility — sit in groups you can open and close. Alignment is a row of buttons, an amount such as overlay strength is a slider, padding has a box for each side (fill one box to pad one side, or all four with the same value for every side), and an address field that takes a file has a button for picking one from the media library.
@@ -76,15 +77,9 @@ Build pages by dragging elements onto a live preview. Open it with **Edit with Z
 
 Content made in the WordPress editor stays as it is and appears as **Existing content**; it can be moved or deleted in the builder and edited in the WordPress editor. Each save creates a WordPress revision. Saved Blocks, including the one used as the footer, open in the builder too, from the **Blocks** list or the **Edit with Zola Builder** button in the block editor; they are previewed where they appear on the site. Builder elements are stored as shortcodes, so a theme without the Zola Builder shows them as plain shortcode text.
 
-## Zola Blocks
+## The Section block
 
-The theme's blocks live in the **Zola** category of the block editor and work in both pages and posts. Per-screen Desktop/Tablet/Mobile values fall back to the next larger screen's value when left empty (Tablet up to 782px, Mobile up to 480px, matching WordPress's preview buttons).
-
-- **Section:** A page section that can hold any block. Set color, background image, overlay, content width, and per-screen padding.
-- **Icon Box:** An icon or image with a heading and text, for feature/service sections. Choose the icon position (top/left/right), text alignment, and an optional circular background.
-- **Testimonial:** A customer review with a star rating (0–5), name, role, and speaker photo. Choose alignment and an optional card style.
-- **Call to Action:** A CTA strip with a heading + text + primary/secondary buttons, laid out inline or centered, with optional open-in-new-tab links.
-- **Counter:** A large statistic (with optional prefix/suffix) and a label. The number counts up when scrolled into view and respects `prefers-reduced-motion`.
+For pages and posts written in the block editor, the theme adds one block to its **Zola** category: **Section**, a page section that can hold any block, with a color, a background image and overlay, a content width, and padding per screen size. Per-screen Desktop/Tablet/Mobile values fall back to the next larger screen's value when left empty (Tablet up to 782px, Mobile up to 480px, matching WordPress's preview buttons). Icon Box, Testimonial, Counter and Call to Action are Zola Builder elements, not blocks.
 
 Customizer colors appear as a palette in the block editor and update when you change them in the Customizer. Use the **Zola Full Width** template when you want a Section to sit flush against the Header.
 
@@ -115,14 +110,15 @@ See the capability table in [FEATURES.md](FEATURES.md).
 - `inc/admin.php` — the Zola dashboard page and homepage creation
 - `inc/customizer.php` — Customizer sections for Header, Style, Blog, Layout, Footer, Pages, Portfolio, Share, and WooCommerce
 - `functions.php` — theme supports, CSS/JS loading, and the Blog sidebar for Widgets
-- `inc/blocks.php` — registers blocks, the color palette, and the CSS shared with the block editor
-- `blocks/` — each block's `block.json`, `render.php`, and `style.css`
-- `assets/js/blocks-editor.js` — block settings panels (no build step)
+- `inc/blocks.php` — registers the Section block, the color palette, and the CSS shared with the block editor
+- `blocks/section/` — the Section block's `block.json`, `render.php`, and `style.css`
+- `assets/js/blocks-editor.js` — the Section block's settings panel (no build step)
 - `inc/builder.php` — Zola Builder element registry
 - `inc/builder-content.php` — parses, cleans, stores and renders builder content
 - `inc/builder-rest.php` / `inc/builder-admin.php` — preview and save routes; the editor screen
 - `assets/js/builder-app.js` — the Zola Builder editor (no build step)
 - `inc/builder-elements.php` — the core Zola Builder elements; `inc/builder-elements-extra.php` — Price Table, Team Member, Countdown, Map and Hotspot Image
+- `assets/css/elements/` — the stylesheets of the Icon Box, Testimonial, Counter and Call to Action elements, one each, printed inline only on pages that use them
 - `inc/builder-form.php` — the Contact Form, its fields and the route it sends to; `inc/builder-messages.php` — the Messages screen and its privacy tools
 - `inc/builder-templates.php` — ready-made sections and saved builder items
 - `inc/breadcrumbs.php` — breadcrumbs
