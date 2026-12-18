@@ -36,3 +36,5 @@ The browser tests make a temporary user, page and image, and delete them again w
 ## Translations
 
 `php translations.php` builds `languages/<locale>.mo`, `<locale>.l10n.php` and the JSON files for the theme's scripts from each `languages/<locale>.po` (add a locale, such as `th`, to build one). See CLAUDE.md for refreshing the `.po` from the template.
+
+- Nothing here sends email: content checks catch it with `pre_wp_mail`, and the browser check of the Contact Form only sends messages the server refuses before mailing.

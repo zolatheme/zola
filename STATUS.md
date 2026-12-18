@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: เฟส 6.6 (กำลังทำ — global colors, ตัวเลือก animation), 6.5 (ชุดสไตล์สำเร็จรูป + รูปทรงที่ขอบ), 6.4 (element Products), 6.3 (element Posts), 6.2 (ตัวควบคุม option), 6.1 (ชุด option ใช้ซ้ำ), Zola Builder เฟส 5.2 (Video), 5.1 (Slider), กู้คืนชุดทดสอบ, เฟส 4, breadcrumbs, WooCommerce, แปลไทย
+> อัปเดต: 2026-12-18 · เวอร์ชันธีม 1.0.0 · ล่าสุด: เฟส 6.6 เสร็จ (Price Table, Team, Countdown, Map, Hotspot, Contact Form + global colors, animation), 6.5 (ชุดสไตล์สำเร็จรูป + รูปทรงที่ขอบ), 6.4 (element Products), 6.3 (element Posts), 6.2 (ตัวควบคุม option), 6.1 (ชุด option ใช้ซ้ำ), Zola Builder เฟส 5.2 (Video), 5.1 (Slider), กู้คืนชุดทดสอบ, เฟส 4, breadcrumbs, WooCommerce, แปลไทย
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -52,7 +52,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ### i18n & รองรับ
 - text domain `zola`, ไฟล์ `languages/zola.pot`, รองรับ Polylang/Loco Translate, RTL, `prefers-reduced-motion`
 - **แปลไทยครบทุกข้อความ** (`languages/th.po` + `.mo` + `.l10n.php` + JSON ของสคริปต์ block editor) — ไฟล์จาก Loco/WordPress.org ใน `wp-content/languages/themes` โหลดก่อนและชนะ แต่ข้อความที่ไฟล์นั้นไม่มีจะใช้ของธีม; สร้างไฟล์ที่ compile ใหม่ด้วย `php tests/translations.php`
-  - compile แล้วครบ 841 ข้อความ รวมของเฟส 5–6.6 (2026-12-18) — ถ้าเครื่องไหนไม่มี WordPress ให้แก้ `th.po` ไว้ แล้วรัน `php tests/translations.php` บนเครื่องที่มี
+  - compile แล้วครบ 915 ข้อความ รวมของเฟส 5–6.6 (2026-12-18) — ถ้าเครื่องไหนไม่มี WordPress ให้แก้ `th.po` ไว้ แล้วรัน `php tests/translations.php` บนเครื่องที่มี
 
 ### Blog / WooCommerce / Performance
 - `comments.php` — รายการคอมเมนต์ ฟอร์มตอบกลับ และสไตล์ของธีม
@@ -88,7 +88,14 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
   - [x] **6.3 element รายการโพสต์ (query)** — element **Posts** · เลือก post type ได้ทุกชนิดที่เปิดสาธารณะ, กรองตาม slug ของหมวดหมู่/แท็ก, กำหนดจำนวนและคอลัมน์แยกจอ, เลย์เอาต์ ตาราง/รายการ/ภาพเต็มใบ, การเรียงลำดับ 5 แบบ และข้าม N รายการแรก · ใช้ **การ์ดโพสต์ของธีมเอง** (`template-parts/content-card.php`) เลย markup กับหน้า blog ตรงกัน · ส่วนท้ายเลือกได้: เลขหน้า / ลิงก์ใหม่กว่า-เก่ากว่า / ปุ่มโหลดเพิ่ม (ปิด JavaScript ปุ่มก็ยังเป็นลิงก์ไปหน้าถัดไปตามปกติ) · **query สร้างจาก option ของ element เท่านั้น ไม่รับจาก request** — route `GET zola/v1/posts/<id>` รับแค่ลำดับที่ของ element ในหน้ากับเลขหน้า
   - [x] **6.4 element Products** — element **Products** ต่อยอดจาก 6.3 · เลือกได้ว่าจะแสดงสินค้าทั้งหมด / สินค้าแนะนำ / ที่ลดราคา, กรองตาม slug ของหมวดหมู่และแท็กสินค้า, จำนวนและคอลัมน์แยกจอ (มือถือ 2 คอลัมน์), เรียงได้ 9 แบบ รวมราคาต่ำ-สูง ขายดี และคะแนน · ใช้ **การ์ดสินค้าของปลั๊กอินร้านค้าเอง** (`content-product.php`) markup จึงตรงกับหน้าร้าน และปุ่มเพิ่มลงตะกร้า/quick view/ป้ายลดราคาของธีมทำงานตามปกติ · เคารพการตั้งค่าของร้าน: สินค้าที่ซ่อนจากแคตตาล็อกไม่ถูกแสดง และถ้าร้านตั้งให้ซ่อนของหมดสต็อกก็ซ่อนตาม · ส่วนท้ายใช้ชุดเดียวกับ Posts (เลขหน้า / ใหม่กว่า-เก่ากว่า / โหลดเพิ่ม) · route เปลี่ยนเป็น `GET zola/v1/list/<posts|products>/<id>` ใช้ร่วมกันทั้งสอง element · ถ้าไม่ได้เปิดปลั๊กอินร้านค้า element จะไม่โผล่ในแผงแทรก และในหน้าเว็บจะว่าง (เฉพาะคนที่แก้ไขหน้าได้จะเห็นคำอธิบายว่าทำไม)
   - [x] **6.5 preset ต่อ element + shape divider** — **ชุดสไตล์สำเร็จรูป**: element ประกาศ `presets` (ชื่อ → label + atts) แล้วแผง options แสดงเป็น **แผ่นตัวอย่างหนึ่งใบต่อหนึ่งสไตล์ วาดจากค่าที่สไตล์นั้นตั้งเอง** (สีพื้น สีตัวอักษร มุมโค้ง เส้นขอบ) คลิกเดียวตั้งทุก option พร้อมกันเป็น undo ก้อนเดียว และใบที่ตรงกับค่าปัจจุบันถูกทำเครื่องหมายไว้ · ตอนนี้ Section (เรียบ/สว่าง/เข้ม/สีหลัก), Column (เรียบ/การ์ด/มีเส้นขอบ/เข้ม) และ Slide (4 แบบ) · กฎที่บังคับด้วยชุดทดสอบ: ทุกสไตล์ของ element เดียวกันต้องตั้ง option ชุดเดียวกัน สลับไปมาจึงไม่มีค่าค้าง · **รูปทรงที่ขอบ (shape divider)**: ชุด option ใหม่ `shapes` — เลือกรูปทรงที่ขอบบน/ขอบล่างได้อย่างละแบบจาก 5 แบบ (เอียง โค้ง คลื่น สามเหลี่ยม บาก) พร้อมสีและความสูงแยกจอ · เป็น SVG ที่เขียนเอง ใช้ path ชุดเดียวทั้งสองขอบ (ขอบบนคือรูปเดิมพลิกกลับ) ซ่อนจาก screen reader และไม่ขวางการคลิก
-  - [ ] **6.6 element ปลายทาง:** Map, Form, Pricing table แยก, Countdown, Team, Hotspot
+  - [x] **6.6 element ปลายทาง** — ไฟล์ `inc/builder-elements-extra.php` + `inc/builder-form.php` · CSS/JS แยก (`assets/css/builder-extra.css`, `assets/js/builder-extra.js`) **โหลดเฉพาะหน้าที่ใช้** ผ่าน argument ใหม่ `scripts` ของ element · Lighthouse หน้าที่มีครบทั้ง 6 ตัว: มือถือและเดสก์ท็อป Performance 100, Accessibility 100, Best Practices 96 (ขาด Site Icon), SEO 100
+    - [x] **Price Table** — ชื่อแพ็กเกจ ราคา (สกุลเงิน/หลังราคา/ข้อความเล็ก) รายการสิ่งที่รวม ป้าย และปุ่ม · "เน้นแพ็กเกจนี้" ทำกรอบสีหลัก + ปุ่มหลัก · ใช้ชุด option colors + box · section สำเร็จรูป "ราคา" เปลี่ยนมาใช้ element นี้
+    - [x] **Team Member** — รูป (วงกลม/มุมมน/สี่เหลี่ยม) ชื่อ ตำแหน่ง ข้อความแนะนำ และลิงก์ (อีเมล, เว็บไซต์, LinkedIn, Facebook, Instagram, X, YouTube, LINE) ในกลุ่ม "ลิงก์" · อีเมลถูกเข้ารหัสด้วย `antispambot()` ไม่โผล่เป็นข้อความตรง ๆ
+    - [x] **Countdown** — ชนิด option ใหม่ `datetime` (ตัวเลือกวันเวลาในแผง, ใช้เขตเวลาของเว็บ, ตัดวันที่ไม่มีจริงทิ้ง) · server พิมพ์เวลาที่เหลือไว้ จึงเห็นแม้ปิด JS · JS นับต่อจากนาฬิกาผู้ชม เลยถูกต้องแม้หน้าเว็บมาจาก cache · หมดเวลาแล้วแสดงข้อความที่ตั้งไว้ · `role="timer"`
+    - [x] **Map** — เหมือน Video: **ไม่เรียก Google Maps จนกว่าผู้ชมจะกด** (เลือกให้โหลดเมื่อเลื่อนมาถึงได้) · ปิด JS หน้าปกเป็นลิงก์เปิดแผนที่ · ความสูงแยกจอ · ไม่ต้องใช้ API key
+    - [x] **Hotspot Image** — รูป + จุด (element ลูก Point: ตำแหน่ง x/y %, หัวข้อ, ข้อความ) · แต่ละจุดเป็น `<details>` เปิดปิดได้โดยไม่ต้องใช้ JS · การ์ดเปิดเข้าหากลางรูปเมื่อจุดอยู่ใกล้ขอบ · JS แค่ปิดจุดอื่น/ปิดด้วย Escape/คลิกที่อื่น
+    - [x] **Contact Form** — ชื่อ อีเมล ข้อความ (+ เบอร์โทร, หัวเรื่อง, ยอมรับนโยบายความเป็นส่วนตัว เลือกได้) ส่งด้วย `wp_mail` พร้อม Reply-To · **อีเมลผู้รับไม่เคยรับจาก request**: ค่าตั้งของฟอร์มถูกปิดผนึก (sodium secretbox, กุญแจจาก salt ของเว็บ) ไว้ในหน้า อ่านหรือแก้ไม่ได้ · กันสแปม: ช่องดักบอท, เวลาที่ลงนามไว้ (ส่งเร็วกว่า 3 วินาทีถูกปฏิเสธ), จำกัด 5 ข้อความ/10 นาที/ผู้ชม (filter `zola_form_limit`) · ปิด JS ก็ส่งได้ (POST แล้ว redirect กลับเฉพาะในเว็บตัวเอง) · มี JS ส่งในที่และแสดงผลใน `aria-live` · ตอบกลับเป็นภาษาของหน้าที่ฟอร์มอยู่ · hook: `zola_form_send_email` (เก็บที่อื่นแทนอีเมล), `zola_form_sent` · section สำเร็จรูป "ติดต่อ" ใช้ฟอร์มนี้แทนข้อความให้วาง shortcode
+    - ถัดไป (ยังไม่เริ่ม): เก็บข้อความฟอร์มไว้ในหลังบ้าน, ลากจุด Hotspot บนรูปในตัวแก้ไข, ฟิลด์ฟอร์มกำหนดเอง
     - [x] **global colors ใน builder** — ทุก option สีเลือกได้ว่าจะ "ใส่สีตายตัว" หรือ **ชี้ไปที่สีของธีม** (หลัก, สีรอง, ข้อความ, หัวข้อ, พื้นผิวเข้ม, พื้นหลังหน้า, เส้นคั่น, สำเร็จ, เตือน) · แผง options แสดงจุดสีของธีมใต้ทุกช่องสี คลิกแล้วเก็บเป็นชื่อ (`global:accent`) ไม่ใช่ค่าสี · หน้าเว็บได้ `var(--zola-accent,#2563eb)` ซึ่งเป็นตัวแปรที่ธีมพิมพ์อยู่แล้ว **แก้สีใน Customizer ครั้งเดียวย้ายทุก element ที่ชี้ไว้** · ค่าที่ไม่ใช่ทั้งชื่อสีของธีมและไม่ใช่ hex ถูกตัดทิ้งทั้งตอนบันทึกและตอน render
     - [x] **ตัวเลือก animation** — **ทุก element** เลือกอนิเมชันตอนเลื่อนมาเห็นได้ (ค่อยๆ ปรากฏ, ลอยขึ้น, ร่วงลง, มาจากซ้าย, มาจากขวา, ขยายเข้า) พร้อมความยาวและเวลารอของตัวเอง · ใช้ตัวเฝ้าดูเดิมของธีมที่มีอยู่แล้ว ไม่เพิ่ม JS ใหม่ · **ไม่มีอะไรถูกซ่อนจนกว่า `theme.js` จะติดเครื่องหมายให้หน้า** เนื้อหาจึงแสดงปกติเมื่อปิด JavaScript และบนเครื่องที่ขอ motion น้อย · ในตัวแก้ไขปิดอนิเมชันไว้ เพราะ element ที่เพิ่งวาดใหม่จะไม่มีใครเฝ้าดูและค้างล่องหน · element ที่ยังอยู่บนจอตอนเปิดหน้าจะแสดงทันทีไม่รอเลื่อน (กันภาพกระพริบ)
 
@@ -105,8 +112,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - [ ] ตั้งค่าฝั่งไซต์ (ไม่ใช่โค้ด): ใส่ Tagline และ Site Icon เพื่อให้ SEO/Best Practices หน้าแรกได้ 100
 
 ### การทดสอบ (`tests/`, ไม่ถูกรวมใน zip ของธีม)
-- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`)
-- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + block editor
+- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`), element ของ 6.6 และสิ่งที่ route ฟอร์มยอม/ไม่ยอมรับ (`content-extra.php` — จับอีเมลไว้ ไม่ส่งจริง)
+- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่ — ไม่มีการส่งอีเมล)
 - `npm run speed` — Lighthouse มือถือ+เดสก์ท็อป ต่ำกว่า 95 = fail
 - `tests/shop/setup.sh` + `node tests/shop.mjs` — ร้าน WooCommerce ชั่วคราว (นอก web root) สำหรับทดสอบ mini-cart/quick view/ป้ายลดราคา และ element Products ของ builder
 
@@ -124,5 +131,6 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - `main` (= `origin/main`, `5540062`) รวมทุกอย่างถึงเฟส 6.6 (global colors + animation) แล้ว — เฟส 5–6.6 เข้ามาใน commit `[ADD]` ก้อนเดียวจากอีกเครื่อง
 - ⚠️ commit `aa52861` เผลอเพิ่ม `tests/node_modules` และภาพหน้าจอเข้า repo จากนั้น `c1aad59` ลบทั้งโฟลเดอร์ `tests/` ทิ้ง (รวมไฟล์ทดสอบด้วย) — **ชุดทดสอบกู้คืนแล้วบน branch `builder-leaf-elements`** และเพิ่ม `.gitignore` ที่ root กันไม่ให้ `node_modules`/`.output` ถูก commit อีก · ไฟล์ใหญ่ยังค้างอยู่ในประวัติ git (ลบออกได้ด้วยการเขียนประวัติใหม่ ซึ่งเป็นการตัดสินใจของเจ้าของ)
 - ไฟล์ทดสอบของเฟส 5–6 ที่เคยเขียนบนเครื่องอื่น (`content-bundles.php` ฯลฯ) ไม่เคยถูก commit — เขียนใหม่รวมเป็น `tests/content-features.php`
+- **กู้ชุดทดสอบ + element ปลายทางของ 6.6** อยู่บน branch `builder-leaf-elements` (รอเจ้าของรีวิวและ merge)
 - งานใหม่แต่ละก้อนทำบน branch แยกแล้วค่อย merge เข้า `main`
 - **เจ้าของรีโปเป็นคน push เอง** — AI คอมมิตไว้บน branch ในเครื่องเท่านั้น ไม่ต้อง push
