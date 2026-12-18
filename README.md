@@ -77,11 +77,9 @@ Build pages by dragging elements onto a live preview. Open it with **Edit with Z
 
 Content made in the WordPress editor stays as it is and appears as **Existing content**; it can be moved or deleted in the builder and edited in the WordPress editor. Each save creates a WordPress revision. Saved Blocks, including the one used as the footer, open in the builder too, from the **Blocks** list or the **Edit with Zola Builder** button in the block editor; they are previewed where they appear on the site. Builder elements are stored as shortcodes, so a theme without the Zola Builder shows them as plain shortcode text.
 
-## The Section block
+## The block editor
 
-For pages and posts written in the block editor, the theme adds one block to its **Zola** category: **Section**, a page section that can hold any block, with a color, a background image and overlay, a content width, and padding per screen size. Per-screen Desktop/Tablet/Mobile values fall back to the next larger screen's value when left empty (Tablet up to 782px, Mobile up to 480px, matching WordPress's preview buttons). Icon Box, Testimonial, Counter and Call to Action are Zola Builder elements, not blocks.
-
-Customizer colors appear as a palette in the block editor and update when you change them in the Customizer. Use the **Zola Full Width** template when you want a Section to sit flush against the Header.
+The theme adds no blocks of its own: sections, icon boxes, testimonials, counters, calls to action and every other page part are Zola Builder elements. Posts and pages written in the block editor use WordPress' own blocks (a Group or Cover block does what a section does there), with the Customizer colors as the editor's palette, updated when you change them in the Customizer.
 
 **Reusable blocks:** The **Blocks** menu (a separate top-level menu) manages saved blocks (WordPress Synced Patterns) — create, edit, and categorize them. Place one with the shortcode `[zola_block id="slug-or-id"]` (`[block id="..."]` also works when no other plugin claims that name), or select one as a Footer at **Appearance → Customize → Footer → Footer block**; Polylang translates each language separately.
 
@@ -110,9 +108,7 @@ See the capability table in [FEATURES.md](FEATURES.md).
 - `inc/admin.php` — the Zola dashboard page and homepage creation
 - `inc/customizer.php` — Customizer sections for Header, Style, Blog, Layout, Footer, Pages, Portfolio, Share, and WooCommerce
 - `functions.php` — theme supports, CSS/JS loading, and the Blog sidebar for Widgets
-- `inc/blocks.php` — registers the Section block, the color palette, and the CSS shared with the block editor
-- `blocks/section/` — the Section block's `block.json`, `render.php`, and `style.css`
-- `assets/js/blocks-editor.js` — the Section block's settings panel (no build step)
+- `inc/blocks.php` — the block editor's color palette and the CSS it shares with the site, the **Blocks** menu, `[zola_block]` and the footer block
 - `inc/builder.php` — Zola Builder element registry
 - `inc/builder-content.php` — parses, cleans, stores and renders builder content
 - `inc/builder-rest.php` / `inc/builder-admin.php` — preview and save routes; the editor screen

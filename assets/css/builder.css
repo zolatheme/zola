@@ -25,6 +25,30 @@
 	display: flow-root;
 }
 
+/* The picture and overlay of the background options, behind the content. */
+.zola-el-bg {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+}
+
+.zola-el-bg .zola-el-bg__image {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+}
+
+.zola-el-bg__overlay {
+	position: absolute;
+	inset: 0;
+}
+
 /* The content sits above a shape that reaches into the section. */
 .zola-el-section--shaped > .zola-el-section__inner {
 	position: relative;

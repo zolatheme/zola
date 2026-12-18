@@ -1,7 +1,8 @@
 <?php
 /**
- * Checks for the Icon Box, Testimonial, Counter and Call to Action elements,
- * which the builder draws itself. Included by content.php, which defines $html.
+ * Checks for the parts the builder draws itself that were once blocks: the
+ * background picture and overlay, the Icon Box, Testimonial, Counter and Call
+ * to Action. Included by content.php, which defines $html.
  *
  * @package Zola
  */
@@ -10,8 +11,8 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
 
-$registry = WP_Block_Type_Registry::get_instance();
-zola_check( 'elements: the four are builder elements, not blocks; the Section block stays', $registry->is_registered( 'zola/section' ) && ! array_filter( array( 'zola/icon-box', 'zola/testimonial', 'zola/counter', 'zola/call-to-action' ), array( $registry, 'is_registered' ) ) );
+$theme_blocks = array_filter( array_keys( WP_Block_Type_Registry::get_instance()->get_all_registered() ), static fn( string $name ): bool => str_starts_with( $name, 'zola/' ) );
+zola_check( 'elements: the theme registers no blocks; its page parts are builder elements', ! $theme_blocks, implode( ', ', $theme_blocks ) );
 
 // Their stylesheets: one small file each, printed inline on the pages that use it.
 zola_builder_register_element_styles();
@@ -23,6 +24,18 @@ foreach ( array( 'zola_icon_box' => 'zola-icon-box', 'zola_testimonial' => 'zola
 	$html( "[$tag title=\"x\" name=\"x\" number=\"1\" heading=\"x\"][/$tag]" );
 	zola_check( "$tag: its stylesheet is queued where it is used", in_array( $handle, wp_styles()->queue, true ) );
 }
+
+// Backgrounds: the picture and overlay of the background options.
+$image = get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids' ) );
+if ( $image ) {
+	$out = $html( '[zola_section bg_image="' . $image[0] . '" overlay="global:accent" overlay_opacity="40"][/zola_section]' );
+	zola_check( 'background: picture and overlay behind the content, hidden from screen readers', str_contains( $out, '<div class="zola-el-bg" aria-hidden="true"><img' ) && str_contains( $out, 'class="zola-el-bg__image"' ) && str_contains( $out, 'zola-el-section--media' ), $out );
+	zola_check( 'background: a theme color for the overlay follows the Customizer', str_contains( $out, '<span class="zola-el-bg__overlay" style="background-color:var(--zola-accent,' ) && str_contains( $out, 'opacity:0.4;' ), $out );
+	$out = $html( '[zola_section bg_image="' . $image[0] . '"][/zola_section]' );
+	zola_check( 'background: no overlay unless it has a strength', str_contains( $out, 'zola-el-bg__image' ) && ! str_contains( $out, 'zola-el-bg__overlay' ), $out );
+}
+$out = $html( '[zola_section overlay="#ff0000" overlay_opacity="50"][/zola_section]' );
+zola_check( 'background: an overlay with no picture draws nothing', ! str_contains( $out, 'zola-el-bg' ) && ! str_contains( $out, '--media' ), $out );
 
 // Icon Box.
 $out = $html( '[zola_icon_box title="A & B" level="4" layout="left" align="left" icon_width="96px"]<p>Words</p><script>x</script>[/zola_icon_box]' );

@@ -35,13 +35,3 @@ a:not(.wp-block-button__link) {
 .wp-block.alignfull {
 	max-width: none;
 }
-
-.zola-section .wp-block {
-	max-width: none;
-}
-
-/* Sections touch each other on the site, so remove the editor gap. */
-.wp-block[data-align]:has(> .zola-section),
-.zola-section.wp-block {
-	margin-block: 0;
-}

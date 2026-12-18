@@ -29,15 +29,13 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - หมวด: Header (+ Main / Bottom / Mobile Menu / Sticky / Store / Search / Dropdown), Style, Blog, Layout, Footer, Pages, Portfolio, Share, WooCommerce, Cookie Consent
 - Custom CSS (desktop/tablet/mobile), typography, สี, button radius, site/reading width
 
-### บล็อก Section (block editor) — server-rendered, หมวด **Zola**
-| บล็อก | ทำอะไร |
-|---|---|
-| **Section** | คอนเทนเนอร์ พื้นหลัง/overlay/padding แยกจอ |
-
-- **Icon Box, Testimonial, Call to Action, Counter ย้ายเข้า Zola Builder แล้ว** (เจ้าของสั่ง 2026-12-18): เดิมเป็นบล็อก Gutenberg ที่ builder เรียก `render.php` ของบล็อกมาวาด ตอนนี้ builder วาดเอง (`inc/builder-elements.php`), CSS อยู่ที่ `assets/css/elements/{icon-box,testimonial,counter,cta}.css` (ตัวละไฟล์ พิมพ์ inline ใน `<head>` เฉพาะหน้าที่ใช้), ตัวนับเลขวิ่งยังอยู่ใน `theme.js` · HTML ที่ได้เหมือนเดิมทุกอย่าง ยกเว้นไม่มี class `wp-block-zola-*` และวงกลมหลังไอคอนที่เลือกสีธีมตอนนี้ตามสีใน Customizer (เดิมบล็อกรับได้แค่ hex) · ในเว็บไม่มีโพสต์ไหนใช้ 4 บล็อกนี้ (ตรวจแล้ว) · บล็อก Section ยังอยู่เพราะ "Zola Footer Demo" ใช้
-
-- เมนู **Blocks** จัดการ saved block (synced patterns) + shortcode `[zola_block]` + เลือกเป็น footer ได้
-- โครงสร้างบล็อก: `blocks/section/{block.json, render.php, style.css}`, editor UI ใน `assets/js/blocks-editor.js`, ลงทะเบียนใน `inc/blocks.php`
+### Block editor — ธีมไม่มีบล็อกของตัวเองแล้ว
+- **บล็อกทั้ง 5 (Section, Icon Box, Testimonial, Call to Action, Counter) ย้ายเข้า Zola Builder แล้ว** (เจ้าของสั่ง 2026-12-18) — โฟลเดอร์ `blocks/` และ `assets/js/blocks-editor.js` ถูกลบ:
+  - Icon Box, Testimonial, Call to Action, Counter: เดิม builder เรียก `render.php` ของบล็อกมาวาด ตอนนี้ builder วาดเอง (`inc/builder-elements.php`), CSS อยู่ที่ `assets/css/elements/{icon-box,testimonial,counter,cta}.css` (ตัวละไฟล์ พิมพ์ inline ใน `<head>` เฉพาะหน้าที่ใช้), ตัวนับเลขวิ่งยังอยู่ใน `theme.js` · HTML เหมือนเดิมทุกอย่าง ยกเว้นไม่มี class `wp-block-zola-*`
+  - Section: builder มี element Section ของตัวเองอยู่แล้ว · รูปพื้นหลังและสีทับของ Section/Slide ใน builder เดิมใช้ฟังก์ชันและ CSS ของบล็อก ตอนนี้เป็นของ builder (`zola_builder_background()`, class `zola-el-bg` ใน `builder.css`) · `zola_sanitize_css_length()` / `zola_sanitize_css_sides()` ย้ายไป `inc/builder.php`
+  - สีธีมที่เลือกให้วงกลมหลังไอคอนและสีทับพื้นหลัง ตอนนี้ตามสีใน Customizer (เดิมบล็อกรับได้แค่ hex)
+  - ในเว็บไม่มีโพสต์ไหนใช้บล็อกเหล่านี้ ยกเว้น "Zola Footer Demo" (id 74, ไม่ได้ตั้งเป็น footer) ที่ใช้บล็อก Section: ข้อความยังแสดงครบ แต่พื้นสีเข้มและระยะห่างหาย และหน้าแก้ไขจะเตือนว่าไม่รู้จักบล็อกนี้ — ไม่ได้แก้ข้อมูลในเว็บ
+- เมนู **Blocks** จัดการ saved block (synced patterns) + shortcode `[zola_block]` + เลือกเป็น footer ได้ · ชุดสีจาก Customizer เป็น palette ของ block editor (`inc/blocks.php`)
 
 ### เอา Elementor ออก
 - ลบ widget, locations/conditions และ theme support ออกจากทุก template, functions, customizer และ template-tags
@@ -49,7 +47,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ### i18n & รองรับ
 - text domain `zola`, ไฟล์ `languages/zola.pot`, รองรับ Polylang/Loco Translate, RTL, `prefers-reduced-motion`
-- **แปลไทยครบทุกข้อความ** (`languages/th.po` + `.mo` + `.l10n.php` + JSON ของสคริปต์ block editor) — ไฟล์จาก Loco/WordPress.org ใน `wp-content/languages/themes` โหลดก่อนและชนะ แต่ข้อความที่ไฟล์นั้นไม่มีจะใช้ของธีม; สร้างไฟล์ที่ compile ใหม่ด้วย `php tests/translations.php`
+- **แปลไทยครบทุกข้อความ** (`languages/th.po` + `.mo` + `.l10n.php` + JSON ของสคริปต์ธีม) — ไฟล์จาก Loco/WordPress.org ใน `wp-content/languages/themes` โหลดก่อนและชนะ แต่ข้อความที่ไฟล์นั้นไม่มีจะใช้ของธีม; สร้างไฟล์ที่ compile ใหม่ด้วย `php tests/translations.php`
   - compile แล้วครบ 969 ข้อความ รวมของเฟส 5–6.6 และฟอร์ม/ข้อความในหลังบ้าน (2026-12-18) — ถ้าเครื่องไหนไม่มี WordPress ให้แก้ `th.po` ไว้ แล้วรัน `php tests/translations.php` บนเครื่องที่มี
 
 ### Blog / WooCommerce / Performance
@@ -122,20 +120,20 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - [x] **ตัวเลือก animation** — **ทุก element** เลือกอนิเมชันตอนเลื่อนมาเห็นได้ (ค่อยๆ ปรากฏ, ลอยขึ้น, ร่วงลง, มาจากซ้าย, มาจากขวา, ขยายเข้า) พร้อมความยาวและเวลารอของตัวเอง · ใช้ตัวเฝ้าดูเดิมของธีมที่มีอยู่แล้ว ไม่เพิ่ม JS ใหม่ · **ไม่มีอะไรถูกซ่อนจนกว่า `theme.js` จะติดเครื่องหมายให้หน้า** เนื้อหาจึงแสดงปกติเมื่อปิด JavaScript และบนเครื่องที่ขอ motion น้อย · ในตัวแก้ไขปิดอนิเมชันไว้ เพราะ element ที่เพิ่งวาดใหม่จะไม่มีใครเฝ้าดูและค้างล่องหน · element ที่ยังอยู่บนจอตอนเปิดหน้าจะแสดงทันทีไม่รอเลื่อน (กันภาพกระพริบ)
 
 ### ชุด Block Gutenberg
-- เหลือบล็อก Section ตัวเดียว: element อื่นทั้งหมดอยู่ใน Zola Builder (Accordion, Tabs, Price Table, Team Member, Gallery มีเป็น element แล้ว)
+- ปิดแทร็กนี้แล้ว: ธีมไม่มีบล็อกของตัวเอง ทุกส่วนของหน้าเป็น element ของ Zola Builder (Accordion, Tabs, Price Table, Team Member, Gallery มีเป็น element แล้ว)
 
 ---
 
 ## ❌ ยังไม่ได้ทำ / ช่องว่างที่รู้
 
 ### ในโค้ดธีม
-- [x] Breadcrumbs, บล็อก Section ทดสอบใน block editor จริงแล้ว (`tests/e2e/04-block-editor.mjs`), โลโก้ขาวบน header ขาว, เมนู 3 ชั้น, ย่อ `screenshot`/`logo.png`, ปุ่ม Create homepage ไม่สร้างร่างซ้ำแล้ว
+- [x] Breadcrumbs, โลโก้ขาวบน header ขาว, เมนู 3 ชั้น, ย่อ `screenshot`/`logo.png`, ปุ่ม Create homepage ไม่สร้างร่างซ้ำแล้ว
 - [ ] ทดสอบ builder บน **Firefox** — ยังไม่ได้ (Firefox ของ Playwright เปิดในเครื่องนี้ไม่ได้); Chrome และ WebKit (Safari) ผ่านทั้งหมด
 - [ ] ตั้งค่าฝั่งไซต์ (ไม่ใช่โค้ด): ใส่ Tagline และ Site Icon เพื่อให้ SEO/Best Practices หน้าแรกได้ 100
 
 ### การทดสอบ (`tests/`, ไม่ถูกรวมใน zip ของธีม)
 - `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`), element ของ 6.6 และสิ่งที่ route ฟอร์มยอม/ไม่ยอมรับ (`content-extra.php`), ช่องฟอร์มกำหนดเอง, ที่เก็บข้อความ, สิทธิ์ และเครื่องมือความเป็นส่วนตัว (`content-form.php`), excerpt/H1/canonical/OG/ขนาดรูป/ข้อความลิงก์ (`content-seo.php`) — จับอีเมลไว้ ไม่ส่งจริง และลบข้อความที่เก็บระหว่างทดสอบทิ้ง
-- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่) + ฟอร์มที่มีช่องกำหนดเองส่งจริงเข้าหลังบ้านแล้วเปิดอ่านในหน้า Messages, ลาก/เพิ่ม/เลื่อนจุด Hotspot ในตัวแก้ไข (`06-form-hotspot.mjs`) + สิ่งที่เครื่องมือค้นหาและ Lighthouse ดู (`07-seo.mjs`: คำเตือน H1 ในตัวแก้ไข, ขนาดจุด slider, OG tag, H1 ซ่อนในเทมเพลตไม่มีชื่อ) — ไม่มีการส่งอีเมล
+- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + ปุ่มเปิด builder ใน block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่) + ฟอร์มที่มีช่องกำหนดเองส่งจริงเข้าหลังบ้านแล้วเปิดอ่านในหน้า Messages, ลาก/เพิ่ม/เลื่อนจุด Hotspot ในตัวแก้ไข (`06-form-hotspot.mjs`) + สิ่งที่เครื่องมือค้นหาและ Lighthouse ดู (`07-seo.mjs`: คำเตือน H1 ในตัวแก้ไข, ขนาดจุด slider, OG tag, H1 ซ่อนในเทมเพลตไม่มีชื่อ) — ไม่มีการส่งอีเมล
 - `npm run speed` — Lighthouse มือถือ+เดสก์ท็อป ต่ำกว่า 95 = fail
 - `tests/shop/setup.sh` + `node tests/shop.mjs` — ร้าน WooCommerce ชั่วคราว (นอก web root) สำหรับทดสอบ mini-cart/quick view/ป้ายลดราคา และ element Products ของ builder
 

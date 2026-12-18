@@ -1,5 +1,9 @@
 <?php
-/** Zola blocks and block editor integration. */
+/**
+ * Block editor integration: the Customizer colors in the editor palette, the
+ * Blocks menu for saved blocks, the [zola_block] shortcode and the footer block.
+ * The theme has no blocks of its own; page parts are Zola Builder elements.
+ */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -71,125 +75,6 @@ function zola_enqueue_block_styles(): void {
 	wp_add_inline_style( 'zola-blocks', $css );
 }
 add_action( 'enqueue_block_assets', 'zola_enqueue_block_styles' );
-
-/** Group the theme blocks under their own inserter category. */
-function zola_block_category( array $categories ): array {
-	array_unshift( $categories, array(
-		'slug'  => 'zola',
-		'title' => __( 'Zola', 'zola' ),
-	) );
-	return $categories;
-}
-add_filter( 'block_categories_all', 'zola_block_category' );
-
-/** Register the Section block. The other theme elements belong to the Zola Builder. */
-function zola_register_blocks(): void {
-	$script = '/assets/js/blocks-editor.js';
-	wp_register_script(
-		'zola-blocks-editor',
-		ZOLA_URI . $script,
-		array( 'wp-block-editor', 'wp-blocks', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n' ),
-		(string) filemtime( ZOLA_DIR . $script ),
-		true
-	);
-	wp_set_script_translations( 'zola-blocks-editor', 'zola', ZOLA_DIR . '/languages' );
-
-	register_block_type( ZOLA_DIR . '/blocks/section' );
-}
-add_action( 'init', 'zola_register_blocks' );
-
-/** Accept a single non-negative CSS length, or return an empty string. */
-function zola_sanitize_css_length( mixed $value ): string {
-	$value = is_scalar( $value ) ? strtolower( trim( (string) $value ) ) : '';
-	if ( '0' === $value ) {
-		return '0px';
-	}
-	return 1 === preg_match( '/^\d{1,4}(?:\.\d{1,3})?(?:px|em|rem|%|vw|vh|svh)$/D', $value ) ? $value : '';
-}
-
-/**
- * Clean one to four CSS lengths given as one value, the way padding is written:
- * "16px", "16px 24px", or all four sides in the order top right bottom left.
- * Anything that is not a length makes the whole value invalid.
- */
-function zola_sanitize_css_sides( mixed $value ): string {
-	$parts = preg_split( '/\s+/', is_scalar( $value ) ? trim( (string) $value ) : '', -1, PREG_SPLIT_NO_EMPTY );
-	if ( ! $parts || count( $parts ) > 4 ) {
-		return '';
-	}
-	foreach ( $parts as $i => $part ) {
-		$parts[ $i ] = zola_sanitize_css_length( $part );
-		if ( '' === $parts[ $i ] ) {
-			return '';
-		}
-	}
-	return implode( ' ', $parts );
-}
-
-/**
- * Turn per-device values into CSS variables.
- *
- * Desktop uses --name, tablet --name-t and mobile --name-m. Devices without a
- * value are skipped so the stylesheet falls back to the next larger device.
- */
-function zola_block_responsive_vars( string $name, mixed $values ): string {
-	$values = is_array( $values ) ? $values : array();
-	$css    = '';
-	foreach ( array( 'desktop' => '', 'tablet' => '-t', 'mobile' => '-m' ) as $device => $suffix ) {
-		$length = zola_sanitize_css_length( $values[ $device ] ?? '' );
-		if ( '' !== $length ) {
-			$css .= '--' . $name . $suffix . ':' . $length . ';';
-		}
-	}
-	return $css;
-}
-
-/** Build the padding variables for the four sides of a block. */
-function zola_block_padding_vars( mixed $padding ): string {
-	$padding = is_array( $padding ) ? $padding : array();
-	$css     = '';
-	foreach ( array( 'top', 'right', 'bottom', 'left' ) as $side ) {
-		$values = array();
-		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
-			$values[ $device ] = isset( $padding[ $device ] ) && is_array( $padding[ $device ] ) ? ( $padding[ $device ][ $side ] ?? '' ) : '';
-		}
-		$css .= zola_block_responsive_vars( 'zola-p' . $side[0], $values );
-	}
-	return $css;
-}
-
-/** Render a block's background image and overlay. */
-function zola_block_background( array $attributes ): string {
-	$html     = '';
-	$image_id = absint( $attributes['mediaId'] ?? 0 );
-	$url      = esc_url( is_string( $attributes['mediaUrl'] ?? null ) ? $attributes['mediaUrl'] : '' );
-	$focal    = isset( $attributes['focalPoint'] ) && is_array( $attributes['focalPoint'] ) ? $attributes['focalPoint'] : array();
-	$position = array();
-	foreach ( array( 'x', 'y' ) as $axis ) {
-		$point      = isset( $focal[ $axis ] ) && is_numeric( $focal[ $axis ] ) ? (float) $focal[ $axis ] : .5;
-		$position[] = round( min( 1, max( 0, $point ) ) * 100, 2 ) . '%';
-	}
-	$style = 'object-position:' . implode( ' ', $position );
-
-	if ( $image_id && wp_attachment_is_image( $image_id ) ) {
-		$html .= wp_get_attachment_image( $image_id, 'full', false, array(
-			'class' => 'zola-block-bg__image',
-			'alt'   => '',
-			'sizes' => '100vw',
-			'style' => $style,
-		) );
-	} elseif ( $url ) {
-		$html .= '<img class="zola-block-bg__image" src="' . $url . '" alt="" style="' . esc_attr( $style ) . '" decoding="async">';
-	}
-
-	$opacity = min( 100, max( 0, absint( $attributes['overlayOpacity'] ?? 0 ) ) );
-	if ( $opacity && '' !== $html ) {
-		$color = sanitize_hex_color( is_string( $attributes['overlayColor'] ?? null ) ? $attributes['overlayColor'] : '' );
-		$html .= '<span class="zola-block-bg__overlay" style="' . esc_attr( 'background-color:' . ( $color ? $color : '#000000' ) . ';opacity:' . $opacity / 100 ) . '"></span>';
-	}
-
-	return '' === $html ? '' : '<div class="zola-block-bg" aria-hidden="true">' . $html . '</div>';
-}
 
 /** Rename the saved-block labels so the admin reads "Blocks", like a page builder's block library. */
 function zola_blocks_post_type_menu( array $args, string $post_type ): array {

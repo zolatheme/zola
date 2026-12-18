@@ -103,6 +103,20 @@ export default async function ( ui, check ) {
 		const inline = 1 === await live.locator( `head style#zola-builder-${ name }-inline-css` ).count() && 0 === await live.locator( `link#zola-builder-${ name }-css` ).count();
 		check( `the ${ name } stylesheet is inline in the head and applies`, inline && 'flex' === await live.locator( selector ).first().evaluate( ( node ) => getComputedStyle( node ).display ) );
 	}
+	// A background picture fills its section behind the content, with the overlay on top of it.
+	const shaded = JSON.parse( fixture( 'page', 'Background test', `<!-- wp:shortcode -->\n[zola_section bg_image="${ site.image }" overlay="#000000" overlay_opacity="50" padding="80px"][zola_row][zola_col][zola_text]<p>Over the picture</p>[/zola_text][/zola_col][/zola_row][/zola_section]\n<!-- /wp:shortcode -->` ) );
+	const behind = await ui.context.newPage();
+	await behind.goto( shaded.url );
+	const layers = await behind.locator( '.zola-el-section--media' ).evaluate( ( section ) => {
+		const box = section.getBoundingClientRect();
+		const image = section.querySelector( '.zola-el-bg__image' ).getBoundingClientRect();
+		const bg = getComputedStyle( section.querySelector( '.zola-el-bg' ) );
+		return { fills: Math.abs( box.width - image.width ) < 1 && Math.abs( box.height - image.height ) < 1, behind: 'absolute' === bg.position && '-1' === bg.zIndex, overlay: getComputedStyle( section.querySelector( '.zola-el-bg__overlay' ) ).opacity };
+	} );
+	check( 'a background picture fills its section, behind the content', layers.fills && layers.behind && '0.5' === layers.overlay, JSON.stringify( layers ) );
+	check( 'the content over it can be seen', await behind.getByText( 'Over the picture', { exact: true } ).isVisible() );
+	await behind.close();
+
 	const tabs = live.locator( '.zola-el-tabs' ).first();
 	check( 'tabs show one panel', 1 === await tabs.locator( '.zola-el-tab:visible' ).count() && 'tablist' === await tabs.locator( '.zola-el-tabs__list' ).getAttribute( 'role' ) );
 	await tabs.locator( '[role="tab"]' ).nth( 1 ).click();

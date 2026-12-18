@@ -366,12 +366,7 @@ function zola_builder_bundle_parts( string $tag, array $atts ): array {
 					$parts['class'] .= ' zola-el-colored';
 				}
 				if ( 'background' === $name ) {
-					$parts['media'] = zola_block_background( array(
-						'mediaId'        => $atts['bg_image'],
-						// The overlay is painted on a span of its own, which takes a plain color only.
-						'overlayColor'   => zola_builder_color_hex( $atts['overlay'] ),
-						'overlayOpacity' => $atts['overlay_opacity'],
-					) );
+					$parts['media'] = zola_builder_background( $atts['bg_image'], $atts['overlay'], $atts['overlay_opacity'] );
 					if ( '' !== $parts['media'] ) {
 						// Section becomes zola-el-section--media, slide zola-el-slide--media.
 						$parts['class'] .= ' zola-el-' . str_replace( '_', '-', substr( $tag, 5 ) ) . '--media';
@@ -525,6 +520,59 @@ function zola_builder_style( array $pairs ): string {
 /** Wrap an inline style string as an attribute, or return nothing. */
 function zola_builder_style_attr( string $style ): string {
 	return '' === $style ? '' : ' style="' . esc_attr( $style ) . '"';
+}
+
+/**
+ * The picture behind an element with the background bundle, and the overlay
+ * on top of it. Nothing without a picture: an overlay alone is just a color.
+ */
+function zola_builder_background( string $image_id, string $overlay, string $opacity ): string {
+	$id    = absint( $image_id );
+	$image = $id && wp_attachment_is_image( $id ) ? (string) wp_get_attachment_image( $id, 'full', false, array(
+		'class' => 'zola-el-bg__image',
+		'alt'   => '',
+		'sizes' => '100vw',
+	) ) : '';
+	if ( '' === $image ) {
+		return '';
+	}
+	$opacity = min( 100, max( 0, (int) $opacity ) );
+	if ( $opacity ) {
+		$color  = zola_builder_color( $overlay );
+		$image .= '<span class="zola-el-bg__overlay"' . zola_builder_style_attr( zola_builder_style( array(
+			'background-color' => '' === $color ? '#000000' : $color,
+			'opacity'          => (string) ( $opacity / 100 ),
+		) ) ) . '></span>';
+	}
+	return '<div class="zola-el-bg" aria-hidden="true">' . $image . '</div>';
+}
+
+/** Accept a single non-negative CSS length, or return an empty string. */
+function zola_sanitize_css_length( mixed $value ): string {
+	$value = is_scalar( $value ) ? strtolower( trim( (string) $value ) ) : '';
+	if ( '0' === $value ) {
+		return '0px';
+	}
+	return 1 === preg_match( '/^\d{1,4}(?:\.\d{1,3})?(?:px|em|rem|%|vw|vh|svh)$/D', $value ) ? $value : '';
+}
+
+/**
+ * Clean one to four CSS lengths given as one value, the way padding is written:
+ * "16px", "16px 24px", or all four sides in the order top right bottom left.
+ * Anything that is not a length makes the whole value invalid.
+ */
+function zola_sanitize_css_sides( mixed $value ): string {
+	$parts = preg_split( '/\s+/', is_scalar( $value ) ? trim( (string) $value ) : '', -1, PREG_SPLIT_NO_EMPTY );
+	if ( ! $parts || count( $parts ) > 4 ) {
+		return '';
+	}
+	foreach ( $parts as $i => $part ) {
+		$parts[ $i ] = zola_sanitize_css_length( $part );
+		if ( '' === $parts[ $i ] ) {
+			return '';
+		}
+	}
+	return implode( ' ', $parts );
 }
 
 require_once ZOLA_DIR . '/inc/builder-content.php';

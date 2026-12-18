@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 22:38+0700\n"
+"POT-Creation-Date: 2026-12-18 23:12+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -121,7 +121,7 @@ msgstr "คัดลอกแล้ว"
 msgid "Skip to content"
 msgstr "ข้ามไปที่เนื้อหา"
 
-#: inc/admin.php:10 inc/admin.php:11 inc/admin.php:158 inc/blocks.php:79
+#: inc/admin.php:10 inc/admin.php:11 inc/admin.php:158
 msgid "Zola"
 msgstr "Zola"
 
@@ -362,80 +362,80 @@ msgstr "หน้าแรก"
 msgid "You do not have permission to create pages."
 msgstr "คุณไม่มีสิทธิ์สร้างหน้า"
 
-#: inc/blocks.php:11 inc/builder-elements.php:45 inc/builder-elements.php:389
+#: inc/blocks.php:15 inc/builder-elements.php:45 inc/builder-elements.php:389
 msgid "Accent"
 msgstr "สีหลัก"
 
-#: inc/blocks.php:12 inc/builder-elements.php:146 inc/builder.php:35
+#: inc/blocks.php:16 inc/builder-elements.php:146 inc/builder.php:35
 #: inc/customizer.php:1777
 msgid "Secondary"
 msgstr "สีรอง"
 
-#: inc/blocks.php:13
+#: inc/blocks.php:17
 msgid "Dark background"
 msgstr "พื้นหลังสีเข้ม"
 
-#: inc/blocks.php:14 inc/builder-elements-extra.php:150
+#: inc/blocks.php:18 inc/builder-elements-extra.php:150
 #: inc/builder-elements.php:133 inc/builder-elements.php:136
 #: inc/builder-elements.php:169 inc/builder-elements.php:295 inc/builder.php:36
 #: inc/customizer.php:1814
 msgid "Text"
 msgstr "ข้อความ"
 
-#: inc/blocks.php:15 inc/builder.php:39
+#: inc/blocks.php:19 inc/builder.php:39
 msgid "Page background"
 msgstr "พื้นหลังหน้า"
 
-#: inc/blocks.php:16
+#: inc/blocks.php:20
 msgid "Soft background"
 msgstr "พื้นหลังสีอ่อน"
 
-#: inc/blocks.php:17
+#: inc/blocks.php:21
 msgid "White"
 msgstr "ขาว"
 
-#: inc/blocks.php:201 inc/blocks.php:202 inc/blocks.php:203 inc/blocks.php:219
-#: inc/blocks.php:220
+#: inc/blocks.php:86 inc/blocks.php:87 inc/blocks.php:88 inc/blocks.php:104
+#: inc/blocks.php:105
 msgid "Blocks"
 msgstr "บล็อก"
 
-#: inc/blocks.php:204
+#: inc/blocks.php:89
 msgid "Block"
 msgstr "บล็อก"
 
-#: inc/blocks.php:205 inc/blocks.php:206 inc/blocks.php:221
+#: inc/blocks.php:90 inc/blocks.php:91 inc/blocks.php:106
 msgid "Add New Block"
 msgstr "เพิ่มบล็อกใหม่"
 
-#: inc/blocks.php:207
+#: inc/blocks.php:92
 msgid "New Block"
 msgstr "บล็อกใหม่"
 
-#: inc/blocks.php:208
+#: inc/blocks.php:93
 msgid "Edit Block"
 msgstr "แก้ไขบล็อก"
 
-#: inc/blocks.php:209
+#: inc/blocks.php:94
 msgid "View Block"
 msgstr "ดูบล็อก"
 
-#: inc/blocks.php:210
+#: inc/blocks.php:95
 msgid "Search Blocks"
 msgstr "ค้นหาบล็อก"
 
-#: inc/blocks.php:222
+#: inc/blocks.php:107
 msgid "Block Categories"
 msgstr "หมวดหมู่บล็อก"
 
-#: inc/blocks.php:252
+#: inc/blocks.php:137
 msgid "Shortcode"
 msgstr "Shortcode"
 
-#: inc/blocks.php:339
+#: inc/blocks.php:224
 msgid "Use the theme footer"
 msgstr "ใช้ส่วนท้ายของธีม"
 
-#: inc/blocks.php:352
+#: inc/blocks.php:237
 #, php-format
 msgid "Block #%d"
 msgstr "บล็อก #%d"
@@ -472,7 +472,6 @@ msgstr "คุณไม่ได้รับอนุญาตให้แก้
 #: inc/builder-admin.php:181 inc/builder-elements.php:291
 #: inc/builder-elements.php:425 inc/customizer.php:825 inc/customizer.php:1202
 #: inc/customizer.php:1872 inc/customizer.php:1943
-#: assets/js/blocks-editor.js:257
 msgid "Layout"
 msgstr "เลย์เอาต์"
 
@@ -658,15 +657,14 @@ msgid "Redo"
 msgstr "ทำซ้ำ"
 
 #: inc/builder-admin.php:266 inc/customizer.php:2627
-#: assets/js/blocks-editor.js:106
 msgid "Desktop"
 msgstr "เดสก์ท็อป"
 
-#: inc/builder-admin.php:267 assets/js/blocks-editor.js:107
+#: inc/builder-admin.php:267
 msgid "Tablet"
 msgstr "แท็บเล็ต"
 
-#: inc/builder-admin.php:268 assets/js/blocks-editor.js:108
+#: inc/builder-admin.php:268
 msgid "Mobile"
 msgstr "มือถือ"
 
@@ -694,7 +692,7 @@ msgstr "เลือกองค์ประกอบที่ครอบอย
 msgid "Clear"
 msgstr "ล้าง"
 
-#: inc/builder-admin.php:275 assets/js/blocks-editor.js:172
+#: inc/builder-admin.php:275
 msgid "Choose image"
 msgstr "เลือกรูปภาพ"
 
@@ -724,12 +722,11 @@ msgstr "ล่าง"
 msgid "Left"
 msgstr "ซ้าย"
 
-#: inc/builder-admin.php:281 assets/js/blocks-editor.js:172
-#: assets/js/blocks-editor.js:227
+#: inc/builder-admin.php:281
 msgid "Replace image"
 msgstr "เปลี่ยนรูปภาพ"
 
-#: inc/builder-admin.php:282 assets/js/blocks-editor.js:184
+#: inc/builder-admin.php:282
 msgid "Remove image"
 msgstr "นำรูปภาพออก"
 
@@ -1113,7 +1110,7 @@ msgstr "ค่าเริ่มต้น"
 msgid "Section"
 msgstr "Section"
 
-#: inc/builder-elements.php:36 assets/js/blocks-editor.js:261
+#: inc/builder-elements.php:36
 msgid "Content width"
 msgstr "ความกว้างเนื้อหา"
 
@@ -1121,12 +1118,11 @@ msgstr "ความกว้างเนื้อหา"
 msgid "Wide"
 msgstr "กว้าง"
 
-#: inc/builder-elements.php:36 assets/js/blocks-editor.js:265
+#: inc/builder-elements.php:36
 msgid "Reading width"
 msgstr "กว้างพอดีอ่าน"
 
 #: inc/builder-elements.php:36 inc/builder-elements.php:148
-#: assets/js/blocks-editor.js:266
 msgid "Full width"
 msgstr "เต็มความกว้าง"
 
@@ -2375,11 +2371,11 @@ msgstr "ชื่อจุดยึดสำหรับลิงก์ (#ชื
 msgid "CSS classes"
 msgstr "คลาส CSS"
 
-#: inc/builder.php:282 inc/builder.php:322 assets/js/blocks-editor.js:165
+#: inc/builder.php:282 inc/builder.php:322
 msgid "Background image"
 msgstr "ภาพพื้นหลัง"
 
-#: inc/builder.php:283 assets/js/blocks-editor.js:195
+#: inc/builder.php:283
 msgid "Overlay color"
 msgstr "สีที่ทับภาพ"
 
@@ -2387,7 +2383,7 @@ msgstr "สีที่ทับภาพ"
 msgid "Overlay opacity (0-100)"
 msgstr "ความทึบของสีที่ทับ (0-100)"
 
-#: inc/builder.php:288 assets/js/blocks-editor.js:276
+#: inc/builder.php:288
 msgid "Padding"
 msgstr "ระยะขอบใน"
 
@@ -3865,23 +3861,3 @@ msgstr "อ่านต่อ"
 #: single.php:46
 msgid "Related notes."
 msgstr "บันทึกที่เกี่ยวข้อง"
-
-#: assets/js/blocks-editor.js:112
-msgid "Screen size"
-msgstr "ขนาดหน้าจอ"
-
-#: assets/js/blocks-editor.js:187
-msgid "Focal point"
-msgstr "จุดโฟกัส"
-
-#: assets/js/blocks-editor.js:207
-msgid "Overlay strength (%)"
-msgstr "ความเข้มของชั้นซ้อนทับ (%)"
-
-#: assets/js/blocks-editor.js:227
-msgid "Add image"
-msgstr "เพิ่มรูปภาพ"
-
-#: assets/js/blocks-editor.js:264
-msgid "Site width"
-msgstr "ความกว้างเว็บ"

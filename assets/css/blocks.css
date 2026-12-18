@@ -1,34 +1,4 @@
-/* Shared block styles for the front end and the editor canvas. */
-.zola-block-bg {
-	position: absolute;
-	z-index: -1;
-	inset: 0;
-	overflow: hidden;
-	border-radius: inherit;
-	pointer-events: none;
-}
-
-.zola-block-bg .zola-block-bg__image {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	max-width: none;
-	height: 100%;
-	object-fit: cover;
-}
-
-.zola-block-bg__overlay {
-	position: absolute;
-	inset: 0;
-}
-
-/* Headings and links follow the text color chosen for the Section block. */
-.zola-section.has-text-color {
-	--zola-headline: currentColor;
-	--zola-link-color: currentColor;
-	--zola-link-hover-color: currentColor;
-}
-
+/* Styles for WordPress' own blocks, on the front end and in the editor canvas. */
 /* Core buttons use the theme accent color and corner radius. */
 .wp-block-button > .wp-block-button__link {
 	border-radius: var(--zola-button-radius);
