@@ -1,45 +1,34 @@
 import { fixture } from '../lib.mjs';
 
-// The theme's blocks in the WordPress block editor.
+// The theme's Section block in the WordPress block editor. Icon Box, Testimonial,
+// Counter and Call to Action are Zola Builder elements, not blocks.
 export default async function ( ui, check ) {
 	const { page, site } = ui;
 	await page.goto( site.admin + 'post.php?action=edit&post=' + site.page );
-	await page.waitForFunction( () => window.wp?.data?.select( 'core/block-editor' ) && window.wp.blocks.getBlockType( 'zola/counter' ), null, { timeout: 60000 } );
+	await page.waitForFunction( () => window.wp?.data?.select( 'core/block-editor' ) && window.wp.blocks.getBlockType( 'zola/section' ), null, { timeout: 60000 } );
 	if ( await page.locator( '.components-modal__screen-overlay' ).count() ) {
 		await page.keyboard.press( 'Escape' );
 	}
 
-	const blocks = {
-		'zola/section': { innerBlocks: [ [ 'core/paragraph', { content: 'Inside a section' } ] ] },
-		'zola/icon-box': { title: 'Icon box title', text: 'Icon box text' },
-		'zola/testimonial': { quote: 'A kind quote', authorName: 'A customer', rating: 4 },
-		'zola/call-to-action': { heading: 'Act now', primaryText: 'Go', primaryUrl: '#' },
-		'zola/counter': { number: '42', label: 'Counted' },
-	};
 	const listed = await page.evaluate( () => window.wp.blocks.getBlockTypes().filter( ( type ) => 'zola' === type.category ).map( ( type ) => type.name ) );
-	check( 'the five theme blocks are registered', Object.keys( blocks ).every( ( name ) => listed.includes( name ) ), listed );
+	check( 'the Section block is the only theme block', 1 === listed.length && 'zola/section' === listed[ 0 ], listed );
 
-	await page.evaluate( ( list ) => {
+	await page.evaluate( () => {
 		const { createBlock } = window.wp.blocks;
-		Object.entries( list ).forEach( ( [ name, attributes ] ) => {
-			const { innerBlocks = [], ...rest } = attributes;
-			window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( createBlock( name, rest, innerBlocks.map( ( inner ) => createBlock( ...inner ) ) ) );
-		} );
-	}, blocks );
+		window.wp.data.dispatch( 'core/block-editor' ).insertBlocks( createBlock( 'zola/section', {}, [ createBlock( 'core/paragraph', { content: 'Inside a section' } ) ] ) );
+	} );
 	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
-	await canvas.locator( '.wp-block-zola-counter' ).waitFor( { timeout: 30000 } );
-	check( 'each block shows in the editor', 5 === await canvas.locator( '[data-type^="zola/"]' ).count() );
-	check( 'no block reports an error', 0 === await canvas.locator( '.block-editor-warning' ).count() );
+	await canvas.locator( '.wp-block-zola-section' ).waitFor( { timeout: 30000 } );
+	check( 'the block shows in the editor', 1 === await canvas.locator( '[data-type="zola/section"]' ).count() );
+	check( 'it reports no error', 0 === await canvas.locator( '.block-editor-warning' ).count() );
 
 	await page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).savePost() );
 	await page.waitForFunction( () => ! window.wp.data.select( 'core/editor' ).isSavingPost() && ! window.wp.data.select( 'core/editor' ).isEditedPostDirty() );
 	const stored = fixture( 'content', site.page );
-	check( 'the blocks are saved', Object.keys( blocks ).every( ( name ) => stored.includes( '<!-- wp:' + name ) ), stored.slice( 0, 400 ) );
+	check( 'the block is saved', stored.includes( '<!-- wp:zola/section' ), stored.slice( 0, 400 ) );
 
 	const live = await ui.context.newPage();
 	await live.goto( fixture( 'publish', site.page ) );
-	for ( const text of [ 'Inside a section', 'Icon box title', 'A kind quote', 'Act now', 'Counted' ] ) {
-		check( `the page shows “${ text }”`, await live.getByText( text, { exact: true } ).first().isVisible() );
-	}
+	check( 'the page shows what is inside it', await live.getByText( 'Inside a section', { exact: true } ).first().isVisible() );
 	await live.close();
 }

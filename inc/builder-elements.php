@@ -167,7 +167,7 @@ function zola_builder_register_core_elements(): void {
 			'level'        => array( 'type' => 'select', 'label' => __( 'Title level', 'zola' ), 'default' => '3', 'choices' => zola_builder_choices( 'level' ) ),
 		),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ), 'target' => 'zola-icon-box__text' ),
-		'styles'  => array( 'zola-icon-box-style' ),
+		'styles'  => array( 'zola-builder-icon-box' ),
 		'preset'  => array(
 			'atts'    => array( 'title' => __( 'A good reason', 'zola' ) ),
 			'content' => '<p>' . esc_html__( 'Explain it in one or two sentences.', 'zola' ) . '</p>',
@@ -254,7 +254,7 @@ function zola_builder_register_core_elements(): void {
 			'card'   => array( 'type' => 'toggle', 'label' => __( 'Show as a card', 'zola' ) ),
 		),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Quote', 'zola' ), 'target' => 'zola-testimonial__quote' ),
-		'styles'  => array( 'zola-testimonial-style' ),
+		'styles'  => array( 'zola-builder-testimonial' ),
 		'preset'  => array(
 			'atts'    => array( 'name' => __( 'Customer name', 'zola' ), 'role' => __( 'Company', 'zola' ) ),
 			'content' => '<p>' . esc_html__( 'What this customer says about you.', 'zola' ) . '</p>',
@@ -272,7 +272,7 @@ function zola_builder_register_core_elements(): void {
 			'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 		),
 		'content' => array( 'type' => 'text', 'label' => __( 'Label', 'zola' ), 'target' => 'zola-counter__label' ),
-		'styles'  => array( 'zola-counter-style' ),
+		'styles'  => array( 'zola-builder-counter' ),
 		'preset'  => array( 'atts' => array( 'number' => '100', 'suffix' => '+' ), 'content' => __( 'What is counted', 'zola' ) ),
 		'render'  => 'zola_builder_render_counter',
 	) );
@@ -293,7 +293,7 @@ function zola_builder_register_core_elements(): void {
 			'color'          => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
 		),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ), 'target' => 'zola-cta__description' ),
-		'styles'  => array( 'zola-call-to-action-style' ),
+		'styles'  => array( 'zola-builder-cta' ),
 		'preset'  => array(
 			'atts'    => array( 'heading' => __( 'Ready to start?', 'zola' ), 'primary' => __( 'Contact us', 'zola' ), 'primary_link' => '#' ),
 			'content' => '<p>' . esc_html__( 'Tell visitors what happens next.', 'zola' ) . '</p>',
@@ -449,6 +449,20 @@ function zola_builder_register_core_elements(): void {
 }
 add_action( 'init', 'zola_builder_register_core_elements', 9 );
 
+/**
+ * The stylesheets of the Icon Box, Testimonial, Counter and Call to Action.
+ * Each is small, loads only on pages that use its element, and is printed
+ * inline in the head, so it costs no request of its own.
+ */
+function zola_builder_register_element_styles(): void {
+	foreach ( array( 'icon-box', 'testimonial', 'counter', 'cta' ) as $name ) {
+		$file = '/assets/css/elements/' . $name . '.css';
+		wp_register_style( 'zola-builder-' . $name, ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
+		wp_style_add_data( 'zola-builder-' . $name, 'path', ZOLA_DIR . $file );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'zola_builder_register_element_styles', 5 );
+
 /** The post types a visitor can be shown, for the Posts element. */
 function zola_builder_post_type_choices(): array {
 	$choices = array();
@@ -537,78 +551,155 @@ function zola_builder_render_button( array $atts, string $inner ): string {
 	return '' === $atts['align'] ? $button : '<div class="zola-el-button-line zola-el-button-line--' . esc_attr( $atts['align'] ) . '">' . $button . '</div>';
 }
 
-/** Render one of the theme's blocks, so an element and its block share markup and styles. */
-function zola_builder_render_block( string $name, array $attributes ): string {
-	return trim( render_block( array(
-		'blockName'    => 'zola/' . $name,
-		'attrs'        => $attributes,
-		'innerBlocks'  => array(),
-		'innerHTML'    => '',
-		'innerContent' => array(),
-	) ) );
+/** Wrap an element's text: a paragraph, or a div when the text has paragraphs or lists of its own. */
+function zola_builder_text_wrap( string $html, string $class ): string {
+	$tag = preg_match( '/<(?:p|ul|ol|div|h[1-6]|blockquote|figure|table|pre)\b/i', $html ) ? 'div' : 'p';
+	return '<' . $tag . ' class="' . esc_attr( $class ) . '">' . $html . '</' . $tag . '>';
+}
+
+/** A picture from the media library, or nothing when the id is not an image. */
+function zola_builder_attachment_image( string $id, string $size, array $attr ): string {
+	$id = absint( $id );
+	return $id && wp_attachment_is_image( $id ) ? (string) wp_get_attachment_image( $id, $size, false, $attr ) : '';
 }
 
 function zola_builder_render_icon_box( array $atts, string $inner ): string {
-	return zola_builder_render_block( 'icon-box', array(
-		'mediaId'     => (int) $atts['id'],
-		'iconWidth'   => $atts['icon_width'],
-		'layout'      => $atts['layout'],
-		'textAlign'   => $atts['align'],
-		'circle'      => '' !== $atts['circle'],
-		// The block paints the circle through a color attribute, which takes a plain color only.
-		'circleColor' => zola_builder_color_hex( $atts['circle_color'] ),
-		'title'       => esc_html( $atts['title'] ),
-		'titleLevel'  => (int) $atts['level'],
-		'text'        => $inner,
+	$width = zola_sanitize_css_length( $atts['icon_width'] );
+	$title = esc_html( $atts['title'] );
+	$text  = trim( wp_kses_post( $inner ) );
+	$icon  = zola_builder_attachment_image( $atts['id'], 'medium', array(
+		'class'    => 'zola-icon-box__img',
+		'alt'      => '',
+		'loading'  => 'lazy',
+		'decoding' => 'async',
+		// The picture shows at the icon's width (72px unless set), so the browser picks a file near that size.
+		'sizes'    => preg_match( '/^\d+(\.\d+)?(px|r?em|vw)$/', $width ) ? $width : ( '' === $width ? '72px' : '100vw' ),
 	) );
+	if ( '' === $icon . $title . $text ) {
+		return '';
+	}
+
+	$circle = '' !== $atts['circle'];
+	$class  = 'zola-icon-box zola-icon-box--' . $atts['layout'] . ' zola-icon-box--align-' . $atts['align'] . ( $circle ? ' zola-icon-box--circle' : '' );
+	$style  = zola_builder_style( array(
+		'--zola-icon-w'  => $width,
+		'--zola-icon-bg' => $circle ? zola_builder_color( $atts['circle_color'] ) : '',
+	) );
+
+	$html = '<div class="' . esc_attr( $class ) . '"' . zola_builder_style_attr( $style ) . '>';
+	if ( '' !== $icon ) {
+		$html .= '<div class="zola-icon-box__icon">' . $icon . '</div>';
+	}
+	if ( '' !== $title . $text ) {
+		$html .= '<div class="zola-icon-box__content">';
+		if ( '' !== $title ) {
+			$html .= sprintf( '<h%1$d class="zola-icon-box__title">%2$s</h%1$d>', (int) $atts['level'], $title );
+		}
+		if ( '' !== $text ) {
+			$html .= zola_builder_text_wrap( $text, 'zola-icon-box__text' );
+		}
+		$html .= '</div>';
+	}
+	return $html . '</div>';
 }
 
 function zola_builder_render_testimonial( array $atts, string $inner ): string {
-	return zola_builder_render_block( 'testimonial', array(
-		'quote'      => $inner,
-		'authorName' => esc_html( $atts['name'] ),
-		'authorRole' => esc_html( $atts['role'] ),
-		'mediaId'    => (int) $atts['id'],
-		'rating'     => (int) $atts['rating'],
-		'textAlign'  => $atts['align'],
-		'card'       => '' !== $atts['card'],
+	$rating = min( 5, max( 0, (int) $atts['rating'] ) );
+	$quote  = trim( wp_kses_post( $inner ) );
+	$name   = esc_html( $atts['name'] );
+	$role   = esc_html( $atts['role'] );
+	$avatar = zola_builder_attachment_image( $atts['id'], 'thumbnail', array(
+		'class'    => 'zola-testimonial__avatar',
+		'alt'      => $atts['name'],
+		'loading'  => 'lazy',
+		'decoding' => 'async',
 	) );
+	if ( '' === $quote . $name . $avatar && 0 === $rating ) {
+		return '';
+	}
+
+	$class = 'zola-testimonial zola-testimonial--align-' . $atts['align'] . ( '' !== $atts['card'] ? ' zola-testimonial--card' : '' );
+	$html  = '<div class="' . esc_attr( $class ) . '">';
+	if ( $rating > 0 ) {
+		/* translators: %d: the number of stars, from 1 to 5. */
+		$label = sprintf( __( 'Rated %d out of 5', 'zola' ), $rating );
+		$html .= '<div class="zola-testimonial__stars" role="img" aria-label="' . esc_attr( $label ) . '">' . str_repeat( '★', $rating ) . str_repeat( '☆', 5 - $rating ) . '</div>';
+	}
+	if ( '' !== $quote ) {
+		$html .= '<blockquote class="zola-testimonial__quote">' . $quote . '</blockquote>';
+	}
+	if ( '' !== $avatar . $name . $role ) {
+		$html .= '<div class="zola-testimonial__person">' . $avatar;
+		if ( '' !== $name . $role ) {
+			$html .= '<div class="zola-testimonial__meta">';
+			$html .= '' !== $name ? '<cite class="zola-testimonial__name">' . $name . '</cite>' : '';
+			$html .= '' !== $role ? '<span class="zola-testimonial__role">' . $role . '</span>' : '';
+			$html .= '</div>';
+		}
+		$html .= '</div>';
+	}
+	return $html . '</div>';
 }
 
+/** A number that counts up when it scrolls into view (theme.js); it shows as written without script. */
 function zola_builder_render_counter( array $atts, string $inner ): string {
-	return zola_builder_render_block( 'counter', array(
-		'number'    => $atts['number'],
-		'prefix'    => $atts['prefix'],
-		'suffix'    => $atts['suffix'],
-		'label'     => $inner,
-		'textAlign' => $atts['align'],
-	) );
+	$number = $atts['number'];
+	$label  = trim( wp_kses_post( $inner ) );
+	if ( '' === $number . $label ) {
+		return '';
+	}
+
+	$html = '<div class="zola-counter zola-counter--align-' . esc_attr( $atts['align'] ) . '">';
+	if ( '' !== $number ) {
+		$count = (string) preg_replace( '/[^0-9.]/', '', $number );
+		$data  = is_numeric( $count ) ? ' data-count="' . esc_attr( $count ) . '" data-display="' . esc_attr( $number ) . '"' : '';
+		$html .= '<div class="zola-counter__value">';
+		$html .= '' !== $atts['prefix'] ? '<span class="zola-counter__prefix">' . esc_html( $atts['prefix'] ) . '</span>' : '';
+		$html .= '<span class="zola-counter__number"' . $data . '>' . esc_html( $number ) . '</span>';
+		$html .= '' !== $atts['suffix'] ? '<span class="zola-counter__suffix">' . esc_html( $atts['suffix'] ) . '</span>' : '';
+		$html .= '</div>';
+	}
+	if ( '' !== $label ) {
+		$html .= '<div class="zola-counter__label">' . $label . '</div>';
+	}
+	return $html . '</div>';
 }
 
 function zola_builder_render_cta( array $atts, string $inner ): string {
-	$html = zola_builder_render_block( 'call-to-action', array(
-		'heading'       => esc_html( $atts['heading'] ),
-		'headingLevel'  => (int) $atts['level'],
-		'text'          => $inner,
-		'primaryText'   => $atts['primary'],
-		'primaryUrl'    => $atts['primary_link'],
-		'secondaryText' => $atts['secondary'],
-		'secondaryUrl'  => $atts['secondary_link'],
-		'newTab'        => '' !== $atts['new_tab'],
-		'layout'        => $atts['layout'],
-	) );
-	$tags = new WP_HTML_Tag_Processor( $html );
-	if ( '' === $atts['bg'] . $atts['color'] || ! $tags->next_tag() ) {
-		return $html;
+	$heading = esc_html( $atts['heading'] );
+	$text    = trim( wp_kses_post( $inner ) );
+	$target  = '' !== $atts['new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '';
+	$buttons = '';
+	foreach ( array( 'primary', 'secondary' ) as $variant ) {
+		$href = esc_url( $atts[ $variant . '_link' ] );
+		if ( '' !== $atts[ $variant ] && '' !== $href ) {
+			$buttons .= '<a class="zola-cta__button zola-cta__button--' . $variant . '" href="' . $href . '"' . $target . '>' . esc_html( $atts[ $variant ] ) . '</a>';
+		}
 	}
-	$tags->set_attribute( 'style', zola_builder_style( array(
+	if ( '' === $heading . $text . $buttons ) {
+		return '';
+	}
+
+	$style = zola_builder_style( array(
 		'background-color' => zola_builder_color( $atts['bg'] ),
 		'color'            => zola_builder_color( $atts['color'] ),
-	) ) );
-	if ( '' !== $atts['color'] ) {
-		$tags->add_class( 'zola-el-colored' );
+	) );
+	$class = 'zola-cta zola-cta--' . $atts['layout'] . ( '' !== $atts['color'] ? ' zola-el-colored' : '' );
+	$html  = '<div class="' . esc_attr( $class ) . '"' . zola_builder_style_attr( $style ) . '>';
+	if ( '' !== $heading . $text ) {
+		$html .= '<div class="zola-cta__text">';
+		if ( '' !== $heading ) {
+			$html .= sprintf( '<h%1$d class="zola-cta__heading">%2$s</h%1$d>', (int) $atts['level'], $heading );
+		}
+		if ( '' !== $text ) {
+			$html .= zola_builder_text_wrap( $text, 'zola-cta__description' );
+		}
+		$html .= '</div>';
 	}
-	return $tags->get_updated_html();
+	if ( '' !== $buttons ) {
+		$html .= '<div class="zola-cta__actions">' . $buttons . '</div>';
+	}
+	return $html . '</div>';
 }
 
 /** Accordion items share a name when only one may be open; the browser does the rest. */

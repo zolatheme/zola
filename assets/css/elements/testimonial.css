@@ -1,3 +1,4 @@
+/* Zola Builder: Testimonial. Printed inline, and only on pages that use it. */
 .zola-testimonial {
 	display: flex;
 	flex-direction: column;

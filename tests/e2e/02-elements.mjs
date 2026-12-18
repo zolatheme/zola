@@ -97,6 +97,12 @@ export default async function ( ui, check ) {
 	// The live page.
 	const live = await ui.context.newPage();
 	await live.goto( fixture( 'publish', site.page ) );
+	// The Icon Box, Testimonial, Counter and Call to Action bring one small stylesheet each, printed in the head.
+	const own = { 'icon-box': '.zola-icon-box', testimonial: '.zola-testimonial', counter: '.zola-counter', cta: '.zola-cta' };
+	for ( const [ name, selector ] of Object.entries( own ) ) {
+		const inline = 1 === await live.locator( `head style#zola-builder-${ name }-inline-css` ).count() && 0 === await live.locator( `link#zola-builder-${ name }-css` ).count();
+		check( `the ${ name } stylesheet is inline in the head and applies`, inline && 'flex' === await live.locator( selector ).first().evaluate( ( node ) => getComputedStyle( node ).display ) );
+	}
 	const tabs = live.locator( '.zola-el-tabs' ).first();
 	check( 'tabs show one panel', 1 === await tabs.locator( '.zola-el-tab:visible' ).count() && 'tablist' === await tabs.locator( '.zola-el-tabs__list' ).getAttribute( 'role' ) );
 	await tabs.locator( '[role="tab"]' ).nth( 1 ).click();

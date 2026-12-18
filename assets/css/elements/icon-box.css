@@ -1,3 +1,4 @@
+/* Zola Builder: Icon Box. Printed inline, and only on pages that use it. */
 .zola-icon-box {
 	display: flex;
 	gap: clamp(12px, 2vw, 20px);

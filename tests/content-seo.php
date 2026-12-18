@@ -101,9 +101,9 @@ zola_check( 'share: nothing when turned off, as an SEO plugin does', '' === $off
 
 // Pictures sized for where they show.
 if ( $image ) {
-	$out = render_block( array( 'blockName' => 'zola/icon-box', 'attrs' => array( 'mediaId' => $image[0], 'title' => 'x' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	$out = $html( '[zola_icon_box id="' . $image[0] . '" title="x"][/zola_icon_box]' );
 	zola_check( 'icon box: its picture is chosen for the icon size', (bool) preg_match( '/sizes="(auto, )?72px"/', $out ), $out );
-	$out = render_block( array( 'blockName' => 'zola/icon-box', 'attrs' => array( 'mediaId' => $image[0], 'iconWidth' => '120px' ), 'innerBlocks' => array(), 'innerHTML' => '', 'innerContent' => array() ) );
+	$out = $html( '[zola_icon_box id="' . $image[0] . '" icon_width="120px"][/zola_icon_box]' );
 	zola_check( 'icon box: or for the width it is given', (bool) preg_match( '/sizes="(auto, )?120px"/', $out ), $out );
 }
 
@@ -279,8 +279,8 @@ zola_check( 'rank math: a builder page is shared with its first picture', ! $pic
 $sitemap = zola_rank_math_sitemap_images( array(), $rm_page );
 zola_check( 'rank math: its pictures are in the image sitemap', ! $picture || ( 1 === count( $sitemap ) && wp_get_attachment_image_url( $picture, 'full' ) === $sitemap[0]['src'] ), wp_json_encode( $sitemap ) );
 $queued = array( wp_styles()->queue, wp_scripts()->queue );
-$html   = zola_rank_math_link_content( (string) get_post_field( 'post_content', $rm_page ) );
-zola_check( 'rank math: links are counted from the page as visitors get it', str_contains( $html, 'href="https://example.com/beans"' ) && ! str_contains( $html, '[zola_' ), $html );
+$linked = zola_rank_math_link_content( (string) get_post_field( 'post_content', $rm_page ) );
+zola_check( 'rank math: links are counted from the page as visitors get it', str_contains( $linked, 'href="https://example.com/beans"' ) && ! str_contains( $linked, '[zola_' ), $linked );
 zola_check( 'rank math: rendering for it leaves no stylesheet or script queued', array( wp_styles()->queue, wp_scripts()->queue ) === $queued );
 
 $paged = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Rank Math list', 'post_content' => '[zola_posts][/zola_posts]' ) );

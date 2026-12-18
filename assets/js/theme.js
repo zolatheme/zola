@@ -382,7 +382,7 @@
 	}
 })();
 
-/** Count-up animation for the Zola Counter block. Numbers stay visible without JS. */
+/** Count-up animation for the Zola Builder Counter element. Numbers stay visible without JS. */
 (function () {
 	'use strict';
 

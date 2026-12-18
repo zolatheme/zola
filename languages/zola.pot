@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 22:09+0700\n"
+"POT-Creation-Date: 2026-12-18 22:38+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,23 +41,18 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-#: archive.php:17 inc/builder-elements.php:1101 inc/builder-elements.php:1105
+#: archive.php:17 inc/builder-elements.php:1192 inc/builder-elements.php:1196
 #: index.php:21
 msgid "Newer"
 msgstr ""
 
-#: archive.php:17 inc/builder-elements.php:1102 inc/builder-elements.php:1106
+#: archive.php:17 inc/builder-elements.php:1193 inc/builder-elements.php:1197
 #: index.php:21
 msgid "Older"
 msgstr ""
 
 #: archive.php:18
 msgid "Nothing published here yet."
-msgstr ""
-
-#: blocks/testimonial/render.php:45
-#, php-format
-msgid "Rated %d out of 5"
 msgstr ""
 
 #: comments.php:22
@@ -429,48 +424,48 @@ msgstr ""
 msgid "White"
 msgstr ""
 
-#: inc/blocks.php:209 inc/blocks.php:210 inc/blocks.php:211 inc/blocks.php:227
-#: inc/blocks.php:228
+#: inc/blocks.php:201 inc/blocks.php:202 inc/blocks.php:203 inc/blocks.php:219
+#: inc/blocks.php:220
 msgid "Blocks"
 msgstr ""
 
-#: inc/blocks.php:212
+#: inc/blocks.php:204
 msgid "Block"
 msgstr ""
 
-#: inc/blocks.php:213 inc/blocks.php:214 inc/blocks.php:229
+#: inc/blocks.php:205 inc/blocks.php:206 inc/blocks.php:221
 msgid "Add New Block"
 msgstr ""
 
-#: inc/blocks.php:215
+#: inc/blocks.php:207
 msgid "New Block"
 msgstr ""
 
-#: inc/blocks.php:216
+#: inc/blocks.php:208
 msgid "Edit Block"
 msgstr ""
 
-#: inc/blocks.php:217
+#: inc/blocks.php:209
 msgid "View Block"
 msgstr ""
 
-#: inc/blocks.php:218
+#: inc/blocks.php:210
 msgid "Search Blocks"
 msgstr ""
 
-#: inc/blocks.php:230
+#: inc/blocks.php:222
 msgid "Block Categories"
 msgstr ""
 
-#: inc/blocks.php:260
+#: inc/blocks.php:252
 msgid "Shortcode"
 msgstr ""
 
-#: inc/blocks.php:347
+#: inc/blocks.php:339
 msgid "Use the theme footer"
 msgstr ""
 
-#: inc/blocks.php:360
+#: inc/blocks.php:352
 #, php-format
 msgid "Block #%d"
 msgstr ""
@@ -507,8 +502,7 @@ msgstr ""
 #: inc/builder-admin.php:181 inc/builder-elements.php:291
 #: inc/builder-elements.php:425 inc/customizer.php:825 inc/customizer.php:1202
 #: inc/customizer.php:1872 inc/customizer.php:1943
-#: assets/js/blocks-editor.js:259 assets/js/blocks-editor.js:372
-#: assets/js/blocks-editor.js:546
+#: assets/js/blocks-editor.js:257
 msgid "Layout"
 msgstr ""
 
@@ -532,7 +526,7 @@ msgstr ""
 msgid "Layers"
 msgstr ""
 
-#: inc/builder-admin.php:222 assets/js/blocks-editor.js:581
+#: inc/builder-admin.php:222
 msgid "Options"
 msgstr ""
 
@@ -700,15 +694,15 @@ msgid "Redo"
 msgstr ""
 
 #: inc/builder-admin.php:266 inc/customizer.php:2627
-#: assets/js/blocks-editor.js:108
+#: assets/js/blocks-editor.js:106
 msgid "Desktop"
 msgstr ""
 
-#: inc/builder-admin.php:267 assets/js/blocks-editor.js:109
+#: inc/builder-admin.php:267 assets/js/blocks-editor.js:107
 msgid "Tablet"
 msgstr ""
 
-#: inc/builder-admin.php:268 assets/js/blocks-editor.js:110
+#: inc/builder-admin.php:268 assets/js/blocks-editor.js:108
 msgid "Mobile"
 msgstr ""
 
@@ -736,7 +730,7 @@ msgstr ""
 msgid "Clear"
 msgstr ""
 
-#: inc/builder-admin.php:275 assets/js/blocks-editor.js:174
+#: inc/builder-admin.php:275 assets/js/blocks-editor.js:172
 msgid "Choose image"
 msgstr ""
 
@@ -766,12 +760,12 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#: inc/builder-admin.php:281 assets/js/blocks-editor.js:174
-#: assets/js/blocks-editor.js:229
+#: inc/builder-admin.php:281 assets/js/blocks-editor.js:172
+#: assets/js/blocks-editor.js:227
 msgid "Replace image"
 msgstr ""
 
-#: inc/builder-admin.php:282 assets/js/blocks-editor.js:186
+#: inc/builder-admin.php:282 assets/js/blocks-editor.js:184
 msgid "Remove image"
 msgstr ""
 
@@ -806,8 +800,7 @@ msgstr ""
 
 #: inc/builder-admin.php:290 inc/builder-elements.php:145
 #: inc/builder-elements.php:314 inc/customizer.php:150 inc/customizer.php:1794
-#: inc/customizer.php:1818 assets/js/blocks-editor.js:571
-#: assets/js/blocks-editor.js:577
+#: inc/customizer.php:1818
 msgid "Link"
 msgstr ""
 
@@ -950,7 +943,7 @@ msgstr ""
 
 #: inc/builder-elements-extra.php:74 inc/builder-elements.php:249
 #: inc/builder-form.php:323 inc/builder-form.php:497
-#: inc/builder-messages.php:99 assets/js/blocks-editor.js:504
+#: inc/builder-messages.php:99
 msgid "Name"
 msgstr ""
 
@@ -1164,7 +1157,7 @@ msgstr ""
 msgid "Section"
 msgstr ""
 
-#: inc/builder-elements.php:36 assets/js/blocks-editor.js:263
+#: inc/builder-elements.php:36 assets/js/blocks-editor.js:261
 msgid "Content width"
 msgstr ""
 
@@ -1172,12 +1165,12 @@ msgstr ""
 msgid "Wide"
 msgstr ""
 
-#: inc/builder-elements.php:36 assets/js/blocks-editor.js:267
+#: inc/builder-elements.php:36 assets/js/blocks-editor.js:265
 msgid "Reading width"
 msgstr ""
 
 #: inc/builder-elements.php:36 inc/builder-elements.php:148
-#: assets/js/blocks-editor.js:268
+#: assets/js/blocks-editor.js:266
 msgid "Full width"
 msgstr ""
 
@@ -1310,8 +1303,7 @@ msgid "In line with other buttons"
 msgstr ""
 
 #: inc/builder-elements.php:151 inc/builder-elements.php:274
-#: inc/builder-form.php:56 assets/js/blocks-editor.js:570
-#: assets/js/blocks-editor.js:576
+#: inc/builder-form.php:56
 msgid "Label"
 msgstr ""
 
@@ -1327,7 +1319,7 @@ msgstr ""
 msgid "Icon width"
 msgstr ""
 
-#: inc/builder-elements.php:162 assets/js/blocks-editor.js:376
+#: inc/builder-elements.php:162
 msgid "Icon position"
 msgstr ""
 
@@ -1335,7 +1327,7 @@ msgstr ""
 msgid "Circle behind the icon"
 msgstr ""
 
-#: inc/builder-elements.php:165 assets/js/blocks-editor.js:362
+#: inc/builder-elements.php:165
 msgid "Circle color"
 msgstr ""
 
@@ -1404,11 +1396,11 @@ msgstr ""
 msgid "New tab"
 msgstr ""
 
-#: inc/builder-elements.php:246 assets/js/blocks-editor.js:449
+#: inc/builder-elements.php:246
 msgid "Testimonial"
 msgstr ""
 
-#: inc/builder-elements.php:250 assets/js/blocks-editor.js:512
+#: inc/builder-elements.php:250
 msgid "Role or company"
 msgstr ""
 
@@ -1436,12 +1428,11 @@ msgstr ""
 msgid "What this customer says about you."
 msgstr ""
 
-#: inc/builder-elements.php:266 assets/js/blocks-editor.js:645
+#: inc/builder-elements.php:266
 msgid "Counter"
 msgstr ""
 
 #: inc/builder-elements.php:269 inc/builder-form.php:112
-#: assets/js/blocks-editor.js:646
 msgid "Number"
 msgstr ""
 
@@ -1462,8 +1453,7 @@ msgstr ""
 msgid "Call to Action"
 msgstr ""
 
-#: inc/builder-elements.php:285 assets/js/blocks-editor.js:384
-#: assets/js/blocks-editor.js:561
+#: inc/builder-elements.php:285
 msgid "Heading level"
 msgstr ""
 
@@ -1561,7 +1551,7 @@ msgstr ""
 msgid "Open the full image on click"
 msgstr ""
 
-#: inc/builder-elements.php:338 inc/builder-elements.php:749
+#: inc/builder-elements.php:338 inc/builder-elements.php:840
 msgid "Slider"
 msgstr ""
 
@@ -1605,7 +1595,7 @@ msgstr ""
 msgid "Slide"
 msgstr ""
 
-#: inc/builder-elements.php:398 inc/builder-elements.php:915
+#: inc/builder-elements.php:398 inc/builder-elements.php:1006
 msgid "Video"
 msgstr ""
 
@@ -1661,7 +1651,7 @@ msgstr ""
 msgid "Start playing on its own, without sound (video file)"
 msgstr ""
 
-#: inc/builder-elements.php:418 inc/builder-elements.php:460
+#: inc/builder-elements.php:418 inc/builder-elements.php:474
 msgid "Posts"
 msgstr ""
 
@@ -1777,75 +1767,80 @@ msgstr ""
 msgid "Best rated"
 msgstr ""
 
-#: inc/builder-elements.php:699
+#: inc/builder-elements.php:625
+#, php-format
+msgid "Rated %d out of 5"
+msgstr ""
+
+#: inc/builder-elements.php:790
 #, php-format
 msgid "Open image: %s"
 msgstr ""
 
-#: inc/builder-elements.php:732
+#: inc/builder-elements.php:823
 msgid "slide"
 msgstr ""
 
-#: inc/builder-elements.php:734
+#: inc/builder-elements.php:825
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
 
-#: inc/builder-elements.php:748
+#: inc/builder-elements.php:839
 msgid "carousel"
 msgstr ""
 
-#: inc/builder-elements.php:773
+#: inc/builder-elements.php:864
 msgid "Previous slide"
 msgstr ""
 
-#: inc/builder-elements.php:773
+#: inc/builder-elements.php:864
 msgid "Next slide"
 msgstr ""
 
-#: inc/builder-elements.php:787
+#: inc/builder-elements.php:878
 #, php-format
 msgid "Go to slide %d"
 msgstr ""
 
-#: inc/builder-elements.php:800
+#: inc/builder-elements.php:891
 msgid "Pause the slider"
 msgstr ""
 
-#: inc/builder-elements.php:801
+#: inc/builder-elements.php:892
 msgid "Start the slider"
 msgstr ""
 
-#: inc/builder-elements.php:914
+#: inc/builder-elements.php:1005
 msgid "Play the video"
 msgstr ""
 
-#: inc/builder-elements.php:918
+#: inc/builder-elements.php:1009
 #, php-format
 msgid "Play the video: %s"
 msgstr ""
 
-#: inc/builder-elements.php:951
+#: inc/builder-elements.php:1042
 msgid "Nothing to show here yet."
 msgstr ""
 
-#: inc/builder-elements.php:1088
+#: inc/builder-elements.php:1179
 msgid "Load more"
 msgstr ""
 
-#: inc/builder-elements.php:1108
+#: inc/builder-elements.php:1199
 msgid "Products navigation"
 msgstr ""
 
-#: inc/builder-elements.php:1108
+#: inc/builder-elements.php:1199
 msgid "Posts navigation"
 msgstr ""
 
-#: inc/builder-elements.php:1126
+#: inc/builder-elements.php:1217
 msgid "Products need the shop plugin, which is not active."
 msgstr ""
 
-#: inc/builder-elements.php:1135
+#: inc/builder-elements.php:1226
 msgid "No products to show here yet."
 msgstr ""
 
@@ -2435,11 +2430,11 @@ msgstr ""
 msgid "CSS classes"
 msgstr ""
 
-#: inc/builder.php:282 inc/builder.php:322 assets/js/blocks-editor.js:167
+#: inc/builder.php:282 inc/builder.php:322 assets/js/blocks-editor.js:165
 msgid "Background image"
 msgstr ""
 
-#: inc/builder.php:283 assets/js/blocks-editor.js:197
+#: inc/builder.php:283 assets/js/blocks-editor.js:195
 msgid "Overlay color"
 msgstr ""
 
@@ -2447,7 +2442,7 @@ msgstr ""
 msgid "Overlay opacity (0-100)"
 msgstr ""
 
-#: inc/builder.php:288 assets/js/blocks-editor.js:278
+#: inc/builder.php:288 assets/js/blocks-editor.js:276
 msgid "Padding"
 msgstr ""
 
@@ -3385,7 +3380,7 @@ msgstr ""
 msgid "Radius (px)"
 msgstr ""
 
-#: inc/customizer.php:1832 assets/js/blocks-editor.js:330
+#: inc/customizer.php:1832
 msgid "Icon"
 msgstr ""
 
@@ -3972,134 +3967,22 @@ msgstr ""
 msgid "Related notes."
 msgstr ""
 
-#: assets/js/blocks-editor.js:114
+#: assets/js/blocks-editor.js:112
 msgid "Screen size"
 msgstr ""
 
-#: assets/js/blocks-editor.js:189
+#: assets/js/blocks-editor.js:187
 msgid "Focal point"
 msgstr ""
 
-#: assets/js/blocks-editor.js:209
+#: assets/js/blocks-editor.js:207
 msgid "Overlay strength (%)"
 msgstr ""
 
-#: assets/js/blocks-editor.js:229
+#: assets/js/blocks-editor.js:227
 msgid "Add image"
 msgstr ""
 
-#: assets/js/blocks-editor.js:266
+#: assets/js/blocks-editor.js:264
 msgid "Site width"
-msgstr ""
-
-#: assets/js/blocks-editor.js:299
-msgid "Icon on top"
-msgstr ""
-
-#: assets/js/blocks-editor.js:300
-msgid "Icon on left"
-msgstr ""
-
-#: assets/js/blocks-editor.js:301
-msgid "Icon on right"
-msgstr ""
-
-#: assets/js/blocks-editor.js:337
-msgid "Replace icon"
-msgstr ""
-
-#: assets/js/blocks-editor.js:337
-msgid "Choose icon or image"
-msgstr ""
-
-#: assets/js/blocks-editor.js:343
-msgid "Remove icon"
-msgstr ""
-
-#: assets/js/blocks-editor.js:346
-msgid "Icon size"
-msgstr ""
-
-#: assets/js/blocks-editor.js:355
-msgid "Circle background"
-msgstr ""
-
-#: assets/js/blocks-editor.js:408
-msgid "Heading…"
-msgstr ""
-
-#: assets/js/blocks-editor.js:415
-msgid "Write a short description…"
-msgstr ""
-
-#: assets/js/blocks-editor.js:453
-msgid "Star rating"
-msgstr ""
-
-#: assets/js/blocks-editor.js:462
-msgid "Card background"
-msgstr ""
-
-#: assets/js/blocks-editor.js:469
-msgid "Author photo"
-msgstr ""
-
-#: assets/js/blocks-editor.js:476
-msgid "Replace photo"
-msgstr ""
-
-#: assets/js/blocks-editor.js:476
-msgid "Add photo"
-msgstr ""
-
-#: assets/js/blocks-editor.js:482
-msgid "Remove photo"
-msgstr ""
-
-#: assets/js/blocks-editor.js:493
-msgid "Write the testimonial…"
-msgstr ""
-
-#: assets/js/blocks-editor.js:550
-msgid "Arrangement"
-msgstr ""
-
-#: assets/js/blocks-editor.js:553
-msgid "Text and buttons side by side"
-msgstr ""
-
-#: assets/js/blocks-editor.js:554
-msgid "Stacked and centered"
-msgstr ""
-
-#: assets/js/blocks-editor.js:569
-msgid "Primary button"
-msgstr ""
-
-#: assets/js/blocks-editor.js:575
-msgid "Secondary button"
-msgstr ""
-
-#: assets/js/blocks-editor.js:584
-msgid "Open links in a new tab"
-msgstr ""
-
-#: assets/js/blocks-editor.js:599
-msgid "Call-to-action heading…"
-msgstr ""
-
-#: assets/js/blocks-editor.js:606
-msgid "Short supporting text…"
-msgstr ""
-
-#: assets/js/blocks-editor.js:647
-msgid "Prefix"
-msgstr ""
-
-#: assets/js/blocks-editor.js:648
-msgid "Suffix"
-msgstr ""
-
-#: assets/js/blocks-editor.js:664
-msgid "Label (e.g. Happy clients)"
 msgstr ""

@@ -82,7 +82,7 @@ function zola_block_category( array $categories ): array {
 }
 add_filter( 'block_categories_all', 'zola_block_category' );
 
-/** Register the blocks shipped with the theme. */
+/** Register the Section block. The other theme elements belong to the Zola Builder. */
 function zola_register_blocks(): void {
 	$script = '/assets/js/blocks-editor.js';
 	wp_register_script(
@@ -94,17 +94,9 @@ function zola_register_blocks(): void {
 	);
 	wp_set_script_translations( 'zola-blocks-editor', 'zola', ZOLA_DIR . '/languages' );
 
-	foreach ( array( 'section', 'icon-box', 'testimonial', 'call-to-action', 'counter' ) as $zola_block ) {
-		register_block_type( ZOLA_DIR . '/blocks/' . $zola_block );
-	}
+	register_block_type( ZOLA_DIR . '/blocks/section' );
 }
 add_action( 'init', 'zola_register_blocks' );
-
-/** Wrap a block's text: a paragraph, or a div when the text has paragraphs or lists of its own. */
-function zola_block_text( string $html, string $class ): string {
-	$tag = preg_match( '/<(?:p|ul|ol|div|h[1-6]|blockquote|figure|table|pre)\b/i', $html ) ? 'div' : 'p';
-	return "<$tag class=\"" . esc_attr( $class ) . "\">$html</$tag>";
-}
 
 /** Accept a single non-negative CSS length, or return an empty string. */
 function zola_sanitize_css_length( mixed $value ): string {

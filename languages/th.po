@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 22:09+0700\n"
+"POT-Creation-Date: 2026-12-18 22:38+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -37,12 +37,12 @@ msgstr "ผลงาน"
 msgid "Archive"
 msgstr "คลังเนื้อหา"
 
-#: archive.php:17 inc/builder-elements.php:1101 inc/builder-elements.php:1105
+#: archive.php:17 inc/builder-elements.php:1192 inc/builder-elements.php:1196
 #: index.php:21
 msgid "Newer"
 msgstr "ใหม่กว่า"
 
-#: archive.php:17 inc/builder-elements.php:1102 inc/builder-elements.php:1106
+#: archive.php:17 inc/builder-elements.php:1193 inc/builder-elements.php:1197
 #: index.php:21
 msgid "Older"
 msgstr "เก่ากว่า"
@@ -50,11 +50,6 @@ msgstr "เก่ากว่า"
 #: archive.php:18
 msgid "Nothing published here yet."
 msgstr "ยังไม่มีเนื้อหาที่เผยแพร่ที่นี่"
-
-#: blocks/testimonial/render.php:45
-#, php-format
-msgid "Rated %d out of 5"
-msgstr "ได้คะแนน %d จาก 5"
 
 #: comments.php:22
 #, php-format
@@ -399,48 +394,48 @@ msgstr "พื้นหลังสีอ่อน"
 msgid "White"
 msgstr "ขาว"
 
-#: inc/blocks.php:209 inc/blocks.php:210 inc/blocks.php:211 inc/blocks.php:227
-#: inc/blocks.php:228
+#: inc/blocks.php:201 inc/blocks.php:202 inc/blocks.php:203 inc/blocks.php:219
+#: inc/blocks.php:220
 msgid "Blocks"
 msgstr "บล็อก"
 
-#: inc/blocks.php:212
+#: inc/blocks.php:204
 msgid "Block"
 msgstr "บล็อก"
 
-#: inc/blocks.php:213 inc/blocks.php:214 inc/blocks.php:229
+#: inc/blocks.php:205 inc/blocks.php:206 inc/blocks.php:221
 msgid "Add New Block"
 msgstr "เพิ่มบล็อกใหม่"
 
-#: inc/blocks.php:215
+#: inc/blocks.php:207
 msgid "New Block"
 msgstr "บล็อกใหม่"
 
-#: inc/blocks.php:216
+#: inc/blocks.php:208
 msgid "Edit Block"
 msgstr "แก้ไขบล็อก"
 
-#: inc/blocks.php:217
+#: inc/blocks.php:209
 msgid "View Block"
 msgstr "ดูบล็อก"
 
-#: inc/blocks.php:218
+#: inc/blocks.php:210
 msgid "Search Blocks"
 msgstr "ค้นหาบล็อก"
 
-#: inc/blocks.php:230
+#: inc/blocks.php:222
 msgid "Block Categories"
 msgstr "หมวดหมู่บล็อก"
 
-#: inc/blocks.php:260
+#: inc/blocks.php:252
 msgid "Shortcode"
 msgstr "Shortcode"
 
-#: inc/blocks.php:347
+#: inc/blocks.php:339
 msgid "Use the theme footer"
 msgstr "ใช้ส่วนท้ายของธีม"
 
-#: inc/blocks.php:360
+#: inc/blocks.php:352
 #, php-format
 msgid "Block #%d"
 msgstr "บล็อก #%d"
@@ -477,8 +472,7 @@ msgstr "คุณไม่ได้รับอนุญาตให้แก้
 #: inc/builder-admin.php:181 inc/builder-elements.php:291
 #: inc/builder-elements.php:425 inc/customizer.php:825 inc/customizer.php:1202
 #: inc/customizer.php:1872 inc/customizer.php:1943
-#: assets/js/blocks-editor.js:259 assets/js/blocks-editor.js:372
-#: assets/js/blocks-editor.js:546
+#: assets/js/blocks-editor.js:257
 msgid "Layout"
 msgstr "เลย์เอาต์"
 
@@ -502,7 +496,7 @@ msgstr "องค์ประกอบ"
 msgid "Layers"
 msgstr "เลเยอร์"
 
-#: inc/builder-admin.php:222 assets/js/blocks-editor.js:581
+#: inc/builder-admin.php:222
 msgid "Options"
 msgstr "ตัวเลือก"
 
@@ -664,15 +658,15 @@ msgid "Redo"
 msgstr "ทำซ้ำ"
 
 #: inc/builder-admin.php:266 inc/customizer.php:2627
-#: assets/js/blocks-editor.js:108
+#: assets/js/blocks-editor.js:106
 msgid "Desktop"
 msgstr "เดสก์ท็อป"
 
-#: inc/builder-admin.php:267 assets/js/blocks-editor.js:109
+#: inc/builder-admin.php:267 assets/js/blocks-editor.js:107
 msgid "Tablet"
 msgstr "แท็บเล็ต"
 
-#: inc/builder-admin.php:268 assets/js/blocks-editor.js:110
+#: inc/builder-admin.php:268 assets/js/blocks-editor.js:108
 msgid "Mobile"
 msgstr "มือถือ"
 
@@ -700,7 +694,7 @@ msgstr "เลือกองค์ประกอบที่ครอบอย
 msgid "Clear"
 msgstr "ล้าง"
 
-#: inc/builder-admin.php:275 assets/js/blocks-editor.js:174
+#: inc/builder-admin.php:275 assets/js/blocks-editor.js:172
 msgid "Choose image"
 msgstr "เลือกรูปภาพ"
 
@@ -730,12 +724,12 @@ msgstr "ล่าง"
 msgid "Left"
 msgstr "ซ้าย"
 
-#: inc/builder-admin.php:281 assets/js/blocks-editor.js:174
-#: assets/js/blocks-editor.js:229
+#: inc/builder-admin.php:281 assets/js/blocks-editor.js:172
+#: assets/js/blocks-editor.js:227
 msgid "Replace image"
 msgstr "เปลี่ยนรูปภาพ"
 
-#: inc/builder-admin.php:282 assets/js/blocks-editor.js:186
+#: inc/builder-admin.php:282 assets/js/blocks-editor.js:184
 msgid "Remove image"
 msgstr "นำรูปภาพออก"
 
@@ -770,8 +764,7 @@ msgstr "รายการแบบตัวเลข"
 
 #: inc/builder-admin.php:290 inc/builder-elements.php:145
 #: inc/builder-elements.php:314 inc/customizer.php:150 inc/customizer.php:1794
-#: inc/customizer.php:1818 assets/js/blocks-editor.js:571
-#: assets/js/blocks-editor.js:577
+#: inc/customizer.php:1818
 msgid "Link"
 msgstr "ลิงก์"
 
@@ -910,7 +903,7 @@ msgstr "รูปถ่าย"
 
 #: inc/builder-elements-extra.php:74 inc/builder-elements.php:249
 #: inc/builder-form.php:323 inc/builder-form.php:497
-#: inc/builder-messages.php:99 assets/js/blocks-editor.js:504
+#: inc/builder-messages.php:99
 msgid "Name"
 msgstr "ชื่อ"
 
@@ -1120,7 +1113,7 @@ msgstr "ค่าเริ่มต้น"
 msgid "Section"
 msgstr "Section"
 
-#: inc/builder-elements.php:36 assets/js/blocks-editor.js:263
+#: inc/builder-elements.php:36 assets/js/blocks-editor.js:261
 msgid "Content width"
 msgstr "ความกว้างเนื้อหา"
 
@@ -1128,12 +1121,12 @@ msgstr "ความกว้างเนื้อหา"
 msgid "Wide"
 msgstr "กว้าง"
 
-#: inc/builder-elements.php:36 assets/js/blocks-editor.js:267
+#: inc/builder-elements.php:36 assets/js/blocks-editor.js:265
 msgid "Reading width"
 msgstr "กว้างพอดีอ่าน"
 
 #: inc/builder-elements.php:36 inc/builder-elements.php:148
-#: assets/js/blocks-editor.js:268
+#: assets/js/blocks-editor.js:266
 msgid "Full width"
 msgstr "เต็มความกว้าง"
 
@@ -1266,8 +1259,7 @@ msgid "In line with other buttons"
 msgstr "เรียงต่อกับปุ่มอื่น"
 
 #: inc/builder-elements.php:151 inc/builder-elements.php:274
-#: inc/builder-form.php:56 assets/js/blocks-editor.js:570
-#: assets/js/blocks-editor.js:576
+#: inc/builder-form.php:56
 msgid "Label"
 msgstr "ข้อความ"
 
@@ -1283,7 +1275,7 @@ msgstr "รูปไอคอน"
 msgid "Icon width"
 msgstr "ความกว้างไอคอน"
 
-#: inc/builder-elements.php:162 assets/js/blocks-editor.js:376
+#: inc/builder-elements.php:162
 msgid "Icon position"
 msgstr "ตำแหน่งไอคอน"
 
@@ -1291,7 +1283,7 @@ msgstr "ตำแหน่งไอคอน"
 msgid "Circle behind the icon"
 msgstr "วงกลมหลังไอคอน"
 
-#: inc/builder-elements.php:165 assets/js/blocks-editor.js:362
+#: inc/builder-elements.php:165
 msgid "Circle color"
 msgstr "สีวงกลม"
 
@@ -1360,11 +1352,11 @@ msgstr "แท็บ"
 msgid "New tab"
 msgstr "แท็บใหม่"
 
-#: inc/builder-elements.php:246 assets/js/blocks-editor.js:449
+#: inc/builder-elements.php:246
 msgid "Testimonial"
 msgstr "คำรับรองจากลูกค้า"
 
-#: inc/builder-elements.php:250 assets/js/blocks-editor.js:512
+#: inc/builder-elements.php:250
 msgid "Role or company"
 msgstr "ตำแหน่งหรือบริษัท"
 
@@ -1392,12 +1384,11 @@ msgstr "บริษัท"
 msgid "What this customer says about you."
 msgstr "สิ่งที่ลูกค้ารายนี้พูดถึงคุณ"
 
-#: inc/builder-elements.php:266 assets/js/blocks-editor.js:645
+#: inc/builder-elements.php:266
 msgid "Counter"
 msgstr "ตัวนับ"
 
 #: inc/builder-elements.php:269 inc/builder-form.php:112
-#: assets/js/blocks-editor.js:646
 msgid "Number"
 msgstr "ตัวเลข"
 
@@ -1418,8 +1409,7 @@ msgstr "สิ่งที่นับ"
 msgid "Call to Action"
 msgstr "ชวนให้ลงมือ"
 
-#: inc/builder-elements.php:285 assets/js/blocks-editor.js:384
-#: assets/js/blocks-editor.js:561
+#: inc/builder-elements.php:285
 msgid "Heading level"
 msgstr "ระดับหัวข้อ"
 
@@ -1517,7 +1507,7 @@ msgstr "ตามต้นฉบับ"
 msgid "Open the full image on click"
 msgstr "คลิกเพื่อเปิดรูปเต็ม"
 
-#: inc/builder-elements.php:338 inc/builder-elements.php:749
+#: inc/builder-elements.php:338 inc/builder-elements.php:840
 msgid "Slider"
 msgstr "สไลเดอร์"
 
@@ -1561,7 +1551,7 @@ msgstr "สไลด์ที่สอง"
 msgid "Slide"
 msgstr "สไลด์"
 
-#: inc/builder-elements.php:398 inc/builder-elements.php:915
+#: inc/builder-elements.php:398 inc/builder-elements.php:1006
 msgid "Video"
 msgstr "วิดีโอ"
 
@@ -1617,7 +1607,7 @@ msgstr "เริ่มเล่นโดยปิดเสียง (ไฟล�
 msgid "Start playing on its own, without sound (video file)"
 msgstr "เล่นเองอัตโนมัติโดยไม่มีเสียง (ไฟล์วิดีโอ)"
 
-#: inc/builder-elements.php:418 inc/builder-elements.php:460
+#: inc/builder-elements.php:418 inc/builder-elements.php:474
 msgid "Posts"
 msgstr "โพสต์"
 
@@ -1733,75 +1723,80 @@ msgstr "ขายดีที่สุด"
 msgid "Best rated"
 msgstr "คะแนนดีที่สุด"
 
-#: inc/builder-elements.php:699
+#: inc/builder-elements.php:625
+#, php-format
+msgid "Rated %d out of 5"
+msgstr "ได้คะแนน %d จาก 5"
+
+#: inc/builder-elements.php:790
 #, php-format
 msgid "Open image: %s"
 msgstr "เปิดรูป: %s"
 
-#: inc/builder-elements.php:732
+#: inc/builder-elements.php:823
 msgid "slide"
 msgstr "สไลด์"
 
-#: inc/builder-elements.php:734
+#: inc/builder-elements.php:825
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d จาก %2$d"
 
-#: inc/builder-elements.php:748
+#: inc/builder-elements.php:839
 msgid "carousel"
 msgstr "สไลเดอร์"
 
-#: inc/builder-elements.php:773
+#: inc/builder-elements.php:864
 msgid "Previous slide"
 msgstr "สไลด์ก่อนหน้า"
 
-#: inc/builder-elements.php:773
+#: inc/builder-elements.php:864
 msgid "Next slide"
 msgstr "สไลด์ถัดไป"
 
-#: inc/builder-elements.php:787
+#: inc/builder-elements.php:878
 #, php-format
 msgid "Go to slide %d"
 msgstr "ไปที่สไลด์ %d"
 
-#: inc/builder-elements.php:800
+#: inc/builder-elements.php:891
 msgid "Pause the slider"
 msgstr "หยุดสไลเดอร์ชั่วคราว"
 
-#: inc/builder-elements.php:801
+#: inc/builder-elements.php:892
 msgid "Start the slider"
 msgstr "เล่นสไลเดอร์ต่อ"
 
-#: inc/builder-elements.php:914
+#: inc/builder-elements.php:1005
 msgid "Play the video"
 msgstr "เล่นวิดีโอ"
 
-#: inc/builder-elements.php:918
+#: inc/builder-elements.php:1009
 #, php-format
 msgid "Play the video: %s"
 msgstr "เล่นวิดีโอ: %s"
 
-#: inc/builder-elements.php:951
+#: inc/builder-elements.php:1042
 msgid "Nothing to show here yet."
 msgstr "ยังไม่มีอะไรให้แสดงที่นี่"
 
-#: inc/builder-elements.php:1088
+#: inc/builder-elements.php:1179
 msgid "Load more"
 msgstr "โหลดเพิ่ม"
 
-#: inc/builder-elements.php:1108
+#: inc/builder-elements.php:1199
 msgid "Products navigation"
 msgstr "การนำทางรายการสินค้า"
 
-#: inc/builder-elements.php:1108
+#: inc/builder-elements.php:1199
 msgid "Posts navigation"
 msgstr "การนำทางรายการโพสต์"
 
-#: inc/builder-elements.php:1126
+#: inc/builder-elements.php:1217
 msgid "Products need the shop plugin, which is not active."
 msgstr "element สินค้าต้องใช้ปลั๊กอินร้านค้า ซึ่งยังไม่ได้เปิดใช้งาน"
 
-#: inc/builder-elements.php:1135
+#: inc/builder-elements.php:1226
 msgid "No products to show here yet."
 msgstr "ยังไม่มีสินค้าให้แสดงที่นี่"
 
@@ -2380,11 +2375,11 @@ msgstr "ชื่อจุดยึดสำหรับลิงก์ (#ชื
 msgid "CSS classes"
 msgstr "คลาส CSS"
 
-#: inc/builder.php:282 inc/builder.php:322 assets/js/blocks-editor.js:167
+#: inc/builder.php:282 inc/builder.php:322 assets/js/blocks-editor.js:165
 msgid "Background image"
 msgstr "ภาพพื้นหลัง"
 
-#: inc/builder.php:283 assets/js/blocks-editor.js:197
+#: inc/builder.php:283 assets/js/blocks-editor.js:195
 msgid "Overlay color"
 msgstr "สีที่ทับภาพ"
 
@@ -2392,7 +2387,7 @@ msgstr "สีที่ทับภาพ"
 msgid "Overlay opacity (0-100)"
 msgstr "ความทึบของสีที่ทับ (0-100)"
 
-#: inc/builder.php:288 assets/js/blocks-editor.js:278
+#: inc/builder.php:288 assets/js/blocks-editor.js:276
 msgid "Padding"
 msgstr "ระยะขอบใน"
 
@@ -3299,7 +3294,7 @@ msgstr "Rel"
 msgid "Radius (px)"
 msgstr "ความโค้ง (px)"
 
-#: inc/customizer.php:1832 assets/js/blocks-editor.js:330
+#: inc/customizer.php:1832
 msgid "Icon"
 msgstr "ไอคอน"
 
@@ -3871,134 +3866,22 @@ msgstr "อ่านต่อ"
 msgid "Related notes."
 msgstr "บันทึกที่เกี่ยวข้อง"
 
-#: assets/js/blocks-editor.js:114
+#: assets/js/blocks-editor.js:112
 msgid "Screen size"
 msgstr "ขนาดหน้าจอ"
 
-#: assets/js/blocks-editor.js:189
+#: assets/js/blocks-editor.js:187
 msgid "Focal point"
 msgstr "จุดโฟกัส"
 
-#: assets/js/blocks-editor.js:209
+#: assets/js/blocks-editor.js:207
 msgid "Overlay strength (%)"
 msgstr "ความเข้มของชั้นซ้อนทับ (%)"
 
-#: assets/js/blocks-editor.js:229
+#: assets/js/blocks-editor.js:227
 msgid "Add image"
 msgstr "เพิ่มรูปภาพ"
 
-#: assets/js/blocks-editor.js:266
+#: assets/js/blocks-editor.js:264
 msgid "Site width"
 msgstr "ความกว้างเว็บ"
-
-#: assets/js/blocks-editor.js:299
-msgid "Icon on top"
-msgstr "ไอคอนด้านบน"
-
-#: assets/js/blocks-editor.js:300
-msgid "Icon on left"
-msgstr "ไอคอนด้านซ้าย"
-
-#: assets/js/blocks-editor.js:301
-msgid "Icon on right"
-msgstr "ไอคอนด้านขวา"
-
-#: assets/js/blocks-editor.js:337
-msgid "Replace icon"
-msgstr "เปลี่ยนไอคอน"
-
-#: assets/js/blocks-editor.js:337
-msgid "Choose icon or image"
-msgstr "เลือกไอคอนหรือรูปภาพ"
-
-#: assets/js/blocks-editor.js:343
-msgid "Remove icon"
-msgstr "นำไอคอนออก"
-
-#: assets/js/blocks-editor.js:346
-msgid "Icon size"
-msgstr "ขนาดไอคอน"
-
-#: assets/js/blocks-editor.js:355
-msgid "Circle background"
-msgstr "พื้นหลังวงกลม"
-
-#: assets/js/blocks-editor.js:408
-msgid "Heading…"
-msgstr "หัวข้อ…"
-
-#: assets/js/blocks-editor.js:415
-msgid "Write a short description…"
-msgstr "เขียนคำอธิบายสั้น ๆ…"
-
-#: assets/js/blocks-editor.js:453
-msgid "Star rating"
-msgstr "คะแนนดาว"
-
-#: assets/js/blocks-editor.js:462
-msgid "Card background"
-msgstr "พื้นหลังการ์ด"
-
-#: assets/js/blocks-editor.js:469
-msgid "Author photo"
-msgstr "รูปผู้เขียน"
-
-#: assets/js/blocks-editor.js:476
-msgid "Replace photo"
-msgstr "เปลี่ยนรูป"
-
-#: assets/js/blocks-editor.js:476
-msgid "Add photo"
-msgstr "เพิ่มรูป"
-
-#: assets/js/blocks-editor.js:482
-msgid "Remove photo"
-msgstr "นำรูปออก"
-
-#: assets/js/blocks-editor.js:493
-msgid "Write the testimonial…"
-msgstr "เขียนคำรับรอง…"
-
-#: assets/js/blocks-editor.js:550
-msgid "Arrangement"
-msgstr "การจัดวาง"
-
-#: assets/js/blocks-editor.js:553
-msgid "Text and buttons side by side"
-msgstr "ข้อความและปุ่มอยู่ข้างกัน"
-
-#: assets/js/blocks-editor.js:554
-msgid "Stacked and centered"
-msgstr "เรียงซ้อนและจัดกึ่งกลาง"
-
-#: assets/js/blocks-editor.js:569
-msgid "Primary button"
-msgstr "ปุ่มหลัก"
-
-#: assets/js/blocks-editor.js:575
-msgid "Secondary button"
-msgstr "ปุ่มรอง"
-
-#: assets/js/blocks-editor.js:584
-msgid "Open links in a new tab"
-msgstr "เปิดลิงก์ในแท็บใหม่"
-
-#: assets/js/blocks-editor.js:599
-msgid "Call-to-action heading…"
-msgstr "หัวข้อชวนให้ลงมือ…"
-
-#: assets/js/blocks-editor.js:606
-msgid "Short supporting text…"
-msgstr "ข้อความสนับสนุนสั้น ๆ…"
-
-#: assets/js/blocks-editor.js:647
-msgid "Prefix"
-msgstr "คำนำหน้า"
-
-#: assets/js/blocks-editor.js:648
-msgid "Suffix"
-msgstr "คำต่อท้าย"
-
-#: assets/js/blocks-editor.js:664
-msgid "Label (e.g. Happy clients)"
-msgstr "ป้ายกำกับ (เช่น ลูกค้าที่พึงพอใจ)"
