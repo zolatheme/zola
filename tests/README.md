@@ -37,4 +37,4 @@ The browser tests make a temporary user, page and image, and delete them again w
 
 `php translations.php` builds `languages/<locale>.mo`, `<locale>.l10n.php` and the JSON files for the theme's scripts from each `languages/<locale>.po` (add a locale, such as `th`, to build one). See CLAUDE.md for refreshing the `.po` from the template.
 
-- Nothing here sends email: content checks catch it with `pre_wp_mail`, and the browser check of the Contact Form only sends messages the server refuses before mailing.
+- Nothing here sends email: content checks catch it with `pre_wp_mail`, and the browser checks of the Contact Form send only what the server refuses before mailing, or a form that keeps its messages in the dashboard only. Every message kept that way is deleted afterwards (`content-form.php` itself; `fixture.php delete` for the browser's, sent from `zola-test@example.invalid`), and `fixture.php forget-sends` lifts the limit of five messages per visitor so runs can follow each other.
