@@ -1001,12 +1001,22 @@ function zola_builder_posts_cards( array $atts, int $page, int &$pages ): string
 
 	$query = new WP_Query( $args );
 	$pages = (int) ceil( max( 0, (int) $query->found_posts - $skip ) / $count );
+	// Pictures are fetched for the width of one card: the element's share of the page divided by its columns.
+	$columns = array( 'desktop' => max( 1, (int) $atts['columns'] ) );
+	$columns['tablet'] = max( 1, (int) ( '' === $atts['columns_t'] ? $columns['desktop'] : $atts['columns_t'] ) );
+	$columns['mobile'] = max( 1, (int) ( '' === $atts['columns_m'] ? $columns['tablet'] : $atts['columns_m'] ) );
+	if ( 'list' === $atts['layout'] ) {
+		$columns = array_map( static fn( int $count ): int => $count * 3, $columns ); // The picture takes about a third of a list card.
+	}
 	$html  = '';
 	while ( $query->have_posts() ) {
 		$query->the_post();
 		ob_start();
 		// The first card of the first page holds the image the visitor sees first.
-		get_template_part( 'template-parts/content', 'card', array( 'prioritize_image' => 1 === $page && '' === $html ) );
+		get_template_part( 'template-parts/content', 'card', array(
+			'prioritize_image' => 1 === $page && '' === $html,
+			'sizes'            => zola_builder_image_sizes( $columns ),
+		) );
 		$html .= (string) ob_get_clean();
 	}
 	wp_reset_postdata();

@@ -49,11 +49,16 @@ function zola_has_seo_plugin(): bool {
 	return false;
 }
 
-/** Describe the current page from its excerpt, its text, or the site tagline. */
+/**
+ * Describe the current page: a post or page from its excerpt or its text, a
+ * list from the description written for it (category, tag, author, post
+ * type), then the site tagline, and a list with none of those from its name
+ * and the titles it shows, so no page that search engines index goes without.
+ */
 function zola_get_meta_description(): string {
 	$text = '';
-	if ( is_singular() && ! post_password_required() ) {
-		$post = get_queried_object();
+	$post = get_queried_object();
+	if ( is_singular() && $post instanceof WP_Post && ! post_password_required( $post ) ) {
 		$text = $post->post_excerpt;
 		if ( '' === trim( $text ) ) {
 			// Keep the text inside builder elements; drop every other shortcode.
@@ -64,15 +69,99 @@ function zola_get_meta_description(): string {
 	} elseif ( function_exists( 'is_shop' ) && is_shop() ) {
 		$shop = wc_get_page_id( 'shop' );
 		$text = $shop > 0 ? get_post_field( 'post_excerpt', $shop ) . ' ' . strip_shortcodes( get_post_field( 'post_content', $shop ) ) : '';
+	} elseif ( is_author() ) {
+		$text = (string) get_the_author_meta( 'description', (int) get_queried_object_id() );
+	} elseif ( is_post_type_archive() ) {
+		$text = get_the_post_type_description();
 	}
 
-	$text = html_entity_decode( wp_strip_all_tags( $text ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-	$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+	$clean = static fn( string $value ): string => trim( (string) preg_replace( '/\s+/u', ' ', html_entity_decode( wp_strip_all_tags( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+	$text  = $clean( $text );
 	if ( '' === $text && ( is_front_page() || is_home() || is_singular() || is_post_type_archive() ) ) {
-		$text = html_entity_decode( get_bloginfo( 'description' ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$text = $clean( get_bloginfo( 'description' ) );
+	}
+	if ( '' === $text && ! is_singular() && ! is_search() && ! is_404() ) {
+		$text = $clean( zola_listing_summary() );
 	}
 	return mb_strlen( $text ) > 160 ? rtrim( mb_substr( $text, 0, 159 ) ) . '…' : $text;
 }
+
+/** A list page in one line: its name, then the titles it shows ("News — First post, Second post"). */
+function zola_listing_summary(): string {
+	global $wp_query;
+	$titles = array();
+	foreach ( array_slice( (array) ( $wp_query->posts ?? array() ), 0, 6 ) as $post ) {
+		$titles[] = wp_strip_all_tags( get_the_title( $post ) );
+	}
+	$titles = array_filter( $titles );
+	if ( ! $titles ) {
+		return '';
+	}
+	if ( is_home() || is_front_page() ) {
+		$name = is_front_page() ? get_bloginfo( 'name' ) : get_the_title( (int) get_option( 'page_for_posts' ) );
+	} elseif ( is_author() ) {
+		$name = (string) get_the_author_meta( 'display_name', (int) get_queried_object_id() );
+	} else {
+		// The archive's own name, without "Category:" in front.
+		add_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+		$name = wp_strip_all_tags( get_the_archive_title() );
+		remove_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
+	}
+	$name = trim( $name );
+	return ( '' === $name ? '' : $name . ' — ' ) . implode( ', ', $titles );
+}
+
+/**
+ * The address of the list on show (the blog, a category, tag, author, date or
+ * post type archive), with its page number. WordPress gives a canonical
+ * address to single posts and pages only; '' anywhere else.
+ */
+function zola_listing_url(): string {
+	if ( is_singular() || is_search() || is_404() || is_feed() ) {
+		return '';
+	}
+	$url = '';
+	if ( is_front_page() ) {
+		$url = home_url( '/' );
+	} elseif ( is_home() ) {
+		$url = (string) get_permalink( (int) get_option( 'page_for_posts' ) );
+	} elseif ( is_category() || is_tag() || is_tax() ) {
+		$term = get_queried_object();
+		$url  = $term instanceof WP_Term ? get_term_link( $term ) : '';
+	} elseif ( is_author() ) {
+		$url = get_author_posts_url( (int) get_queried_object_id() );
+	} elseif ( is_post_type_archive() ) {
+		$type = get_query_var( 'post_type' );
+		$url  = (string) get_post_type_archive_link( is_array( $type ) ? (string) reset( $type ) : (string) $type );
+	} elseif ( is_day() ) {
+		$url = get_day_link( (int) get_query_var( 'year' ), (int) get_query_var( 'monthnum' ), (int) get_query_var( 'day' ) );
+	} elseif ( is_month() ) {
+		$url = get_month_link( (int) get_query_var( 'year' ), (int) get_query_var( 'monthnum' ) );
+	} elseif ( is_year() ) {
+		$url = get_year_link( (int) get_query_var( 'year' ) );
+	}
+	if ( ! is_string( $url ) || '' === $url ) {
+		return '';
+	}
+
+	$page = (int) get_query_var( 'paged' );
+	if ( $page > 1 ) {
+		global $wp_rewrite;
+		$url = $wp_rewrite->using_permalinks() && ! str_contains( $url, '?' )
+			? user_trailingslashit( trailingslashit( $url ) . $wp_rewrite->pagination_base . '/' . $page, 'paged' )
+			: add_query_arg( 'paged', $page, $url );
+	}
+	return $url;
+}
+
+/** Print the canonical address of a list page, which WordPress leaves out, unless an SEO plugin does. */
+function zola_print_listing_canonical(): void {
+	$url = zola_has_seo_plugin() ? '' : zola_listing_url();
+	if ( '' !== $url ) {
+		echo '<link rel="canonical" href="' . esc_url( $url ) . '">' . "\n";
+	}
+}
+add_action( 'wp_head', 'zola_print_listing_canonical', 3 );
 
 /** Print a search description, unless an SEO plugin does. */
 function zola_print_meta_description(): void {
@@ -104,8 +193,12 @@ function zola_print_social_meta(): void {
 		'og:title'     => $singular ? wp_specialchars_decode( single_post_title( '', false ), ENT_QUOTES ) : wp_specialchars_decode( wp_get_document_title(), ENT_QUOTES ),
 		/** This filter is documented in inc/head.php */
 		'og:description' => (string) apply_filters( 'zola_meta_description', zola_get_meta_description() ),
-		'og:url'       => $id ? (string) wp_get_canonical_url( $id ) : ( is_front_page() || is_home() ? home_url( '/' ) : '' ),
+		'og:url'       => $id ? (string) wp_get_canonical_url( $id ) : zola_listing_url(),
 	);
+	if ( $id && is_singular( 'post' ) ) {
+		$tags['article:published_time'] = (string) get_post_time( 'c', true, $id );
+		$tags['article:modified_time']  = (string) get_post_modified_time( 'c', true, $id );
+	}
 
 	// The featured picture, or the first one a builder page shows, or else the site icon.
 	$image = array();
@@ -134,7 +227,7 @@ function zola_print_social_meta(): void {
 			continue;
 		}
 		$is_url = in_array( $name, array( 'og:url', 'og:image' ), true );
-		printf( '<meta %s="%s" content="%s">' . "\n", str_starts_with( $name, 'og:' ) ? 'property' : 'name', esc_attr( $name ), $is_url ? esc_url( $value ) : esc_attr( $value ) );
+		printf( '<meta %s="%s" content="%s">' . "\n", str_starts_with( $name, 'twitter:' ) ? 'name' : 'property', esc_attr( $name ), $is_url ? esc_url( $value ) : esc_attr( $value ) );
 	}
 }
 add_action( 'wp_head', 'zola_print_social_meta', 2 );

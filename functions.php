@@ -360,6 +360,8 @@ function zola_enqueue_assets(): void {
 		$child_stylesheet = get_stylesheet_directory() . '/style.css';
 		if ( is_readable( $child_stylesheet ) ) {
 			wp_enqueue_style( 'zola-child-style', get_stylesheet_uri(), array( 'zola-components' ), (string) filemtime( $child_stylesheet ) );
+			// Small enough to go into the page itself (WordPress inlines it while the page's inlined styles stay under 20 KB), saving a request that holds up the first paint.
+			wp_style_add_data( 'zola-child-style', 'path', $child_stylesheet );
 		}
 	}
 	if ( is_rtl() ) {

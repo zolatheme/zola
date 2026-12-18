@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 21:16+0700\n"
+"POT-Creation-Date: 2026-12-18 21:47+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -41,12 +41,12 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-#: archive.php:17 inc/builder-elements.php:1091 inc/builder-elements.php:1095
+#: archive.php:17 inc/builder-elements.php:1101 inc/builder-elements.php:1105
 #: index.php:21
 msgid "Newer"
 msgstr ""
 
-#: archive.php:17 inc/builder-elements.php:1092 inc/builder-elements.php:1096
+#: archive.php:17 inc/builder-elements.php:1102 inc/builder-elements.php:1106
 #: index.php:21
 msgid "Older"
 msgstr ""
@@ -99,7 +99,7 @@ msgstr ""
 msgid "Zola Canvas (no header/footer)"
 msgstr ""
 
-#: functions.php:118 inc/template-tags.php:448
+#: functions.php:118 inc/template-tags.php:469
 msgid "Blog sidebar"
 msgstr ""
 
@@ -109,23 +109,23 @@ msgid ""
 "Customizer section."
 msgstr ""
 
-#: functions.php:379
+#: functions.php:381
 msgid "Open navigation"
 msgstr ""
 
-#: functions.php:380
+#: functions.php:382
 msgid "Close navigation"
 msgstr ""
 
-#: functions.php:381
+#: functions.php:383
 msgid "Open submenu"
 msgstr ""
 
-#: functions.php:382
+#: functions.php:384
 msgid "Close submenu"
 msgstr ""
 
-#: functions.php:383
+#: functions.php:385
 msgid "Copied"
 msgstr ""
 
@@ -133,7 +133,7 @@ msgstr ""
 msgid "Skip to content"
 msgstr ""
 
-#: inc/admin.php:10 inc/admin.php:11 inc/admin.php:158 inc/blocks.php:77
+#: inc/admin.php:10 inc/admin.php:11 inc/admin.php:158 inc/blocks.php:79
 msgid "Zola"
 msgstr ""
 
@@ -429,48 +429,48 @@ msgstr ""
 msgid "White"
 msgstr ""
 
-#: inc/blocks.php:207 inc/blocks.php:208 inc/blocks.php:209 inc/blocks.php:225
-#: inc/blocks.php:226
+#: inc/blocks.php:209 inc/blocks.php:210 inc/blocks.php:211 inc/blocks.php:227
+#: inc/blocks.php:228
 msgid "Blocks"
 msgstr ""
 
-#: inc/blocks.php:210
+#: inc/blocks.php:212
 msgid "Block"
 msgstr ""
 
-#: inc/blocks.php:211 inc/blocks.php:212 inc/blocks.php:227
+#: inc/blocks.php:213 inc/blocks.php:214 inc/blocks.php:229
 msgid "Add New Block"
 msgstr ""
 
-#: inc/blocks.php:213
+#: inc/blocks.php:215
 msgid "New Block"
 msgstr ""
 
-#: inc/blocks.php:214
+#: inc/blocks.php:216
 msgid "Edit Block"
 msgstr ""
 
-#: inc/blocks.php:215
+#: inc/blocks.php:217
 msgid "View Block"
 msgstr ""
 
-#: inc/blocks.php:216
+#: inc/blocks.php:218
 msgid "Search Blocks"
 msgstr ""
 
-#: inc/blocks.php:228
+#: inc/blocks.php:230
 msgid "Block Categories"
 msgstr ""
 
-#: inc/blocks.php:258
+#: inc/blocks.php:260
 msgid "Shortcode"
 msgstr ""
 
-#: inc/blocks.php:345
+#: inc/blocks.php:347
 msgid "Use the theme footer"
 msgstr ""
 
-#: inc/blocks.php:358
+#: inc/blocks.php:360
 #, php-format
 msgid "Block #%d"
 msgstr ""
@@ -1829,23 +1829,23 @@ msgstr ""
 msgid "Nothing to show here yet."
 msgstr ""
 
-#: inc/builder-elements.php:1078
+#: inc/builder-elements.php:1088
 msgid "Load more"
 msgstr ""
 
-#: inc/builder-elements.php:1098
+#: inc/builder-elements.php:1108
 msgid "Products navigation"
 msgstr ""
 
-#: inc/builder-elements.php:1098
+#: inc/builder-elements.php:1108
 msgid "Posts navigation"
 msgstr ""
 
-#: inc/builder-elements.php:1116
+#: inc/builder-elements.php:1126
 msgid "Products need the shop plugin, which is not active."
 msgstr ""
 
-#: inc/builder-elements.php:1125
+#: inc/builder-elements.php:1135
 msgid "No products to show here yet."
 msgstr ""
 
@@ -2085,7 +2085,7 @@ msgstr ""
 
 #: inc/builder-form.php:509 inc/builder-messages.php:110
 #: inc/builder-messages.php:159 inc/builder-messages.php:255
-#: inc/customizer.php:2284 page.php:11
+#: inc/customizer.php:2284 page.php:12
 msgid "Page"
 msgstr ""
 
@@ -3885,7 +3885,7 @@ msgstr ""
 msgid "Social links"
 msgstr ""
 
-#: inc/template-tags.php:508 inc/template-tags.php:589
+#: inc/template-tags.php:529 inc/template-tags.php:610
 msgid "Site logo"
 msgstr ""
 
@@ -3944,7 +3944,7 @@ msgstr ""
 msgid "Nothing published here yet. Add a post to get started."
 msgstr ""
 
-#: page.php:15
+#: page.php:19
 msgid "Pages:"
 msgstr ""
 

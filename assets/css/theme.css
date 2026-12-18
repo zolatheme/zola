@@ -1542,7 +1542,7 @@ body.zola-home .site-main--full-width {
 	margin-block-start: 0;
 }
 
-.post-grid--list .post-card h2 {
+.post-grid--list .post-card .post-card__title {
 	grid-column: 2;
 	grid-row: 2;
 }
@@ -1585,7 +1585,7 @@ body.zola-home .site-main--full-width {
 }
 
 .post-grid--cover .post-card__meta,
-.post-grid--cover .post-card h2,
+.post-grid--cover .post-card .post-card__title,
 .post-grid--cover .post-card p {
 	position: relative;
 	z-index: 1;
@@ -1596,7 +1596,7 @@ body.zola-home .site-main--full-width {
 	margin-block: 0 8px;
 }
 
-.post-grid--cover .post-card h2 {
+.post-grid--cover .post-card .post-card__title {
 	margin-block: 0 8px;
 	font-size: clamp(1.5rem, 3vw, 2.25rem);
 }
@@ -1658,7 +1658,7 @@ body.zola-home .site-main--full-width {
 	font-size: .8125rem;
 }
 
-.post-card h2 {
+.post-card .post-card__title {
 	margin: 8px 0;
 	font-size: 1.25rem;
 	font-weight: 650;
@@ -2366,7 +2366,7 @@ body.zola-home .site-main--full-width {
 		column-gap: 14px;
 	}
 
-	.post-card h2 {
+	.post-card .post-card__title {
 		font-size: 1.125rem;
 	}
 

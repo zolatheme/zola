@@ -10,7 +10,7 @@ get_header();
 		<article <?php post_class( 'single-article' ); ?>>
 			<header class="single-article__header">
 				<?php zola_breadcrumbs(); ?>
-				<p class="eyebrow" data-reveal><?php echo esc_html( get_the_date() ); ?> <span>/</span> <?php echo esc_html( get_the_author() ); ?><?php if ( get_the_category() ) : ?> <span>/</span> <?php the_category( ', ' ); ?><?php endif; ?></p>
+				<p class="eyebrow" data-reveal><time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time> <span>/</span> <?php echo esc_html( get_the_author() ); ?><?php if ( get_the_category() ) : ?> <span>/</span> <?php the_category( ', ' ); ?><?php endif; ?></p>
 				<h1 data-reveal><?php echo esc_html( get_the_title() ); ?></h1>
 				<?php if ( has_post_thumbnail() && ! post_password_required() ) : ?><div class="single-article__image" data-reveal><?php the_post_thumbnail( 'large', array( 'loading' => 'eager', 'fetchpriority' => 'high', 'decoding' => 'async', 'data-no-lazy' => '1' ) ); ?></div><?php endif; ?>
 			</header>
@@ -45,7 +45,7 @@ get_header();
 					<p class="eyebrow"><?php esc_html_e( 'Keep exploring', 'zola' ); ?></p>
 					<h2 id="related-posts-title"><?php esc_html_e( 'Related notes.', 'zola' ); ?></h2>
 					<div class="post-grid post-grid--home">
-						<?php while ( $related_posts->have_posts() ) : $related_posts->the_post(); get_template_part( 'template-parts/content', 'card' ); endwhile; ?>
+						<?php while ( $related_posts->have_posts() ) : $related_posts->the_post(); get_template_part( 'template-parts/content', 'card', array( 'heading' => 'h3', 'sizes' => zola_post_card_sizes( false ) ) ); endwhile; ?>
 					</div>
 				</section>
 				<?php

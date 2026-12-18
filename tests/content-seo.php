@@ -2,8 +2,9 @@
 /**
  * Checks for what search engines and shared links see of builder pages: the
  * plain text, excerpts, the main heading, canonical addresses of list pages,
- * Open Graph tags, image sizes and link text. Included by content.php, which
- * defines $html. Every post made here is deleted at the end.
+ * Open Graph tags, image sizes and link text, and the same for the theme's
+ * own lists and pages. Included by content.php. Every post, term and user
+ * made here is deleted when the run ends, even one that stops on an error.
  *
  * @package Zola
  */
@@ -13,6 +14,20 @@ if ( 'cli' !== PHP_SAPI ) {
 }
 
 $made    = array();
+$cat     = null;
+$author  = 0;
+register_shutdown_function( static function () use ( &$made, &$cat, &$author ): void {
+	foreach ( $made as $id ) {
+		wp_delete_post( $id, true );
+	}
+	if ( is_array( $cat ) ) {
+		wp_delete_term( $cat['term_id'], 'category' );
+	}
+	if ( $author ) {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $author );
+	}
+} );
 $builder = "<!-- wp:shortcode -->\n[zola_section][zola_heading level=\"2\"]Fresh coffee[/zola_heading][zola_text]<p>We roast&nbsp;our beans <strong>weekly</strong>.</p>[/zola_text][zola_button link=\"#\"]Order now[/zola_button][/zola_section]\n<!-- /wp:shortcode -->";
 
 // Plain text.
@@ -112,6 +127,104 @@ restore_previous_locale();
 $found = array_intersect( array_map( 'strtolower', $labels ), $vague );
 zola_check( 'links: no ready-made section has a button that says nothing', ! $found, implode( ', ', $found ) );
 
-foreach ( $made as $id ) {
-	wp_delete_post( $id, true );
+// The whole theme: lists, pages and post cards.
+$author = wp_insert_user( array( 'user_login' => 'zola-seo-writer', 'user_pass' => wp_generate_password( 24 ), 'user_email' => 'zola-seo-writer@example.invalid', 'display_name' => 'SEO Writer', 'role' => 'author' ) );
+$cat    = wp_insert_term( 'SEO list test', 'category', array( 'slug' => 'zola-seo-list-test' ) );
+foreach ( array( 'First listed', 'Second listed', 'Third listed' ) as $i => $title ) {
+	$made[] = $third = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => $title, 'post_author' => $author, 'post_category' => array( $cat['term_id'] ), 'post_date' => gmdate( 'Y-m-d H:i:s', time() - ( 10 - $i ) * HOUR_IN_SECONDS ) ) );
 }
+$listed = static function ( array $query ): array {
+	query_posts( $query ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts -- Pretends to be on that list.
+	$found = array( zola_get_meta_description(), zola_listing_url() );
+	ob_start();
+	zola_print_listing_canonical();
+	$found[] = (string) ob_get_clean();
+	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+	return $found;
+};
+[ $text, $url, $tag ] = $listed( array( 'cat' => $cat['term_id'] ) );
+zola_check( 'list: a category with no description is described by its name and the titles it shows', 'SEO list test — Third listed, Second listed, First listed' === $text, $text );
+zola_check( 'list: its canonical address is printed', get_term_link( $cat['term_id'] ) === $url && str_contains( $tag, 'rel="canonical" href="' . esc_url( $url ) . '"' ), $tag );
+wp_update_term( $cat['term_id'], 'category', array( 'description' => 'Notes on lists.' ) );
+zola_check( 'list: a description written for it wins', 'Notes on lists.' === $listed( array( 'cat' => $cat['term_id'] ) )[0] );
+[ $text, $url ] = $listed( array( 'cat' => $cat['term_id'], 'posts_per_page' => 1, 'paged' => 2 ) );
+zola_check( 'list: a later page has its own address', trailingslashit( get_term_link( $cat['term_id'] ) ) . 'page/2/' === $url, $url );
+[ $text, $url ] = $listed( array( 'author' => $author ) );
+zola_check( 'list: an author with no biography gets a description too', str_starts_with( $text, 'SEO Writer — Third listed' ) && get_author_posts_url( $author ) === $url, $text . ' ' . $url );
+wp_update_user( array( 'ID' => $author, 'description' => 'Writes about lists.' ) );
+zola_check( 'list: and one with a biography is described by it', 'Writes about lists.' === $listed( array( 'author' => $author ) )[0] );
+[ $text, $url ] = $listed( array( 'year' => (int) gmdate( 'Y' ), 'monthnum' => (int) gmdate( 'n' ) ) );
+zola_check( 'list: a month has a description and an address', '' !== $text && get_month_link( (int) gmdate( 'Y' ), (int) gmdate( 'n' ) ) === $url, $text . ' ' . $url );
+[ $text, $url, $tag ] = $listed( array( 's' => 'listed' ) );
+zola_check( 'list: search results, which WordPress keeps out of search engines, get no canonical', '' === $url && '' === $tag );
+$thai = zola_listing_summary();
+zola_check( 'list: a summary never ends in a broken character', mb_check_encoding( $thai, 'UTF-8' ) );
+
+// Post cards.
+$card = static function ( int $id, array $args = array() ): string {
+	global $post;
+	$post = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- A loop of one.
+	setup_postdata( $post );
+	ob_start();
+	get_template_part( 'template-parts/content', 'card', $args );
+	wp_reset_postdata();
+	return (string) ob_get_clean();
+};
+$sizes = zola_post_card_sizes( false );
+zola_check( 'cards: pictures are sized for one column of the list, not the whole page', (bool) preg_match( '/^\(max-width: 782px\) 100vw, \(max-width: \d+px\) \d+vw, \d+px$/', $sizes ) && ! str_contains( $sizes, '1024px' ), $sizes );
+zola_check( 'cards: a list layout asks for a smaller picture', ( static function (): bool {
+	add_filter( 'theme_mod_zola_archive_layout', static fn() => 'list' );
+	$list = zola_post_card_sizes( false );
+	remove_all_filters( 'theme_mod_zola_archive_layout' );
+	return str_starts_with( $list, '(max-width: 782px) 42vw' );
+} )() );
+if ( $image ) {
+	set_post_thumbnail( $third, $image[0] );
+	$out = $card( $third );
+	zola_check( 'cards: the picture carries those sizes', str_contains( $out, $sizes ) || str_contains( $out, zola_post_card_sizes() ), $out );
+}
+if ( $image ) {
+	$nodes = zola_builder_parse_content( '[zola_posts count="1" columns="2" columns_t="2" columns_m="1"][/zola_posts]' );
+	$out   = zola_builder_render_node( $nodes[0] );
+	zola_check( 'cards: in a Posts element, pictures are sized for its columns', str_contains( $out, zola_builder_image_sizes( array( 'desktop' => 2, 'tablet' => 2, 'mobile' => 1 ) ) ), $out );
+}
+$out = $card( $third, array( 'heading' => 'h3' ) );
+zola_check( 'cards: the title is a level below the part it sits in', str_contains( $out, '<h3 class="post-card__title">Third listed</h3>' ), $out );
+zola_check( 'cards: and nothing else', str_contains( $card( $third, array( 'heading' => 'script' ) ), '<h2 class="post-card__title">' ) );
+
+// Pages whose title is hidden, and the front page. The template prints a whole page, as a visit would.
+$_SERVER['REQUEST_METHOD'] = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+$plain_page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Hidden title page', 'post_content' => '<p>Words only.</p>' ) );
+$made[]     = $plain_page;
+$template   = static function ( int $id ): string {
+	query_posts( array( 'page_id' => $id ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+	ob_start();
+	include ZOLA_DIR . '/page.php';
+	$out = (string) ob_get_clean();
+	wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+	return $out;
+};
+$main = static fn( string $out ): array => preg_match_all( '/<h1[^>]*>([^<]*)<\/h1>/', $out, $found ) ? $found[0] : array();
+zola_check( 'page: the title shows as its main heading', array( '<h1 data-reveal>Hidden title page</h1>' ) === $main( $template( $plain_page ) ), implode( ' ', $main( $template( $plain_page ) ) ) );
+add_filter( 'theme_mod_zola_page_show_title', '__return_false' );
+zola_check( 'page: with the title turned off, it is kept for search engines only', array( '<h1 class="screen-reader-text">Hidden title page</h1>' ) === $main( $template( $plain_page ) ), implode( ' ', $main( $template( $plain_page ) ) ) );
+remove_filter( 'theme_mod_zola_page_show_title', '__return_false' );
+$front = static fn() => 'page';
+$front_id = static fn() => $plain_page;
+add_filter( 'pre_option_show_on_front', $front );
+add_filter( 'pre_option_page_on_front', $front_id );
+$out = $template( $plain_page );
+remove_filter( 'pre_option_show_on_front', $front );
+remove_filter( 'pre_option_page_on_front', $front_id );
+zola_check( 'page: the front page is headed by the site name', array( '<h1 class="screen-reader-text">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>' ) === $main( $out ), implode( ' ', $main( $out ) ) );
+
+// Article dates for shared posts, and small stylesheets put into the page.
+query_posts( array( 'p' => $third ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+ob_start();
+zola_print_social_meta();
+$tags = (string) ob_get_clean();
+wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+zola_check( 'share: a post says when it was published and changed', (bool) preg_match( '/<meta property="article:published_time" content="\d{4}-\d\d-\d\dT[^"]+">/', $tags ) && str_contains( $tags, 'property="article:modified_time"' ) && str_contains( $tags, 'content="article"' ), $tags );
+do_action( 'enqueue_block_assets' );
+zola_check( 'speed: the small block stylesheet is put into the page instead of being fetched', ZOLA_DIR . '/assets/css/blocks.css' === wp_styles()->get_data( 'zola-blocks', 'path' ) );
+

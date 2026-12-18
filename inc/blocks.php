@@ -53,6 +53,8 @@ function zola_palette_css(): string {
 function zola_enqueue_block_styles(): void {
 	$file = '/assets/css/blocks.css';
 	wp_enqueue_style( 'zola-blocks', ZOLA_URI . $file, is_admin() ? array() : array( 'zola-components' ), (string) filemtime( ZOLA_DIR . $file ) );
+	// A couple of kilobytes: WordPress puts it into the page instead of making the browser wait for another file.
+	wp_style_add_data( 'zola-blocks', 'path', ZOLA_DIR . $file );
 
 	$css = zola_palette_css();
 	if ( is_admin() ) {

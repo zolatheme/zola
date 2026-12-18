@@ -6,7 +6,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	$image_attributes = array(
 		'loading'  => $prioritize_image ? 'eager' : 'lazy',
 		'decoding' => 'async',
+		// The width the card shows at, so the browser picks a file to match (lists and the builder pass their own).
+		'sizes'    => isset( $args['sizes'] ) && is_string( $args['sizes'] ) ? $args['sizes'] : zola_post_card_sizes(),
 	);
+	// The title is a level below the heading of the part the card sits in: h2 in a list, h3 under "Related".
+	$card_heading = isset( $args['heading'] ) && in_array( $args['heading'], array( 'h2', 'h3', 'h4' ), true ) ? $args['heading'] : 'h2';
 	if ( $prioritize_image ) {
 		$image_attributes['fetchpriority'] = 'high';
 		$image_attributes['data-no-lazy']  = '1';
@@ -35,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php if ( ! empty( $categories ) ) : ?><span><?php echo esc_html( $categories[0]->name ); ?></span><?php endif; ?>
 			</div>
 		<?php endif; ?>
-		<h2><?php echo esc_html( get_the_title() ); ?></h2>
+		<<?php echo $card_heading; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- One of three tag names. ?> class="post-card__title"><?php echo esc_html( get_the_title() ); ?></<?php echo $card_heading; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>
 		<?php if ( $show_excerpt ) : ?><p><?php echo esc_html( wp_trim_words( get_the_excerpt(), min( 60, max( 8, $excerpt_length ) ) ) ); ?></p><?php endif; ?>
 	</a>
 </article>

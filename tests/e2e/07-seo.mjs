@@ -57,5 +57,16 @@ export default async function ( ui, check ) {
 	fixture( 'template', own.id, 'template-full-width.php' );
 	await live.goto( own.url );
 	check( 'a page with its own main heading gets no second one', 1 === await live.locator( 'h1' ).count() && 'Our own title' === await live.locator( 'h1' ).textContent(), await listed() );
+
+	// The theme's own lists: the blog and a page of a list.
+	await live.goto( site.home );
+	const canonical = () => live.locator( 'link[rel="canonical"]' ).getAttribute( 'href' );
+	check( 'the blog is described, has its own address and one main heading', ( await live.locator( 'meta[name="description"]' ).getAttribute( 'content' ) ).length > 0 && site.home === await canonical() && site.home === await meta( 'og:url' ) && 1 === await live.locator( 'h1' ).count(), await canonical() );
+	const title = live.locator( '.post-card__title' ).first();
+	check( 'post card titles keep their look', '20px' === await title.evaluate( ( node ) => getComputedStyle( node ).fontSize ) && '650' === await title.evaluate( ( node ) => getComputedStyle( node ).fontWeight ) );
+	const card = live.locator( '.post-card img' ).first();
+	if ( await card.count() ) {
+		check( 'a card picture is fetched for the card, not the whole page', ! /^\(max-width: 1024px\)/.test( await card.getAttribute( 'sizes' ) ), await card.getAttribute( 'sizes' ) );
+	}
 	await live.close();
 }
