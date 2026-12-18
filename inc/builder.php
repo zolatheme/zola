@@ -164,7 +164,8 @@ function zola_builder_preset_style( array $atts ): string {
  *                                "responsive" for a value per device, stored as key, key_t (tablet) and key_m
  *                                (mobile). "mobile" is the value phones use when none is set. Types: text, url,
  *                                color, length, sides (one to four lengths, as CSS writes padding), select,
- *                                number, toggle, image, images, class, anchor. Three keys change how the panel
+ *                                number, toggle, image, images, class, anchor, email, datetime (a local date
+ *                                and time, YYYY-MM-DDTHH:MM, in the site's time zone). Three keys change how the panel
  *                                draws the field: "control" => "buttons" shows a select as buttons in a row and
  *                                "range" shows a number as a slider; "library" on a url field adds a button that
  *                                picks a file of that kind ("video", "audio", "any", …) from the media library;
@@ -180,6 +181,7 @@ function zola_builder_preset_style( array $atts ): string {
  *     @type array    $content    For leaf elements with inner content: type ("rich" or "text"), label, and target,
  *                                the class of the tag that holds it when that is not the root tag.
  *     @type array    $styles     Extra stylesheet handles the element needs.
+ *     @type array    $scripts    Script handles the element needs on the page. Loaded only where it is used.
  *     @type array    $parents    Tags it may sit in; '' is the page itself. Empty means anywhere.
  *     @type array    $children   Tags it accepts. Empty means any.
  *     @type array    $preset     Starting atts, content and children for a newly added element.
@@ -202,6 +204,7 @@ function zola_builder_register_element( string $tag, array $args ): void {
 		'var_prefix' => '',
 		'content'    => array(),
 		'styles'     => array(),
+		'scripts'    => array(),
 		'parents'    => array(),
 		'children'   => array(),
 		'preset'     => array(),
@@ -314,6 +317,7 @@ function zola_builder_option_groups(): array {
 		'shape'      => __( 'Shape at the edges', 'zola' ),
 		'motion'     => __( 'Animation', 'zola' ),
 		'border'     => __( 'Border and corners', 'zola' ),
+		'links'      => __( 'Links', 'zola' ),
 		'advanced'   => __( 'Spacing, visibility and more', 'zola' ),
 	);
 }
@@ -487,6 +491,9 @@ function zola_builder_enqueue_element( array $element ): void {
 	foreach ( $element['styles'] as $handle ) {
 		wp_enqueue_style( $handle );
 	}
+	foreach ( $element['scripts'] ?? array() as $handle ) {
+		wp_enqueue_script( $handle );
+	}
 }
 
 /** The "--zb-name" variables for a per-device option, for zola_builder_style(). */
@@ -516,6 +523,8 @@ function zola_builder_style_attr( string $style ): string {
 
 require_once ZOLA_DIR . '/inc/builder-content.php';
 require_once ZOLA_DIR . '/inc/builder-elements.php';
+require_once ZOLA_DIR . '/inc/builder-elements-extra.php';
+require_once ZOLA_DIR . '/inc/builder-form.php';
 require_once ZOLA_DIR . '/inc/builder-templates.php';
 require_once ZOLA_DIR . '/inc/builder-admin.php';
 require_once ZOLA_DIR . '/inc/builder-rest.php';

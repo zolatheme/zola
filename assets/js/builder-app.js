@@ -1295,8 +1295,17 @@
 			case 'images':
 				return imagesField( node, field, value );
 
+			case 'datetime':
+				input = el( 'input', { type: 'datetime-local', input: function () {
+					if ( input.checkValidity() ) {
+						update();
+					}
+				} } );
+				input.value = value;
+				return labelled( field.label, input );
+
 			default:
-				input = el( 'input', { type: 'url' === field.type ? 'url' : 'text', input: update } );
+				input = el( 'input', { type: { url: 'url', email: 'email' }[ field.type ] || 'text', input: update } );
 				input.value = value;
 				return labelled( field.label, input, field.library ? fileButton( node, field, input ) : null );
 		}

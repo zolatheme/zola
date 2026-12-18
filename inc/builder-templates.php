@@ -55,12 +55,16 @@ function zola_builder_ready_sections(): array {
 
 	$plans = array();
 	foreach ( array( array( __( 'Starter', 'zola' ), '490', '' ), array( __( 'Business', 'zola' ), '990', '1' ), array( __( 'Premium', 'zola' ), '1,990', '' ) ) as $plan ) {
-		$plans[] = zola_builder_part( 'col', array( 'span' => '4', 'span_t' => '12', 'padding' => '32px', 'radius' => '12px', 'bg' => $plan[2] ? '#101828' : '#ffffff', 'color' => $plan[2] ? '#ffffff' : '' ), array(
-			zola_builder_part( 'heading', array( 'level' => '3', 'size' => '22px' ), $plan[0] ),
-			/* translators: %s: price as a number. */
-			zola_builder_part( 'text', array( 'size' => '28px' ), '<p><strong>' . esc_html( sprintf( __( '฿%s / month', 'zola' ), $plan[1] ) ) . '</strong></p>' ),
-			zola_builder_part( 'text', array(), '<ul><li>' . esc_html__( 'First thing included', 'zola' ) . '</li><li>' . esc_html__( 'Second thing included', 'zola' ) . '</li><li>' . esc_html__( 'Third thing included', 'zola' ) . '</li></ul>' ),
-			zola_builder_part( 'button', array( 'link' => '#', 'align' => 'full', 'style' => $plan[2] ? 'primary' : 'secondary' ), __( 'Choose this plan', 'zola' ) ),
+		$plans[] = zola_builder_part( 'col', array( 'span' => '4', 'span_t' => '12' ), array(
+			zola_builder_part( 'price_table', array(
+				'title'    => $plan[0],
+				'price'    => $plan[1],
+				'period'   => __( '/ month', 'zola' ),
+				'featured' => $plan[2],
+				'badge'    => $plan[2] ? __( 'Most popular', 'zola' ) : '',
+				'button'   => __( 'Choose this plan', 'zola' ),
+				'link'     => '#',
+			), '<ul><li>' . esc_html__( 'First thing included', 'zola' ) . '</li><li>' . esc_html__( 'Second thing included', 'zola' ) . '</li><li>' . esc_html__( 'Third thing included', 'zola' ) . '</li></ul>' ),
 		) );
 	}
 
@@ -149,7 +153,7 @@ function zola_builder_ready_sections(): array {
 						zola_builder_part( 'text', array(), '<p>' . esc_html__( 'Address, phone number, email and opening hours go here.', 'zola' ) . '</p>' ),
 					) ),
 					zola_builder_part( 'col', $half, array(
-						zola_builder_part( 'text', array(), '<p>' . esc_html__( 'Replace this text with the shortcode of your contact form.', 'zola' ) . '</p>' ),
+						zola_builder_part( 'form', array( 'consent' => '1' ) ),
 					) ),
 				) ),
 			) ),

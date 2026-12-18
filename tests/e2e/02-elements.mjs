@@ -58,9 +58,10 @@ export default async function ( ui, check ) {
 	await ui.tab( 1 );
 	const ready = page.locator( '.zb-template__add[data-template]' );
 	check( 'ready-made sections are offered', ( await ready.count() ) >= 9 );
+	const plans = await frame.getByText( t( 'Choose this plan' ) ).count();
 	await page.locator( '[data-template="pricing"]' ).click();
 	await ui.settled();
-	check( 'a ready-made section is added', 3 === await frame.getByText( t( 'Choose this plan' ) ).count() );
+	check( 'a ready-made section is added', plans + 3 === await frame.getByText( t( 'Choose this plan' ) ).count() );
 	await ui.drag( page.locator( '[data-template="hero"]' ), frame.locator( '.zola-el-section' ).first(), 0.1 );
 	check( 'a ready-made section is dropped at the top', 'H1' === await frame.locator( '.zola-el-section' ).first().locator( 'h1' ).evaluate( ( node ) => node.tagName ) );
 

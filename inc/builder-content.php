@@ -250,6 +250,12 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 			return esc_url_raw( $value );
 		case 'class':
 			return implode( ' ', array_filter( array_map( 'sanitize_html_class', preg_split( '/\s+/', $value ) ) ) );
+		case 'email':
+			return (string) sanitize_email( $value );
+		case 'datetime':
+			// Only a real date in exactly this form: 2026-02-30 or a time zone are turned away.
+			$date = DateTime::createFromFormat( '!Y-m-d\TH:i', $value );
+			return $date && $date->format( 'Y-m-d\TH:i' ) === $value ? $value : $default;
 		case 'anchor':
 			return (string) preg_replace( '/[^\p{L}\p{M}\p{N}_-]+/u', '', str_replace( ' ', '-', $value ) );
 		default:
