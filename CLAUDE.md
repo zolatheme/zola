@@ -57,11 +57,13 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - Text read from builder content (meta description, excerpts) goes through `zola_builder_plain_text()`, never `strip_shortcodes()`, which would drop every element's words.
 - Link and button text in ready-made sections and presets says where it leads: never "Read more", "Learn more", "Click here" or "Start" alone (Lighthouse fails them).
 - Anything tapped is at least 24×24px; a looping animation moves only `transform` and `opacity`, and stops under `prefers-reduced-motion`.
-- An `<img>` gets `sizes` for the width it really shows at, so the browser does not fetch a bigger file.
+- An `<img>` gets `sizes` for the width it really shows at, so the browser does not fetch a bigger file. Post cards take `'sizes'` and `'heading'` (h2/h3/h4) through `get_template_part( 'template-parts/content', 'card', $args )`; lists default to `zola_post_card_sizes()`.
+- Every page a search engine indexes has a meta description and one main heading: a template that hides the title (or a page set to) prints the content with `zola_the_content_with_title()`; lists are described and given a canonical address in `inc/head.php` (`zola_listing_summary()`, `zola_listing_url()`), which step aside for SEO plugins.
+- A small stylesheet gets `wp_style_add_data( $handle, 'path', $file )` so WordPress inlines it; keep `theme.css` the only render-blocking file.
 
 ## Current state (full inventory in STATUS.md)
 - Elementor fully removed.
-- Zola Builder phases 1–5 and 6.1–6.5 are on `main`, plus the first part of 6.6 (global colors, animation). The rest of 6.6 (the six leaf elements), form fields, the Messages screen, Hotspot dragging, the SEO and speed fixes (see STATUS.md) and the restored tests are on branch `builder-leaf-elements`.
+- Zola Builder phases 1–6.6 are on `main`, with the six leaf elements, form fields, the Messages screen, Hotspot dragging and the restored tests. The SEO and speed fixes, for the builder and for the whole theme (see STATUS.md), are on branch `builder-seo-speed`.
 - **Commit `tests/` with the code** (but never `tests/node_modules` or `tests/.output`, which `.gitignore` excludes). The folder was once lost from `main` because only the code was committed.
 - The owner pushes to GitHub himself: commit to a branch locally and stop there — do not run `git push`.
 - Breadcrumbs, WooCommerce mini cart / quick view / sale badges (`inc/woocommerce.php`, `assets/css/woocommerce.css`), complete Thai translation.

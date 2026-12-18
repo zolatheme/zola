@@ -71,6 +71,14 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
   - Open Graph / Twitter card (`zola_print_social_meta()`) — รูปจาก featured image หรือรูปแรกของหน้า builder; หลบให้ปลั๊กอิน SEO และ Jetpack
   - หน้าที่ 2+ ของ Posts/Products ใช้ canonical ของหน้านั้นเอง (`zola_builder_canonical_list_page()`)
   - จุดของ Slider ขยายพื้นที่กดเป็น 24×24 (Accessibility 97 → 100), วงกระเพื่อมของ Hotspot เปลี่ยนเป็น transform/opacity บน `::before` (ไม่ repaint), รูปใน Icon Box ใช้ `sizes` ตามขนาดไอคอน, ปุ่ม "Read more" ใน section สำเร็จรูปเปลี่ยนเป็น "Read our story" (ข้อความลิงก์ที่บอกความหมาย)
+  - **ตรวจทั้งธีม** (2026-12-18) หน้าแรกแบบรายการโพสต์, หน้า 2, โพสต์ (มีรูป คอมเมนต์ และโพสต์ที่เกี่ยวข้อง), หน้า, หมวดหมู่ (มี/ไม่มีคำอธิบาย), แท็ก, ผู้เขียน, เดือน, ค้นหา, 404 + ร้านทดสอบ (shop, สินค้า, หมวดสินค้า): ทุกหน้า Performance 100, Accessibility 100, SEO 100 (เดิม 91 ใน 6 แบบ), Best Practices 96 (favicon) — ร้านทดสอบ 98–100 ทุกหมวด Best Practices 100. สิ่งที่แก้:
+    - meta description ทุกหน้าที่ถูก index: รายการที่ไม่มีคำอธิบายใช้ชื่อ + ชื่อเรื่องที่แสดง (`zola_listing_summary()`), ผู้เขียนใช้ bio, post type ใช้คำอธิบายของมัน
+    - canonical + og:url ของรายการทั้งหมดพร้อมเลขหน้า (`zola_listing_url()`) — WordPress ใส่ให้แค่โพสต์/หน้า
+    - `page.php` ที่ซ่อนชื่อหน้า และหน้าแรกแบบ static ได้ H1 ซ่อน (หน้าแรกใช้ชื่อเว็บ)
+    - รูปในการ์ดโพสต์ใช้ `sizes` ตามคอลัมน์/เลย์เอาต์/sidebar (`zola_post_card_sizes()`) และของ element Posts ตามคอลัมน์ของมัน — เดิมบอกเบราว์เซอร์ว่ากว้าง 1024px
+    - การ์ดในโพสต์ที่เกี่ยวข้องเป็น h3 (`'heading'` ของ `content-card`), วันที่โพสต์เป็น `<time datetime>`, `article:published_time` / `modified_time`
+    - `blocks.css` และ style.css ของ child ถูกใส่ในหน้าเลย (WordPress inline ให้) เหลือ CSS ที่บล็อกการแสดงผลไฟล์เดียวคือ `theme.css`
+    - หน้าค้นหา SEO 54 เพราะ WordPress ตั้ง noindex ไว้ ซึ่งถูกต้องแล้ว (ไม่ควรให้ index ผลค้นหา)
   - ที่เหลือเป็นฝั่งไซต์/เซิร์ฟเวอร์: Site Icon, Tagline (หน้าแรกแบบรายการโพสต์ SEO 91 เพราะไม่มีคำอธิบาย), cache header ของไฟล์ static, แปลงรูปเป็น WebP (LiteSpeed Cache ทำได้) — PageSpeed Insights / GTmetrix เข้าเว็บในเครื่องไม่ได้ จึงวัดด้วย Lighthouse ในเครื่อง (GTmetrix ใช้ Lighthouse เป็นฐาน)
 
 ---
