@@ -33,6 +33,7 @@ The browser tests make a temporary user, page and image, and delete them again w
 - PHP and WordPress come from the local site this theme is installed in. Set `PHP=/path/to/php` to use another PHP.
 - `fixture.php page <title> <content>` makes an extra published page for one check, and `fixture.php template <page> <file>` switches a test page to another template; both are deleted with the rest.
 - What search engines and speed tests look at has its own checks: `content-seo.php` (plain text, excerpts, the hidden main heading, canonical list pages, share tags, picture sizes, link text of ready-made sections, and for the whole theme: list descriptions and canonical addresses, post card sizes and heading levels, page titles turned off and the front page) and `e2e/07-seo.mjs` (the editor's heading note, tap-sized slider dots, the hotspot pulse, share tags and main headings on live pages).
+- With Rank Math installed, `content-seo.php` also renders a page's head with Rank Math working through `seo-plugin-head.php`, in a process of its own (it defines `RANK_MATH_REGISTRATION_SKIP` there only), so the checks hold whether or not its setup wizard was finished on the site, and change no setting.
 - Browser checks find interface text with `t( 'English text' )` from `lib.mjs`, which returns it in the site's language, so they pass on a Thai site.
 
 ## Translations

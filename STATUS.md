@@ -79,6 +79,12 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - การ์ดในโพสต์ที่เกี่ยวข้องเป็น h3 (`'heading'` ของ `content-card`), วันที่โพสต์เป็น `<time datetime>`, `article:published_time` / `modified_time`
     - `blocks.css` และ style.css ของ child ถูกใส่ในหน้าเลย (WordPress inline ให้) เหลือ CSS ที่บล็อกการแสดงผลไฟล์เดียวคือ `theme.css`
     - หน้าค้นหา SEO 54 เพราะ WordPress ตั้ง noindex ไว้ ซึ่งถูกต้องแล้ว (ไม่ควรให้ index ผลค้นหา)
+  - **รองรับ Rank Math SEO** (2026-12-18, Rank Math 1.0.285) — `inc/seo-plugins.php`:
+    - เดิมธีมหลบทันทีที่มี Rank Math แต่ Rank Math ไม่พิมพ์อะไรจนกว่าจะผ่าน setup wizard (เชื่อมบัญชีหรือกด skip) → หน้าเว็บไม่มี description/OG เลย ตอนนี้ธีมหลบเมื่อ Rank Math ทำงานจริง (`rank_math()->frontend`) และมี filter `zola_has_seo_plugin`
+    - ส่งให้ Rank Math: `%excerpt%` จากข้อความใน builder (Rank Math ตัด shortcode ทิ้งก่อนส่งให้ filter จึงอ่านเนื้อหาจริงเอง), รูปแรกของ builder เป็น og:image, รูปทั้งหมดใน image sitemap, HTML จริงให้ link counter, HTML จริงให้ content analysis ในหน้าแก้ไขโพสต์ (`rank_math_content`, `assets/js/seo-plugins.js`), เลขหน้าของ Posts/Products ใน canonical, description ของรายการที่ Rank Math ปล่อยว่าง
+    - breadcrumbs ไม่ว่างเปล่าเมื่อปิดใน Rank Math (เดิมพิมพ์ `<nav>` เปล่า) และไม่ซ้อน `<nav>` สองชั้น; การ์ดโพสต์แสดง primary category ของ Rank Math/Yoast
+    - ทดสอบแบบ Rank Math ทำงานจริงใน process แยก (`tests/seo-plugin-head.php`) โดยไม่แก้ค่าในเว็บ: tag ทุกตัวมีครั้งเดียว ไม่ซ้ำกับธีม
+    - ฝั่งเว็บ: ต้องทำ setup wizard ของ Rank Math ให้เสร็จ (เชื่อมบัญชีฟรีหรือ skip) Rank Math จึงจะเริ่มทำงาน
   - ที่เหลือเป็นฝั่งไซต์/เซิร์ฟเวอร์: Site Icon, Tagline (หน้าแรกแบบรายการโพสต์ SEO 91 เพราะไม่มีคำอธิบาย), cache header ของไฟล์ static, แปลงรูปเป็น WebP (LiteSpeed Cache ทำได้) — PageSpeed Insights / GTmetrix เข้าเว็บในเครื่องไม่ได้ จึงวัดด้วย Lighthouse ในเครื่อง (GTmetrix ใช้ Lighthouse เป็นฐาน)
 
 ---
