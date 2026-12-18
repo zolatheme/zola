@@ -11,8 +11,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /* ---------- preview page ---------- */
 
-/** Is this request the page shown inside the builder's preview frame? */
+/**
+ * Is this the builder's preview: the page shown inside its frame, or the
+ * elements the editor asks the server to render into it?
+ */
 function zola_builder_is_preview(): bool {
+	if ( zola_builder_rendering_for_editor() ) {
+		return true;
+	}
 	static $is_preview = null;
 	if ( null === $is_preview && did_action( 'wp' ) ) {
 		$is_preview = isset( $_GET['zola_builder_preview'] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view, gated by capability.

@@ -141,6 +141,7 @@ function zola_builder_registry_for_ui(): array {
 			'children'  => $element['children'],
 			'preset'    => (object) $element['preset'],
 			'presets'   => zola_builder_presets_for_ui( $element['presets'] ),
+			'help'      => $element['help'],
 		);
 	}
 	return $ui;

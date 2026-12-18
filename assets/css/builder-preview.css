@@ -126,3 +126,32 @@
 	transform: none;
 	transition: none;
 }
+
+/* Hotspot points are dragged on the picture; only the chosen one shows its card, so the others stay in reach. */
+.zola-el-hotspot__point[data-zb-id] > .zola-el-hotspot__dot {
+	cursor: move;
+	touch-action: none;
+	animation: none;
+}
+
+.zola-el-hotspot__point[data-zb-id]:not(.zb-selected) > .zola-el-hotspot__card {
+	display: none;
+}
+
+.zola-el-hotspot__point[data-zb-id]:is(.zb-hover, .zb-selected) {
+	outline: none;
+}
+
+.zola-el-hotspot__point.zb-hover > .zola-el-hotspot__dot {
+	outline: 2px dashed #2563eb;
+	outline-offset: 2px;
+}
+
+.zola-el-hotspot__point.zb-selected > .zola-el-hotspot__dot {
+	outline: 2px solid #2563eb;
+	outline-offset: 2px;
+}
+
+.zola-el-hotspot[data-zb-id] .zola-el-hotspot__img {
+	cursor: crosshair;
+}

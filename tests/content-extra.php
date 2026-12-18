@@ -57,6 +57,10 @@ if ( $image ) {
 	zola_check( 'hotspot: every point has a name for screen readers', 2 === substr_count( $out, 'screen-reader-text' ), $out );
 }
 zola_check( 'hotspot: without an image visitors see nothing', '' === trim( $html( '[zola_hotspot][zola_hotspot_point][/zola_hotspot_point][/zola_hotspot]' ) ) );
+$preview = zola_builder_render_preview( zola_builder_sanitize_tree( zola_builder_parse_content( '[zola_hotspot][zola_hotspot_point x="20"][/zola_hotspot_point][/zola_hotspot][zola_map address="Bangkok" load="visible"][/zola_map]' ) ) );
+zola_check( 'editor: a hotspot with no image yet still shows its points', str_contains( $preview, 'zola-el-hotspot--empty' ) && str_contains( $preview, '--zb-x:20%' ), $preview );
+zola_check( 'editor: a map that loads on sight waits for a click there', ! str_contains( $preview, '<iframe' ) && str_contains( $preview, 'zola-el-map__start' ), $preview );
+zola_check( 'editor: rendering for it ends with the render', ! zola_builder_is_preview() );
 
 // Contact Form.
 $out = $html( '[zola_form to="team@example.com" consent="1" phone="1"][/zola_form]' );
@@ -73,6 +77,14 @@ $catch = static function ( $result, $mail ) use ( &$mails ) {
 	return true;
 };
 add_filter( 'pre_wp_mail', $catch, 10, 2 );
+// Messages the form keeps in the dashboard are deleted at the end.
+$kept = array();
+$keep = static function ( $id, $post ) use ( &$kept ) {
+	if ( ZOLA_MESSAGE_TYPE === $post->post_type ) {
+		$kept[] = $id;
+	}
+};
+add_action( 'wp_insert_post', $keep, 10, 2 );
 $limit = 'zola_form_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) . wp_salt( 'nonce' ) );
 delete_transient( $limit );
 $send = static function ( array $change = array(), bool $script = true ) use ( $sealed ): WP_REST_Response {
@@ -95,6 +107,7 @@ $send = static function ( array $change = array(), bool $script = true ) use ( $
 };
 $answer = $send();
 zola_check( 'form: a good message is sent to the stored address', 200 === $answer->get_status() && 1 === count( $mails ) && 'team@example.com' === $mails[0]['to'], wp_json_encode( $answer->get_data() ) );
+zola_check( 'form: it is also kept in the dashboard, marked as emailed', 1 === count( $kept ) && 'sent' === get_post_meta( $kept[0], '_zola_mailed', true ) && 'private' === get_post_status( $kept[0] ) );
 zola_check( 'form: the reply goes to the visitor, in one header line', 1 === count( $mails[0]['headers'] ?? array() ) && ! preg_match( '/[\r\n]/', $mails[0]['headers'][0] ?? '' ) && str_ends_with( $mails[0]['headers'][0] ?? '', '<ann@example.com>' ) );
 $codes = array(
 	'changed settings' => array( array( '_zola_form' => substr( $sealed, 0, -3 ) . 'AAA' ), 400 ),
@@ -120,5 +133,10 @@ for ( $i = 0; $i < 6; $i++ ) {
 	$answer = $send();
 }
 zola_check( 'form: one visitor can send only a few in a row', 429 === $answer->get_status() && count( $mails ) <= 5, (string) count( $mails ) );
+zola_check( 'form: refused messages are not kept', count( $kept ) === count( $mails ), count( $kept ) . ' kept, ' . count( $mails ) . ' mailed' );
 delete_transient( $limit );
 remove_filter( 'pre_wp_mail', $catch );
+remove_action( 'wp_insert_post', $keep );
+foreach ( $kept as $id ) {
+	wp_delete_post( $id, true );
+}

@@ -185,6 +185,10 @@ function zola_builder_preset_style( array $atts ): string {
  *     @type array    $parents    Tags it may sit in; '' is the page itself. Empty means anywhere.
  *     @type array    $children   Tags it accepts. Empty means any.
  *     @type array    $preset     Starting atts, content and children for a newly added element.
+ *     @type string   $help       A line shown at the top of the element's options, for what the options cannot say,
+ *                                such as editing it on the page.
+ *     @type bool     $drop_hint  Whether the editor frames the container as a place to drop into while it has no
+ *                                children. Turn it off for one that shows enough on its own, like a form.
  *     @type array    $presets    Ready-made looks, name => array( label, atts ). The options panel shows one tile
  *                                each, drawn from the options the look sets, and a click applies them in one step.
  *                                Name the same keys in every look of an element, so switching between them leaves
@@ -209,6 +213,8 @@ function zola_builder_register_element( string $tag, array $args ): void {
 		'children'   => array(),
 		'preset'     => array(),
 		'presets'    => array(),
+		'help'       => '',
+		'drop_hint'  => true,
 	) );
 
 	// A bundle field the element also lists is merged with that list's entry, so an element can change
@@ -525,6 +531,7 @@ require_once ZOLA_DIR . '/inc/builder-content.php';
 require_once ZOLA_DIR . '/inc/builder-elements.php';
 require_once ZOLA_DIR . '/inc/builder-elements-extra.php';
 require_once ZOLA_DIR . '/inc/builder-form.php';
+require_once ZOLA_DIR . '/inc/builder-messages.php';
 require_once ZOLA_DIR . '/inc/builder-templates.php';
 require_once ZOLA_DIR . '/inc/builder-admin.php';
 require_once ZOLA_DIR . '/inc/builder-rest.php';

@@ -8,6 +8,7 @@
  *   php fixture.php append <page> <text>
  *   php fixture.php meta <page> <key>
  *   php fixture.php publish <page>     prints the page's address
+ *   php fixture.php forget-sends      lets this computer send form messages again at once
  *   php fixture.php delete            removes everything the tests made
  *
  * @package Zola
@@ -18,8 +19,24 @@ require_once ABSPATH . 'wp-admin/includes/user.php';
 
 const ZOLA_TEST_LOGIN = 'zola-builder-test';
 
-/** Remove the test user with everything that user made. */
+/** The address the browser tests send form messages from. */
+const ZOLA_TEST_SENDER = 'zola-test@example.invalid';
+
+/** Forget the form messages this computer sent, so the limit per visitor does not stop the next run. */
+function zola_tests_forget_sends(): void {
+	foreach ( array( '127.0.0.1', '::1' ) as $address ) {
+		delete_transient( 'zola_form_' . md5( $address . wp_salt( 'nonce' ) ) );
+	}
+}
+
+/** Remove the test user with everything that user made, and the messages the tests sent. */
 function zola_tests_delete(): void {
+	zola_tests_forget_sends();
+	if ( function_exists( 'zola_messages_by_email' ) ) {
+		foreach ( zola_messages_by_email( ZOLA_TEST_SENDER, 1 ) as $message ) {
+			wp_delete_post( $message->ID, true );
+		}
+	}
 	$user = get_user_by( 'login', ZOLA_TEST_LOGIN );
 	if ( ! $user ) {
 		return;
@@ -97,6 +114,9 @@ switch ( $command ) {
 	case 'translate':
 		// Interface text in the site's language, so the browser checks pass on a translated site.
 		echo __( $argv[2] ?? '', 'zola' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText
+		break;
+	case 'forget-sends':
+		zola_tests_forget_sends();
 		break;
 	case 'delete':
 		zola_tests_delete();

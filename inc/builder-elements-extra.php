@@ -128,6 +128,7 @@ function zola_builder_register_extra_elements(): void {
 			'color' => array( 'type' => 'color', 'label' => __( 'Point color', 'zola' ) ),
 		),
 		'children'  => array( 'zola_hotspot_point' ),
+		'help'      => __( 'Drag a point on the picture to move it. Double-click the picture to add a point there.', 'zola' ),
 		'preset'    => array(
 			'children' => array(
 				array( 'tag' => 'zola_hotspot_point', 'atts' => array( 'x' => '30', 'y' => '40', 'title' => __( 'First point', 'zola' ) ), 'content' => '<p>' . esc_html__( 'Say what is here.', 'zola' ) . '</p>' ),
@@ -148,6 +149,7 @@ function zola_builder_register_extra_elements(): void {
 		),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ), 'target' => 'zola-el-hotspot__body' ),
 		'parents' => array( 'zola_hotspot' ),
+		'help'    => __( 'Drag the point on the picture, or move it with the arrow keys (Shift for bigger steps).', 'zola' ),
 		'preset'  => array(
 			'atts'    => array( 'title' => __( 'New point', 'zola' ) ),
 			'content' => '<p>' . esc_html__( 'Say what is here.', 'zola' ) . '</p>',

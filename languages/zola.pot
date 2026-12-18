@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 20:25+0700\n"
+"POT-Creation-Date: 2026-12-18 20:47+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -410,7 +410,7 @@ msgstr ""
 msgid "Dark background"
 msgstr ""
 
-#: inc/blocks.php:14 inc/builder-elements-extra.php:149
+#: inc/blocks.php:14 inc/builder-elements-extra.php:150
 #: inc/builder-elements.php:133 inc/builder-elements.php:136
 #: inc/builder-elements.php:169 inc/builder-elements.php:295 inc/builder.php:36
 #: inc/customizer.php:1814
@@ -496,7 +496,7 @@ msgstr ""
 msgid "Open the Zola Builder"
 msgstr ""
 
-#: inc/builder-admin.php:72 inc/builder-admin.php:91 inc/builder-admin.php:356
+#: inc/builder-admin.php:72 inc/builder-admin.php:91 inc/builder-admin.php:357
 msgid "Zola Builder"
 msgstr ""
 
@@ -504,7 +504,7 @@ msgstr ""
 msgid "You are not allowed to edit this content with the Zola Builder."
 msgstr ""
 
-#: inc/builder-admin.php:180 inc/builder-elements.php:291
+#: inc/builder-admin.php:181 inc/builder-elements.php:291
 #: inc/builder-elements.php:425 inc/customizer.php:825 inc/customizer.php:1202
 #: inc/customizer.php:1872 inc/customizer.php:1943
 #: assets/js/blocks-editor.js:259 assets/js/blocks-editor.js:372
@@ -512,317 +512,317 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-#: inc/builder-admin.php:181
+#: inc/builder-admin.php:182
 msgid "Content"
 msgstr ""
 
-#: inc/builder-admin.php:182
+#: inc/builder-admin.php:183
 msgid "Media"
 msgstr ""
 
-#: inc/builder-admin.php:202
+#: inc/builder-admin.php:203
 msgid "Default template"
 msgstr ""
 
-#: inc/builder-admin.php:219
+#: inc/builder-admin.php:220
 msgid "Elements"
 msgstr ""
 
-#: inc/builder-admin.php:220
+#: inc/builder-admin.php:221
 msgid "Layers"
 msgstr ""
 
-#: inc/builder-admin.php:221 assets/js/blocks-editor.js:581
+#: inc/builder-admin.php:222 assets/js/blocks-editor.js:581
 msgid "Options"
 msgstr ""
 
-#: inc/builder-admin.php:222
+#: inc/builder-admin.php:223
 msgid "Templates"
 msgstr ""
 
-#: inc/builder-admin.php:223
+#: inc/builder-admin.php:224
 msgid "Ready-made sections"
 msgstr ""
 
-#: inc/builder-admin.php:224
+#: inc/builder-admin.php:225
 msgid "Saved by you"
 msgstr ""
 
-#: inc/builder-admin.php:225
+#: inc/builder-admin.php:226
 msgid ""
 "Click a section to add it, or drag it onto the page. Then change its text "
 "and colors."
 msgstr ""
 
-#: inc/builder-admin.php:226
+#: inc/builder-admin.php:227
 msgid "Select an element and press the star to save it here for other pages."
 msgstr ""
 
-#: inc/builder-admin.php:227
+#: inc/builder-admin.php:228
 msgid "Save for reuse"
 msgstr ""
 
-#: inc/builder-admin.php:228
+#: inc/builder-admin.php:229
 msgid "Name of the template"
 msgstr ""
 
-#: inc/builder-admin.php:230
+#: inc/builder-admin.php:231
 #, php-format
 msgid "Delete the template “%s”? Pages that use it keep their content."
 msgstr ""
 
-#: inc/builder-admin.php:231
+#: inc/builder-admin.php:232
 msgid "Template saved"
 msgstr ""
 
-#: inc/builder-admin.php:232
+#: inc/builder-admin.php:233
 msgid "The template could not be changed. Please try again."
 msgstr ""
 
-#: inc/builder-admin.php:233
+#: inc/builder-admin.php:234
 msgid "Page template"
 msgstr ""
 
-#: inc/builder-admin.php:235
+#: inc/builder-admin.php:236
 #, php-format
 msgid "Add: %s"
 msgstr ""
 
-#: inc/builder-admin.php:237
+#: inc/builder-admin.php:238
 #, php-format
 msgid "This value is for: %s. Click to change the screen size."
 msgstr ""
 
-#: inc/builder-admin.php:238
+#: inc/builder-admin.php:239
 msgid "Same as on larger screens"
 msgstr ""
 
-#: inc/builder-admin.php:239
+#: inc/builder-admin.php:240
 msgid "Look"
 msgstr ""
 
-#: inc/builder-admin.php:240
+#: inc/builder-admin.php:241
 msgid "Theme colors"
 msgstr ""
 
-#: inc/builder-admin.php:242
+#: inc/builder-admin.php:243
 #, php-format
 msgid "%s, from the theme"
 msgstr ""
 
-#: inc/builder-admin.php:243
+#: inc/builder-admin.php:244
 msgid "Choose images"
 msgstr ""
 
-#: inc/builder-admin.php:244
+#: inc/builder-admin.php:245
 msgid "Move earlier"
 msgstr ""
 
-#: inc/builder-admin.php:245
+#: inc/builder-admin.php:246
 msgid "Move later"
 msgstr ""
 
-#: inc/builder-admin.php:246
+#: inc/builder-admin.php:247
 msgid "Click an element to add it, or drag it onto the page."
 msgstr ""
 
-#: inc/builder-admin.php:247
+#: inc/builder-admin.php:248
 msgid "This page is empty. Add a Section from the Elements tab to start."
 msgstr ""
 
-#: inc/builder-admin.php:248
+#: inc/builder-admin.php:249
 msgid "Drag an element here to start"
 msgstr ""
 
-#: inc/builder-admin.php:249
+#: inc/builder-admin.php:250
 msgid "Select an element on the page to edit its options."
 msgstr ""
 
-#: inc/builder-admin.php:250
+#: inc/builder-admin.php:251
 msgid "You can also double-click the element on the page to edit it there."
 msgstr ""
 
-#: inc/builder-admin.php:251
+#: inc/builder-admin.php:252
 msgid "Existing content"
 msgstr ""
 
-#: inc/builder-admin.php:252
+#: inc/builder-admin.php:253
 msgid ""
 "This content was made outside the Zola Builder. You can move or delete it "
 "here; edit it in the WordPress editor."
 msgstr ""
 
-#: inc/builder-admin.php:253
+#: inc/builder-admin.php:254
 msgid "Reload preview"
 msgstr ""
 
-#: inc/builder-admin.php:254
+#: inc/builder-admin.php:255
 msgid "View page"
 msgstr ""
 
-#: inc/builder-admin.php:255
+#: inc/builder-admin.php:256
 msgid "Exit to WordPress"
 msgstr ""
 
-#: inc/builder-admin.php:256
+#: inc/builder-admin.php:257
 msgid "Save"
 msgstr ""
 
-#: inc/builder-admin.php:257
+#: inc/builder-admin.php:258
 msgid "Saving…"
 msgstr ""
 
-#: inc/builder-admin.php:258
+#: inc/builder-admin.php:259
 msgid "Saved"
 msgstr ""
 
-#: inc/builder-admin.php:259
+#: inc/builder-admin.php:260
 msgid "Unsaved changes"
 msgstr ""
 
-#: inc/builder-admin.php:260
+#: inc/builder-admin.php:261
 msgid "Undo"
 msgstr ""
 
-#: inc/builder-admin.php:261
+#: inc/builder-admin.php:262
 msgid "Redo"
 msgstr ""
 
-#: inc/builder-admin.php:262 inc/customizer.php:2627
+#: inc/builder-admin.php:263 inc/customizer.php:2627
 #: assets/js/blocks-editor.js:108
 msgid "Desktop"
 msgstr ""
 
-#: inc/builder-admin.php:263 assets/js/blocks-editor.js:109
+#: inc/builder-admin.php:264 assets/js/blocks-editor.js:109
 msgid "Tablet"
 msgstr ""
 
-#: inc/builder-admin.php:264 assets/js/blocks-editor.js:110
+#: inc/builder-admin.php:265 assets/js/blocks-editor.js:110
 msgid "Mobile"
 msgstr ""
 
-#: inc/builder-admin.php:265
+#: inc/builder-admin.php:266
 msgid "Move up"
 msgstr ""
 
-#: inc/builder-admin.php:266
+#: inc/builder-admin.php:267
 msgid "Move down"
 msgstr ""
 
-#: inc/builder-admin.php:267
+#: inc/builder-admin.php:268
 msgid "Duplicate"
 msgstr ""
 
-#: inc/builder-admin.php:268
+#: inc/builder-admin.php:269
 msgid "Delete"
 msgstr ""
 
-#: inc/builder-admin.php:269
+#: inc/builder-admin.php:270
 msgid "Select the parent element"
 msgstr ""
 
-#: inc/builder-admin.php:270
+#: inc/builder-admin.php:271
 msgid "Clear"
 msgstr ""
 
-#: inc/builder-admin.php:271 assets/js/blocks-editor.js:174
+#: inc/builder-admin.php:272 assets/js/blocks-editor.js:174
 msgid "Choose image"
 msgstr ""
 
-#: inc/builder-admin.php:272
+#: inc/builder-admin.php:273
 msgid "Choose file"
 msgstr ""
 
-#: inc/builder-admin.php:273 inc/builder-elements.php:62
+#: inc/builder-admin.php:274 inc/builder-elements.php:62
 #: inc/builder-elements.php:162 inc/builder-elements.php:382
 msgid "Top"
 msgstr ""
 
-#: inc/builder-admin.php:274 inc/builder-elements.php:16
+#: inc/builder-admin.php:275 inc/builder-elements.php:16
 #: inc/builder-elements.php:162 inc/customizer.php:2084 inc/customizer.php:2624
 msgid "Right"
 msgstr ""
 
-#: inc/builder-admin.php:275 inc/builder-elements.php:62
+#: inc/builder-admin.php:276 inc/builder-elements.php:62
 #: inc/builder-elements.php:382
 msgid "Bottom"
 msgstr ""
 
-#: inc/builder-admin.php:276 inc/builder-elements-extra.php:28
+#: inc/builder-admin.php:277 inc/builder-elements-extra.php:28
 #: inc/builder-elements.php:16 inc/builder-elements.php:162
 #: inc/customizer.php:2053 inc/customizer.php:2084 inc/customizer.php:2525
 #: inc/customizer.php:2622
 msgid "Left"
 msgstr ""
 
-#: inc/builder-admin.php:277 assets/js/blocks-editor.js:174
+#: inc/builder-admin.php:278 assets/js/blocks-editor.js:174
 #: assets/js/blocks-editor.js:229
 msgid "Replace image"
 msgstr ""
 
-#: inc/builder-admin.php:278 assets/js/blocks-editor.js:186
+#: inc/builder-admin.php:279 assets/js/blocks-editor.js:186
 msgid "Remove image"
 msgstr ""
 
-#: inc/builder-admin.php:279
+#: inc/builder-admin.php:280
 msgid "Use a size such as 24px, 2rem or 50%."
 msgstr ""
 
-#: inc/builder-admin.php:280
+#: inc/builder-admin.php:281
 msgid "Paragraph"
 msgstr ""
 
-#: inc/builder-admin.php:281 inc/builder-elements.php:121
+#: inc/builder-admin.php:282 inc/builder-elements.php:121
 #: inc/builder-elements.php:127 inc/builder-elements.php:284
 msgid "Heading"
 msgstr ""
 
-#: inc/builder-admin.php:282 inc/customizer.php:184
+#: inc/builder-admin.php:283 inc/customizer.php:184
 msgid "Bold"
 msgstr ""
 
-#: inc/builder-admin.php:283
+#: inc/builder-admin.php:284
 msgid "Italic"
 msgstr ""
 
-#: inc/builder-admin.php:284
+#: inc/builder-admin.php:285
 msgid "Bulleted list"
 msgstr ""
 
-#: inc/builder-admin.php:285
+#: inc/builder-admin.php:286
 msgid "Numbered list"
 msgstr ""
 
-#: inc/builder-admin.php:286 inc/builder-elements.php:145
+#: inc/builder-admin.php:287 inc/builder-elements.php:145
 #: inc/builder-elements.php:314 inc/customizer.php:150 inc/customizer.php:1794
 #: inc/customizer.php:1818 assets/js/blocks-editor.js:571
 #: assets/js/blocks-editor.js:577
 msgid "Link"
 msgstr ""
 
-#: inc/builder-admin.php:287
+#: inc/builder-admin.php:288
 msgid "Link address (leave empty to remove the link)"
 msgstr ""
 
-#: inc/builder-admin.php:288
+#: inc/builder-admin.php:289
 msgid "Edit as HTML"
 msgstr ""
 
-#: inc/builder-admin.php:289
+#: inc/builder-admin.php:290
 msgid "The preview could not be updated."
 msgstr ""
 
-#: inc/builder-admin.php:290
+#: inc/builder-admin.php:291
 msgid ""
 "The preview page does not show this content, so it cannot be edited on the "
 "page. Use the Layers tab instead."
 msgstr ""
 
-#: inc/builder-admin.php:291
+#: inc/builder-admin.php:292
 msgid "Saving failed. Your changes are still here; please try again."
 msgstr ""
 
-#: inc/builder-admin.php:292
+#: inc/builder-admin.php:293
 msgid ""
 "This content was changed somewhere else since you opened it. Overwrite it "
 "with your version?"
@@ -837,7 +837,7 @@ msgstr ""
 #: inc/builder-elements.php:148 inc/builder-elements.php:163
 #: inc/builder-elements.php:253 inc/builder-elements.php:272
 #: inc/builder-elements.php:316 inc/builder-elements.php:407
-#: inc/builder.php:300
+#: inc/builder.php:306
 msgid "Align"
 msgstr ""
 
@@ -883,7 +883,7 @@ msgstr ""
 msgid "Badge"
 msgstr ""
 
-#: inc/builder-elements-extra.php:45 inc/builder-form.php:30
+#: inc/builder-elements-extra.php:45 inc/builder-form.php:40
 msgid "Button label"
 msgstr ""
 
@@ -938,8 +938,8 @@ msgid "Photo"
 msgstr ""
 
 #: inc/builder-elements-extra.php:74 inc/builder-elements.php:249
-#: inc/builder-form.php:107 inc/builder-form.php:245
-#: assets/js/blocks-editor.js:504
+#: inc/builder-form.php:323 inc/builder-form.php:497
+#: inc/builder-messages.php:99 assets/js/blocks-editor.js:504
 msgid "Name"
 msgstr ""
 
@@ -963,8 +963,10 @@ msgstr ""
 msgid "Square"
 msgstr ""
 
-#: inc/builder-elements-extra.php:79 inc/builder-elements-extra.php:242
-#: inc/builder-form.php:108 inc/builder-form.php:246 inc/customizer.php:1838
+#: inc/builder-elements-extra.php:79 inc/builder-elements-extra.php:244
+#: inc/builder-form.php:109 inc/builder-form.php:324 inc/builder-form.php:498
+#: inc/builder-messages.php:100 inc/builder-messages.php:244
+#: inc/customizer.php:1838
 msgid "Email"
 msgstr ""
 
@@ -1023,7 +1025,7 @@ msgstr ""
 
 #: inc/builder-elements-extra.php:114 inc/builder-elements.php:317
 #: inc/builder-elements.php:331 inc/builder-elements.php:408
-#: inc/builder.php:287
+#: inc/builder.php:293
 msgid "Corner radius"
 msgstr ""
 
@@ -1056,76 +1058,88 @@ msgstr ""
 msgid "Point color"
 msgstr ""
 
-#: inc/builder-elements-extra.php:133
-msgid "First point"
-msgstr ""
-
-#: inc/builder-elements-extra.php:133 inc/builder-elements-extra.php:134
-#: inc/builder-elements-extra.php:153
-msgid "Say what is here."
+#: inc/builder-elements-extra.php:131
+msgid ""
+"Drag a point on the picture to move it. Double-click the picture to add a "
+"point there."
 msgstr ""
 
 #: inc/builder-elements-extra.php:134
+msgid "First point"
+msgstr ""
+
+#: inc/builder-elements-extra.php:134 inc/builder-elements-extra.php:135
+#: inc/builder-elements-extra.php:155
+msgid "Say what is here."
+msgstr ""
+
+#: inc/builder-elements-extra.php:135
 msgid "Second point"
 msgstr ""
 
-#: inc/builder-elements-extra.php:141 inc/builder-elements-extra.php:361
+#: inc/builder-elements-extra.php:142 inc/builder-elements-extra.php:363
 msgid "Point"
 msgstr ""
 
-#: inc/builder-elements-extra.php:145 inc/builder-elements.php:166
+#: inc/builder-elements-extra.php:146 inc/builder-elements.php:166
 #: inc/builder-elements.php:201 inc/builder-elements.php:235
 msgid "Title"
 msgstr ""
 
-#: inc/builder-elements-extra.php:146
+#: inc/builder-elements-extra.php:147
 msgid "From the left (%)"
 msgstr ""
 
-#: inc/builder-elements-extra.php:147
+#: inc/builder-elements-extra.php:148
 msgid "From the top (%)"
 msgstr ""
 
 #: inc/builder-elements-extra.php:152
+msgid ""
+"Drag the point on the picture, or move it with the arrow keys (Shift for "
+"bigger steps)."
+msgstr ""
+
+#: inc/builder-elements-extra.php:154
 msgid "New point"
 msgstr ""
 
-#: inc/builder-elements-extra.php:213
+#: inc/builder-elements-extra.php:215
 msgid "Website"
 msgstr ""
 
-#: inc/builder-elements-extra.php:251 inc/builder.php:320
+#: inc/builder-elements-extra.php:253 inc/builder.php:326
 #: inc/customizer.php:1355
 msgid "Links"
 msgstr ""
 
-#: inc/builder-elements-extra.php:277
+#: inc/builder-elements-extra.php:279
 msgid "Days"
 msgstr ""
 
-#: inc/builder-elements-extra.php:278
+#: inc/builder-elements-extra.php:280
 msgid "Hours"
 msgstr ""
 
-#: inc/builder-elements-extra.php:279
+#: inc/builder-elements-extra.php:281
 msgid "Minutes"
 msgstr ""
 
-#: inc/builder-elements-extra.php:280
+#: inc/builder-elements-extra.php:282
 msgid "Seconds"
 msgstr ""
 
-#: inc/builder-elements-extra.php:295
+#: inc/builder-elements-extra.php:297
 #, php-format
 msgid "Time left until %s"
 msgstr ""
 
-#: inc/builder-elements-extra.php:326
+#: inc/builder-elements-extra.php:328
 #, php-format
 msgid "Map: %s"
 msgstr ""
 
-#: inc/builder-elements-extra.php:338
+#: inc/builder-elements-extra.php:340
 msgid "Show the map"
 msgstr ""
 
@@ -1241,7 +1255,7 @@ msgstr ""
 msgid "Thickness"
 msgstr ""
 
-#: inc/builder-elements.php:112
+#: inc/builder-elements.php:112 inc/builder-form.php:61
 msgid "Width"
 msgstr ""
 
@@ -1285,7 +1299,8 @@ msgid "In line with other buttons"
 msgstr ""
 
 #: inc/builder-elements.php:151 inc/builder-elements.php:274
-#: assets/js/blocks-editor.js:570 assets/js/blocks-editor.js:576
+#: inc/builder-form.php:56 assets/js/blocks-editor.js:570
+#: assets/js/blocks-editor.js:576
 msgid "Label"
 msgstr ""
 
@@ -1414,7 +1429,8 @@ msgstr ""
 msgid "Counter"
 msgstr ""
 
-#: inc/builder-elements.php:269 assets/js/blocks-editor.js:646
+#: inc/builder-elements.php:269 inc/builder-form.php:112
+#: assets/js/blocks-editor.js:646
 msgid "Number"
 msgstr ""
 
@@ -1464,11 +1480,11 @@ msgstr ""
 msgid "Buttons below the text"
 msgstr ""
 
-#: inc/builder-elements.php:292 inc/builder.php:267
+#: inc/builder-elements.php:292 inc/builder.php:273
 msgid "Background"
 msgstr ""
 
-#: inc/builder-elements.php:293 inc/builder.php:268 inc/customizer.php:1083
+#: inc/builder-elements.php:293 inc/builder.php:274 inc/customizer.php:1083
 #: inc/customizer.php:1220
 msgid "Text color"
 msgstr ""
@@ -1822,119 +1838,341 @@ msgstr ""
 msgid "No products to show here yet."
 msgstr ""
 
-#: inc/builder-form.php:22
+#: inc/builder-form.php:27
 msgid "Contact Form"
 msgstr ""
 
-#: inc/builder-form.php:25
+#: inc/builder-form.php:32
+msgid ""
+"Name and email are always asked. Fields you add come before the message."
+msgstr ""
+
+#: inc/builder-form.php:34
 msgid "Send messages to (empty: the site’s admin email)"
 msgstr ""
 
-#: inc/builder-form.php:26
+#: inc/builder-form.php:35
 msgid "Email subject"
 msgstr ""
 
-#: inc/builder-form.php:27
+#: inc/builder-form.php:36
 msgid "Ask for a phone number"
 msgstr ""
 
-#: inc/builder-form.php:28
+#: inc/builder-form.php:37
 msgid "Ask for a subject"
 msgstr ""
 
-#: inc/builder-form.php:29
+#: inc/builder-form.php:38
+msgid "Message box"
+msgstr ""
+
+#: inc/builder-form.php:38 inc/builder-form.php:59
+msgid "Required"
+msgstr ""
+
+#: inc/builder-form.php:38
+msgid "Optional"
+msgstr ""
+
+#: inc/builder-form.php:38
+msgid "Not asked"
+msgstr ""
+
+#: inc/builder-form.php:39
 msgid "Ask visitors to accept the privacy policy"
 msgstr ""
 
-#: inc/builder-form.php:31
+#: inc/builder-form.php:41
 msgid "Shown after sending"
 msgstr ""
 
-#: inc/builder-form.php:32
+#: inc/builder-form.php:42
 msgid "Name and email"
 msgstr ""
 
-#: inc/builder-form.php:32
+#: inc/builder-form.php:42
 msgid "Side by side"
 msgstr ""
 
-#: inc/builder-form.php:32
+#: inc/builder-form.php:42
 msgid "One under the other"
 msgstr ""
 
-#: inc/builder-form.php:111 inc/builder-form.php:249 inc/customizer.php:1837
+#: inc/builder-form.php:43
+msgid "Where messages go"
+msgstr ""
+
+#: inc/builder-form.php:43
+msgid "By email and to the dashboard"
+msgstr ""
+
+#: inc/builder-form.php:43
+msgid "By email only"
+msgstr ""
+
+#: inc/builder-form.php:43
+msgid "To the dashboard only"
+msgstr ""
+
+#: inc/builder-form.php:51
+msgid "Form Field"
+msgstr ""
+
+#: inc/builder-form.php:57
+msgid "Kind of answer"
+msgstr ""
+
+#: inc/builder-form.php:58
+msgid "Choices, separated by commas (for lists and choices)"
+msgstr ""
+
+#: inc/builder-form.php:60
+msgid "Hint inside the field"
+msgstr ""
+
+#: inc/builder-form.php:61
+msgid "Full"
+msgstr ""
+
+#: inc/builder-form.php:61
+msgid "Half"
+msgstr ""
+
+#: inc/builder-form.php:63
+msgid "New field"
+msgstr ""
+
+#: inc/builder-form.php:107
+msgid "Short text"
+msgstr ""
+
+#: inc/builder-form.php:108
+msgid "Long text"
+msgstr ""
+
+#: inc/builder-form.php:110 inc/builder-form.php:327 inc/builder-form.php:501
+#: inc/builder-messages.php:101 inc/customizer.php:1837
 msgid "Phone"
 msgstr ""
 
+#: inc/builder-form.php:111
+msgid "Web address"
+msgstr ""
+
+#: inc/builder-form.php:113
+msgid "Date"
+msgstr ""
+
 #: inc/builder-form.php:114
-msgid "Subject"
+msgid "Drop-down list"
+msgstr ""
+
+#: inc/builder-form.php:115
+msgid "One of several choices"
 msgstr ""
 
 #: inc/builder-form.php:116
+msgid "Any of several choices"
+msgstr ""
+
+#: inc/builder-form.php:117
+msgid "A single tick box"
+msgstr ""
+
+#: inc/builder-form.php:134
+msgid "Field"
+msgstr ""
+
+#: inc/builder-form.php:173
+msgid "Choose one"
+msgstr ""
+
+#: inc/builder-form.php:242
+msgid "No"
+msgstr ""
+
+#: inc/builder-form.php:242
+msgid "Yes"
+msgstr ""
+
+#: inc/builder-form.php:330 inc/builder-messages.php:102
+#: inc/builder-messages.php:154
+msgid "Subject"
+msgstr ""
+
+#: inc/builder-form.php:335 inc/builder-messages.php:23
+#: inc/builder-messages.php:26 inc/builder-messages.php:109
+#: inc/builder-messages.php:232 inc/builder-messages.php:241
 msgid "Message"
 msgstr ""
 
-#: inc/builder-form.php:120
+#: inc/builder-form.php:340
 msgid "I agree that my details are kept to answer my message."
 msgstr ""
 
-#: inc/builder-form.php:122
+#: inc/builder-form.php:342
 #, php-format
 msgid ""
 "I agree that my details are kept to answer my message, as the %s explains."
 msgstr ""
 
-#: inc/builder-form.php:122
+#: inc/builder-form.php:342
 msgid "privacy policy"
 msgstr ""
 
-#: inc/builder-form.php:144
+#: inc/builder-form.php:364
 msgid "Leave this empty"
 msgstr ""
 
-#: inc/builder-form.php:147
+#: inc/builder-form.php:367
 msgid "Send"
 msgstr ""
 
-#: inc/builder-form.php:160
+#: inc/builder-form.php:386
 msgid "Thank you. Your message has been sent."
 msgstr ""
 
-#: inc/builder-form.php:165
+#: inc/builder-form.php:391
 msgid "Please fill in your name, a valid email address and a message."
 msgstr ""
 
-#: inc/builder-form.php:166
+#: inc/builder-form.php:392
+msgid "Please fill in your name and a valid email address."
+msgstr ""
+
+#: inc/builder-form.php:393
+msgid "Please check the fields you filled in and send it again."
+msgstr ""
+
+#: inc/builder-form.php:394
 msgid "Please accept the privacy policy to send your message."
 msgstr ""
 
-#: inc/builder-form.php:167
+#: inc/builder-form.php:395
 msgid ""
 "Too many messages were sent from here. Please try again in a few minutes."
 msgstr ""
 
-#: inc/builder-form.php:168
+#: inc/builder-form.php:396
 msgid "That was very quick. Please wait a moment and send it again."
 msgstr ""
 
-#: inc/builder-form.php:170
+#: inc/builder-form.php:398
 msgid "Your message could not be sent. Please try again later."
 msgstr ""
 
-#: inc/builder-form.php:240
+#: inc/builder-form.php:469
+#, php-format
+msgid "Please check “%s” and send it again."
+msgstr ""
+
+#: inc/builder-form.php:492
 #, php-format
 msgid "New message from %s"
 msgstr ""
 
-#: inc/builder-form.php:252 inc/customizer.php:2284 page.php:11
+#: inc/builder-form.php:509 inc/builder-messages.php:110
+#: inc/builder-messages.php:156 inc/builder-messages.php:246
+#: inc/customizer.php:2284 page.php:11
 msgid "Page"
 msgstr ""
 
-#: inc/builder-rest.php:164
+#: inc/builder-messages.php:22 inc/builder-messages.php:24
+msgid "Messages"
+msgstr ""
+
+#: inc/builder-messages.php:25 inc/builder-messages.php:279
+msgid "All messages"
+msgstr ""
+
+#: inc/builder-messages.php:27
+msgid "Search messages"
+msgstr ""
+
+#: inc/builder-messages.php:28
+msgid "No messages yet. Messages sent with a Zola Builder form appear here."
+msgstr ""
+
+#: inc/builder-messages.php:29
+msgid "No messages in the trash."
+msgstr ""
+
+#: inc/builder-messages.php:144
+#, php-format
+msgid "%s new message"
+msgid_plural "%s new messages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/builder-messages.php:155
+msgid "From"
+msgstr ""
+
+#: inc/builder-messages.php:157 inc/builder-messages.php:253
+#: inc/builder-messages.php:330
+msgid "Received"
+msgstr ""
+
+#: inc/builder-messages.php:179
+msgid "Read"
+msgstr ""
+
+#: inc/builder-messages.php:203
+msgid "New"
+msgstr ""
+
+#: inc/builder-messages.php:233
+msgid "Reply"
+msgstr ""
+
+#: inc/builder-messages.php:264
+#, php-format
+msgid "Re: %s"
+msgstr ""
+
+#: inc/builder-messages.php:265
+msgid "Reply by email"
+msgstr ""
+
+#: inc/builder-messages.php:269
+#, php-format
+msgid "A copy was emailed to %s."
+msgstr ""
+
+#: inc/builder-messages.php:271
+msgid ""
+"The site could not email this message. Check that it can send email, for "
+"example with an SMTP plugin."
+msgstr ""
+
+#: inc/builder-messages.php:273
+msgid "This form keeps its messages here only."
+msgstr ""
+
+#: inc/builder-messages.php:277
+msgid "Move to Trash"
+msgstr ""
+
+#: inc/builder-messages.php:315 inc/builder-messages.php:333
+#: inc/builder-messages.php:346
+msgid "Form messages"
+msgstr ""
+
+#: inc/builder-messages.php:375
+msgid ""
+"When you send a message with a form on this site, we keep your name, email "
+"address and what you wrote, and any other details the form asks for, "
+"together with the page you sent it from and when. We use them only to answer "
+"you. Messages can be kept by email and in the site’s dashboard; ask us and "
+"we will export or erase them."
+msgstr ""
+
+#: inc/builder-rest.php:170
 msgid "There are no more posts to show."
 msgstr ""
 
-#: inc/builder-rest.php:215
+#: inc/builder-rest.php:221
 msgid "This content was changed somewhere else."
 msgstr ""
 
@@ -2146,107 +2384,107 @@ msgstr ""
 msgid "Notch"
 msgstr ""
 
-#: inc/builder.php:244
+#: inc/builder.php:250
 msgid "Space above"
 msgstr ""
 
-#: inc/builder.php:245
+#: inc/builder.php:251
 msgid "Space below"
 msgstr ""
 
-#: inc/builder.php:246
+#: inc/builder.php:252
 msgid "Animation when it scrolls into view"
 msgstr ""
 
-#: inc/builder.php:247
+#: inc/builder.php:253
 msgid "How long it takes (ms)"
 msgstr ""
 
-#: inc/builder.php:248
+#: inc/builder.php:254
 msgid "Wait before it starts (ms)"
 msgstr ""
 
-#: inc/builder.php:249
+#: inc/builder.php:255
 msgid "Hide on desktop"
 msgstr ""
 
-#: inc/builder.php:250
+#: inc/builder.php:256
 msgid "Hide on tablet"
 msgstr ""
 
-#: inc/builder.php:251
+#: inc/builder.php:257
 msgid "Hide on mobile"
 msgstr ""
 
-#: inc/builder.php:252
+#: inc/builder.php:258
 msgid "Anchor for links (#name)"
 msgstr ""
 
-#: inc/builder.php:253
+#: inc/builder.php:259
 msgid "CSS classes"
 msgstr ""
 
-#: inc/builder.php:276 inc/builder.php:316 assets/js/blocks-editor.js:167
+#: inc/builder.php:282 inc/builder.php:322 assets/js/blocks-editor.js:167
 msgid "Background image"
 msgstr ""
 
-#: inc/builder.php:277 assets/js/blocks-editor.js:197
+#: inc/builder.php:283 assets/js/blocks-editor.js:197
 msgid "Overlay color"
 msgstr ""
 
-#: inc/builder.php:278
+#: inc/builder.php:284
 msgid "Overlay opacity (0-100)"
 msgstr ""
 
-#: inc/builder.php:282 assets/js/blocks-editor.js:278
+#: inc/builder.php:288 assets/js/blocks-editor.js:278
 msgid "Padding"
 msgstr ""
 
-#: inc/builder.php:283
+#: inc/builder.php:289
 msgid "Minimum height"
 msgstr ""
 
-#: inc/builder.php:288
+#: inc/builder.php:294
 msgid "Border width"
 msgstr ""
 
-#: inc/builder.php:289
+#: inc/builder.php:295
 msgid "Border color"
 msgstr ""
 
-#: inc/builder.php:293
+#: inc/builder.php:299
 msgid "Shape at the top"
 msgstr ""
 
-#: inc/builder.php:294
+#: inc/builder.php:300
 msgid "Shape at the bottom"
 msgstr ""
 
-#: inc/builder.php:295
+#: inc/builder.php:301
 msgid "Shape color"
 msgstr ""
 
-#: inc/builder.php:296
+#: inc/builder.php:302
 msgid "Shape height"
 msgstr ""
 
-#: inc/builder.php:301
+#: inc/builder.php:307
 msgid "Text size"
 msgstr ""
 
-#: inc/builder.php:317
+#: inc/builder.php:323
 msgid "Shape at the edges"
 msgstr ""
 
-#: inc/builder.php:318
+#: inc/builder.php:324
 msgid "Animation"
 msgstr ""
 
-#: inc/builder.php:319
+#: inc/builder.php:325
 msgid "Border and corners"
 msgstr ""
 
-#: inc/builder.php:321
+#: inc/builder.php:327
 msgid "Spacing, visibility and more"
 msgstr ""
 
