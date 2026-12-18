@@ -30,13 +30,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 		$excerpt_length = $is_portfolio
 			? absint( get_theme_mod( 'zola_portfolio_excerpt_length', 18 ) )
 			: absint( get_theme_mod( 'zola_blog_excerpt_length', 22 ) );
-		$categories    = $show_categories ? get_the_category() : array();
-		$has_meta       = ( $show_date && get_the_date() ) || ! empty( $categories );
+		$category       = $show_categories ? zola_primary_category() : null; // The primary category chosen in an SEO plugin, if any.
+		$has_meta       = ( $show_date && get_the_date() ) || $category;
 		?>
 		<?php if ( $has_meta ) : ?>
 			<div class="post-card__meta">
 				<?php if ( $show_date ) : ?><time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><?php echo esc_html( get_the_date() ); ?></time><?php endif; ?>
-				<?php if ( ! empty( $categories ) ) : ?><span><?php echo esc_html( $categories[0]->name ); ?></span><?php endif; ?>
+				<?php if ( $category ) : ?><span><?php echo esc_html( $category->name ); ?></span><?php endif; ?>
 			</div>
 		<?php endif; ?>
 		<<?php echo $card_heading; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- One of three tag names. ?> class="post-card__title"><?php echo esc_html( get_the_title() ); ?></<?php echo $card_heading; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>>

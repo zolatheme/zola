@@ -545,22 +545,61 @@ function zola_builder_plain_text( string $content ): string {
 
 /** The first picture builder content shows, in page order, or 0. Used for sharing a page with no featured image. */
 function zola_builder_first_image( array $nodes ): int {
-	foreach ( $nodes as $node ) {
-		$element = zola_builder_get_element( $node['tag'] );
-		foreach ( $element['options'] ?? array() as $key => $field ) {
-			if ( ! isset( $field['device'] ) && in_array( $field['type'] ?? '', array( 'image', 'images' ), true ) ) {
-				$id = (int) ( wp_parse_id_list( (string) ( $node['atts'][ $key ] ?? '' ) )[0] ?? 0 );
-				if ( $id && wp_attachment_is_image( $id ) ) {
-					return $id;
+	return zola_builder_image_ids( $nodes, 1 )[0] ?? 0;
+}
+
+/**
+ * Every picture builder content shows, in page order and once each (for an
+ * image sitemap, or the first one for sharing).
+ *
+ * @param array $nodes The parsed content.
+ * @param int   $limit Stop after this many; 0 for all.
+ * @return int[]
+ */
+function zola_builder_image_ids( array $nodes, int $limit = 0 ): array {
+	$found = array();
+	$walk  = static function ( array $nodes ) use ( &$walk, &$found, $limit ): void {
+		foreach ( $nodes as $node ) {
+			$element = zola_builder_get_element( $node['tag'] );
+			foreach ( $element['options'] ?? array() as $key => $field ) {
+				if ( isset( $field['device'] ) || ! in_array( $field['type'] ?? '', array( 'image', 'images' ), true ) ) {
+					continue;
+				}
+				foreach ( wp_parse_id_list( (string) ( $node['atts'][ $key ] ?? '' ) ) as $id ) {
+					if ( $limit && count( $found ) >= $limit ) {
+						return;
+					}
+					if ( $id && ! in_array( $id, $found, true ) && wp_attachment_is_image( $id ) ) {
+						$found[] = $id;
+					}
 				}
 			}
+			$walk( $node['children'] );
 		}
-		$id = zola_builder_first_image( $node['children'] );
-		if ( $id ) {
-			return $id;
+	};
+	$walk( $nodes );
+	return $limit ? array_slice( $found, 0, $limit ) : $found;
+}
+
+/**
+ * Content as the visitor's HTML, for tools that read a page's words,
+ * headings, links and pictures, such as an SEO plugin's analysis. The styles
+ * and scripts the elements ask for are not left waiting to be printed.
+ */
+function zola_builder_render_html( string $content ): string {
+	$styles  = wp_styles()->queue;
+	$scripts = wp_scripts()->queue;
+	if ( has_blocks( $content ) ) {
+		$html = do_blocks( $content );
+	} else {
+		$html = '';
+		foreach ( zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $content ) ) as $node ) {
+			$html .= '' === $node['tag'] ? do_shortcode( wpautop( $node['content'] ) ) : zola_builder_render_node( $node );
 		}
 	}
-	return 0;
+	wp_styles()->queue  = $styles;
+	wp_scripts()->queue = $scripts;
+	return $html;
 }
 
 /**

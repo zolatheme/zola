@@ -103,10 +103,10 @@ function zola_breadcrumbs(): void {
 		yoast_breadcrumb( $open, '</nav>' );
 		return;
 	}
-	if ( function_exists( 'rank_math_the_breadcrumbs' ) ) {
-		echo $open; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
-		rank_math_the_breadcrumbs();
-		echo '</nav>';
+	// Rank Math's, when its breadcrumbs are switched on (it gives none otherwise). They come in a <nav> of their own.
+	$rank_math = function_exists( 'rank_math_get_breadcrumbs' ) ? (string) rank_math_get_breadcrumbs() : '';
+	if ( '' !== trim( wp_strip_all_tags( $rank_math ) ) ) {
+		echo '<div class="zola-breadcrumbs">' . wp_kses_post( $rank_math ) . '</div>';
 		return;
 	}
 

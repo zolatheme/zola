@@ -28,6 +28,8 @@ register_shutdown_function( static function () use ( &$made, &$cat, &$author ): 
 		wp_delete_user( $author );
 	}
 } );
+// The theme's own tags first, whichever SEO plugin the site has; how it works with one comes last.
+add_filter( 'zola_has_seo_plugin', '__return_false' );
 $builder = "<!-- wp:shortcode -->\n[zola_section][zola_heading level=\"2\"]Fresh coffee[/zola_heading][zola_text]<p>We roast&nbsp;our beans <strong>weekly</strong>.</p>[/zola_text][zola_button link=\"#\"]Order now[/zola_button][/zola_section]\n<!-- /wp:shortcode -->";
 
 // Plain text.
@@ -228,3 +230,104 @@ zola_check( 'share: a post says when it was published and changed', (bool) preg_
 do_action( 'enqueue_block_assets' );
 zola_check( 'speed: the small block stylesheet is put into the page instead of being fetched', ZOLA_DIR . '/assets/css/blocks.css' === wp_styles()->get_data( 'zola-blocks', 'path' ) );
 
+// With an SEO plugin, the theme prints none of its own tags.
+remove_filter( 'zola_has_seo_plugin', '__return_false' );
+add_filter( 'zola_has_seo_plugin', '__return_true' );
+query_posts( array( 'cat' => $cat['term_id'] ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+ob_start();
+zola_print_meta_description();
+zola_print_listing_canonical();
+zola_print_social_meta();
+$off = (string) ob_get_clean();
+wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+remove_filter( 'zola_has_seo_plugin', '__return_true' );
+zola_check( 'seo plugin: the theme leaves the description, canonical and share tags to it', '' === $off, $off );
+
+// Rank Math: what it is handed about builder pages. These are plain filters, so they are checked with or without the plugin.
+$picture = $image[0] ?? 0;
+$rm_page = wp_insert_post( wp_slash( array(
+	'post_type'    => 'page',
+	'post_status'  => 'publish',
+	'post_title'   => 'Rank Math test',
+	'post_content' => "<!-- wp:shortcode -->\n[zola_section][zola_heading]Fresh coffee[/zola_heading][zola_text]<p>We roast our beans weekly.</p>[/zola_text]" . ( $picture ? '[zola_image id="' . $picture . '"][/zola_image]' : '' ) . "[zola_button link=\"https://example.com/beans\"]Order beans[/zola_button][/zola_section]\n<!-- /wp:shortcode -->",
+) ) );
+$made[] = $rm_page;
+$copy   = (object) array( 'ID' => $rm_page, 'post_content' => 'Fresh coffee<p>We roast', 'post_excerpt' => '' ); // Rank Math's copy, shortcodes stripped.
+$found  = zola_rank_math_excerpt( array( '%excerpt%' => 'Fresh coffee' ), $copy );
+zola_check( 'rank math: a builder page is described by its words', str_starts_with( $found['%excerpt%'], 'Fresh coffee We roast our beans weekly' ), $found['%excerpt%'] );
+zola_check( 'rank math: other variables and other posts are left alone', array( '%title%' => 'x' ) === zola_rank_math_excerpt( array( '%title%' => 'x' ), $copy ) && 'raw' === zola_rank_math_excerpt( array( '%excerpt%' => 'raw' ), (object) array( 'ID' => $plain, 'post_content' => '' ) )['%excerpt%'] );
+
+query_posts( array( 'cat' => $cat['term_id'] ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+$filled = array( zola_rank_math_list_description( '' ), zola_rank_math_list_description( 'Its own' ) );
+wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+zola_check( 'rank math: a list it gives no description gets the theme\'s, and one it describes keeps its own', array( 'Notes on lists.', 'Its own' ) === $filled, implode( ' | ', $filled ) );
+
+$collector = new class() {
+	/** @var int[] */
+	public array $ids = array();
+	public function has_images(): bool {
+		return (bool) $this->ids;
+	}
+	public function add_image_by_id( $id ): void {
+		$this->ids[] = (int) $id;
+	}
+};
+query_posts( array( 'page_id' => $rm_page ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+zola_rank_math_share_image( $collector );
+wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+zola_check( 'rank math: a builder page is shared with its first picture', ! $picture || array( $picture ) === $collector->ids, implode( ',', $collector->ids ) );
+$sitemap = zola_rank_math_sitemap_images( array(), $rm_page );
+zola_check( 'rank math: its pictures are in the image sitemap', ! $picture || ( 1 === count( $sitemap ) && wp_get_attachment_image_url( $picture, 'full' ) === $sitemap[0]['src'] ), wp_json_encode( $sitemap ) );
+$queued = array( wp_styles()->queue, wp_scripts()->queue );
+$html   = zola_rank_math_link_content( (string) get_post_field( 'post_content', $rm_page ) );
+zola_check( 'rank math: links are counted from the page as visitors get it', str_contains( $html, 'href="https://example.com/beans"' ) && ! str_contains( $html, '[zola_' ), $html );
+zola_check( 'rank math: rendering for it leaves no stylesheet or script queued', array( wp_styles()->queue, wp_scripts()->queue ) === $queued );
+
+$paged = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Rank Math list', 'post_content' => '[zola_posts][/zola_posts]' ) );
+$made[] = $paged;
+query_posts( array( 'page_id' => $paged ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+$get  = $_GET; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+$_GET = array( 'zb-posts-1' => '2' );
+$url  = (string) zola_rank_math_canonical( get_permalink( $paged ) );
+$_GET = $get;
+wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+zola_check( 'rank math: a later page of a Posts element keeps its number in the canonical address', str_contains( $url, 'zb-posts-1=2' ), $url );
+
+wp_set_post_categories( $third, array( 1, $cat['term_id'] ) );
+$listed_first = get_the_category( $third )[0]->term_id;
+$other        = 1 === $listed_first ? $cat['term_id'] : 1;
+zola_check( 'categories: without a primary one, the first is shown', $listed_first === zola_primary_category( $third )->term_id );
+update_post_meta( $third, 'rank_math_primary_category', $other );
+zola_check( 'categories: the primary category chosen in Rank Math is the one shown', $other === zola_primary_category( $third )->term_id );
+
+add_filter( 'zola_breadcrumbs_enabled', '__return_true' );
+query_posts( array( 'p' => $third ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts
+ob_start();
+zola_breadcrumbs();
+$trail = (string) ob_get_clean();
+wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
+remove_filter( 'zola_breadcrumbs_enabled', '__return_true' );
+zola_check( 'breadcrumbs: never an empty trail, when Rank Math\'s are off the theme\'s show', str_contains( $trail, 'Third listed' ) && 1 === substr_count( $trail, '<nav' ), $trail );
+
+// The page itself, with Rank Math working (in a process of its own, so nothing on the site changes).
+if ( defined( 'RANK_MATH_VERSION' ) ) {
+	$head = static function ( string $query ): array {
+		$out = (string) shell_exec( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __DIR__ . '/seo-plugin-head.php' ) . ' ' . escapeshellarg( $query ) . ' 2>/dev/null' );
+		$out = preg_match( '/\{"rank_math".*\}/s', $out, $json ) ? json_decode( $json[0], true ) : null;
+		return is_array( $out ) ? $out : array( 'rank_math' => false, 'tags' => array(), 'schema' => array() );
+	};
+	$value = static fn( array $found, string $name ): array => array_column( array_filter( $found['tags'], static fn( array $tag ): bool => $name === $tag[0] ), 1 );
+	$found = $head( 'page_id=' . $rm_page );
+	zola_check( 'with rank math: it is the one printing the tags', true === $found['rank_math'] && in_array( 'WebPage', $found['schema'], true ), wp_json_encode( $found ) );
+	$once = array();
+	foreach ( array( 'description', 'canonical', 'og:title', 'og:description', 'og:url', 'twitter:card' ) as $name ) {
+		if ( 1 !== count( $value( $found, $name ) ) ) {
+			$once[] = $name . ' ×' . count( $value( $found, $name ) );
+		}
+	}
+	zola_check( 'with rank math: every tag once, none from the theme as well', ! $once, implode( ', ', $once ) );
+	zola_check( 'with rank math: a builder page is described by its words', str_starts_with( $value( $found, 'description' )[0] ?? '', 'Fresh coffee We roast our beans weekly' ), wp_json_encode( $value( $found, 'description' ) ) );
+	zola_check( 'with rank math: and shared with its picture', ! $picture || str_contains( $value( $found, 'og:image' )[0] ?? '', pathinfo( (string) get_attached_file( $picture ), PATHINFO_FILENAME ) ), wp_json_encode( $value( $found, 'og:image' ) ) );
+	$found = $head( 'cat=' . $cat['term_id'] );
+	zola_check( 'with rank math: a category keeps one description and one canonical address', array( 'Notes on lists.' ) === $value( $found, 'description' ) && 1 === count( $value( $found, 'canonical' ) ), wp_json_encode( $found['tags'] ) );
+}

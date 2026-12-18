@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-18 21:47+0700\n"
+"POT-Creation-Date: 2026-12-18 22:09+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -71,7 +71,7 @@ msgstr[1] ""
 msgid "Comments are closed."
 msgstr ""
 
-#: footer.php:19 functions.php:89
+#: footer.php:19 functions.php:90
 msgid "Footer navigation"
 msgstr ""
 
@@ -79,53 +79,53 @@ msgstr ""
 msgid "Back to top"
 msgstr ""
 
-#: functions.php:86 inc/template-tags.php:287
+#: functions.php:87 inc/template-tags.php:287
 msgid "Primary navigation"
 msgstr ""
 
-#: functions.php:87
+#: functions.php:88
 msgid "Secondary navigation"
 msgstr ""
 
-#: functions.php:88
+#: functions.php:89
 msgid "Top Bar navigation"
 msgstr ""
 
-#: functions.php:103
+#: functions.php:104
 msgid "Zola Full Width"
 msgstr ""
 
-#: functions.php:104
+#: functions.php:105
 msgid "Zola Canvas (no header/footer)"
 msgstr ""
 
-#: functions.php:118 inc/template-tags.php:469
+#: functions.php:119 inc/template-tags.php:469
 msgid "Blog sidebar"
 msgstr ""
 
-#: functions.php:120
+#: functions.php:121
 msgid ""
 "Widgets shown beside blog archives and single posts when enabled in the Blog "
 "Customizer section."
 msgstr ""
 
-#: functions.php:381
+#: functions.php:382
 msgid "Open navigation"
 msgstr ""
 
-#: functions.php:382
+#: functions.php:383
 msgid "Close navigation"
 msgstr ""
 
-#: functions.php:383
+#: functions.php:384
 msgid "Open submenu"
 msgstr ""
 
-#: functions.php:384
+#: functions.php:385
 msgid "Close submenu"
 msgstr ""
 
-#: functions.php:385
+#: functions.php:386
 msgid "Copied"
 msgstr ""
 

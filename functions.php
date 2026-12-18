@@ -23,6 +23,7 @@ require_once ZOLA_DIR . '/inc/admin.php';
 require_once ZOLA_DIR . '/inc/blocks.php';
 require_once ZOLA_DIR . '/inc/builder.php';
 require_once ZOLA_DIR . '/inc/head.php';
+require_once ZOLA_DIR . '/inc/seo-plugins.php';
 if ( class_exists( 'WooCommerce' ) ) {
 	require_once ZOLA_DIR . '/inc/woocommerce.php';
 }

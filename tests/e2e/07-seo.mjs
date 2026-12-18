@@ -39,7 +39,10 @@ export default async function ( ui, check ) {
 	await live.emulateMedia( { reducedMotion: null } );
 
 	const meta = ( name ) => live.locator( `meta[property="${ name }"], meta[name="${ name }"]` ).getAttribute( 'content' );
-	check( 'shared links get a title, an address and a summary', 'SEO test' === await meta( 'og:title' ) && made.url === await meta( 'og:url' ) && /^Section One Two Three/.test( await meta( 'og:description' ) ), await meta( 'og:description' ) );
+	// The tags come from the theme, or from Rank Math once it is set up (its title adds the site name); either way, once each.
+	const once = async ( name ) => 1 === await live.locator( `meta[property="${ name }"], meta[name="${ name }"]` ).count();
+	check( 'shared links get a title, an address and a summary', ( await meta( 'og:title' ) ).startsWith( 'SEO test' ) && made.url === await meta( 'og:url' ) && /^Section One Two Three/.test( await meta( 'og:description' ) ) && /^Section One Two Three/.test( await live.locator( 'meta[name="description"]' ).getAttribute( 'content' ) ), await meta( 'og:description' ) );
+	check( 'each tag once', ( await Promise.all( [ 'description', 'og:title', 'og:url', 'og:image', 'twitter:card' ].map( once ) ) ).every( Boolean ) && 1 === await live.locator( 'link[rel="canonical"]' ).count() );
 	check( 'and the first picture on the page', /zola-builder-test/.test( await meta( 'og:image' ) ), await meta( 'og:image' ) );
 	const listed = () => live.evaluate( () => [ ...document.querySelectorAll( 'h1' ) ].map( ( node ) => node.outerHTML + ' ' + node.getBoundingClientRect().width ).join( ' | ' ) );
 	check( 'one main heading, the page title', 1 === await live.locator( 'h1' ).count() && 'SEO test' === ( await live.locator( 'h1' ).textContent() ).trim(), await listed() );
@@ -68,5 +71,11 @@ export default async function ( ui, check ) {
 	if ( await card.count() ) {
 		check( 'a card picture is fetched for the card, not the whole page', ! /^\(max-width: 1024px\)/.test( await card.getAttribute( 'sizes' ) ), await card.getAttribute( 'sizes' ) );
 	}
+
+	// In the post editor, an SEO plugin's content analysis is handed the builder's HTML instead of its shortcodes.
+	await live.goto( site.admin + `post.php?post=${ made.id }&action=edit` );
+	await live.waitForFunction( () => window.wp && window.wp.data && window.wp.data.select( 'core/editor' ) && window.wp.data.select( 'core/editor' ).getEditedPostContent().includes( '[zola_' ) );
+	const analysed = await live.evaluate( () => window.wp.hooks.applyFilters( 'rank_math_content', window.wp.data.select( 'core/editor' ).getEditedPostContent() ) );
+	check( 'the post editor hands SEO analysis the page as visitors see it', !! await live.evaluate( () => window.zolaSeoContent ) && analysed.includes( 'zola-el-slider' ) && ! analysed.includes( '[zola_' ), analysed.slice( 0, 200 ) );
 	await live.close();
 }

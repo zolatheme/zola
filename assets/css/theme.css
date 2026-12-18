@@ -1174,6 +1174,15 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 	margin-inline: .5em;
 }
 
+/* Rank Math's and Yoast SEO's breadcrumbs: one line of links with separators of their own. */
+.zola-breadcrumbs :is(.rank-math-breadcrumb, .rank-math-breadcrumb p) {
+	margin: 0;
+}
+
+.zola-breadcrumbs .separator {
+	margin-inline: .35em;
+}
+
 .zola-breadcrumbs a {
 	color: inherit;
 	text-decoration: none;

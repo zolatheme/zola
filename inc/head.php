@@ -39,14 +39,25 @@ function zola_font_resource_hints( array $urls, string $relation ): array {
 }
 add_filter( 'wp_resource_hints', 'zola_font_resource_hints', 10, 2 );
 
-/** Is a plugin already responsible for the page's search description? */
+/**
+ * Is an SEO plugin printing the page's description, canonical address and
+ * share tags? Then the theme leaves them out. Rank Math prints nothing until
+ * its setup wizard is finished (an account connected or the step skipped),
+ * so until then the theme keeps printing its own.
+ */
 function zola_has_seo_plugin(): bool {
-	foreach ( array( 'WPSEO_VERSION', 'RANK_MATH_VERSION', 'AIOSEO_VERSION', 'SEOPRESS_VERSION', 'THE_SEO_FRAMEWORK_VERSION', 'SLIM_SEO_VER' ) as $constant ) {
-		if ( defined( $constant ) ) {
-			return true;
-		}
+	$active = defined( 'RANK_MATH_VERSION' ) && function_exists( 'rank_math' ) && isset( rank_math()->frontend );
+	foreach ( array( 'WPSEO_VERSION', 'AIOSEO_VERSION', 'SEOPRESS_VERSION', 'THE_SEO_FRAMEWORK_VERSION', 'SLIM_SEO_VER' ) as $constant ) {
+		$active = $active || defined( $constant );
 	}
-	return false;
+	/** Filters whether an SEO plugin prints the description, canonical address and share tags, so the theme does not. */
+	return (bool) apply_filters( 'zola_has_seo_plugin', $active );
+}
+
+/** Text cut to the length search results show (about 160 characters). */
+function zola_trim_description( string $text ): string {
+	$text = trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
+	return mb_strlen( $text ) > 160 ? rtrim( mb_substr( $text, 0, 159 ) ) . '…' : $text;
 }
 
 /**
@@ -83,7 +94,7 @@ function zola_get_meta_description(): string {
 	if ( '' === $text && ! is_singular() && ! is_search() && ! is_404() ) {
 		$text = $clean( zola_listing_summary() );
 	}
-	return mb_strlen( $text ) > 160 ? rtrim( mb_substr( $text, 0, 159 ) ) . '…' : $text;
+	return zola_trim_description( $text );
 }
 
 /** A list page in one line: its name, then the titles it shows ("News — First post, Second post"). */
