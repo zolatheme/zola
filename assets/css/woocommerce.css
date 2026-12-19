@@ -577,3 +577,125 @@
 		transition: none;
 	}
 }
+
+/* Swatches: a product's choices as colours, pictures or buttons. */
+.zola-swatches {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-block: 4px 8px;
+}
+
+.zola-swatches[hidden] {
+	display: none;
+}
+
+.zola-swatches__select {
+	position: absolute !important;
+	width: 1px !important;
+	height: 1px !important;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	opacity: 0;
+	pointer-events: none;
+}
+
+.zola-swatch {
+	position: relative;
+	display: inline-grid;
+	min-width: 36px;
+	min-height: 36px;
+	place-items: center;
+	padding: 3px;
+	border: 1px solid var(--zola-border);
+	border-radius: 999px;
+	background: var(--zola-paper);
+	color: var(--zola-text);
+	font: inherit;
+	font-size: .875rem;
+	line-height: 1;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.zola-swatches--label .zola-swatch {
+	padding: 8px 14px;
+	border-radius: var(--zola-button-radius, 3px);
+}
+
+.zola-swatch:hover {
+	border-color: var(--zola-ink);
+}
+
+.zola-swatch[aria-checked="true"] {
+	border-color: var(--zola-ink);
+	box-shadow: 0 0 0 1px var(--zola-ink);
+}
+
+.zola-swatches--label .zola-swatch[aria-checked="true"] {
+	background: var(--zola-ink);
+	color: var(--zola-paper);
+}
+
+.zola-swatch[hidden] {
+	display: none;
+}
+
+.zola-swatch.is-unavailable {
+	opacity: .45;
+}
+
+.zola-swatch.is-unavailable::after {
+	position: absolute;
+	inset: 50% 2px auto;
+	height: 1px;
+	background: currentColor;
+	transform: rotate(-35deg);
+	content: "";
+}
+
+.zola-swatch__color,
+.zola-swatch__img {
+	display: block;
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.zola-swatch__color {
+	background: var(--zola-swatch);
+	box-shadow: inset 0 0 0 1px rgb(0 0 0 / .12);
+}
+
+.zola-swatches--list {
+	gap: 4px;
+	margin-block: 0 10px;
+}
+
+.zola-swatches--list .zola-swatch {
+	min-width: 24px;
+	min-height: 24px;
+	padding: 2px;
+}
+
+.zola-swatches--list .zola-swatch__color,
+.zola-swatches--list .zola-swatch__img {
+	width: 18px;
+	height: 18px;
+}
+
+.zola-swatches__more {
+	display: inline-grid;
+	min-width: 24px;
+	min-height: 24px;
+	place-items: center;
+	color: var(--zola-muted);
+	font-size: .8125rem;
+	text-decoration: none;
+}
+
+.woocommerce div.product form.cart .variations td.value {
+	position: relative;
+}
+

@@ -6,6 +6,11 @@ import { launch, check, finish, dir } from './lib.mjs';
 const base = process.argv[ 2 ] || 'http://127.0.0.1:8899';
 const browser = await launch();
 try {
+	// ONLY=swatches (or another part's name below) runs that part alone.
+	if ( process.env.ONLY ) {
+		await ( { shopElements, loadMore, themeOptions, swatches } )[ process.env.ONLY ]();
+		throw 'only';
+	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
 	const errors = [];
 	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
@@ -38,7 +43,13 @@ try {
 	await shopElements();
 	await loadMore();
 	await themeOptions();
+	await swatches();
+} catch ( error ) {
+	if ( 'only' !== error ) {
+		throw error;
+	}
 } finally {
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
@@ -280,4 +291,59 @@ async function themeOptions() {
 	check( 'maintenance: robots.txt is still served', 200 === robots.status() );
 	await visitor.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
+}
+
+// Swatches: the product's choices as colours and buttons, the shop's own select
+// still deciding; colours under the product in the list.
+async function swatches() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( made.product );
+
+	const colours = page.locator( '.zola-swatches[data-for="' + made.taxonomy + '"]' );
+	const sizes = page.locator( '.zola-swatches[data-for="size"]' );
+	const select = page.locator( 'select#' + made.taxonomy.replace( /([^\w-])/g, '\\$1' ) );
+	await colours.waitFor();
+	check( 'swatches: colours and sizes stand in for the lists', 3 === await colours.locator( '.zola-swatch' ).count() && 2 === await sizes.locator( '.zola-swatch' ).count() && await select.evaluate( ( node ) => node.classList.contains( 'zola-swatches__select' ) && '0' === getComputedStyle( node ).opacity && '-1' === node.getAttribute( 'tabindex' ) ) && 'radiogroup' === await colours.getAttribute( 'role' ) );
+	check( 'swatches: a colour shows its colour and is named', 'rgb(47, 111, 214)' === await colours.locator( '.zola-swatch[data-value="blue"] .zola-swatch__color' ).evaluate( ( node ) => getComputedStyle( node ).backgroundColor ) && 'Blue' === ( await colours.locator( '.zola-swatch[data-value="blue"] .screen-reader-text' ).textContent() ) );
+	check( 'swatches: one stop in the tab order per group', 1 === await colours.locator( '.zola-swatch[tabindex="0"]' ).count() );
+
+	await colours.locator( '.zola-swatch[data-value="green"]' ).click();
+	check( 'swatches: a click chooses in the shop’s list', 'green' === await select.inputValue() && 'true' === await colours.locator( '.zola-swatch[data-value="green"]' ).getAttribute( 'aria-checked' ) );
+	await page.waitForFunction( () => document.querySelector( '.zola-swatches[data-for="size"] .zola-swatch[data-value="M"]' ).hidden );
+	check( 'swatches: a size the colour does not come in is taken away', await sizes.locator( '.zola-swatch[data-value="M"]' ).isHidden() && await sizes.locator( '.zola-swatch[data-value="S"]' ).isVisible() );
+	await sizes.locator( '.zola-swatch[data-value="S"]' ).click();
+	await page.waitForFunction( () => document.querySelector( 'input.variation_id' ).value && ! document.querySelector( '.single_add_to_cart_button' ).classList.contains( 'disabled' ), null, { timeout: 10000 } ).catch( () => {} );
+	check( 'swatches: both chosen, the shop finds that tee and can add it', '' !== await page.locator( 'input.variation_id' ).inputValue() && await page.locator( '.single_add_to_cart_button:not(.disabled)' ).count() === 1 );
+
+	// The keyboard: arrows move along the colours and choose.
+	await colours.locator( '.zola-swatch[data-value="green"]' ).focus();
+	await page.keyboard.press( 'ArrowLeft' );
+	check( 'swatches: the arrow keys move to the next colour and choose it', 'blue' === await select.inputValue() && await colours.locator( '.zola-swatch[data-value="blue"]' ).evaluate( ( node ) => node === document.activeElement ) );
+	await page.locator( '.reset_variations' ).click();
+	await page.waitForFunction( () => ! document.querySelector( '.zola-swatches .zola-swatch[aria-checked="true"]' ) );
+	check( 'swatches: Clear empties every choice', '' === await select.inputValue() && await sizes.locator( '.zola-swatch[data-value="M"]' ).isVisible() );
+
+	// In the list: the colours under the product, pointing at one shows its picture, the link chooses it.
+	await page.goto( made.shop );
+	const card = page.locator( 'li.product', { hasText: made.name } );
+	const links = card.locator( '.zola-swatches--list .zola-swatch' );
+	check( 'swatches: the list shows the colours under the product', 3 === await links.count() && ! await card.locator( 'a.woocommerce-LoopProduct-link .zola-swatches' ).count() );
+	const picture = card.locator( 'img' ).first();
+	const before = await picture.getAttribute( 'src' );
+	const blue = links.filter( { has: page.locator( '[style*="2f6fd6"]' ) } );
+	await blue.hover();
+	check( 'swatches: pointing at a colour shows its picture', before !== await picture.getAttribute( 'src' ) && await picture.getAttribute( 'src' ) === await blue.getAttribute( 'data-image' ) );
+	await page.mouse.move( 5, 5 );
+	check( 'swatches: and puts the picture back after', before === await picture.getAttribute( 'src' ) );
+	check( 'swatches: each colour is at least 24px to tap', ( await blue.boundingBox() ).width >= 24 );
+	await blue.click();
+	await page.waitForURL( /attribute_pa_zola-colour=blue/ );
+	await page.locator( '.zola-swatches[data-for] .zola-swatch[aria-checked="true"]' ).first().waitFor();
+	check( 'swatches: the link opens the product with that colour chosen', 'blue' === await page.locator( '.zola-swatches[data-for] .zola-swatch[aria-checked="true"]' ).first().getAttribute( 'data-value' ) );
+	check( 'swatches: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
 }

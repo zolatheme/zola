@@ -166,5 +166,28 @@ foreach ( $ready as $name => $section ) {
 zola_shop_check( 'product layouts: the details stay in view beside the gallery', str_contains( $html( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['product-classic']['tree'] ) ) ) ), 'zola-el-col--sticky' ) );
 wp_reset_query();
 
+// Swatches: the Hoodie's sizes (an attribute typed on the product) as buttons only when every choice is asked for.
+$hoodie_id = (int) ( wc_get_products( array( 'name' => 'Hoodie', 'limit' => 1, 'return' => 'ids' ) )[0] ?? 0 );
+$hoodie    = wc_get_product( $hoodie_id );
+$select    = '<select id="size" name="attribute_size"><option value="">Choose</option></select>';
+$args      = array( 'product' => $hoodie, 'attribute' => 'Size', 'options' => array( 'S', 'M', 'L<b>' ), 'selected' => 'M', 'id' => 'size' );
+zola_shop_check( 'swatches: by default a list of sizes stays a list', $select === zola_swatches_dropdown( $select, $args ) );
+$swatch_mode = static fn(): string => 'all';
+add_filter( 'theme_mod_zola_swatches', $swatch_mode );
+$out = zola_swatches_dropdown( $select, $args );
+remove_filter( 'theme_mod_zola_swatches', $swatch_mode );
+zola_shop_check( 'swatches: every choice as buttons, the list kept and marked', str_contains( $out, '<select data-zola-swatched="1" id="size"' ) && 3 === substr_count( $out, 'class="zola-swatch"' ) && str_contains( $out, 'role="radiogroup"' ) && str_contains( $out, 'data-for="size" hidden' ), $out );
+zola_shop_check( 'swatches: the chosen one is checked and the only tab stop', 1 === substr_count( $out, 'aria-checked="true"' ) && 1 === substr_count( $out, 'tabindex="0"' ) && (bool) preg_match( '~aria-checked="true" tabindex="0" data-value="M"~', $out ), $out );
+zola_shop_check( 'swatches: values and labels are escaped', ! str_contains( $out, 'L<b>' ) && str_contains( $out, 'L&lt;b&gt;' ) );
+$swatch_off = static fn(): string => 'off';
+add_filter( 'theme_mod_zola_swatches', $swatch_off );
+zola_shop_check( 'swatches: off leaves every list alone', $select === zola_swatches_dropdown( $select, $args ) && '' === zola_swatches_list_html( $hoodie ) . '' );
+remove_filter( 'theme_mod_zola_swatches', $swatch_off );
+zola_shop_check( 'swatches: a product without colours shows none in lists', '' === zola_swatches_list_html( $hoodie ) );
+$bad_meta = static fn( $value, $id, $key ) => 'zola_swatch_color' === $key ? array( 'red;}body{display:none' ) : $value;
+add_filter( 'get_term_metadata', $bad_meta, 10, 3 );
+zola_shop_check( 'swatches: a colour that is not one is dropped', '' === zola_swatch_color( 1 ) );
+remove_filter( 'get_term_metadata', $bad_meta );
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );
