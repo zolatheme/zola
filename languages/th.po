@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 20:05+0700\n"
+"POT-Creation-Date: 2026-12-19 20:11+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -6363,6 +6363,7 @@ msgid "The blog, categories, tags, authors and dates. Use Archive Title and a Po
 msgstr "บล็อก หมวดหมู่ แท็ก ผู้เขียน และวันที่ ใช้ ชื่อหน้ารายการ และ Posts Query ที่ตั้งเป็นรายการที่หน้านั้นแสดงอยู่"
 
 #: inc/builder/site-templates.php:31
+#: inc/extensions/live-search/live-search.php:59
 msgid "Search results"
 msgstr "ผลการค้นหา"
 
@@ -6542,6 +6543,46 @@ msgstr "รูปก่อนหน้า"
 #: inc/extensions/lightbox/lightbox.php:87
 msgid "Next picture"
 msgstr "รูปถัดไป"
+
+#: inc/extensions/live-search/live-search.php:61
+#, php-format
+msgid "Nothing found for “%s”."
+msgstr "ไม่พบผลลัพธ์สำหรับ “%s”"
+
+#: inc/extensions/live-search/live-search.php:63
+#, php-format
+msgid "See all results (%d)"
+msgstr "ดูผลลัพธ์ทั้งหมด (%d)"
+
+#: inc/extensions/live-search/live-search.php:65
+#, php-format
+msgid "Results found: %d"
+msgstr "พบผลลัพธ์: %d"
+
+#: inc/extensions/live-search/live-search.php:230
+#, php-format
+msgid "From %s"
+msgstr "เริ่มต้น %s"
+
+#: inc/extensions/live-search/live-search.php:246
+msgid "Show results while typing"
+msgstr "แสดงผลลัพธ์ขณะพิมพ์"
+
+#: inc/extensions/live-search/live-search.php:247
+msgid "Every search box on the site lists the first results under it as the visitor types. The search page still opens with Enter."
+msgstr "ช่องค้นหาทุกช่องในเว็บจะแสดงผลลัพธ์แรก ๆ ใต้ช่องขณะผู้เข้าชมพิมพ์ กด Enter ยังเปิดหน้าผลการค้นหาเหมือนเดิม"
+
+#: inc/extensions/live-search/live-search.php:254
+msgid "What the search boxes look through"
+msgstr "สิ่งที่ช่องค้นหาค้นหา"
+
+#: inc/extensions/live-search/live-search.php:259
+msgid "Everything a search finds"
+msgstr "ทุกอย่างที่การค้นหาพบ"
+
+#: inc/extensions/live-search/live-search.php:260
+msgid "Products only (with the shop on)"
+msgstr "เฉพาะสินค้า (เมื่อเปิดร้านค้า)"
 
 #: inc/functions/assets.php:39
 msgid "Open navigation"

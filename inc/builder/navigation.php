@@ -184,7 +184,7 @@ function zola_builder_search_form( string $placeholder, bool $products, string $
 	$id    = wp_unique_id( 'zola-search-' );
 	$label = $products ? __( 'Search products', 'zola' ) : __( 'Search this site', 'zola' );
 	$type  = $products && post_type_exists( 'product' ) ? '<input type="hidden" name="post_type" value="product">' : '';
-	return sprintf(
+	$form = sprintf(
 		'<form class="zola-el-search-form__form" role="search" method="get" action="%s"><label class="screen-reader-text" for="%s">%s</label><input class="zola-el-search-form__input" id="%s" type="search" name="s" value="%s" placeholder="%s" autocomplete="off">%s<button class="zola-el-search-form__submit" type="submit">%s%s</button></form>',
 		esc_url( home_url( '/' ) ),
 		esc_attr( $id ),
@@ -196,4 +196,5 @@ function zola_builder_search_form( string $placeholder, bool $products, string $
 		zola_icon( 'search' ),
 		'' === $button ? '<span class="screen-reader-text">' . esc_html__( 'Search', 'zola' ) . '</span>' : '<span>' . esc_html( $button ) . '</span>'
 	);
+	return function_exists( 'zola_live_search_mark' ) ? zola_live_search_mark( $form, $products ? 'product' : 'any' ) : $form;
 }

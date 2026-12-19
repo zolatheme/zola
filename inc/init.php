@@ -3,7 +3,7 @@
  * Loads the theme's code, grouped by job:
  *
  * - admin/         dashboard screens, the Customizer and the Site Builder
- * - extensions/    optional front-end features (cookie notice, lightbox)
+ * - extensions/    optional front-end features (cookie notice, lightbox, live search)
  * - icons/         the icon set elements draw from (Tabler Icons, MIT)
  * - integrations/  support for plugins (language and SEO plugins)
  * - structure/     what templates print: head tags, header, posts, breadcrumbs
@@ -22,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once ZOLA_DIR . '/inc/admin/customizer/customizer.php';
 require_once ZOLA_DIR . '/inc/extensions/cookie-consent/cookie-consent.php';
 require_once ZOLA_DIR . '/inc/extensions/lightbox/lightbox.php';
+require_once ZOLA_DIR . '/inc/extensions/live-search/live-search.php';
 require_once ZOLA_DIR . '/inc/icons/icons.php';
 require_once ZOLA_DIR . '/inc/integrations/multi-language/multi-language.php';
 require_once ZOLA_DIR . '/inc/structure/header.php';

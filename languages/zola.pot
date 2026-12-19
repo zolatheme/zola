@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 20:05+0700\n"
+"POT-Creation-Date: 2026-12-19 20:11+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6518,6 +6518,7 @@ msgid ""
 msgstr ""
 
 #: inc/builder/site-templates.php:31
+#: inc/extensions/live-search/live-search.php:59
 msgid "Search results"
 msgstr ""
 
@@ -6698,6 +6699,48 @@ msgstr ""
 
 #: inc/extensions/lightbox/lightbox.php:87
 msgid "Next picture"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:61
+#, php-format
+msgid "Nothing found for “%s”."
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:63
+#, php-format
+msgid "See all results (%d)"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:65
+#, php-format
+msgid "Results found: %d"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:230
+#, php-format
+msgid "From %s"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:246
+msgid "Show results while typing"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:247
+msgid ""
+"Every search box on the site lists the first results under it as the visitor "
+"types. The search page still opens with Enter."
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:254
+msgid "What the search boxes look through"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:259
+msgid "Everything a search finds"
+msgstr ""
+
+#: inc/extensions/live-search/live-search.php:260
+msgid "Products only (with the shop on)"
 msgstr ""
 
 #: inc/functions/assets.php:39
