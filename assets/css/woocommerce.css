@@ -436,6 +436,14 @@ body.zola-nonsticky-header .woocommerce-main {
 	color: var(--zola-text);
 }
 
+/* The shop's show-password eye is 22px: make the button big enough to tap. */
+.woocommerce form .show-password-input {
+	display: grid;
+	place-items: center;
+	min-width: 32px;
+	min-height: 32px;
+}
+
 .woocommerce div.product form.cart {
 	display: flex;
 	flex-wrap: wrap;
