@@ -32,6 +32,10 @@ function zola_builder_render_mini_cart( array $atts ): string {
 	if ( ! function_exists( 'WC' ) || ! function_exists( 'wc_get_cart_url' ) ) {
 		return zola_builder_dynamic_placeholder( 'zola-el-mini-cart', __( 'Cart (WooCommerce)', 'zola' ) );
 	}
+	// Catalog mode takes no orders: no cart on the live page (the editor still shows where it sits).
+	if ( function_exists( 'zola_catalog_mode' ) && 'off' !== zola_catalog_mode() && ! zola_builder_is_preview() ) {
+		return '<div class="zola-el-mini-cart" hidden></div>';
+	}
 	$count = function_exists( 'zola_cart_count_html' ) && WC()->cart ? zola_cart_count_html() : '<span class="zola-cart__count">0</span>';
 	$total = '' !== $atts['total'] && WC()->cart ? '<span class="zola-el-mini-cart__total">' . wp_kses_post( WC()->cart->get_cart_subtotal() ) . '</span>' : '';
 	// The cart and checkout pages show the cart already, and the editor has no cart to show.

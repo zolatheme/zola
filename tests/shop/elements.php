@@ -217,5 +217,30 @@ add_filter( 'theme_mod_zola_shop_filters', $filters_bad );
 zola_shop_check( 'filters: a setting outside the choices means none', 'off' === zola_shop_filters_mode() );
 remove_filter( 'theme_mod_zola_shop_filters', $filters_bad );
 
+// Catalog mode: off by default; on, nothing can be bought and, when asked, no price shows; signed-in customers can be left out of it.
+$plain_product = wc_get_product( $plain );
+zola_shop_check( 'catalog: off by default, the shop sells', 'off' === zola_catalog_mode() && $plain_product->is_purchasable() && '' !== $plain_product->get_price_html() );
+$catalog = static fn(): string => 'price';
+$catalog_url = static fn(): string => 'https://example.com/contact/?about={product}';
+add_filter( 'theme_mod_zola_catalog_mode', $catalog );
+add_filter( 'theme_mod_zola_catalog_button_url', $catalog_url );
+$plain_product = wc_get_product( $plain );
+zola_shop_check( 'catalog: nothing can be bought and no price shows', 'price' === zola_catalog_mode() && ! $plain_product->is_purchasable() && '' === $plain_product->get_price_html() && ! $hoodie->is_purchasable() );
+$catalog_button = zola_catalog_button_html( $plain_product );
+zola_shop_check( 'catalog: the product page button names the product in its address', str_contains( $catalog_button, 'href="https://example.com/contact/?about=Plain%20tee"' ) && str_contains( $catalog_button, '>Ask about this product</a>' ), $catalog_button );
+ob_start();
+zola_header_cart();
+zola_shop_check( 'catalog: no header cart', '' === ob_get_clean() );
+$catalog_guests = static fn(): bool => true;
+add_filter( 'theme_mod_zola_catalog_guests_only', $catalog_guests );
+$catalog_user = get_current_user_id();
+wp_set_current_user( 1 );
+zola_shop_check( 'catalog: signed in, a customer still buys when only visitors are left out', 'off' === zola_catalog_mode() && wc_get_product( $plain )->is_purchasable() );
+wp_set_current_user( $catalog_user );
+remove_filter( 'theme_mod_zola_catalog_guests_only', $catalog_guests );
+remove_filter( 'theme_mod_zola_catalog_mode', $catalog );
+remove_filter( 'theme_mod_zola_catalog_button_url', $catalog_url );
+zola_shop_check( 'catalog: no address, no button', '' === zola_catalog_button_html( $plain_product ) );
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

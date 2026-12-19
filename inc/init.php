@@ -42,6 +42,7 @@ if ( class_exists( 'WooCommerce' ) ) {
 	require_once ZOLA_DIR . '/inc/woocommerce/swatches.php';
 	require_once ZOLA_DIR . '/inc/woocommerce/sticky-cart.php';
 	require_once ZOLA_DIR . '/inc/woocommerce/filters.php';
+	require_once ZOLA_DIR . '/inc/woocommerce/catalog.php';
 }
 require_once ZOLA_DIR . '/inc/functions/setup.php';
 require_once ZOLA_DIR . '/inc/functions/fonts.php';

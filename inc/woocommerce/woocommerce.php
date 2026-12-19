@@ -54,6 +54,10 @@ function zola_cart_count_html(): string {
 
 /** The header cart: a link to the cart page with the cart's contents below it. */
 function zola_header_cart(): void {
+	// Catalog mode takes no orders: no cart to show (inc/woocommerce/catalog.php).
+	if ( function_exists( 'zola_catalog_mode' ) && 'off' !== zola_catalog_mode() ) {
+		return;
+	}
 	echo '<div class="zola-cart"><a class="site-header__cart" href="' . esc_url( wc_get_cart_url() ) . '">' . esc_html__( 'Cart', 'zola' ) . ' ' . zola_cart_count_html() . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in zola_cart_count_html().
 	// The cart and checkout pages already show the cart.
 	if ( get_theme_mod( 'zola_shop_mini_cart', true ) && ! is_cart() && ! is_checkout() ) {

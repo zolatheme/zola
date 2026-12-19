@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -46,13 +46,14 @@ try {
 	await swatches();
 	await stickyCart();
 	await shopFilters();
+	await catalog();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
 	}
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
-	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
@@ -454,4 +455,25 @@ async function shopFilters() {
 	await page.close();
 	php( 'mod.php', 'unset', 'zola_shop_filters' );
 	php( 'swatches.php', 'off' );
+}
+
+// Catalog mode: the products without prices or buy buttons, a button of the owner's choosing, no cart.
+async function catalog() {
+	const php = ( ...args ) => execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), ...args ] );
+	php( 'set', 'zola_catalog_mode', '"price"', 'zola_catalog_button_url', '"/sample-page/?about={product}"' );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+	const page = await context.newPage();
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/shop/' );
+	check( 'catalog: the shop lists products without prices or buy buttons', await page.locator( 'ul.products li.product' ).count() > 0 && 0 === await page.locator( 'ul.products .price, ul.products .add_to_cart_button' ).count() );
+	check( 'catalog: no cart in the header', 0 === await page.locator( '.zola-cart' ).count() );
+	await page.goto( base + '/product/plain-tee/' );
+	const button = page.locator( '.zola-catalog-button a' );
+	check( 'catalog: the product page has the owner’s button instead of the cart form', 0 === await page.locator( 'form.cart, .summary .price' ).count() && /about=Plain%20tee/.test( await button.getAttribute( 'href' ) ) );
+	const cart = await page.goto( base + '/cart/' );
+	check( 'catalog: the cart leads back to the shop', /\/shop\/?$/.test( page.url() ) && cart.ok() );
+	check( 'catalog: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	php( 'unset', 'zola_catalog_mode', 'zola_catalog_button_url' );
 }
