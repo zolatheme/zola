@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 08:34+0700\n"
+"POT-Creation-Date: 2026-12-19 12:00+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -26,13 +26,15 @@ msgstr ""
 msgid "Archive"
 msgstr ""
 
-#: archive.php:24 inc/builder/elements/posts.php:212
-#: inc/builder/elements/posts.php:216 index.php:21
+#: archive.php:24 inc/builder/dynamic.php:187
+#: inc/builder/elements/posts.php:212 inc/builder/elements/posts.php:216
+#: inc/builder/elements/query.php:132 index.php:21
 msgid "Newer"
 msgstr ""
 
-#: archive.php:24 inc/builder/elements/posts.php:213
-#: inc/builder/elements/posts.php:217 index.php:21
+#: archive.php:24 inc/builder/dynamic.php:190
+#: inc/builder/elements/posts.php:213 inc/builder/elements/posts.php:217
+#: inc/builder/elements/query.php:133 index.php:21
 msgid "Older"
 msgstr ""
 
@@ -374,7 +376,8 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:1794
 #: inc/admin/customizer/customizer.php:1818 inc/builder/admin.php:300
 #: inc/builder/elements/button.php:18 inc/builder/elements/icon.php:25
-#: inc/builder/elements/image.php:22 inc/builder/elements/list.php:45
+#: inc/builder/elements/image.php:23 inc/builder/elements/list.php:45
+#: inc/builder/elements/post-read-more.php:23
 msgid "Link"
 msgstr ""
 
@@ -809,7 +812,7 @@ msgid "Button style"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:1083
-#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:277
+#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:280
 #: inc/builder/elements/call-to-action.php:27
 #: inc/builder/elements/section-title.php:22
 #: inc/builder/elements/social-icons.php:42
@@ -1046,7 +1049,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:329
+#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:332
 #: inc/builder/elements/team-member.php:108
 msgid "Links"
 msgstr ""
@@ -2127,7 +2130,8 @@ msgstr ""
 msgid "Same as on larger screens"
 msgstr ""
 
-#: inc/builder/admin.php:246
+#: inc/builder/admin.php:246 inc/builder/elements/post-read-more.php:23
+#: inc/builder/elements/post-terms.php:23
 msgid "Look"
 msgstr ""
 
@@ -2408,104 +2412,104 @@ msgstr ""
 msgid "Notch"
 msgstr ""
 
-#: inc/builder/builder.php:253
+#: inc/builder/builder.php:256
 msgid "Space above"
 msgstr ""
 
-#: inc/builder/builder.php:254
+#: inc/builder/builder.php:257
 msgid "Space below"
 msgstr ""
 
-#: inc/builder/builder.php:255
+#: inc/builder/builder.php:258
 msgid "Animation when it scrolls into view"
 msgstr ""
 
-#: inc/builder/builder.php:256
+#: inc/builder/builder.php:259
 msgid "How long it takes (ms)"
 msgstr ""
 
-#: inc/builder/builder.php:257
+#: inc/builder/builder.php:260
 msgid "Wait before it starts (ms)"
 msgstr ""
 
-#: inc/builder/builder.php:258
+#: inc/builder/builder.php:261
 msgid "Hide on desktop"
 msgstr ""
 
-#: inc/builder/builder.php:259
+#: inc/builder/builder.php:262
 msgid "Hide on tablet"
 msgstr ""
 
-#: inc/builder/builder.php:260
+#: inc/builder/builder.php:263
 msgid "Hide on mobile"
 msgstr ""
 
-#: inc/builder/builder.php:261
+#: inc/builder/builder.php:264
 msgid "Anchor for links (#name)"
 msgstr ""
 
-#: inc/builder/builder.php:262
+#: inc/builder/builder.php:265
 msgid "CSS classes"
 msgstr ""
 
-#: inc/builder/builder.php:276 inc/builder/elements/call-to-action.php:26
+#: inc/builder/builder.php:279 inc/builder/elements/call-to-action.php:26
 msgid "Background"
 msgstr ""
 
-#: inc/builder/builder.php:285 inc/builder/builder.php:325
+#: inc/builder/builder.php:288 inc/builder/builder.php:328
 msgid "Background image"
 msgstr ""
 
-#: inc/builder/builder.php:286
+#: inc/builder/builder.php:289
 msgid "Overlay color"
 msgstr ""
 
-#: inc/builder/builder.php:287
+#: inc/builder/builder.php:290
 msgid "Overlay opacity (0-100)"
 msgstr ""
 
-#: inc/builder/builder.php:291
+#: inc/builder/builder.php:294
 msgid "Padding"
 msgstr ""
 
-#: inc/builder/builder.php:292
+#: inc/builder/builder.php:295
 msgid "Minimum height"
 msgstr ""
 
-#: inc/builder/builder.php:296 inc/builder/elements/gallery.php:23
-#: inc/builder/elements/image.php:26 inc/builder/elements/map.php:24
+#: inc/builder/builder.php:299 inc/builder/elements/gallery.php:23
+#: inc/builder/elements/image.php:29 inc/builder/elements/map.php:24
 #: inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr ""
 
-#: inc/builder/builder.php:297
+#: inc/builder/builder.php:300
 msgid "Border width"
 msgstr ""
 
-#: inc/builder/builder.php:298
+#: inc/builder/builder.php:301
 msgid "Border color"
 msgstr ""
 
-#: inc/builder/builder.php:302
+#: inc/builder/builder.php:305
 msgid "Shape at the top"
 msgstr ""
 
-#: inc/builder/builder.php:303
+#: inc/builder/builder.php:306
 msgid "Shape at the bottom"
 msgstr ""
 
-#: inc/builder/builder.php:304 inc/builder/elements/icon.php:23
+#: inc/builder/builder.php:307 inc/builder/elements/icon.php:23
 msgid "Shape color"
 msgstr ""
 
-#: inc/builder/builder.php:305
+#: inc/builder/builder.php:308
 msgid "Shape height"
 msgstr ""
 
-#: inc/builder/builder.php:309 inc/builder/elements/button.php:21
+#: inc/builder/builder.php:312 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
 #: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:23
-#: inc/builder/elements/icon.php:24 inc/builder/elements/image.php:25
+#: inc/builder/elements/icon.php:24 inc/builder/elements/image.php:28
 #: inc/builder/elements/popover.php:30 inc/builder/elements/price-table.php:14
 #: inc/builder/elements/rating.php:28 inc/builder/elements/social-icons.php:44
 #: inc/builder/elements/team-member.php:14
@@ -2514,33 +2518,62 @@ msgstr ""
 msgid "Align"
 msgstr ""
 
-#: inc/builder/builder.php:310 inc/builder/elements/section-title.php:21
+#: inc/builder/builder.php:313 inc/builder/elements/section-title.php:21
 msgid "Text size"
 msgstr ""
 
-#: inc/builder/builder.php:326
+#: inc/builder/builder.php:329
 msgid "Shape at the edges"
 msgstr ""
 
-#: inc/builder/builder.php:327
+#: inc/builder/builder.php:330
 msgid "Animation"
 msgstr ""
 
-#: inc/builder/builder.php:328
+#: inc/builder/builder.php:331
 msgid "Border and corners"
 msgstr ""
 
-#: inc/builder/builder.php:330
+#: inc/builder/builder.php:333
 msgid "Networks"
 msgstr ""
 
-#: inc/builder/builder.php:331
+#: inc/builder/builder.php:334
 msgid "Spacing, visibility and more"
 msgstr ""
 
-#: inc/builder/content.php:576
+#: inc/builder/content.php:586
 #, php-format
 msgid "%s: not shown until it is filled in"
+msgstr ""
+
+#: inc/builder/dynamic.php:193
+msgid "More pages of this list"
+msgstr ""
+
+#: inc/builder/dynamic.php:216 inc/builder/elements/gallery.php:20
+#: inc/builder/elements/grid.php:23 inc/builder/elements/posts.php:22
+#: inc/builder/elements/products.php:24
+msgid "Columns"
+msgstr ""
+
+#: inc/builder/dynamic.php:217 inc/builder/elements/flex.php:26
+#: inc/builder/elements/grid.php:24 inc/builder/elements/list.php:28
+#: inc/builder/elements/marquee.php:30
+msgid "Space between"
+msgstr ""
+
+#: inc/builder/dynamic.php:218
+msgid "Text when there is nothing to show"
+msgstr ""
+
+#: inc/builder/dynamic.php:218 inc/builder/dynamic.php:227
+#: inc/builder/elements/posts.php:62
+msgid "Nothing to show here yet."
+msgstr ""
+
+#: inc/builder/dynamic.php:321
+msgid "Categories"
 msgstr ""
 
 #: inc/builder/elements/accordion.php:15
@@ -2653,6 +2686,7 @@ msgstr ""
 
 #: inc/builder/elements/button.php:15 inc/builder/elements/button.php:27
 #: inc/builder/elements/popover.php:27
+#: inc/builder/elements/post-read-more.php:23
 msgid "Button"
 msgstr ""
 
@@ -2886,11 +2920,6 @@ msgstr ""
 
 #: inc/builder/elements/flex.php:25 inc/builder/elements/grid.php:25
 msgid "Line up"
-msgstr ""
-
-#: inc/builder/elements/flex.php:26 inc/builder/elements/grid.php:24
-#: inc/builder/elements/list.php:28 inc/builder/elements/marquee.php:30
-msgid "Space between"
 msgstr ""
 
 #: inc/builder/elements/flex.php:27
@@ -3164,11 +3193,6 @@ msgstr ""
 msgid "Images"
 msgstr ""
 
-#: inc/builder/elements/gallery.php:20 inc/builder/elements/grid.php:23
-#: inc/builder/elements/posts.php:22 inc/builder/elements/products.php:24
-msgid "Columns"
-msgstr ""
-
 #: inc/builder/elements/gallery.php:21
 msgid "Space between images"
 msgstr ""
@@ -3177,7 +3201,8 @@ msgstr ""
 msgid "Image shape"
 msgstr ""
 
-#: inc/builder/elements/gallery.php:22 inc/builder/elements/team-member.php:31
+#: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
+#: inc/builder/elements/team-member.php:31
 #: inc/builder/elements/video-button.php:26
 msgid "Square"
 msgstr ""
@@ -3186,7 +3211,7 @@ msgstr ""
 msgid "Landscape"
 msgstr ""
 
-#: inc/builder/elements/gallery.php:22
+#: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
 msgid "Portrait"
 msgstr ""
 
@@ -3207,7 +3232,7 @@ msgstr ""
 msgid "Open image: %s"
 msgstr ""
 
-#: inc/builder/elements/heading.php:19
+#: inc/builder/elements/heading.php:19 inc/builder/elements/post-title.php:22
 #: inc/builder/elements/section-title.php:20
 msgid "Level"
 msgstr ""
@@ -3221,7 +3246,7 @@ msgid "Hotspot Image"
 msgstr ""
 
 #: inc/builder/elements/hotspot-image.php:22 inc/builder/elements/image.php:15
-#: inc/builder/elements/image.php:19
+#: inc/builder/elements/image.php:20
 msgid "Image"
 msgstr ""
 
@@ -3377,27 +3402,55 @@ msgstr ""
 msgid "Slide to compare the two pictures"
 msgstr ""
 
-#: inc/builder/elements/image.php:20
-msgid "Or image URL"
+#: inc/builder/elements/image.php:19
+msgid "Picture"
+msgstr ""
+
+#: inc/builder/elements/image.php:19
+msgid "The one chosen here"
+msgstr ""
+
+#: inc/builder/elements/image.php:19
+msgid "The featured image of the post shown"
 msgstr ""
 
 #: inc/builder/elements/image.php:21
+msgid "Or image URL"
+msgstr ""
+
+#: inc/builder/elements/image.php:22
 msgid "Alt text"
 msgstr ""
 
-#: inc/builder/elements/image.php:23
+#: inc/builder/elements/image.php:24
+msgid "Link to the post shown (with the featured image)"
+msgstr ""
+
+#: inc/builder/elements/image.php:25 inc/builder/elements/social-icons.php:41
+msgid "Shape"
+msgstr ""
+
+#: inc/builder/elements/image.php:25
+msgid "As uploaded"
+msgstr ""
+
+#: inc/builder/elements/image.php:26
 msgid "Show it larger on click (when there is no link)"
 msgstr ""
 
-#: inc/builder/elements/image.php:24 inc/builder/elements/video.php:23
+#: inc/builder/elements/image.php:27 inc/builder/elements/video.php:23
 msgid "Max width"
 msgstr ""
 
-#: inc/builder/elements/image.php:54
+#: inc/builder/elements/image.php:43
+msgid "Featured image"
+msgstr ""
+
+#: inc/builder/elements/image.php:71
 msgid "Show the picture larger"
 msgstr ""
 
-#: inc/builder/elements/image.php:57
+#: inc/builder/elements/image.php:74
 #, php-format
 msgid "Show larger: %s"
 msgstr ""
@@ -3499,19 +3552,19 @@ msgstr ""
 msgid "Fade out at the edges"
 msgstr ""
 
-#: inc/builder/elements/marquee.php:34
+#: inc/builder/elements/marquee.php:36
 msgid "Free delivery"
 msgstr ""
 
-#: inc/builder/elements/marquee.php:34
+#: inc/builder/elements/marquee.php:36
 msgid "New every week"
 msgstr ""
 
-#: inc/builder/elements/marquee.php:34
+#: inc/builder/elements/marquee.php:36
 msgid "Made to last"
 msgstr ""
 
-#: inc/builder/elements/marquee.php:59
+#: inc/builder/elements/marquee.php:61
 msgid "Pause the moving line"
 msgstr ""
 
@@ -3605,19 +3658,188 @@ msgstr ""
 msgid "More details"
 msgstr ""
 
+#: inc/builder/elements/post-author.php:16
+msgid "Post Author"
+msgstr ""
+
+#: inc/builder/elements/post-author.php:22
+msgid "Show their picture"
+msgstr ""
+
+#: inc/builder/elements/post-author.php:23
+msgid "Picture size (px)"
+msgstr ""
+
+#: inc/builder/elements/post-author.php:24
+msgid "Text before the name"
+msgstr ""
+
+#: inc/builder/elements/post-author.php:24
+msgid "By"
+msgstr ""
+
+#: inc/builder/elements/post-author.php:25
+msgid "Link to their posts"
+msgstr ""
+
+#: inc/builder/elements/post-author.php:36
+msgid "Post author"
+msgstr ""
+
+#: inc/builder/elements/post-content.php:16
+msgid "Post Content"
+msgstr ""
+
+#: inc/builder/elements/post-content.php:39
+msgid "The content of the post shown goes here."
+msgstr ""
+
+#: inc/builder/elements/post-date-badge.php:16
+msgid "Post Date Badge"
+msgstr ""
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "Where"
+msgstr ""
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "In the flow"
+msgstr ""
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "Over the top left corner"
+msgstr ""
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "Over the top right corner"
+msgstr ""
+
+#: inc/builder/elements/post-date-badge.php:33
+msgid "Date badge"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:16
+msgid "Post Date"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:22
+msgid "Which date"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:22
+msgid "Published"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:22
+msgid "Last updated"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:23
+msgid "Date format (empty for the site's, as in Settings > General)"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:24
+msgid "Text before the date"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:25
+msgid "Show a calendar icon"
+msgstr ""
+
+#: inc/builder/elements/post-date.php:35
+msgid "Post date"
+msgstr ""
+
+#: inc/builder/elements/post-excerpt.php:16
+msgid "Post Excerpt"
+msgstr ""
+
+#: inc/builder/elements/post-excerpt.php:22
+msgid "At most this many words (0 for all)"
+msgstr ""
+
+#: inc/builder/elements/post-excerpt.php:32
+msgid "The summary of the post goes here."
+msgstr ""
+
+#: inc/builder/elements/post-read-more.php:17
+msgid "Post Read More"
+msgstr ""
+
+#: inc/builder/elements/post-read-more.php:22
+msgid "Link text"
+msgstr ""
+
+#: inc/builder/elements/post-read-more.php:22
+#: inc/builder/elements/post-read-more.php:34
+#: inc/builder/elements/post-read-more.php:36
+msgid "Continue reading"
+msgstr ""
+
+#: inc/builder/elements/post-read-more.php:23
+msgid "Outline button"
+msgstr ""
+
+#: inc/builder/elements/post-read-more.php:24
+msgid "Show an arrow"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:16
+msgid "Post Terms"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:22
+#: inc/builder/elements/terms-query.php:26
+msgid "Which kind"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:23
+msgid "Badges"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:23
+#: inc/builder/elements/post-title.php:22
+msgid "Plain text"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:24
+msgid "At most (0 for all)"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:25
+msgid "Link to each one's page"
+msgstr ""
+
+#: inc/builder/elements/post-terms.php:36
+msgid "Post categories"
+msgstr ""
+
+#: inc/builder/elements/post-title.php:16
+msgid "Post Title"
+msgstr ""
+
+#: inc/builder/elements/post-title.php:23
+msgid "Link to the post"
+msgstr ""
+
+#: inc/builder/elements/post-title.php:33
+msgid "Post title"
+msgstr ""
+
 #: inc/builder/elements/posts.php:15 inc/builder/elements/posts.php:41
 msgid "Posts"
 msgstr ""
 
-#: inc/builder/elements/posts.php:19
+#: inc/builder/elements/posts.php:19 inc/builder/elements/query.php:26
 msgid "What to show"
 msgstr ""
 
-#: inc/builder/elements/posts.php:20
+#: inc/builder/elements/posts.php:20 inc/builder/elements/query.php:27
 msgid "Only these categories or tags (slugs, separated by commas)"
 msgstr ""
 
 #: inc/builder/elements/posts.php:21 inc/builder/elements/products.php:23
+#: inc/builder/elements/query.php:28
 msgid "How many at a time"
 msgstr ""
 
@@ -3626,38 +3848,47 @@ msgid "Cover"
 msgstr ""
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29 inc/builder/elements/terms-query.php:29
 msgid "Order"
 msgstr ""
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "Newest first"
 msgstr ""
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "Oldest first"
 msgstr ""
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "By title"
 msgstr ""
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "Shuffled"
 msgstr ""
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29 inc/builder/elements/terms-query.php:29
 msgid "The order set in WordPress"
 msgstr ""
 
 #: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+#: inc/builder/elements/query.php:30
 msgid "Skip the first"
 msgstr ""
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "When there are more"
 msgstr ""
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "Show nothing more"
 msgstr ""
 
@@ -3666,15 +3897,13 @@ msgid "A Load more button"
 msgstr ""
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "Page numbers"
 msgstr ""
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "Newer and older links"
-msgstr ""
-
-#: inc/builder/elements/posts.php:62
-msgid "Nothing to show here yet."
 msgstr ""
 
 #: inc/builder/elements/posts.php:199
@@ -3685,7 +3914,7 @@ msgstr ""
 msgid "Products navigation"
 msgstr ""
 
-#: inc/builder/elements/posts.php:219
+#: inc/builder/elements/posts.php:219 inc/builder/elements/query.php:134
 msgid "Posts navigation"
 msgstr ""
 
@@ -3843,6 +4072,36 @@ msgstr ""
 msgid "Progress"
 msgstr ""
 
+#: inc/builder/elements/query.php:17
+msgid "Posts Query"
+msgstr ""
+
+#: inc/builder/elements/query.php:23
+msgid ""
+"Design the first item with Post Title, Post Date, Image (set to the featured "
+"image) …; every post in the list gets the same design."
+msgstr ""
+
+#: inc/builder/elements/query.php:25
+msgid "Which posts"
+msgstr ""
+
+#: inc/builder/elements/query.php:25
+msgid "The ones chosen below"
+msgstr ""
+
+#: inc/builder/elements/query.php:25
+msgid "The ones the page is listing (archive and search templates)"
+msgstr ""
+
+#: inc/builder/elements/query.php:29
+msgid "Most comments first"
+msgstr ""
+
+#: inc/builder/elements/query.php:31
+msgid "Leave out the post being viewed"
+msgstr ""
+
 #: inc/builder/elements/rating.php:21
 msgid "Rating"
 msgstr ""
@@ -3874,6 +4133,32 @@ msgstr ""
 #: inc/builder/elements/rating.php:42
 #, php-format
 msgid "Rated %s out of 5"
+msgstr ""
+
+#: inc/builder/elements/repeater.php:18
+msgid "Repeater"
+msgstr ""
+
+#: inc/builder/elements/repeater.php:24
+msgid ""
+"Design one item; it is repeated for every line below. Write {1}, {2} … in "
+"its text where the line's fields go."
+msgstr ""
+
+#: inc/builder/elements/repeater.php:28
+msgid "One item per line, fields separated by |"
+msgstr ""
+
+#: inc/builder/elements/repeater.php:29
+msgid "Fast | Pages load in a blink."
+msgstr ""
+
+#: inc/builder/elements/repeater.php:29
+msgid "Simple | Change anything on the page itself."
+msgstr ""
+
+#: inc/builder/elements/repeater.php:29
+msgid "Yours | Every colour and font can be changed."
 msgstr ""
 
 #: inc/builder/elements/row.php:15
@@ -4041,10 +4326,6 @@ msgstr ""
 
 #: inc/builder/elements/social-icons.php:40
 msgid "Show the names next to the icons"
-msgstr ""
-
-#: inc/builder/elements/social-icons.php:41
-msgid "Shape"
 msgstr ""
 
 #: inc/builder/elements/social-icons.php:41
@@ -4225,6 +4506,40 @@ msgstr ""
 
 #: inc/builder/elements/team-member.php:39
 msgid "One or two sentences about this person."
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:18
+msgid "Terms Query"
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:24
+msgid ""
+"Design the first item: Post Title shows the name, Post Excerpt the "
+"description, Image (featured) the picture."
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:27
+msgid "Only these (slugs, separated by commas)"
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:28
+msgid "How many"
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:29
+msgid "By name"
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:29
+msgid "Most used first"
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:30
+msgid "Only the top level"
+msgstr ""
+
+#: inc/builder/elements/terms-query.php:31
+msgid "Show the ones with nothing in them"
 msgstr ""
 
 #: inc/builder/elements/testimonial.php:15

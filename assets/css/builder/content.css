@@ -488,6 +488,28 @@
 	border-radius: var(--zb-radius, 0);
 }
 
+/* A shape chosen for the picture: it fills the width and is cropped to fit. */
+.zola-el-image--ratio {
+	width: 100%;
+}
+
+.zola-el-image--ratio .zola-el-image__img {
+	width: 100%;
+	aspect-ratio: var(--zb-ratio);
+	object-fit: cover;
+}
+
+/* In the editor, a featured image the post shown does not have. */
+.zola-el-image--empty {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	aspect-ratio: var(--zb-ratio, 16/9);
+	background: #eef0f3;
+	color: #5f6673;
+	font-size: 0.875rem;
+}
+
 .zola-el-gallery {
 	--zb-columns: initial;
 	--zb-columns-t: initial;

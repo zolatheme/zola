@@ -1458,6 +1458,11 @@
 			case 'icon':
 				return iconField( node, field, value );
 
+			case 'textarea':
+				input = el( 'textarea', { class: 'zb-field__textarea', rows: field.rows || 6, placeholder: field.placeholder || '', spellcheck: 'false', input: update } );
+				input.value = value;
+				return labelled( field.label, input );
+
 			case 'datetime':
 				input = el( 'input', { type: 'datetime-local', input: function () {
 					if ( input.checkValidity() ) {

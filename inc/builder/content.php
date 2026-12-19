@@ -322,6 +322,9 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 			return zola_icon_exists( $value ) ? $value : $default;
 		case 'anchor':
 			return (string) preg_replace( '/[^\p{L}\p{M}\p{N}_-]+/u', '', str_replace( ' ', '-', $value ) );
+		case 'textarea':
+			// Plain text on several lines, such as a Repeater's list.
+			return html_entity_decode( sanitize_textarea_field( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		default:
 			return html_entity_decode( sanitize_text_field( $value ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	}
@@ -413,7 +416,8 @@ function zola_builder_encode_att( string $value ): string {
 		']'  => '&#93;',
 		'\\' => '&#92;',
 		"\r" => '',
-		"\n" => ' ',
+		// A line break stays one (a Repeater's list), written so the shortcode stays on one line.
+		"\n" => '&#10;',
 	) );
 }
 
@@ -504,8 +508,10 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 			$share['mobile']  *= '' === $atts['span_m'] ? 1 : (int) $atts['span_m'] / 12;
 		}
 		$inner = '';
-		foreach ( $node['children'] as $child ) {
-			$inner .= zola_builder_render_node( $child, $preview );
+		if ( ! $element['loop'] ) {
+			foreach ( $node['children'] as $child ) {
+				$inner .= zola_builder_render_node( $child, $preview );
+			}
 		}
 		$share = $outer_share;
 	} else {
@@ -513,7 +519,11 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 	}
 
 	zola_builder_enqueue_element( $element );
-	$html = (string) call_user_func( $element['render'], $atts, $inner, $tag, $node );
+	$flag       =& zola_builder_rendering_preview();
+	$outer_flag = $flag;
+	$flag       = $preview;
+	$html       = (string) call_user_func( $element['render'], $atts, $inner, $tag, $node );
+	$flag       = $outer_flag;
 	$html = zola_builder_apply_common( $html, $atts, $preview );
 	return $preview ? zola_builder_mark_element( $html, $node, $element ) : $html;
 }

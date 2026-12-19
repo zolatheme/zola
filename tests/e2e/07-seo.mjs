@@ -61,7 +61,9 @@ export default async function ( ui, check ) {
 	await live.goto( own.url );
 	check( 'a page with its own main heading gets no second one', 1 === await live.locator( 'h1' ).count() && 'Our own title' === await live.locator( 'h1' ).textContent(), await listed() );
 
-	// The theme's own lists: the blog and a page of a list.
+	// The theme's own lists: the blog and a page of a list. Two posts of the tests' own, so the blog is never empty.
+	fixture( 'post', 'SEO blog test one' );
+	fixture( 'post', 'SEO blog test two' );
 	await live.goto( site.home );
 	const canonical = () => live.locator( 'link[rel="canonical"]' ).getAttribute( 'href' );
 	check( 'the blog is described, has its own address and one main heading', ( await live.locator( 'meta[name="description"]' ).getAttribute( 'content' ) ).length > 0 && site.home === await canonical() && site.home === await meta( 'og:url' ) && 1 === await live.locator( 'h1' ).count(), await canonical() );

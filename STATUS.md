@@ -189,15 +189,20 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
       | กลุ่ม | ✅ | รายการ |
       | --- | --- | --- |
-      | Layout (9) | 8 | ✅ Section, Row, Flex, Grid, Card, Gap, Divider, Widget Area · ⏳ Repeater (B) |
+      | Layout (9) | 9 | ✅ Section, Row, Flex, Grid, Card, Gap, Divider, Widget Area, Repeater |
       | Content (14) | 14 | ✅ Heading, Paragraph, Rich Text, List, Button, Icon, Icon Box, Section Title, Message Box, Testimonial, Rating, Progress Bar, Form, HTML |
       | Media (12) | 8 | ✅ Image, Gallery, Slider, Video, Video Button, Image Comparer, Marquee, Map · ⏳ Lottie, Instagram (E) · ❓ Banner, Banner Grid (รอเจ้าของยืนยัน เพราะเคยสั่งลบ Banner) |
       | Interactive (9) | 8 | ✅ Tabs, Accordion, Popover, State Switcher, Countdown, Share Icons, Follow Icons, Age Gate · 🟡 Cookie Notice (มีเป็นส่วนขยายของธีม ยังไม่เป็น element — E) |
       | Header and navigation (17) | 0 | 🟡 Header, Site Logo, Navigation, Off-Canvas Menu, Breadcrumbs, Search, Language Switcher, Account Menu, Mini-Cart (มีใน Header Builder / ธีม ยังไม่เป็น element) · ⏳ Logo, Navigation Card, Menu, Accordion Navigation, Page List, Search Form, Account Nav Item, Wishlist Nav Item (C) |
-      | Dynamic content (9) | 0 | 🟡 Posts Query (element Posts ใช้การ์ดของธีม ยังออกแบบการ์ดเองไม่ได้) · ⏳ Terms Query, Post Title, Post Excerpt, Post Date, Post Date Badge, Post Author, Post Terms, Post Read More (B) |
+      | Dynamic content (9) | 9 | ✅ Posts Query, Terms Query, Post Title, Post Excerpt, Post Date, Post Date Badge, Post Author, Post Terms, Post Read More (+ Post Content นอกรายการ) |
       | WooCommerce (30) | 0 | 🟡 Products Query (element Products ใช้การ์ดของร้าน) · ⏳ อีก 29 ตัว: product template และส่วนของหน้าสินค้า (D), wishlist, deals, free shipping, estimated delivery, payment icons (E) |
-      | **รวม** | **38** | นอกจากนี้ยังมี element ที่ไม่อยู่ในรายการ: Column, Counter, Call to Action, Price Table, Team Member, Hotspot Image |
-    - [ ] **เฟส B** — Repeater / query ที่ออกแบบรายการเดียวด้วย element ข้อมูลโพสต์ (ชื่อ, เกริ่น, วันที่, ป้ายวันที่, ผู้เขียน, หมวด/แท็ก, ลิงก์อ่านต่อ) + Terms Query
+      | **รวม** | **48** | นอกจากนี้ยังมี element ที่ไม่อยู่ในรายการ: Column, Counter, Call to Action, Price Table, Team Member, Hotspot Image |
+    - [x] **เฟส B** ✅ — ออกแบบรายการเดียวแล้วทำซ้ำ (`inc/builder/dynamic.php`, element ลงทะเบียนด้วย `'loop' => true`)
+      - **Repeater** (พิมพ์รายการทีละบรรทัด คั่นช่องด้วย `|` แล้วใส่ `{1}` `{2}` ในข้อความของแบบ) · **Posts Query** (เรื่องตามประเภท/หมวด/ลำดับ/ข้าม หรือ "เรื่องที่หน้านั้นกำลังแสดง" สำหรับแม่แบบหน้ารวม, ไม่รวมเรื่องที่กำลังดู, เลขหน้าหรือลิงก์ใหม่กว่า/เก่ากว่าด้วยพารามิเตอร์ของตัวเอง `zb-query-N` ซึ่ง canonical เก็บไว้) · **Terms Query** (หมวด/แท็ก/taxonomy สาธารณะใดก็ได้ ซ่อนที่ว่าง เฉพาะระดับบนสุด)
+      - element ข้อมูล: **Post Title**, **Post Excerpt**, **Post Date** (`<time>`), **Post Date Badge** (วาง/ทับมุมรูป), **Post Author** (รูป+ลิงก์), **Post Terms** (ป้ายหรือข้อความ), **Post Read More** (ข้อความที่เห็น + ชื่อเรื่องสำหรับ screen reader จึงผ่าน Lighthouse), **Post Content** (ไม่พิมพ์ตัวเองซ้อน) และ **Image** เลือก "รูปเด่นของเรื่องที่แสดง" + สัดส่วนรูป + ลิงก์ไปยังเรื่อง
+      - ใน loop element พวกนี้แสดงเรื่อง/หมวดของรายการนั้น นอก loop แสดงหน้าที่กำลังดู (ใช้ทำแม่แบบหน้าเรื่องในเฟส C) · ใน Terms Query ชื่อเรื่อง = ชื่อหมวด, สรุป = คำอธิบาย, รูปเด่น = รูปของหมวด (เช่นหมวดสินค้า)
+      - ในตัวแก้ไข: แก้ได้เฉพาะรายการแรก ที่เหลือเป็นสำเนา; Repeater แสดง `{1}` ในรายการแรกเพื่อให้แก้บนหน้าแล้วไม่หาย · ช่องตัวเลือกแบบหลายบรรทัด (`textarea`) · ขึ้นบรรทัดใหม่ใน attribute เก็บเป็น `&#10;`
+      - ทดสอบ: `tests/content-dynamic.php` (สร้างเรื่อง/หมวด/ผู้เขียนของตัวเองแล้วลบ), `tests/e2e/11-dynamic.mjs` · แก้เทสต์ Rank Math หมวดหลักให้ไม่พึ่งหมวด id 1
     - [ ] **เฟส C** — site template สร้างใน builder (header, footer, single, archive พร้อมเงื่อนไขว่าใช้ที่ไหน) + element ส่วนหัวและการนำทาง
     - [ ] **เฟส D** — element ของ product template (ชื่อ ราคา แกลเลอรี รูป คะแนน คำอธิบายสั้น meta จำนวน แท็บ ปุ่มซื้อ สินค้าที่เกี่ยวข้อง up-sells …)
     - [ ] **เฟส E** — wishlist, deals/ราคาตามจำนวน, Lottie, Instagram, element Cookie Notice · Banner/Banner Grid เมื่อเจ้าของยืนยัน

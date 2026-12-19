@@ -165,7 +165,8 @@ function zola_builder_preset_style( array $atts ): string {
  *                                "responsive" for a value per device, stored as key, key_t (tablet) and key_m
  *                                (mobile). "mobile" is the value phones use when none is set. Types: text, url,
  *                                color, length, sides (one to four lengths, as CSS writes padding), select,
- *                                number, toggle, image, images, class, anchor, email, datetime (a local date
+ *                                number, toggle, image, images, class, anchor, email, textarea (plain text on
+ *                                several lines), datetime (a local date
  *                                and time, YYYY-MM-DDTHH:MM, in the site's time zone), icon (a name from the
  *                                theme's icon set, see inc/icons/icons.php). Three keys change how the panel
  *                                draws the field: "control" => "buttons" shows a select as buttons in a row and
@@ -192,6 +193,8 @@ function zola_builder_preset_style( array $atts ): string {
  *                                such as editing it on the page.
  *     @type bool     $drop_hint  Whether the editor frames the container as a place to drop into while it has no
  *                                children. Turn it off for one that shows enough on its own, like a form.
+ *     @type bool     $loop       A container that repeats its children (Repeater, Posts Query …): the engine does not
+ *                                render them, the renderer does, once per item, with zola_builder_render_items().
  *     @type array    $presets    Ready-made looks, name => array( label, atts ). The options panel shows one tile
  *                                each, drawn from the options the look sets, and a click applies them in one step.
  *                                Name the same keys in every look of an element, so switching between them leaves
@@ -218,6 +221,7 @@ function zola_builder_register_element( string $tag, array $args ): void {
 		'presets'    => array(),
 		'help'       => '',
 		'drop_hint'  => true,
+		'loop'       => false,
 	) );
 
 	// A bundle field the element also lists is merged with that list's entry, so an element can change
@@ -580,6 +584,7 @@ function zola_sanitize_css_sides( mixed $value ): string {
 }
 
 require_once ZOLA_DIR . '/inc/builder/content.php';
+require_once ZOLA_DIR . '/inc/builder/dynamic.php';
 require_once ZOLA_DIR . '/inc/builder/elements.php';
 require_once ZOLA_DIR . '/inc/builder/messages.php';
 require_once ZOLA_DIR . '/inc/builder/templates.php';

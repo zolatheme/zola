@@ -1,0 +1,203 @@
+/* Zola Builder: Repeater, Posts Query, Terms Query and the dynamic elements inside them. */
+
+.zola-el-query__items {
+	--zb-q-cols: initial;
+	--zb-q-cols-t: initial;
+	--zb-q-cols-m: initial;
+	--zb-q-gap: initial;
+	display: grid;
+	grid-template-columns: repeat(var(--zb-q-cols, 3), minmax(0, 1fr));
+	gap: var(--zb-q-gap, 24px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-el-query__item {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	margin: 0;
+}
+
+/* The item's own box fills the row, so cards in one row line up. */
+.zola-el-query__item > * {
+	flex: 1 0 auto;
+}
+
+.zola-el-query__item > .zola-el-card {
+	overflow: hidden;
+}
+
+.zola-el-query__nav {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 8px;
+	margin-block-start: 32px;
+}
+
+.zola-el-query__page {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 40px;
+	min-height: 40px;
+	padding: 0 12px;
+	border: 1px solid var(--zola-divider, #dcdcde);
+	border-radius: 6px;
+	text-decoration: none;
+}
+
+.zola-el-query__page.is-current {
+	border-color: currentColor;
+	font-weight: 700;
+}
+
+.zola-el-query__empty {
+	margin: 0;
+	opacity: 0.75;
+}
+
+/* ---------- dynamic elements ---------- */
+.zola-el-dyn {
+	--zb-align: initial;
+	--zb-align-t: initial;
+	--zb-align-m: initial;
+	margin: 0;
+	text-align: var(--zb-align, inherit);
+}
+
+.zola-el-post-title a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.zola-el-post-title a:hover,
+.zola-el-post-title a:focus-visible {
+	text-decoration: underline;
+}
+
+.zola-el-post-excerpt {
+	margin-block: 0;
+}
+
+.zola-el-post-date,
+.zola-el-post-author {
+	display: flex;
+	align-items: center;
+	gap: 0.5em;
+	font-size: 0.875em;
+	opacity: 0.85;
+}
+
+.zola-el-post-author__avatar {
+	flex: none;
+	border-radius: 50%;
+}
+
+.zola-el-post-terms--badges {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.zola-el-post-terms--badges .zola-el-post-terms__term {
+	display: inline-block;
+	padding: 0.35em 0.75em;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--zola-accent, #2563eb) 12%, transparent);
+	font-size: 0.8125em;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.zola-el-read-more {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4em;
+	min-height: 24px;
+	font-weight: 600;
+}
+
+.zola-el-read-more svg {
+	flex: none;
+}
+
+.zola-el-date-badge {
+	--zb-badge-bg: initial;
+	--zb-badge-color: initial;
+	display: inline-flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	min-width: 56px;
+	padding: 8px;
+	border-radius: var(--zb-badge-radius, 8px);
+	background: var(--zb-badge-bg, var(--zola-accent, #2563eb));
+	color: var(--zb-badge-color, #fff);
+	line-height: 1;
+	text-align: center;
+}
+
+.zola-el-date-badge__day {
+	font-size: 1.5em;
+	font-weight: 700;
+}
+
+.zola-el-date-badge__month {
+	margin-block-start: 4px;
+	font-size: 0.75em;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+/* Laid over the corner of the item, above its picture. */
+.zola-el-query__item > .zola-el-card:has(> .zola-el-date-badge--top-left, > .zola-el-date-badge--top-right) {
+	position: relative;
+}
+
+.zola-el-date-badge--top-left,
+.zola-el-date-badge--top-right {
+	position: absolute;
+	z-index: 2;
+	top: 12px;
+}
+
+.zola-el-date-badge--top-left {
+	left: 12px;
+}
+
+.zola-el-date-badge--top-right {
+	right: 12px;
+}
+
+/* In the editor: a dynamic element whose item has nothing for it. */
+.zola-el-dyn-empty {
+	padding: 6px 10px;
+	border: 1px dashed currentColor;
+	border-radius: 6px;
+	font-size: 0.875em;
+	opacity: 0.6;
+}
+
+@media (max-width: 782px) {
+	.zola-el-query__items {
+		grid-template-columns: repeat(var(--zb-q-cols-t, var(--zb-q-cols, 3)), minmax(0, 1fr));
+	}
+
+	.zola-el-dyn {
+		text-align: var(--zb-align-t, var(--zb-align, inherit));
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-query__items {
+		grid-template-columns: repeat(var(--zb-q-cols-m, 1), minmax(0, 1fr));
+	}
+
+	.zola-el-dyn {
+		text-align: var(--zb-align-m, var(--zb-align-t, var(--zb-align, inherit)));
+	}
+}

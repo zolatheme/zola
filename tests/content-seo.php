@@ -293,12 +293,18 @@ $_GET = $get;
 wp_reset_query(); // phpcs:ignore WordPress.WP.DiscouragedFunctions.wp_reset_query_wp_reset_query
 zola_check( 'rank math: a later page of a Posts element keeps its number in the canonical address', str_contains( $url, 'zb-posts-1=2' ), $url );
 
-wp_set_post_categories( $third, array( 1, $cat['term_id'] ) );
+// A second category of its own: the site's first category may be gone or renumbered.
+$second = wp_insert_term( 'SEO list test two', 'category', array( 'slug' => 'zola-seo-list-test-two' ) );
+$second = is_array( $second ) ? (int) $second['term_id'] : 0;
+wp_set_post_categories( $third, array( $second, $cat['term_id'] ) );
 $listed_first = get_the_category( $third )[0]->term_id;
-$other        = 1 === $listed_first ? $cat['term_id'] : 1;
+$other        = $second === $listed_first ? $cat['term_id'] : $second;
 zola_check( 'categories: without a primary one, the first is shown', $listed_first === zola_primary_category( $third )->term_id );
 update_post_meta( $third, 'rank_math_primary_category', $other );
 zola_check( 'categories: the primary category chosen in Rank Math is the one shown', $other === zola_primary_category( $third )->term_id );
+if ( $second ) {
+	wp_delete_term( $second, 'category' );
+}
 
 add_filter( 'zola_breadcrumbs_enabled', '__return_true' );
 query_posts( array( 'p' => $third ) ); // phpcs:ignore WordPress.WP.DiscouragedFunctions.query_posts_query_posts

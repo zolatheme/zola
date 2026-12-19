@@ -9,6 +9,7 @@
  *   php fixture.php meta <page> <key>
  *   php fixture.php publish <page>     prints the page's address
  *   php fixture.php page <title> <content>  makes a published page, prints JSON: id and address
+ *   php fixture.php post <title> [type]     makes a published post (or product …), prints JSON: id and address
  *   php fixture.php template <page> <file>  sets the page template (empty for the default)
  *   php fixture.php images <count>    makes that many more test pictures, with alt text and a caption; prints their ids
  *   php fixture.php forget-sends      lets this computer send form messages again at once
@@ -126,6 +127,17 @@ switch ( $command ) {
 			exit( 1 );
 		}
 		$id = wp_insert_post( wp_slash( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => $argv[2] ?? 'Test page', 'post_author' => $user->ID, 'post_content' => $argv[3] ?? '' ) ) );
+		echo wp_json_encode( array( 'id' => $id, 'url' => get_permalink( $id ) ) );
+		break;
+	case 'post':
+		// A published post of a test's own, for the lists: prints its id and address.
+		$user = get_user_by( 'login', ZOLA_TEST_LOGIN );
+		if ( ! $user ) {
+			fwrite( STDERR, "Run create first.\n" );
+			exit( 1 );
+		}
+		$type = in_array( $argv[3] ?? 'post', array( 'post', 'product' ), true ) ? ( $argv[3] ?? 'post' ) : 'post';
+		$id   = wp_insert_post( wp_slash( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $argv[2] ?? 'Test post', 'post_author' => $user->ID, 'post_content' => '<p>Words of a test post.</p>' ) ) );
 		echo wp_json_encode( array( 'id' => $id, 'url' => get_permalink( $id ) ) );
 		break;
 	case 'template':

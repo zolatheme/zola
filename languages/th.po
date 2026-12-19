@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 08:34+0700\n"
+"POT-Creation-Date: 2026-12-19 12:00+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -22,13 +22,15 @@ msgstr "ผลงาน"
 msgid "Archive"
 msgstr "คลังเนื้อหา"
 
-#: archive.php:24 inc/builder/elements/posts.php:212
-#: inc/builder/elements/posts.php:216 index.php:21
+#: archive.php:24 inc/builder/dynamic.php:187
+#: inc/builder/elements/posts.php:212 inc/builder/elements/posts.php:216
+#: inc/builder/elements/query.php:132 index.php:21
 msgid "Newer"
 msgstr "ใหม่กว่า"
 
-#: archive.php:24 inc/builder/elements/posts.php:213
-#: inc/builder/elements/posts.php:217 index.php:21
+#: archive.php:24 inc/builder/dynamic.php:190
+#: inc/builder/elements/posts.php:213 inc/builder/elements/posts.php:217
+#: inc/builder/elements/query.php:133 index.php:21
 msgid "Older"
 msgstr "เก่ากว่า"
 
@@ -346,7 +348,8 @@ msgstr "เงามัน"
 #: inc/admin/customizer/customizer.php:1794
 #: inc/admin/customizer/customizer.php:1818 inc/builder/admin.php:300
 #: inc/builder/elements/button.php:18 inc/builder/elements/icon.php:25
-#: inc/builder/elements/image.php:22 inc/builder/elements/list.php:45
+#: inc/builder/elements/image.php:23 inc/builder/elements/list.php:45
+#: inc/builder/elements/post-read-more.php:23
 msgid "Link"
 msgstr "ลิงก์"
 
@@ -759,7 +762,7 @@ msgid "Button style"
 msgstr "สไตล์ปุ่ม"
 
 #: inc/admin/customizer/customizer.php:1083
-#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:277
+#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:280
 #: inc/builder/elements/call-to-action.php:27
 #: inc/builder/elements/section-title.php:22
 #: inc/builder/elements/social-icons.php:42
@@ -992,7 +995,7 @@ msgstr "สีหลักของธีม"
 msgid "Type"
 msgstr "ตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:329
+#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:332
 #: inc/builder/elements/team-member.php:108
 msgid "Links"
 msgstr "ลิงก์"
@@ -2052,7 +2055,8 @@ msgstr "ค่านี้ใช้กับ: %s คลิกเพื่อเ�
 msgid "Same as on larger screens"
 msgstr "เหมือนบนจอที่ใหญ่กว่า"
 
-#: inc/builder/admin.php:246
+#: inc/builder/admin.php:246 inc/builder/elements/post-read-more.php:23
+#: inc/builder/elements/post-terms.php:23
 msgid "Look"
 msgstr "สไตล์"
 
@@ -2325,104 +2329,104 @@ msgstr "สามเหลี่ยม"
 msgid "Notch"
 msgstr "บาก"
 
-#: inc/builder/builder.php:253
+#: inc/builder/builder.php:256
 msgid "Space above"
 msgstr "ระยะห่างด้านบน"
 
-#: inc/builder/builder.php:254
+#: inc/builder/builder.php:257
 msgid "Space below"
 msgstr "ระยะห่างด้านล่าง"
 
-#: inc/builder/builder.php:255
+#: inc/builder/builder.php:258
 msgid "Animation when it scrolls into view"
 msgstr "อนิเมชันตอนเลื่อนมาเห็น"
 
-#: inc/builder/builder.php:256
+#: inc/builder/builder.php:259
 msgid "How long it takes (ms)"
 msgstr "ใช้เวลานานแค่ไหน (มิลลิวินาที)"
 
-#: inc/builder/builder.php:257
+#: inc/builder/builder.php:260
 msgid "Wait before it starts (ms)"
 msgstr "รอก่อนเริ่มนานแค่ไหน (มิลลิวินาที)"
 
-#: inc/builder/builder.php:258
+#: inc/builder/builder.php:261
 msgid "Hide on desktop"
 msgstr "ซ่อนบนเดสก์ท็อป"
 
-#: inc/builder/builder.php:259
+#: inc/builder/builder.php:262
 msgid "Hide on tablet"
 msgstr "ซ่อนบนแท็บเล็ต"
 
-#: inc/builder/builder.php:260
+#: inc/builder/builder.php:263
 msgid "Hide on mobile"
 msgstr "ซ่อนบนมือถือ"
 
-#: inc/builder/builder.php:261
+#: inc/builder/builder.php:264
 msgid "Anchor for links (#name)"
 msgstr "ชื่อจุดยึดสำหรับลิงก์ (#ชื่อ)"
 
-#: inc/builder/builder.php:262
+#: inc/builder/builder.php:265
 msgid "CSS classes"
 msgstr "คลาส CSS"
 
-#: inc/builder/builder.php:276 inc/builder/elements/call-to-action.php:26
+#: inc/builder/builder.php:279 inc/builder/elements/call-to-action.php:26
 msgid "Background"
 msgstr "พื้นหลัง"
 
-#: inc/builder/builder.php:285 inc/builder/builder.php:325
+#: inc/builder/builder.php:288 inc/builder/builder.php:328
 msgid "Background image"
 msgstr "ภาพพื้นหลัง"
 
-#: inc/builder/builder.php:286
+#: inc/builder/builder.php:289
 msgid "Overlay color"
 msgstr "สีที่ทับภาพ"
 
-#: inc/builder/builder.php:287
+#: inc/builder/builder.php:290
 msgid "Overlay opacity (0-100)"
 msgstr "ความทึบของสีที่ทับ (0-100)"
 
-#: inc/builder/builder.php:291
+#: inc/builder/builder.php:294
 msgid "Padding"
 msgstr "ระยะขอบใน"
 
-#: inc/builder/builder.php:292
+#: inc/builder/builder.php:295
 msgid "Minimum height"
 msgstr "ความสูงขั้นต่ำ"
 
-#: inc/builder/builder.php:296 inc/builder/elements/gallery.php:23
-#: inc/builder/elements/image.php:26 inc/builder/elements/map.php:24
+#: inc/builder/builder.php:299 inc/builder/elements/gallery.php:23
+#: inc/builder/elements/image.php:29 inc/builder/elements/map.php:24
 #: inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr "ความโค้งของมุม"
 
-#: inc/builder/builder.php:297
+#: inc/builder/builder.php:300
 msgid "Border width"
 msgstr "ความหนาเส้นขอบ"
 
-#: inc/builder/builder.php:298
+#: inc/builder/builder.php:301
 msgid "Border color"
 msgstr "สีเส้นขอบ"
 
-#: inc/builder/builder.php:302
+#: inc/builder/builder.php:305
 msgid "Shape at the top"
 msgstr "รูปทรงด้านบน"
 
-#: inc/builder/builder.php:303
+#: inc/builder/builder.php:306
 msgid "Shape at the bottom"
 msgstr "รูปทรงด้านล่าง"
 
-#: inc/builder/builder.php:304 inc/builder/elements/icon.php:23
+#: inc/builder/builder.php:307 inc/builder/elements/icon.php:23
 msgid "Shape color"
 msgstr "สีรูปทรง"
 
-#: inc/builder/builder.php:305
+#: inc/builder/builder.php:308
 msgid "Shape height"
 msgstr "ความสูงรูปทรง"
 
-#: inc/builder/builder.php:309 inc/builder/elements/button.php:21
+#: inc/builder/builder.php:312 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
 #: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:23
-#: inc/builder/elements/icon.php:24 inc/builder/elements/image.php:25
+#: inc/builder/elements/icon.php:24 inc/builder/elements/image.php:28
 #: inc/builder/elements/popover.php:30 inc/builder/elements/price-table.php:14
 #: inc/builder/elements/rating.php:28 inc/builder/elements/social-icons.php:44
 #: inc/builder/elements/team-member.php:14
@@ -2431,34 +2435,63 @@ msgstr "ความสูงรูปทรง"
 msgid "Align"
 msgstr "จัดตำแหน่ง"
 
-#: inc/builder/builder.php:310 inc/builder/elements/section-title.php:21
+#: inc/builder/builder.php:313 inc/builder/elements/section-title.php:21
 msgid "Text size"
 msgstr "ขนาดตัวอักษร"
 
-#: inc/builder/builder.php:326
+#: inc/builder/builder.php:329
 msgid "Shape at the edges"
 msgstr "รูปทรงที่ขอบ"
 
-#: inc/builder/builder.php:327
+#: inc/builder/builder.php:330
 msgid "Animation"
 msgstr "อนิเมชัน"
 
-#: inc/builder/builder.php:328
+#: inc/builder/builder.php:331
 msgid "Border and corners"
 msgstr "เส้นขอบและมุม"
 
-#: inc/builder/builder.php:330
+#: inc/builder/builder.php:333
 msgid "Networks"
 msgstr "เครือข่าย"
 
-#: inc/builder/builder.php:331
+#: inc/builder/builder.php:334
 msgid "Spacing, visibility and more"
 msgstr "ระยะห่าง การแสดงผล และอื่น ๆ"
 
-#: inc/builder/content.php:576
+#: inc/builder/content.php:586
 #, php-format
 msgid "%s: not shown until it is filled in"
 msgstr "%s: จะยังไม่แสดงจนกว่าจะใส่ข้อมูล"
+
+#: inc/builder/dynamic.php:193
+msgid "More pages of this list"
+msgstr "หน้าอื่นของรายการนี้"
+
+#: inc/builder/dynamic.php:216 inc/builder/elements/gallery.php:20
+#: inc/builder/elements/grid.php:23 inc/builder/elements/posts.php:22
+#: inc/builder/elements/products.php:24
+msgid "Columns"
+msgstr "คอลัมน์"
+
+#: inc/builder/dynamic.php:217 inc/builder/elements/flex.php:26
+#: inc/builder/elements/grid.php:24 inc/builder/elements/list.php:28
+#: inc/builder/elements/marquee.php:30
+msgid "Space between"
+msgstr "ระยะห่าง"
+
+#: inc/builder/dynamic.php:218
+msgid "Text when there is nothing to show"
+msgstr "ข้อความเมื่อไม่มีอะไรให้แสดง"
+
+#: inc/builder/dynamic.php:218 inc/builder/dynamic.php:227
+#: inc/builder/elements/posts.php:62
+msgid "Nothing to show here yet."
+msgstr "ยังไม่มีอะไรให้แสดงที่นี่"
+
+#: inc/builder/dynamic.php:321
+msgid "Categories"
+msgstr "หมวดหมู่"
 
 #: inc/builder/elements/accordion.php:15
 msgid "Accordion"
@@ -2568,6 +2601,7 @@ msgstr "ยืนยันอายุของคุณ"
 
 #: inc/builder/elements/button.php:15 inc/builder/elements/button.php:27
 #: inc/builder/elements/popover.php:27
+#: inc/builder/elements/post-read-more.php:23
 msgid "Button"
 msgstr "ปุ่ม"
 
@@ -2802,11 +2836,6 @@ msgstr "กระจาย"
 #: inc/builder/elements/flex.php:25 inc/builder/elements/grid.php:25
 msgid "Line up"
 msgstr "จัดแนว"
-
-#: inc/builder/elements/flex.php:26 inc/builder/elements/grid.php:24
-#: inc/builder/elements/list.php:28 inc/builder/elements/marquee.php:30
-msgid "Space between"
-msgstr "ระยะห่าง"
 
 #: inc/builder/elements/flex.php:27
 msgid "Move to a new line when there is no room"
@@ -3076,11 +3105,6 @@ msgstr "แกลเลอรี"
 msgid "Images"
 msgstr "รูปภาพ"
 
-#: inc/builder/elements/gallery.php:20 inc/builder/elements/grid.php:23
-#: inc/builder/elements/posts.php:22 inc/builder/elements/products.php:24
-msgid "Columns"
-msgstr "คอลัมน์"
-
 #: inc/builder/elements/gallery.php:21
 msgid "Space between images"
 msgstr "ระยะห่างระหว่างรูป"
@@ -3089,7 +3113,8 @@ msgstr "ระยะห่างระหว่างรูป"
 msgid "Image shape"
 msgstr "รูปทรงของรูป"
 
-#: inc/builder/elements/gallery.php:22 inc/builder/elements/team-member.php:31
+#: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
+#: inc/builder/elements/team-member.php:31
 #: inc/builder/elements/video-button.php:26
 msgid "Square"
 msgstr "สี่เหลี่ยมจัตุรัส"
@@ -3098,7 +3123,7 @@ msgstr "สี่เหลี่ยมจัตุรัส"
 msgid "Landscape"
 msgstr "แนวนอน"
 
-#: inc/builder/elements/gallery.php:22
+#: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
 msgid "Portrait"
 msgstr "แนวตั้ง"
 
@@ -3119,7 +3144,7 @@ msgstr "แสดงรูปขนาดใหญ่ทีละรูปเม
 msgid "Open image: %s"
 msgstr "เปิดรูป: %s"
 
-#: inc/builder/elements/heading.php:19
+#: inc/builder/elements/heading.php:19 inc/builder/elements/post-title.php:22
 #: inc/builder/elements/section-title.php:20
 msgid "Level"
 msgstr "ระดับ"
@@ -3133,7 +3158,7 @@ msgid "Hotspot Image"
 msgstr "รูปภาพพร้อมจุดอธิบาย"
 
 #: inc/builder/elements/hotspot-image.php:22 inc/builder/elements/image.php:15
-#: inc/builder/elements/image.php:19
+#: inc/builder/elements/image.php:20
 msgid "Image"
 msgstr "รูปภาพ"
 
@@ -3285,27 +3310,55 @@ msgstr "เลือกภาพทั้งสองในตัวเลือ
 msgid "Slide to compare the two pictures"
 msgstr "เลื่อนเพื่อเปรียบเทียบภาพทั้งสอง"
 
-#: inc/builder/elements/image.php:20
+#: inc/builder/elements/image.php:19
+msgid "Picture"
+msgstr "รูปภาพ"
+
+#: inc/builder/elements/image.php:19
+msgid "The one chosen here"
+msgstr "รูปที่เลือกไว้ที่นี่"
+
+#: inc/builder/elements/image.php:19
+msgid "The featured image of the post shown"
+msgstr "รูปเด่นของเรื่องที่แสดง"
+
+#: inc/builder/elements/image.php:21
 msgid "Or image URL"
 msgstr "หรือ URL ของรูปภาพ"
 
-#: inc/builder/elements/image.php:21
+#: inc/builder/elements/image.php:22
 msgid "Alt text"
 msgstr "ข้อความแทนรูป"
 
-#: inc/builder/elements/image.php:23
+#: inc/builder/elements/image.php:24
+msgid "Link to the post shown (with the featured image)"
+msgstr "ลิงก์ไปยังเรื่องที่แสดง (เมื่อใช้รูปเด่น)"
+
+#: inc/builder/elements/image.php:25 inc/builder/elements/social-icons.php:41
+msgid "Shape"
+msgstr "รูปทรง"
+
+#: inc/builder/elements/image.php:25
+msgid "As uploaded"
+msgstr "ตามที่อัปโหลด"
+
+#: inc/builder/elements/image.php:26
 msgid "Show it larger on click (when there is no link)"
 msgstr "แสดงรูปขนาดใหญ่เมื่อคลิก (เมื่อไม่ได้ใส่ลิงก์)"
 
-#: inc/builder/elements/image.php:24 inc/builder/elements/video.php:23
+#: inc/builder/elements/image.php:27 inc/builder/elements/video.php:23
 msgid "Max width"
 msgstr "ความกว้างสูงสุด"
 
-#: inc/builder/elements/image.php:54
+#: inc/builder/elements/image.php:43
+msgid "Featured image"
+msgstr "รูปเด่น"
+
+#: inc/builder/elements/image.php:71
 msgid "Show the picture larger"
 msgstr "ดูรูปขนาดใหญ่"
 
-#: inc/builder/elements/image.php:57
+#: inc/builder/elements/image.php:74
 #, php-format
 msgid "Show larger: %s"
 msgstr "ดูขนาดใหญ่: %s"
@@ -3407,19 +3460,19 @@ msgstr "ไปทางท้าย"
 msgid "Fade out at the edges"
 msgstr "จางที่ขอบ"
 
-#: inc/builder/elements/marquee.php:34
+#: inc/builder/elements/marquee.php:36
 msgid "Free delivery"
 msgstr "ส่งฟรี"
 
-#: inc/builder/elements/marquee.php:34
+#: inc/builder/elements/marquee.php:36
 msgid "New every week"
 msgstr "ของใหม่ทุกสัปดาห์"
 
-#: inc/builder/elements/marquee.php:34
+#: inc/builder/elements/marquee.php:36
 msgid "Made to last"
 msgstr "ทนทานใช้ได้นาน"
 
-#: inc/builder/elements/marquee.php:59
+#: inc/builder/elements/marquee.php:61
 msgid "Pause the moving line"
 msgstr "หยุดข้อความวิ่ง"
 
@@ -3511,19 +3564,188 @@ msgstr "วัดรอบอกส่วนที่กว้างที่ส
 msgid "More details"
 msgstr "รายละเอียดเพิ่มเติม"
 
+#: inc/builder/elements/post-author.php:16
+msgid "Post Author"
+msgstr "ผู้เขียนเรื่อง"
+
+#: inc/builder/elements/post-author.php:22
+msgid "Show their picture"
+msgstr "แสดงรูปของผู้เขียน"
+
+#: inc/builder/elements/post-author.php:23
+msgid "Picture size (px)"
+msgstr "ขนาดรูป (px)"
+
+#: inc/builder/elements/post-author.php:24
+msgid "Text before the name"
+msgstr "ข้อความหน้าชื่อ"
+
+#: inc/builder/elements/post-author.php:24
+msgid "By"
+msgstr "โดย"
+
+#: inc/builder/elements/post-author.php:25
+msgid "Link to their posts"
+msgstr "ลิงก์ไปยังเรื่องของผู้เขียน"
+
+#: inc/builder/elements/post-author.php:36
+msgid "Post author"
+msgstr "ผู้เขียนเรื่อง"
+
+#: inc/builder/elements/post-content.php:16
+msgid "Post Content"
+msgstr "เนื้อหาเรื่อง"
+
+#: inc/builder/elements/post-content.php:39
+msgid "The content of the post shown goes here."
+msgstr "เนื้อหาของเรื่องที่แสดงจะอยู่ตรงนี้"
+
+#: inc/builder/elements/post-date-badge.php:16
+msgid "Post Date Badge"
+msgstr "ป้ายวันที่ของเรื่อง"
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "Where"
+msgstr "ตำแหน่ง"
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "In the flow"
+msgstr "ตามลำดับเนื้อหา"
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "Over the top left corner"
+msgstr "ทับมุมซ้ายบน"
+
+#: inc/builder/elements/post-date-badge.php:23
+msgid "Over the top right corner"
+msgstr "ทับมุมขวาบน"
+
+#: inc/builder/elements/post-date-badge.php:33
+msgid "Date badge"
+msgstr "ป้ายวันที่"
+
+#: inc/builder/elements/post-date.php:16
+msgid "Post Date"
+msgstr "วันที่ของเรื่อง"
+
+#: inc/builder/elements/post-date.php:22
+msgid "Which date"
+msgstr "วันที่ใด"
+
+#: inc/builder/elements/post-date.php:22
+msgid "Published"
+msgstr "วันที่เผยแพร่"
+
+#: inc/builder/elements/post-date.php:22
+msgid "Last updated"
+msgstr "แก้ไขล่าสุด"
+
+#: inc/builder/elements/post-date.php:23
+msgid "Date format (empty for the site's, as in Settings > General)"
+msgstr "รูปแบบวันที่ (เว้นว่างเพื่อใช้ของเว็บไซต์ ตามที่ตั้งไว้ใน การตั้งค่า > ทั่วไป)"
+
+#: inc/builder/elements/post-date.php:24
+msgid "Text before the date"
+msgstr "ข้อความหน้าวันที่"
+
+#: inc/builder/elements/post-date.php:25
+msgid "Show a calendar icon"
+msgstr "แสดงไอคอนปฏิทิน"
+
+#: inc/builder/elements/post-date.php:35
+msgid "Post date"
+msgstr "วันที่ของเรื่อง"
+
+#: inc/builder/elements/post-excerpt.php:16
+msgid "Post Excerpt"
+msgstr "สรุปย่อของเรื่อง"
+
+#: inc/builder/elements/post-excerpt.php:22
+msgid "At most this many words (0 for all)"
+msgstr "ไม่เกินกี่คำ (0 คือทั้งหมด)"
+
+#: inc/builder/elements/post-excerpt.php:32
+msgid "The summary of the post goes here."
+msgstr "สรุปย่อของเรื่องจะอยู่ตรงนี้"
+
+#: inc/builder/elements/post-read-more.php:17
+msgid "Post Read More"
+msgstr "ลิงก์อ่านต่อ"
+
+#: inc/builder/elements/post-read-more.php:22
+msgid "Link text"
+msgstr "ข้อความลิงก์"
+
+#: inc/builder/elements/post-read-more.php:22
+#: inc/builder/elements/post-read-more.php:34
+#: inc/builder/elements/post-read-more.php:36
+msgid "Continue reading"
+msgstr "อ่านเรื่องนี้ต่อ"
+
+#: inc/builder/elements/post-read-more.php:23
+msgid "Outline button"
+msgstr "ปุ่มแบบเส้นขอบ"
+
+#: inc/builder/elements/post-read-more.php:24
+msgid "Show an arrow"
+msgstr "แสดงลูกศร"
+
+#: inc/builder/elements/post-terms.php:16
+msgid "Post Terms"
+msgstr "หมวดหมู่ของเรื่อง"
+
+#: inc/builder/elements/post-terms.php:22
+#: inc/builder/elements/terms-query.php:26
+msgid "Which kind"
+msgstr "ประเภทใด"
+
+#: inc/builder/elements/post-terms.php:23
+msgid "Badges"
+msgstr "ป้าย"
+
+#: inc/builder/elements/post-terms.php:23
+#: inc/builder/elements/post-title.php:22
+msgid "Plain text"
+msgstr "ข้อความธรรมดา"
+
+#: inc/builder/elements/post-terms.php:24
+msgid "At most (0 for all)"
+msgstr "ไม่เกิน (0 คือทั้งหมด)"
+
+#: inc/builder/elements/post-terms.php:25
+msgid "Link to each one's page"
+msgstr "ลิงก์ไปยังหน้าของแต่ละรายการ"
+
+#: inc/builder/elements/post-terms.php:36
+msgid "Post categories"
+msgstr "หมวดหมู่ของเรื่อง"
+
+#: inc/builder/elements/post-title.php:16
+msgid "Post Title"
+msgstr "ชื่อเรื่อง"
+
+#: inc/builder/elements/post-title.php:23
+msgid "Link to the post"
+msgstr "ลิงก์ไปยังเรื่อง"
+
+#: inc/builder/elements/post-title.php:33
+msgid "Post title"
+msgstr "ชื่อเรื่อง"
+
 #: inc/builder/elements/posts.php:15 inc/builder/elements/posts.php:41
 msgid "Posts"
 msgstr "โพสต์"
 
-#: inc/builder/elements/posts.php:19
+#: inc/builder/elements/posts.php:19 inc/builder/elements/query.php:26
 msgid "What to show"
 msgstr "แสดงอะไร"
 
-#: inc/builder/elements/posts.php:20
+#: inc/builder/elements/posts.php:20 inc/builder/elements/query.php:27
 msgid "Only these categories or tags (slugs, separated by commas)"
 msgstr "เฉพาะหมวดหมู่หรือแท็กเหล่านี้ (slug คั่นด้วยจุลภาค)"
 
 #: inc/builder/elements/posts.php:21 inc/builder/elements/products.php:23
+#: inc/builder/elements/query.php:28
 msgid "How many at a time"
 msgstr "แสดงครั้งละกี่รายการ"
 
@@ -3532,38 +3754,47 @@ msgid "Cover"
 msgstr "ภาพเต็มใบ"
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29 inc/builder/elements/terms-query.php:29
 msgid "Order"
 msgstr "การเรียงลำดับ"
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "Newest first"
 msgstr "ใหม่สุดก่อน"
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "Oldest first"
 msgstr "เก่าสุดก่อน"
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "By title"
 msgstr "ตามชื่อเรื่อง"
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29
 msgid "Shuffled"
 msgstr "สุ่มลำดับ"
 
 #: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
+#: inc/builder/elements/query.php:29 inc/builder/elements/terms-query.php:29
 msgid "The order set in WordPress"
 msgstr "ตามลำดับที่ตั้งไว้ใน WordPress"
 
 #: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
+#: inc/builder/elements/query.php:30
 msgid "Skip the first"
 msgstr "ข้ามรายการแรก"
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "When there are more"
 msgstr "เมื่อมีมากกว่านั้น"
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "Show nothing more"
 msgstr "ไม่ต้องแสดงเพิ่ม"
 
@@ -3572,16 +3803,14 @@ msgid "A Load more button"
 msgstr "ปุ่มโหลดเพิ่ม"
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "Page numbers"
 msgstr "เลขหน้า"
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
+#: inc/builder/elements/query.php:32
 msgid "Newer and older links"
 msgstr "ลิงก์ใหม่กว่า/เก่ากว่า"
-
-#: inc/builder/elements/posts.php:62
-msgid "Nothing to show here yet."
-msgstr "ยังไม่มีอะไรให้แสดงที่นี่"
 
 #: inc/builder/elements/posts.php:199
 msgid "Load more"
@@ -3591,7 +3820,7 @@ msgstr "โหลดเพิ่ม"
 msgid "Products navigation"
 msgstr "การนำทางรายการสินค้า"
 
-#: inc/builder/elements/posts.php:219
+#: inc/builder/elements/posts.php:219 inc/builder/elements/query.php:134
 msgid "Posts navigation"
 msgstr "การนำทางรายการโพสต์"
 
@@ -3749,6 +3978,34 @@ msgstr "%d%%"
 msgid "Progress"
 msgstr "ความคืบหน้า"
 
+#: inc/builder/elements/query.php:17
+msgid "Posts Query"
+msgstr "รายการเรื่องแบบออกแบบเอง"
+
+#: inc/builder/elements/query.php:23
+msgid "Design the first item with Post Title, Post Date, Image (set to the featured image) …; every post in the list gets the same design."
+msgstr "ออกแบบรายการแรกด้วย ชื่อเรื่อง วันที่ของเรื่อง รูปภาพ (ตั้งเป็นรูปเด่น) …; ทุกเรื่องในรายการจะใช้แบบเดียวกัน"
+
+#: inc/builder/elements/query.php:25
+msgid "Which posts"
+msgstr "เรื่องใดบ้าง"
+
+#: inc/builder/elements/query.php:25
+msgid "The ones chosen below"
+msgstr "ตามที่เลือกด้านล่าง"
+
+#: inc/builder/elements/query.php:25
+msgid "The ones the page is listing (archive and search templates)"
+msgstr "เรื่องที่หน้านั้นกำลังแสดง (แม่แบบหน้ารวมและหน้าค้นหา)"
+
+#: inc/builder/elements/query.php:29
+msgid "Most comments first"
+msgstr "ความคิดเห็นมากที่สุดก่อน"
+
+#: inc/builder/elements/query.php:31
+msgid "Leave out the post being viewed"
+msgstr "ไม่รวมเรื่องที่กำลังดูอยู่"
+
 #: inc/builder/elements/rating.php:21
 msgid "Rating"
 msgstr "คะแนนดาว"
@@ -3781,6 +4038,30 @@ msgstr "ข้อความต่อท้าย เช่น \"จาก 120 
 #, php-format
 msgid "Rated %s out of 5"
 msgstr "ได้คะแนน %s จาก 5"
+
+#: inc/builder/elements/repeater.php:18
+msgid "Repeater"
+msgstr "ทำซ้ำตามรายการ"
+
+#: inc/builder/elements/repeater.php:24
+msgid "Design one item; it is repeated for every line below. Write {1}, {2} … in its text where the line's fields go."
+msgstr "ออกแบบหนึ่งรายการ แล้วจะถูกทำซ้ำตามแต่ละบรรทัดด้านล่าง เขียน {1}, {2} … ในข้อความตรงที่ต้องการให้ช่องของบรรทัดนั้นแสดง"
+
+#: inc/builder/elements/repeater.php:28
+msgid "One item per line, fields separated by |"
+msgstr "หนึ่งรายการต่อบรรทัด คั่นแต่ละช่องด้วย |"
+
+#: inc/builder/elements/repeater.php:29
+msgid "Fast | Pages load in a blink."
+msgstr "รวดเร็ว | หน้าเว็บโหลดในพริบตา"
+
+#: inc/builder/elements/repeater.php:29
+msgid "Simple | Change anything on the page itself."
+msgstr "ใช้ง่าย | แก้ไขทุกอย่างได้บนหน้าเว็บโดยตรง"
+
+#: inc/builder/elements/repeater.php:29
+msgid "Yours | Every colour and font can be changed."
+msgstr "เป็นของคุณ | เปลี่ยนสีและฟอนต์ได้ทุกจุด"
 
 #: inc/builder/elements/row.php:15
 msgid "Row"
@@ -3948,10 +4229,6 @@ msgstr "คัดลอกลิงก์"
 #: inc/builder/elements/social-icons.php:40
 msgid "Show the names next to the icons"
 msgstr "แสดงชื่อข้างไอคอน"
-
-#: inc/builder/elements/social-icons.php:41
-msgid "Shape"
-msgstr "รูปทรง"
 
 #: inc/builder/elements/social-icons.php:41
 msgid "Icon only"
@@ -4131,6 +4408,38 @@ msgstr "ชื่อ-นามสกุล"
 #: inc/builder/elements/team-member.php:39
 msgid "One or two sentences about this person."
 msgstr "หนึ่งหรือสองประโยคเกี่ยวกับบุคคลนี้"
+
+#: inc/builder/elements/terms-query.php:18
+msgid "Terms Query"
+msgstr "รายการหมวดหมู่"
+
+#: inc/builder/elements/terms-query.php:24
+msgid "Design the first item: Post Title shows the name, Post Excerpt the description, Image (featured) the picture."
+msgstr "ออกแบบรายการแรก: ชื่อเรื่องจะแสดงชื่อหมวดหมู่ สรุปย่อของเรื่องแสดงคำอธิบาย รูปภาพ (รูปเด่น) แสดงรูปของหมวดหมู่"
+
+#: inc/builder/elements/terms-query.php:27
+msgid "Only these (slugs, separated by commas)"
+msgstr "เฉพาะรายการเหล่านี้ (slug คั่นด้วยจุลภาค)"
+
+#: inc/builder/elements/terms-query.php:28
+msgid "How many"
+msgstr "จำนวน"
+
+#: inc/builder/elements/terms-query.php:29
+msgid "By name"
+msgstr "ตามชื่อ"
+
+#: inc/builder/elements/terms-query.php:29
+msgid "Most used first"
+msgstr "ใช้มากที่สุดก่อน"
+
+#: inc/builder/elements/terms-query.php:30
+msgid "Only the top level"
+msgstr "เฉพาะระดับบนสุด"
+
+#: inc/builder/elements/terms-query.php:31
+msgid "Show the ones with nothing in them"
+msgstr "แสดงรายการที่ยังไม่มีเรื่องด้วย"
 
 #: inc/builder/elements/testimonial.php:15
 msgid "Testimonial"
