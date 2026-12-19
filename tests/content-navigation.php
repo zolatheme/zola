@@ -1,0 +1,168 @@
+<?php
+/**
+ * Checks for the header and navigation elements and the site templates.
+ * Included by content.php, which defines $html and $tree. Everything made
+ * here (a menu, posts, a Block) is deleted at the end, and the templates are
+ * chosen through filters, never stored in the site's settings.
+ *
+ * @package Zola
+ */
+
+if ( 'cli' !== PHP_SAPI ) {
+	exit;
+}
+
+// A menu of our own: a parent with a child that has a child, and a plain link.
+$nav_menu = wp_create_nav_menu( 'Zola test menu ' . wp_generate_password( 6, false ) );
+$nav_top  = wp_update_nav_menu_item( $nav_menu, 0, array( 'menu-item-title' => 'Shop <b>now</b>', 'menu-item-url' => 'https://example.com/shop', 'menu-item-status' => 'publish' ) );
+$nav_sub  = wp_update_nav_menu_item( $nav_menu, 0, array( 'menu-item-title' => 'Shoes', 'menu-item-url' => 'https://example.com/shoes', 'menu-item-parent-id' => $nav_top, 'menu-item-status' => 'publish' ) );
+wp_update_nav_menu_item( $nav_menu, 0, array( 'menu-item-title' => 'Boots', 'menu-item-url' => 'https://example.com/boots', 'menu-item-parent-id' => $nav_sub, 'menu-item-status' => 'publish', 'menu-item-target' => '_blank' ) );
+wp_update_nav_menu_item( $nav_menu, 0, array( 'menu-item-title' => 'Bad', 'menu-item-url' => 'javascript:alert(1)', 'menu-item-status' => 'publish' ) );
+wp_update_nav_menu_item( $nav_menu, 0, array( 'menu-item-title' => 'About', 'menu-item-url' => 'https://example.com/about', 'menu-item-status' => 'publish' ) );
+
+// The menus and pages to choose from are read when elements are registered: register them again to see ours.
+$nav_parent = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Zola nav parent' ) );
+$nav_child  = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Zola nav child', 'post_parent' => $nav_parent ) );
+foreach ( array( 'navigation', 'menu', 'accordion_nav', 'offcanvas', 'page_list' ) as $nav_el ) {
+	call_user_func( 'zola_builder_register_' . $nav_el . '_element' );
+}
+
+$tree_of = zola_builder_menu_tree( (string) $nav_menu );
+zola_check( 'menu: read as a tree, three levels deep, in order', 3 === count( $tree_of ) && 'Shoes' === ( $tree_of[0]['children'][0]['title'] ?? '' ) && 'Boots' === ( $tree_of[0]['children'][0]['children'][0]['title'] ?? '' ) && 'About' === $tree_of[2]['title'], wp_json_encode( $tree_of ) );
+zola_check( 'menu: in the panel, the menus to choose from', isset( zola_builder_menu_choices()[ (string) $nav_menu ] ) && isset( zola_builder_menu_choices()[''] ) );
+
+// Navigation: a bar with dropdowns, a button and a panel on small screens.
+$out = $html( '[zola_navigation menu="' . $nav_menu . '" look="pills" collapse="mobile" side="right" label="Shop menu"]' );
+zola_check( 'navigation: a named nav with a list', str_contains( $out, '<nav class="zola-el-nav zola-el-nav--pills zola-el-nav--collapse-mobile" aria-label="Shop menu"' ) && str_contains( $out, '<ul class="zola-el-nav__menu" role="list">' ), $out );
+zola_check( 'navigation: dropdowns two levels down, marked and with a caret', 2 === substr_count( $out, 'zola-el-nav__item has-children' ) && 2 === substr_count( $out, 'class="zola-el-nav__sub"' ) && str_contains( $out, 'zola-el-nav__caret' ), $out );
+zola_check( 'navigation: a link that opens a new tab says so to the browser', str_contains( $out, 'href="https://example.com/boots" target="_blank" rel="noopener"' ), $out );
+zola_check( 'navigation: a menu title keeps only harmless tags, a script address is no link', str_contains( $out, 'Shop now' ) && ! str_contains( $out, '<b>' ) && ! str_contains( $out, 'javascript' ) && str_contains( $out, '<span class="zola-el-nav__link">Bad</span>' ), $out );
+zola_check( 'navigation: the menu button opens a panel from the right, which closes', (bool) preg_match( '~<button class="zola-el-nav__toggle" type="button" popovertarget="(zola-nav-panel-\d+)">.*<div class="zola-el-panel zola-el-panel--right" id="\1" popover role="dialog" aria-label="Shop menu">~s', $out ) && str_contains( $out, 'popovertargetaction="hide"' ), $out );
+zola_check( 'navigation: inside the panel the same menu as an accordion', str_contains( $out, 'zola-el-panel__body"><ul class="zola-el-accordion-nav__menu" role="list">' ) && str_contains( $out, '<details><summary class="zola-el-accordion-nav__summary">Shop now' ), $out );
+$out = $html( '[zola_navigation menu="' . $nav_menu . '" depth="1" collapse="never"]' );
+zola_check( 'navigation: one level only, and no button when it never collapses', ! str_contains( $out, 'zola-el-nav__sub' ) && ! str_contains( $out, 'popover' ), $out );
+$preview = zola_builder_render_preview( $tree( '[zola_navigation menu="' . $nav_menu . '"]' ) );
+zola_check( 'editor: no panel for the navigation, so the bar is what shows', ! str_contains( $preview, 'zola-el-panel' ), $preview );
+
+// Menu and Accordion Navigation.
+$out = $html( '[zola_menu menu="' . $nav_menu . '" direction="row" direction_m="column" depth="2" label="Footer links"]' );
+zola_check( 'menu: a list, its direction per screen, two levels', str_contains( $out, 'aria-label="Footer links"' ) && str_contains( $out, '--zb-menu-dir:row;' ) && str_contains( $out, '--zb-menu-dir-m:column;' ) && str_contains( $out, 'zola-el-menu__sub' ) && ! str_contains( $out, 'Boots' ), $out );
+$out = $html( '[zola_accordion_nav menu="' . $nav_menu . '" lines="1"]' );
+zola_check( 'accordion: parents open and close, their own page the first link inside', str_contains( $out, 'zola-el-accordion-nav--lines' ) && (bool) preg_match( '~<summary class="zola-el-accordion-nav__summary">Shop now.*?</summary><ul class="zola-el-accordion-nav__sub" role="list"><li class="zola-el-accordion-nav__item"><a class="zola-el-accordion-nav__link" href="https://example.com/shop">~s', $out ), $out );
+
+// Off-Canvas Menu: a button, a panel with the menu and what the editor puts in it.
+$out = $html( '[zola_offcanvas menu="' . $nav_menu . '" side="right" width="400px" text="Browse" show_text="1"][zola_paragraph]Opening hours[/zola_paragraph][/zola_offcanvas]' );
+zola_check( 'off-canvas: a button with its words, a panel of the width chosen', str_contains( $out, '<span class="zola-el-panel-button__label">Browse</span>' ) && str_contains( $out, 'zola-el-panel zola-el-panel--right' ) && str_contains( $out, '--zb-panel-w:400px' ) && str_contains( $out, ' popover ' ), $out );
+zola_check( 'off-canvas: the menu then the elements inside', strpos( $out, 'zola-el-accordion-nav__menu' ) < strpos( $out, 'Opening hours' ), $out );
+$out = $html( '[zola_offcanvas menu="none"][zola_paragraph]Only this[/zola_paragraph][/zola_offcanvas]' );
+zola_check( 'off-canvas: without a menu only what is inside, and the button named for screen readers', ! str_contains( $out, 'accordion-nav' ) && str_contains( $out, 'Only this' ) && str_contains( $out, '<span class="screen-reader-text">Menu</span>' ), $out );
+$preview = zola_builder_render_preview( $tree( '[zola_offcanvas][zola_paragraph]Edit me[/zola_paragraph][/zola_offcanvas]' ) );
+zola_check( 'editor: the panel shows open in the page, so what is inside can be edited', str_contains( $preview, 'zola-el-panel--preview' ) && ! preg_match( '~ popover[ >]~', $preview ) && str_contains( $preview, 'Edit me' ), $preview );
+
+// Search and Search Form.
+$out = $html( '[zola_search placeholder="Find &quot;it&quot;"]' );
+zola_check( 'search: an icon button opens the search from the top', str_contains( $out, 'zola-el-search__open' ) && str_contains( $out, 'zola-el-panel zola-el-panel--top' ) && str_contains( $out, 'type="search" name="s"' ) && str_contains( $out, 'placeholder="Find &quot;it&quot;"' ), $out );
+$out = $html( '[zola_search_form button="Go" width="300px" width_m="100%" radius="4px"]' );
+zola_check( 'search form: a labelled box sent to the site search', (bool) preg_match( '~<label class="screen-reader-text" for="(zola-search-\d+)">Search this site</label><input class="zola-el-search-form__input" id="\1"~', $out ) && str_contains( $out, 'action="' . esc_url( home_url( '/' ) ) . '"' ) && str_contains( $out, '<span>Go</span>' ), $out );
+zola_check( 'search form: width per screen and corners', str_contains( $out, '--zb-search-w:300px;' ) && str_contains( $out, '--zb-search-w-m:100%;' ) && str_contains( $out, '--zb-search-radius:4px' ), $out );
+zola_check( 'search form: products only asks the shop, when there is one', post_type_exists( 'product' ) === str_contains( $html( '[zola_search_form products="1"]' ), 'name="post_type" value="product"' ) );
+
+// Logos.
+$nav_pic = (int) ( get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids' ) )[0] ?? 0 );
+$out     = $html( '[zola_site_logo height="50px" height_m="32px" name="1"]' );
+zola_check( 'site logo: links home, height per screen', str_contains( $out, 'href="' . esc_url( home_url( '/' ) ) . '" rel="home"' ) && str_contains( $out, '--zb-logo-h:50px;' ) && str_contains( $out, '--zb-logo-h-m:32px;' ), $out );
+zola_check( 'site logo: the site name in it, as text or as the picture\'s name', str_contains( $out, esc_html( get_bloginfo( 'name' ) ) ) || str_contains( $out, esc_attr( get_bloginfo( 'name' ) ) ), $out );
+if ( $nav_pic ) {
+	$out = $html( '[zola_logo image="' . $nav_pic . '" name="Acme" link="https://example.com" gray="1"]' );
+	zola_check( 'logo: a partner\'s logo named for screen readers, gray until pointed at', str_contains( $out, 'zola-el-logo--gray' ) && str_contains( $out, 'href="https://example.com"' ) && ( str_contains( $out, 'aria-label="Acme"' ) || str_contains( $out, 'alt="Acme"' ) ), $out );
+}
+zola_check( 'logo: no picture, nothing on the page', ! str_contains( $html( '[zola_logo]' ), 'zola-el-logo__image' ) );
+
+// Account.
+$nav_user = get_current_user_id();
+wp_set_current_user( 0 );
+$out = $html( '[zola_account_menu login="Sign in"]' );
+zola_check( 'account: a visitor gets a way to log in', str_contains( $out, '<span>Sign in</span>' ) && str_contains( $out, 'zola-el-account__link' ), $out );
+$out = $html( '[zola_account_item]' );
+zola_check( 'account item: an icon link named for screen readers', str_contains( $out, 'zola-el-icon-link zola-el-account-item' ) && str_contains( $out, '<span class="screen-reader-text">Log in</span>' ), $out );
+$nav_member = wp_insert_user( array( 'user_login' => 'zola_nav_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'display_name' => 'Nav & Member', 'role' => 'subscriber' ) );
+wp_set_current_user( $nav_member );
+$out = $html( '[zola_account_menu]' );
+zola_check( 'account: a member sees their name, opening their pages', str_contains( $out, '<span>Nav &amp; Member</span>' ) && str_contains( $out, '<ul class="zola-el-account__list" role="list">' ) && substr_count( $out, '<li>' ) >= 2, $out );
+wp_set_current_user( $nav_user );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $nav_member );
+
+// Page List and Nav Card.
+$out = $html( '[zola_page_list parent="' . $nav_parent . '" label="In this section"]' );
+zola_check( 'page list: the pages under the one chosen', str_contains( $out, 'aria-label="In this section"' ) && str_contains( $out, 'Zola nav child' ) && ! str_contains( $out, '>Zola nav parent<' ), $out );
+$out = $html( '[zola_nav_card title="Returns" text="Free for 30 days" link="https://example.com/returns" icon="truck"]' );
+zola_check( 'nav card: one link with its title and line', str_contains( $out, '<a class="zola-el-nav-card" href="https://example.com/returns">' ) && str_contains( $out, 'Returns' ) && str_contains( $out, 'Free for 30 days' ), $out );
+zola_check( 'nav card: without a link it is no link', ! str_contains( $html( '[zola_nav_card title="A" link="javascript:alert(1)"]' ), '<a ' ) );
+
+// Breadcrumbs, on the child page.
+$GLOBALS['wp_query'] = new WP_Query( array( 'page_id' => $nav_child ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$GLOBALS['wp_the_query'] = $GLOBALS['wp_query']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$GLOBALS['wp_query']->the_post();
+$crumbs = zola_breadcrumbs_html();
+$out    = $html( '[zola_breadcrumbs]' );
+zola_check( 'breadcrumbs: the way home given as a string, and by the element', '' !== $crumbs && str_contains( $out, 'zola-el-breadcrumbs' ) && str_contains( $out, 'Zola nav parent' ), $out );
+ob_start();
+zola_breadcrumbs();
+$echoed = (string) ob_get_clean();
+zola_check( 'breadcrumbs: the theme still prints them where they are switched on', zola_breadcrumbs_enabled() ? $echoed === $crumbs : '' === $echoed );
+wp_reset_query();
+
+// Site templates: a Block chosen for the header and for single posts.
+$nav_block = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zola test template', 'post_content' => "<!-- wp:shortcode -->\n[zola_post_title level=\"2\"][zola_post_content]\n<!-- /wp:shortcode -->" ) );
+$nav_post  = wp_insert_post( array( 'post_type' => 'post', 'post_status' => 'publish', 'post_title' => 'Zola template post', 'post_content' => 'The body of the post.' ) );
+$use       = static fn() => $nav_block;
+zola_check( 'templates: nothing chosen, the theme\'s own', 0 === zola_site_template_id( 'single' ) || 0 < absint( get_theme_mod( 'zola_template_single', 0 ) ) );
+add_filter( 'theme_mod_zola_template_single', $use );
+add_filter( 'theme_mod_zola_template_header', $use );
+zola_check( 'templates: the Block chosen, and which part it is the template of', $nav_block === zola_site_template_id( 'single' ) && in_array( zola_site_template_slot_of( $nav_block ), array( 'header', 'single' ), true ) );
+zola_check( 'templates: only a published Block counts', 0 === zola_site_template_id( 'nope' ) );
+
+$GLOBALS['wp_query'] = new WP_Query( array( 'p' => $nav_post ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$GLOBALS['wp_the_query'] = $GLOBALS['wp_query']; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$GLOBALS['wp_query']->the_post();
+zola_check( 'templates: a single post uses the single template', 'single' === zola_site_template_for_request() );
+ob_start();
+$printed = zola_render_site_main();
+$out     = (string) ob_get_clean();
+zola_check( 'templates: the post shown through the template', $printed && str_contains( $out, 'zola-site-template--single' ) && str_contains( $out, 'Zola template post' ) && str_contains( $out, 'The body of the post.' ), $out );
+zola_check( 'templates: a template without a main heading gets the post\'s name as a hidden one', str_contains( $out, '<h1 class="screen-reader-text">Zola template post</h1>' ), $out );
+ob_start();
+zola_render_site_header();
+$out = (string) ob_get_clean();
+zola_check( 'templates: the header Block printed in a header of its own', str_starts_with( $out, '<header class="zola-site-header">' ) && ! str_contains( $out, 'screen-reader-text">Zola' ), $out );
+wp_reset_query();
+
+remove_filter( 'theme_mod_zola_template_header', $use );
+$sample = zola_site_template_sample( get_post( $nav_block ) );
+zola_check( 'templates: edited in the builder, a single template shows the latest post', $sample instanceof WP_Post && 'post' === $sample->post_type );
+zola_check( 'templates: a Block that is no template shows itself', null === zola_site_template_sample( get_post( $nav_parent ) ) );
+remove_filter( 'theme_mod_zola_template_single', $use );
+zola_check( 'templates: filters removed, the theme\'s own again', null === zola_site_template_sample( get_post( $nav_block ) ) || 0 < absint( get_theme_mod( 'zola_template_single', 0 ) ) );
+
+// Archive Title.
+$GLOBALS['wp_query'] = new WP_Query( array( 'cat' => (int) get_option( 'default_category' ) ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$out = $html( '[zola_archive_title level="1"]' );
+zola_check( 'archive title: the list\'s name as its heading, without "Category:"', str_contains( $out, '<h1 class="zola-el-heading zola-el-archive-title__name">' . esc_html( get_cat_name( (int) get_option( 'default_category' ) ) ) . '</h1>' ), $out );
+wp_reset_query();
+zola_check( 'archive title: on a page that is no list, nothing', '' === trim( $html( '[zola_archive_title]' ) ) );
+
+// Every element of the group is listed, with its icon, and loads the shared stylesheet.
+$nav_tags = array( 'zola_header', 'zola_site_logo', 'zola_logo', 'zola_navigation', 'zola_menu', 'zola_offcanvas', 'zola_accordion_nav', 'zola_nav_card', 'zola_page_list', 'zola_breadcrumbs', 'zola_search', 'zola_search_form', 'zola_languages', 'zola_account_menu', 'zola_account_item', 'zola_mini_cart' );
+$missing  = array_filter( $nav_tags, static fn( $t ) => ! zola_builder_get_element( $t ) || 'navigation' !== zola_builder_get_element( $t )['group'] || ! in_array( 'zola-builder-nav', zola_builder_get_element( $t )['styles'], true ) );
+zola_check( 'navigation group: all sixteen, sharing one stylesheet', ! $missing, implode( ', ', $missing ) );
+$out = $html( '[zola_header sticky="1" width="full" justify="center" justify_m="space-between"][zola_site_logo][/zola_header]' );
+zola_check( 'header: sticky, full width, spread per screen', str_contains( $out, 'zola-el-header zola-el-header--full zola-el-header--sticky' ) && str_contains( $out, '--zb-header-justify:center;' ) && str_contains( $out, '--zb-header-justify-m:space-between;' ) && str_contains( $out, 'zola-el-header__inner' ), $out );
+
+// Clean up.
+wp_delete_post( $nav_block, true );
+wp_delete_post( $nav_post, true );
+wp_delete_post( $nav_child, true );
+wp_delete_post( $nav_parent, true );
+wp_delete_nav_menu( $nav_menu );
+zola_check( 'clean up: the test menu is gone', ! wp_get_nav_menu_object( $nav_menu ) );

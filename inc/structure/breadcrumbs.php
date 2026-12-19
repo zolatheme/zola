@@ -95,24 +95,26 @@ function zola_breadcrumb_items(): array {
 
 /** Print the breadcrumbs, if they are switched on. */
 function zola_breadcrumbs(): void {
-	if ( ! zola_breadcrumbs_enabled() ) {
-		return;
+	if ( zola_breadcrumbs_enabled() ) {
+		echo zola_breadcrumbs_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in zola_breadcrumbs_html().
 	}
+}
+
+/** The breadcrumbs of the page viewed: an SEO plugin's when it makes them, else the theme's. Empty on the home page. */
+function zola_breadcrumbs_html(): string {
 	$open = '<nav class="zola-breadcrumbs" aria-label="' . esc_attr__( 'Breadcrumbs', 'zola' ) . '">';
 	if ( function_exists( 'yoast_breadcrumb' ) && class_exists( 'WPSEO_Options' ) && WPSEO_Options::get( 'breadcrumbs-enable' ) ) {
-		yoast_breadcrumb( $open, '</nav>' );
-		return;
+		return (string) yoast_breadcrumb( $open, '</nav>', false );
 	}
 	// Rank Math's, when its breadcrumbs are switched on (it gives none otherwise). They come in a <nav> of their own.
 	$rank_math = function_exists( 'rank_math_get_breadcrumbs' ) ? (string) rank_math_get_breadcrumbs() : '';
 	if ( '' !== trim( wp_strip_all_tags( $rank_math ) ) ) {
-		echo '<div class="zola-breadcrumbs">' . wp_kses_post( $rank_math ) . '</div>';
-		return;
+		return '<div class="zola-breadcrumbs">' . wp_kses_post( $rank_math ) . '</div>';
 	}
 
 	$items = zola_breadcrumb_items();
 	if ( count( $items ) < 2 ) {
-		return;
+		return '';
 	}
 	$html = '';
 	foreach ( array_values( $items ) as $index => $item ) {
@@ -124,5 +126,5 @@ function zola_breadcrumbs(): void {
 			: '<a itemprop="item" href="' . esc_url( $url ) . '">' . $name . '</a>';
 		$html .= '<meta itemprop="position" content="' . ( $index + 1 ) . '"></li>';
 	}
-	echo $open . '<ol itemscope itemtype="https://schema.org/BreadcrumbList">' . $html . '</ol></nav>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+	return $open . '<ol itemscope itemtype="https://schema.org/BreadcrumbList">' . $html . '</ol></nav>';
 }

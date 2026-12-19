@@ -589,6 +589,8 @@ function zola_sanitize_css_sides( mixed $value ): string {
 
 require_once ZOLA_DIR . '/inc/builder/content.php';
 require_once ZOLA_DIR . '/inc/builder/dynamic.php';
+require_once ZOLA_DIR . '/inc/builder/site-templates.php';
+require_once ZOLA_DIR . '/inc/builder/navigation.php';
 require_once ZOLA_DIR . '/inc/builder/elements.php';
 require_once ZOLA_DIR . '/inc/builder/messages.php';
 require_once ZOLA_DIR . '/inc/builder/templates.php';

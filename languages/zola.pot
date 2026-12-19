@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 12:15+0700\n"
+"POT-Creation-Date: 2026-12-19 12:35+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,28 +17,28 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: archive.php:18 inc/admin/customizer/customizer.php:840
+#: archive.php:19 inc/admin/customizer/customizer.php:840
 #: inc/admin/customizer/customizer.php:2314
 msgid "Portfolio"
 msgstr ""
 
-#: archive.php:18
+#: archive.php:19
 msgid "Archive"
 msgstr ""
 
-#: archive.php:24 inc/builder/dynamic.php:187
+#: archive.php:25 inc/builder/dynamic.php:187
 #: inc/builder/elements/posts.php:212 inc/builder/elements/posts.php:216
-#: inc/builder/elements/query.php:132 index.php:21
+#: inc/builder/elements/query.php:132 index.php:22
 msgid "Newer"
 msgstr ""
 
-#: archive.php:24 inc/builder/dynamic.php:190
+#: archive.php:25 inc/builder/dynamic.php:190
 #: inc/builder/elements/posts.php:213 inc/builder/elements/posts.php:217
-#: inc/builder/elements/query.php:133 index.php:21
+#: inc/builder/elements/query.php:133 index.php:22
 msgid "Older"
 msgstr ""
 
-#: archive.php:25
+#: archive.php:26
 msgid "Nothing published here yet."
 msgstr ""
 
@@ -354,6 +354,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:146
 #: inc/admin/customizer/customizer.php:178
 #: inc/admin/customizer/customizer.php:1790
+#: inc/builder/elements/navigation.php:25
 msgid "Underline"
 msgstr ""
 
@@ -377,6 +378,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:1818 inc/builder/admin.php:300
 #: inc/builder/elements/button.php:18 inc/builder/elements/icon.php:25
 #: inc/builder/elements/image.php:23 inc/builder/elements/list.php:45
+#: inc/builder/elements/logo.php:23 inc/builder/elements/nav-card.php:27
 #: inc/builder/elements/post-read-more.php:23
 msgid "Link"
 msgstr ""
@@ -390,8 +392,8 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:174
 #: inc/admin/customizer/customizer.php:1775
 #: inc/admin/customizer/customizer.php:2063 inc/builder/elements/card.php:39
-#: inc/builder/elements/column.php:26 inc/builder/elements/section.php:27
-#: inc/builder/elements/slider.php:63
+#: inc/builder/elements/column.php:26 inc/builder/elements/navigation.php:25
+#: inc/builder/elements/section.php:27 inc/builder/elements/slider.php:63
 msgid "Plain"
 msgstr ""
 
@@ -415,6 +417,7 @@ msgid "Highlight"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:180
+#: inc/builder/elements/navigation.php:25
 msgid "Pills"
 msgstr ""
 
@@ -447,6 +450,7 @@ msgid "Chevron"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:306
+#: inc/builder/elements/search-form.php:15
 msgid "Search Form"
 msgstr ""
 
@@ -454,13 +458,17 @@ msgstr ""
 msgid "Main Menu"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:308 inc/structure/header.php:237
+#: inc/admin/customizer/customizer.php:308
+#: inc/builder/elements/language-switcher.php:56 inc/structure/header.php:237
 msgid "Languages"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:309
 #: inc/admin/customizer/customizer.php:785
-#: inc/admin/customizer/customizer.php:2643 inc/woocommerce/woocommerce.php:36
+#: inc/admin/customizer/customizer.php:2643
+#: inc/builder/elements/mini-cart.php:23 inc/builder/elements/mini-cart.php:39
+#: inc/builder/elements/mini-cart.php:43 inc/builder/elements/mini-cart.php:47
+#: inc/woocommerce/woocommerce.php:36
 msgid "Cart"
 msgstr ""
 
@@ -564,6 +572,7 @@ msgid "A clean single row with only logo and navigation."
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:725 inc/admin/site-builder.php:16
+#: inc/builder/elements/header.php:17 inc/builder/site-templates.php:28
 msgid "Header"
 msgstr ""
 
@@ -642,7 +651,9 @@ msgid "Buttons"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:790
-#: inc/admin/customizer/customizer.php:2635 search.php:16
+#: inc/admin/customizer/customizer.php:2635 inc/builder/elements/search.php:16
+#: inc/builder/elements/search.php:32 inc/builder/elements/search.php:37
+#: inc/builder/navigation.php:197 search.php:17
 msgid "Search"
 msgstr ""
 
@@ -664,7 +675,7 @@ msgstr ""
 msgid "Custom CSS"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:820 index.php:17
+#: inc/admin/customizer/customizer.php:820 index.php:18
 msgid "Blog"
 msgstr ""
 
@@ -957,6 +968,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:1519
 #: inc/admin/customizer/customizer.php:1897
 #: inc/admin/customizer/customizer.php:1959
+#: inc/builder/elements/navigation.php:16
 msgid "Navigation"
 msgstr ""
 
@@ -1242,7 +1254,8 @@ msgstr ""
 msgid "Set mobile base font size in %."
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:1638 inc/structure/breadcrumbs.php:101
+#: inc/admin/customizer/customizer.php:1638
+#: inc/builder/elements/breadcrumbs.php:16 inc/structure/breadcrumbs.php:105
 msgid "Breadcrumbs"
 msgstr ""
 
@@ -1409,9 +1422,11 @@ msgstr ""
 msgid "Radius (px)"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:1832 inc/builder/elements/button.php:23
+#: inc/admin/customizer/customizer.php:1832
+#: inc/builder/elements/account-item.php:21 inc/builder/elements/button.php:23
 #: inc/builder/elements/icon-box.php:18 inc/builder/elements/icon.php:16
 #: inc/builder/elements/icon.php:19 inc/builder/elements/list.php:24
+#: inc/builder/elements/mini-cart.php:23 inc/builder/elements/nav-card.php:24
 msgid "Icon"
 msgstr ""
 
@@ -1832,6 +1847,7 @@ msgid "Mobile / Tablet"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:2631
+#: inc/builder/elements/site-logo.php:16
 msgid "Site Logo"
 msgstr ""
 
@@ -1880,7 +1896,8 @@ msgid "Custom"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:2652 inc/builder/elements/popover.php:74
-#: inc/extensions/lightbox/lightbox.php:88 inc/woocommerce/woocommerce.php:102
+#: inc/builder/navigation.php:148 inc/extensions/lightbox/lightbox.php:88
+#: inc/woocommerce/woocommerce.php:102
 msgid "Close"
 msgstr ""
 
@@ -2134,6 +2151,8 @@ msgid "Same as on larger screens"
 msgstr ""
 
 #: inc/builder/admin.php:246 inc/builder/elements/cookie-notice.php:28
+#: inc/builder/elements/language-switcher.php:23
+#: inc/builder/elements/navigation.php:25
 #: inc/builder/elements/post-read-more.php:23
 #: inc/builder/elements/post-terms.php:23
 msgid "Look"
@@ -2473,6 +2492,7 @@ msgid "Overlay opacity (0-100)"
 msgstr ""
 
 #: inc/builder/builder.php:299 inc/builder/elements/banner.php:34
+#: inc/builder/elements/header.php:31
 msgid "Padding"
 msgstr ""
 
@@ -2482,7 +2502,8 @@ msgstr ""
 
 #: inc/builder/builder.php:304 inc/builder/elements/gallery.php:23
 #: inc/builder/elements/image.php:29 inc/builder/elements/instagram.php:30
-#: inc/builder/elements/map.php:24 inc/builder/elements/video.php:25
+#: inc/builder/elements/map.php:24 inc/builder/elements/search-form.php:24
+#: inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr ""
 
@@ -2564,8 +2585,9 @@ msgstr ""
 
 #: inc/builder/dynamic.php:217 inc/builder/elements/banner-grid.php:38
 #: inc/builder/elements/flex.php:26 inc/builder/elements/grid.php:24
-#: inc/builder/elements/instagram.php:29 inc/builder/elements/list.php:28
-#: inc/builder/elements/marquee.php:30
+#: inc/builder/elements/header.php:29 inc/builder/elements/instagram.php:29
+#: inc/builder/elements/list.php:28 inc/builder/elements/marquee.php:30
+#: inc/builder/elements/menu.php:24 inc/builder/elements/navigation.php:26
 msgid "Space between"
 msgstr ""
 
@@ -2580,6 +2602,38 @@ msgstr ""
 
 #: inc/builder/dynamic.php:321
 msgid "Categories"
+msgstr ""
+
+#: inc/builder/elements/accordion-nav.php:17
+msgid "Accordion Navigation"
+msgstr ""
+
+#: inc/builder/elements/accordion-nav.php:22 inc/builder/elements/menu.php:16
+#: inc/builder/elements/menu.php:21 inc/builder/elements/navigation.php:23
+#: inc/builder/elements/navigation.php:49 inc/builder/elements/offcanvas.php:25
+#: inc/builder/elements/offcanvas.php:28 inc/builder/elements/offcanvas.php:40
+#: inc/structure/header.php:288
+msgid "Menu"
+msgstr ""
+
+#: inc/builder/elements/accordion-nav.php:23 inc/builder/elements/menu.php:23
+#: inc/builder/elements/navigation.php:24 inc/builder/elements/offcanvas.php:26
+#: inc/builder/elements/page-list.php:22
+msgid "Levels"
+msgstr ""
+
+#: inc/builder/elements/accordion-nav.php:24
+msgid "Lines between links"
+msgstr ""
+
+#: inc/builder/elements/accordion-nav.php:25 inc/builder/elements/menu.php:25
+#: inc/builder/elements/navigation.php:29 inc/builder/elements/page-list.php:23
+msgid "Name, for screen readers"
+msgstr ""
+
+#: inc/builder/elements/accordion-nav.php:35 inc/builder/elements/menu.php:35
+#: inc/builder/elements/navigation.php:39
+msgid "Choose a menu"
 msgstr ""
 
 #: inc/builder/elements/accordion.php:15
@@ -2610,6 +2664,7 @@ msgstr ""
 #: inc/builder/elements/accordion.php:39 inc/builder/elements/age-gate.php:25
 #: inc/builder/elements/hotspot-image.php:41
 #: inc/builder/elements/icon-box.php:26 inc/builder/elements/message-box.php:21
+#: inc/builder/elements/nav-card.php:25
 #: inc/builder/elements/section-title.php:27 inc/builder/elements/tabs.php:39
 msgid "Title"
 msgstr ""
@@ -2620,6 +2675,36 @@ msgstr ""
 
 #: inc/builder/elements/accordion.php:44
 msgid "New question"
+msgstr ""
+
+#: inc/builder/elements/account-item.php:16
+msgid "Account Nav Item"
+msgstr ""
+
+#: inc/builder/elements/account-item.php:29
+msgid "My account"
+msgstr ""
+
+#: inc/builder/elements/account-item.php:29
+#: inc/builder/elements/account-menu.php:22
+#: inc/builder/elements/account-menu.php:55
+msgid "Log in"
+msgstr ""
+
+#: inc/builder/elements/account-menu.php:17
+msgid "Account Menu"
+msgstr ""
+
+#: inc/builder/elements/account-menu.php:22
+msgid "Text for visitors"
+msgstr ""
+
+#: inc/builder/elements/account-menu.php:48
+msgid "Profile"
+msgstr ""
+
+#: inc/builder/elements/account-menu.php:49
+msgid "Log out"
 msgstr ""
 
 #: inc/builder/elements/age-gate.php:20
@@ -2690,6 +2775,39 @@ msgstr ""
 msgid "Confirm your age"
 msgstr ""
 
+#: inc/builder/elements/archive-title.php:17
+msgid "Archive Title"
+msgstr ""
+
+#: inc/builder/elements/archive-title.php:23
+#: inc/builder/elements/heading.php:19 inc/builder/elements/post-title.php:22
+#: inc/builder/elements/section-title.php:20
+msgid "Level"
+msgstr ""
+
+#: inc/builder/elements/archive-title.php:24
+msgid "Show its description"
+msgstr ""
+
+#: inc/builder/elements/archive-title.php:25
+msgid "Say what kind of list it is (Category: …)"
+msgstr ""
+
+#: inc/builder/elements/archive-title.php:37 inc/builder/site-templates.php:122
+#: inc/structure/breadcrumbs.php:83 search.php:19
+#, php-format
+msgid "Results for “%s”"
+msgstr ""
+
+#: inc/builder/elements/archive-title.php:39 inc/builder/site-templates.php:125
+#: inc/structure/breadcrumbs.php:78 index.php:19
+msgid "Latest posts"
+msgstr ""
+
+#: inc/builder/elements/archive-title.php:49
+msgid "Category: News"
+msgstr ""
+
 #: inc/builder/elements/banner-grid.php:22
 msgid "Banner Grid"
 msgstr ""
@@ -2755,11 +2873,13 @@ msgstr ""
 msgid "The bottom"
 msgstr ""
 
-#: inc/builder/elements/banner.php:28
+#: inc/builder/elements/banner.php:28 inc/builder/elements/navigation.php:28
+#: inc/builder/elements/offcanvas.php:30
 msgid "The left"
 msgstr ""
 
-#: inc/builder/elements/banner.php:28
+#: inc/builder/elements/banner.php:28 inc/builder/elements/navigation.php:28
+#: inc/builder/elements/offcanvas.php:30
 msgid "The right"
 msgstr ""
 
@@ -2841,6 +2961,10 @@ msgstr ""
 
 #: inc/builder/elements/banner.php:63 inc/builder/elements/cookie-notice.php:29
 msgid "Bottom right"
+msgstr ""
+
+#: inc/builder/elements/breadcrumbs.php:30
+msgid "Home › Section › This page"
 msgstr ""
 
 #: inc/builder/elements/button.php:15 inc/builder/elements/button.php:27
@@ -3106,6 +3230,7 @@ msgid "Thickness"
 msgstr ""
 
 #: inc/builder/elements/divider.php:22 inc/builder/elements/form.php:61
+#: inc/builder/elements/header.php:27
 msgid "Width"
 msgstr ""
 
@@ -3114,18 +3239,21 @@ msgid "Flex"
 msgstr ""
 
 #: inc/builder/elements/flex.php:23 inc/builder/elements/marquee.php:29
+#: inc/builder/elements/menu.php:22
 msgid "Direction"
 msgstr ""
 
 #: inc/builder/elements/flex.php:23 inc/builder/elements/form.php:42
+#: inc/builder/elements/language-switcher.php:23
+#: inc/builder/elements/menu.php:22
 msgid "Side by side"
 msgstr ""
 
-#: inc/builder/elements/flex.php:23
+#: inc/builder/elements/flex.php:23 inc/builder/elements/menu.php:22
 msgid "Stacked"
 msgstr ""
 
-#: inc/builder/elements/flex.php:24
+#: inc/builder/elements/flex.php:24 inc/builder/elements/header.php:28
 msgid "Spread"
 msgstr ""
 
@@ -3444,9 +3572,25 @@ msgstr ""
 msgid "Open image: %s"
 msgstr ""
 
-#: inc/builder/elements/heading.php:19 inc/builder/elements/post-title.php:22
-#: inc/builder/elements/section-title.php:20
-msgid "Level"
+#: inc/builder/elements/header.php:24
+msgid ""
+"Build the header in a Block and choose it in Customizer > Site templates."
+msgstr ""
+
+#: inc/builder/elements/header.php:26
+msgid "Stay at the top while scrolling"
+msgstr ""
+
+#: inc/builder/elements/header.php:27
+msgid "The site's width"
+msgstr ""
+
+#: inc/builder/elements/header.php:27
+msgid "The whole screen"
+msgstr ""
+
+#: inc/builder/elements/header.php:30
+msgid "A line under it"
 msgstr ""
 
 #: inc/builder/elements/heading.php:22
@@ -3648,7 +3792,7 @@ msgid "Show it larger on click (when there is no link)"
 msgstr ""
 
 #: inc/builder/elements/image.php:27 inc/builder/elements/lottie.php:29
-#: inc/builder/elements/video.php:23
+#: inc/builder/elements/search-form.php:23 inc/builder/elements/video.php:23
 msgid "Max width"
 msgstr ""
 
@@ -3719,6 +3863,47 @@ msgstr ""
 msgid "Set an account in Customizer > Instagram, or choose pictures to show."
 msgstr ""
 
+#: inc/builder/elements/language-switcher.php:17
+msgid "Language Switcher"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:21
+msgid "Needs the Polylang plugin."
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:23
+msgid "A drop-down list"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:24
+#: inc/builder/elements/team-member.php:33
+msgid "Names"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:24
+msgid "Short (EN)"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:24
+msgid "Full (English)"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:25
+msgid "Show flags"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:26
+msgid "Hide languages the page has no translation in"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:36
+msgid "Languages (Polylang)"
+msgstr ""
+
+#: inc/builder/elements/language-switcher.php:54
+msgid "Choose a language"
+msgstr ""
+
 #: inc/builder/elements/list.php:26
 msgid "Icon size"
 msgstr ""
@@ -3757,6 +3942,26 @@ msgstr ""
 
 #: inc/builder/elements/list.php:49
 msgid "A new line"
+msgstr ""
+
+#: inc/builder/elements/logo.php:16 inc/builder/elements/logo.php:21
+msgid "Logo"
+msgstr ""
+
+#: inc/builder/elements/logo.php:22
+msgid "Whose logo it is (for screen readers)"
+msgstr ""
+
+#: inc/builder/elements/logo.php:24 inc/builder/elements/site-logo.php:21
+msgid "Logo height"
+msgstr ""
+
+#: inc/builder/elements/logo.php:25
+msgid "Gray until pointed at"
+msgstr ""
+
+#: inc/builder/elements/logo.php:35
+msgid "Choose a logo"
 msgstr ""
 
 #: inc/builder/elements/lottie.php:17
@@ -3910,6 +4115,123 @@ msgstr ""
 msgid "Orders placed before 2 pm leave the same day."
 msgstr ""
 
+#: inc/builder/elements/mini-cart.php:17
+msgid "Mini-Cart"
+msgstr ""
+
+#: inc/builder/elements/mini-cart.php:21
+msgid "Needs WooCommerce."
+msgstr ""
+
+#: inc/builder/elements/mini-cart.php:23
+msgid "Bag"
+msgstr ""
+
+#: inc/builder/elements/mini-cart.php:23
+msgid "Basket"
+msgstr ""
+
+#: inc/builder/elements/mini-cart.php:24
+msgid "Show the total beside it"
+msgstr ""
+
+#: inc/builder/elements/mini-cart.php:33
+msgid "Cart (WooCommerce)"
+msgstr ""
+
+#: inc/builder/elements/nav-card.php:17
+msgid "Navigation Card"
+msgstr ""
+
+#: inc/builder/elements/nav-card.php:25
+msgid "Help center"
+msgstr ""
+
+#: inc/builder/elements/nav-card.php:26
+msgid "Line about it"
+msgstr ""
+
+#: inc/builder/elements/nav-card.php:26
+msgid "Answers to the questions we hear most."
+msgstr ""
+
+#: inc/builder/elements/navigation.php:27
+msgid "Becomes a menu button"
+msgstr ""
+
+#: inc/builder/elements/navigation.php:27
+msgid "On tablets and phones"
+msgstr ""
+
+#: inc/builder/elements/navigation.php:27
+msgid "On phones"
+msgstr ""
+
+#: inc/builder/elements/navigation.php:27
+msgid "Never"
+msgstr ""
+
+#: inc/builder/elements/navigation.php:28
+msgid "The menu panel opens from"
+msgstr ""
+
+#: inc/builder/elements/navigation.php:29
+#: inc/builder/elements/navigation.php:42
+msgid "Main menu"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:16
+msgid "Off-Canvas Menu"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:23
+msgid "Elements put inside show in the panel, under the menu."
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:25
+msgid "No menu"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:27 inc/builder/elements/popover.php:26
+msgid "Button icon"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:28 inc/builder/elements/popover.php:25
+msgid "Button text"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:29
+msgid "Show the button text"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:30
+msgid "Opens from"
+msgstr ""
+
+#: inc/builder/elements/offcanvas.php:31 inc/builder/elements/popover.php:29
+msgid "Panel width"
+msgstr ""
+
+#: inc/builder/elements/page-list.php:16
+msgid "Page List"
+msgstr ""
+
+#: inc/builder/elements/page-list.php:21
+msgid "Pages under"
+msgstr ""
+
+#: inc/builder/elements/page-list.php:32
+msgid "The whole site"
+msgstr ""
+
+#: inc/builder/elements/page-list.php:32
+msgid "The page being viewed"
+msgstr ""
+
+#: inc/builder/elements/page-list.php:48
+msgid "No pages to list here"
+msgstr ""
+
 #: inc/builder/elements/paragraph.php:20
 msgid "Larger, as an introduction"
 msgstr ""
@@ -3922,16 +4244,8 @@ msgstr ""
 msgid "Popover"
 msgstr ""
 
-#: inc/builder/elements/popover.php:25
-msgid "Button text"
-msgstr ""
-
 #: inc/builder/elements/popover.php:25 inc/builder/elements/popover.php:36
 msgid "Size guide"
-msgstr ""
-
-#: inc/builder/elements/popover.php:26
-msgid "Button icon"
 msgstr ""
 
 #: inc/builder/elements/popover.php:27
@@ -3948,10 +4262,6 @@ msgstr ""
 
 #: inc/builder/elements/popover.php:28
 msgid "Title in the panel"
-msgstr ""
-
-#: inc/builder/elements/popover.php:29
-msgid "Panel width"
 msgstr ""
 
 #: inc/builder/elements/popover.php:34
@@ -4483,6 +4793,22 @@ msgstr ""
 msgid "Vertical align"
 msgstr ""
 
+#: inc/builder/elements/search-form.php:20 inc/builder/elements/search.php:21
+msgid "Search only products"
+msgstr ""
+
+#: inc/builder/elements/search-form.php:21 inc/builder/elements/search.php:22
+msgid "What the box says while empty"
+msgstr ""
+
+#: inc/builder/elements/search-form.php:22
+msgid "Button text (only the icon if empty)"
+msgstr ""
+
+#: inc/builder/elements/search.php:23
+msgid "Show the word Search beside the icon"
+msgstr ""
+
 #: inc/builder/elements/section-title.php:16
 msgid "Section Title"
 msgstr ""
@@ -4533,6 +4859,14 @@ msgstr ""
 
 #: inc/builder/elements/section.php:23
 msgid "Vertical padding"
+msgstr ""
+
+#: inc/builder/elements/site-logo.php:22
+msgid "Show the tagline"
+msgstr ""
+
+#: inc/builder/elements/site-logo.php:23
+msgid "Show the site name beside the logo"
 msgstr ""
 
 #: inc/builder/elements/slider.php:15 inc/builder/elements/slider.php:110
@@ -4792,10 +5126,6 @@ msgstr ""
 
 #: inc/builder/elements/team-member.php:33
 msgid "Show links as"
-msgstr ""
-
-#: inc/builder/elements/team-member.php:33
-msgid "Names"
 msgstr ""
 
 #: inc/builder/elements/team-member.php:33
@@ -5098,12 +5428,78 @@ msgid ""
 "we will export or erase them."
 msgstr ""
 
-#: inc/builder/rest.php:170
+#: inc/builder/navigation.php:20
+msgid "The main menu (Primary)"
+msgstr ""
+
+#: inc/builder/navigation.php:185
+msgid "Search products"
+msgstr ""
+
+#: inc/builder/navigation.php:185
+msgid "Search this site"
+msgstr ""
+
+#: inc/builder/rest.php:177
 msgid "There are no more posts to show."
 msgstr ""
 
-#: inc/builder/rest.php:221
+#: inc/builder/rest.php:230
 msgid "This content was changed somewhere else."
+msgstr ""
+
+#: inc/builder/site-templates.php:28
+msgid "The top of every page."
+msgstr ""
+
+#: inc/builder/site-templates.php:29
+msgid "Single post"
+msgstr ""
+
+#: inc/builder/site-templates.php:29
+msgid ""
+"Each blog post. Use Post Title, Post Content and the other post elements."
+msgstr ""
+
+#: inc/builder/site-templates.php:30
+msgid "Blog and archives"
+msgstr ""
+
+#: inc/builder/site-templates.php:30
+msgid ""
+"The blog, categories, tags, authors and dates. Use Archive Title and a Posts "
+"Query set to the ones the page is listing."
+msgstr ""
+
+#: inc/builder/site-templates.php:31
+msgid "Search results"
+msgstr ""
+
+#: inc/builder/site-templates.php:31
+msgid "The search results page."
+msgstr ""
+
+#: inc/builder/site-templates.php:32 inc/builder/site-templates.php:118
+#: inc/structure/breadcrumbs.php:89 template-parts/pages/not-found.php:12
+msgid "Page not found"
+msgstr ""
+
+#: inc/builder/site-templates.php:32
+msgid "The page shown for an address that does not exist."
+msgstr ""
+
+#: inc/builder/site-templates.php:183
+msgid "Site templates"
+msgstr ""
+
+#: inc/builder/site-templates.php:184
+msgid ""
+"Design a part of the site as a Block (Appearance > Blocks, then Edit with "
+"Zola Builder) and choose it here. The footer is chosen under Footer."
+msgstr ""
+
+#: inc/builder/site-templates.php:188
+msgid "Use the theme's own"
 msgstr ""
 
 #: inc/builder/templates.php:40
@@ -5356,25 +5752,8 @@ msgstr ""
 msgid "Brands"
 msgstr ""
 
-#: inc/structure/breadcrumbs.php:78 index.php:18
-msgid "Latest posts"
-msgstr ""
-
-#: inc/structure/breadcrumbs.php:83 search.php:18
-#, php-format
-msgid "Results for “%s”"
-msgstr ""
-
-#: inc/structure/breadcrumbs.php:89 template-parts/pages/not-found.php:12
-msgid "Page not found"
-msgstr ""
-
 #: inc/structure/header.php:174
 msgid "Close menu"
-msgstr ""
-
-#: inc/structure/header.php:288
-msgid "Menu"
 msgstr ""
 
 #: inc/structure/header.php:289
@@ -5445,11 +5824,11 @@ msgstr ""
 msgid "Choose options"
 msgstr ""
 
-#: index.php:22
+#: index.php:23
 msgid "Nothing published here yet. Add a post to get started."
 msgstr ""
 
-#: search.php:21
+#: search.php:22
 msgid "No results yet. Try another search term."
 msgstr ""
 

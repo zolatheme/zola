@@ -10,6 +10,7 @@
  *   php fixture.php publish <page>     prints the page's address
  *   php fixture.php page <title> <content>  makes a published page, prints JSON: id and address
  *   php fixture.php post <title> [type]     makes a published post (or product …), prints JSON: id and address
+ *   php fixture.php menu               makes a menu with a dropdown two levels deep, prints its id
  *   php fixture.php template <page> <file>  sets the page template (empty for the default)
  *   php fixture.php images <count>    makes that many more test pictures, with alt text and a caption; prints their ids
  *   php fixture.php forget-sends      lets this computer send form messages again at once
@@ -26,6 +27,9 @@ const ZOLA_TEST_LOGIN = 'zola-builder-test';
 /** The address the browser tests send form messages from. */
 const ZOLA_TEST_SENDER = 'zola-test@example.invalid';
 
+/** The name every menu the tests make starts with. */
+const ZOLA_TEST_MENU = 'Zola builder test menu';
+
 /** Forget the form messages this computer sent, so the limit per visitor does not stop the next run. */
 function zola_tests_forget_sends(): void {
 	foreach ( array( '127.0.0.1', '::1' ) as $address ) {
@@ -39,6 +43,11 @@ function zola_tests_delete(): void {
 	if ( function_exists( 'zola_messages_by_email' ) ) {
 		foreach ( zola_messages_by_email( ZOLA_TEST_SENDER, 1 ) as $message ) {
 			wp_delete_post( $message->ID, true );
+		}
+	}
+	foreach ( wp_get_nav_menus() as $menu ) {
+		if ( str_starts_with( $menu->name, ZOLA_TEST_MENU ) ) {
+			wp_delete_nav_menu( $menu->term_id );
 		}
 	}
 	$user = get_user_by( 'login', ZOLA_TEST_LOGIN );
@@ -140,6 +149,16 @@ switch ( $command ) {
 		$type = in_array( $argv[3] ?? 'post', array( 'post', 'product' ), true ) ? ( $argv[3] ?? 'post' ) : 'post';
 		$id   = wp_insert_post( wp_slash( array( 'post_type' => $type, 'post_status' => 'publish', 'post_title' => $argv[2] ?? 'Test post', 'post_author' => $user->ID, 'post_content' => '<p>Words of a test post.</p>' ) ) );
 		echo wp_json_encode( array( 'id' => $id, 'url' => get_permalink( $id ) ) );
+		break;
+	case 'menu':
+		// A menu of the tests' own: Shop > Shoes > Boots, and About. Links go to spots on the home page.
+		$menu = wp_create_nav_menu( ZOLA_TEST_MENU . ' ' . wp_generate_password( 6, false ) );
+		$link = static fn( string $title, string $spot, int $parent = 0 ): int => (int) wp_update_nav_menu_item( $menu, 0, array( 'menu-item-title' => $title, 'menu-item-url' => home_url( '/#' . $spot ), 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish' ) );
+		$shop  = $link( 'Shop', 'shop' );
+		$shoes = $link( 'Shoes', 'shoes', $shop );
+		$link( 'Boots', 'boots', $shoes );
+		$link( 'About', 'about' );
+		echo (int) $menu;
 		break;
 	case 'template':
 		// The page template, such as template-full-width.php; empty for the default.

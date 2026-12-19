@@ -139,6 +139,23 @@ foreach ( array(
 	'map',
 	'hotspot-image',
 	'form',
+	'header',
+	'site-logo',
+	'logo',
+	'navigation',
+	'menu',
+	'offcanvas',
+	'accordion-nav',
+	'nav-card',
+	'page-list',
+	'breadcrumbs',
+	'search',
+	'search-form',
+	'language-switcher',
+	'account-menu',
+	'account-item',
+	'mini-cart',
+	'archive-title',
 ) as $zola_element ) {
 	require_once ZOLA_DIR . '/inc/builder/elements/' . $zola_element . '.php';
 }

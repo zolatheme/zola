@@ -43,6 +43,13 @@ function zola_builder_block_preview_page(): void {
 	}
 	status_header( 200 );
 	$canvas = zola_builder_preview_canvas_markers();
+	if ( 'header' === zola_site_template_slot_of( zola_builder_preview_block_id() ) ) {
+		// The header template is edited where it shows: header.php prints the canvas in its place.
+		get_header();
+		echo '<main id="main-content" class="site-main"></main>';
+		get_footer();
+		exit;
+	}
 	if ( zola_footer_block_id() === zola_builder_preview_block_id() ) {
 		// The footer is edited where it shows, in place of its saved version.
 		get_header();
@@ -208,6 +215,8 @@ function zola_builder_list_node( WP_Post $post, string $tag, int $index ): ?arra
 function zola_builder_rest_preview( WP_REST_Request $request ): WP_REST_Response {
 	global $post;
 	$post = get_post( (int) $request['id'] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Shortcodes and blocks read the current post.
+	// A single post template shows the latest post while it is edited, so its post elements have something to show.
+	$post = zola_site_template_sample( $post ) ?? $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	setup_postdata( $post );
 	$html = zola_builder_render_preview( zola_builder_sanitize_tree( $request['tree'] ) );
 	wp_reset_postdata();
