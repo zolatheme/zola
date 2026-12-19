@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 20:11+0700\n"
+"POT-Creation-Date: 2026-12-19 20:22+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -4853,11 +4853,13 @@ msgid "Show nothing more"
 msgstr "ไม่ต้องแสดงเพิ่ม"
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:28
+#: inc/extensions/load-more/load-more.php:25
 msgid "A Load more button"
 msgstr "ปุ่มโหลดเพิ่ม"
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products-query.php:34
 #: inc/builder/elements/products.php:28 inc/builder/elements/query.php:32
+#: inc/extensions/load-more/load-more.php:24
 msgid "Page numbers"
 msgstr "เลขหน้า"
 
@@ -6584,6 +6586,44 @@ msgstr "ทุกอย่างที่การค้นหาพบ"
 msgid "Products only (with the shop on)"
 msgstr "เฉพาะสินค้า (เมื่อเปิดร้านค้า)"
 
+#: inc/extensions/load-more/load-more.php:26
+msgid "Load more as the visitor scrolls"
+msgstr "โหลดเพิ่มเองเมื่อผู้เข้าชมเลื่อนลง"
+
+#: inc/extensions/load-more/load-more.php:80
+msgid "Load more posts"
+msgstr "โหลดบทความเพิ่ม"
+
+#: inc/extensions/load-more/load-more.php:81
+msgid "Load more products"
+msgstr "โหลดสินค้าเพิ่ม"
+
+#: inc/extensions/load-more/load-more.php:82
+#: inc/woocommerce/woocommerce.php:103
+msgid "Loading…"
+msgstr "กำลังโหลด…"
+
+#: inc/extensions/load-more/load-more.php:84
+#, php-format
+msgid "Added to the list: %d"
+msgstr "เพิ่มเข้ารายการแล้ว: %d"
+
+#: inc/extensions/load-more/load-more.php:85
+msgid "That is everything."
+msgstr "แสดงครบทั้งหมดแล้ว"
+
+#: inc/extensions/load-more/load-more.php:118
+msgid "The page numbers stay in the page for search engines and for visitors without JavaScript."
+msgstr "เลขหน้ายังอยู่ในหน้าเว็บสำหรับเครื่องมือค้นหาและผู้เข้าชมที่ไม่ได้เปิด JavaScript"
+
+#: inc/extensions/load-more/load-more.php:121
+msgid "How visitors reach older posts"
+msgstr "วิธีที่ผู้เข้าชมไปยังบทความเก่ากว่า"
+
+#: inc/extensions/load-more/load-more.php:131
+msgid "How visitors reach more products"
+msgstr "วิธีที่ผู้เข้าชมดูสินค้าเพิ่มเติม"
+
 #: inc/functions/assets.php:39
 msgid "Open navigation"
 msgstr "เปิดเมนู"
@@ -6751,10 +6791,6 @@ msgstr "ดูด่วน: %s"
 #: inc/woocommerce/woocommerce.php:95
 msgid "Quick view"
 msgstr "ดูด่วน"
-
-#: inc/woocommerce/woocommerce.php:103
-msgid "Loading…"
-msgstr "กำลังโหลด…"
 
 #: inc/woocommerce/woocommerce.php:104
 msgid "The product could not be loaded."

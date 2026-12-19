@@ -142,6 +142,11 @@
 		}
 	});
 
+	// More products arrived on the page (Load more, infinite scroll): mark the saved ones.
+	document.addEventListener('zola:more', function () {
+		update(read());
+	});
+
 	// Another tab changed the list.
 	window.addEventListener('storage', function (event) {
 		if (event.key === key) {

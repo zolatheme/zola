@@ -261,7 +261,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ### ฟีเจอร์ขั้นสูงที่ยังขาด
 - [x] **Live search** ✅ — ช่องค้นหาทุกช่อง (ส่วนหัว, element Search/Search Form, ค้นหาสินค้า) แสดงผลลัพธ์ 6 รายการแรกขณะพิมพ์ มีรูป ชนิดหน้า/ราคา ไฮไลต์คำที่พิมพ์ ลิงก์ "ดูทั้งหมด" ใช้คีย์บอร์ดได้ (ลูกศร, Enter, Escape) · route สาธารณะ `GET zola/v1/search` (เฉพาะที่เผยแพร่และไม่มีรหัสผ่าน) · เปิด/ปิดและเลือก "เฉพาะสินค้า" ใน Customizer > Header > Search · สคริปต์โหลดเฉพาะหน้าที่มีช่องค้นหา · ทดสอบ: `tests/content-live-search.php`, `tests/e2e/15-live-search.mjs`
-- [ ] ต่อจากชุดไอคอน (ลำดับที่เสนอ): swatches (WooCommerce — รูปตามตัวเลือกสินค้าทำแล้วใน Product Gallery), infinite scroll · ไอคอนช่องทางชำระเงินทำแล้ว (element Payment Icons; PromptPay ฯลฯ ยังต้องใช้ไฟล์ทางการ)
+- [x] **Load more และ infinite scroll** ✅ — Customizer > Blog และ > WooCommerce เลือกได้ เลขหน้า / ปุ่ม Load more / โหลดเพิ่มเมื่อเลื่อนลง · เลขหน้ายังอยู่ในหน้า (ซ่อน) ให้เครื่องมือค้นหาและผู้ไม่มี JavaScript · ปุ่มย้ายโฟกัสไปการ์ดแรกที่เพิ่ม และบอกจำนวนให้ screen reader · สคริปต์โหลดเฉพาะรายการที่มีหน้าถัดไป · ทดสอบ: `tests/content-load-more.php`, `tests/shop.mjs` (ร้านทดลอง)
+- [ ] ต่อจากชุดไอคอน (ลำดับที่เสนอ): swatches (WooCommerce — รูปตามตัวเลือกสินค้าทำแล้วใน Product Gallery) · ไอคอนช่องทางชำระเงินทำแล้ว (element Payment Icons; PromptPay ฯลฯ ยังต้องใช้ไฟล์ทางการ)
 - [x] **ชุดไอคอน (สำรวจแล้ว 2026-12-19, ทำแล้ว — ดูหัวข้อ "ชุดไอคอน" ด้านบน)**
   - ใช้ได้กับธีม GPL:
     - Tabler Icons (MIT): outline 5,701 + filled 1,376 มีโลโก้ LINE/Facebook/Instagram/TikTok/YouTube/X/Visa/Mastercard/PayPal/Shopee

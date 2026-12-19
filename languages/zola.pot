@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 20:11+0700\n"
+"POT-Creation-Date: 2026-12-19 20:22+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4967,11 +4967,13 @@ msgid "Show nothing more"
 msgstr ""
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:28
+#: inc/extensions/load-more/load-more.php:25
 msgid "A Load more button"
 msgstr ""
 
 #: inc/builder/elements/posts.php:26 inc/builder/elements/products-query.php:34
 #: inc/builder/elements/products.php:28 inc/builder/elements/query.php:32
+#: inc/extensions/load-more/load-more.php:24
 msgid "Page numbers"
 msgstr ""
 
@@ -6743,6 +6745,46 @@ msgstr ""
 msgid "Products only (with the shop on)"
 msgstr ""
 
+#: inc/extensions/load-more/load-more.php:26
+msgid "Load more as the visitor scrolls"
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:80
+msgid "Load more posts"
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:81
+msgid "Load more products"
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:82
+#: inc/woocommerce/woocommerce.php:103
+msgid "Loading…"
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:84
+#, php-format
+msgid "Added to the list: %d"
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:85
+msgid "That is everything."
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:118
+msgid ""
+"The page numbers stay in the page for search engines and for visitors "
+"without JavaScript."
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:121
+msgid "How visitors reach older posts"
+msgstr ""
+
+#: inc/extensions/load-more/load-more.php:131
+msgid "How visitors reach more products"
+msgstr ""
+
 #: inc/functions/assets.php:39
 msgid "Open navigation"
 msgstr ""
@@ -6914,10 +6956,6 @@ msgstr ""
 
 #: inc/woocommerce/woocommerce.php:95
 msgid "Quick view"
-msgstr ""
-
-#: inc/woocommerce/woocommerce.php:103
-msgid "Loading…"
 msgstr ""
 
 #: inc/woocommerce/woocommerce.php:104

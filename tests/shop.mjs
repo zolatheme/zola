@@ -36,8 +36,10 @@ try {
 	check( 'no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 	await shopElements();
+	await loadMore();
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
 	await browser.close();
 }
 
@@ -189,3 +191,39 @@ async function shopExtras( made ) {
 	await page.close();
 }
 finish();
+
+// Load more on the blog's lists (a button) and infinite scroll in the shop, with two to a page.
+async function loadMore() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+
+	await page.goto( made.blog );
+	const cards = page.locator( '.post-grid[data-zola-more] > *' );
+	const more = page.locator( '.zola-more__button' );
+	check( 'load more: the blog list shows its first page and a Load more link to the next', 2 === await cards.count() && await more.isVisible() && /\/page\/2\/|paged=2/.test( await more.getAttribute( 'href' ) ) );
+	check( 'load more: the page numbers stay in the page, hidden', 1 === await page.locator( '.navigation.pagination[hidden]' ).count() );
+	await more.click();
+	await page.waitForFunction( () => document.querySelectorAll( '.post-grid[data-zola-more] > *' ).length === 4 );
+	check( 'load more: a click adds the next page and moves the focus to it', 4 === await cards.count() && await cards.nth( 2 ).evaluate( ( card ) => card.contains( document.activeElement ) ) );
+	check( 'load more: the added cards are said aloud', ( await page.locator( '.zola-more + [role="status"]' ).textContent() ).includes( '2' ) );
+	check( 'load more: the added pictures are fetched late', ! await page.locator( '.post-grid[data-zola-more] > *:nth-child(n+3) img[fetchpriority]' ).count() );
+	await more.click();
+	await page.waitForFunction( () => document.querySelectorAll( '.post-grid[data-zola-more] > *' ).length === 5 );
+	check( 'load more: the last page ends the list with a note', 5 === await cards.count() && ! await more.count() && await page.locator( '.zola-more--end' ).isVisible() );
+
+	await page.goto( made.shop );
+	const products = page.locator( 'ul.products[data-zola-more] > li.product' );
+	check( 'infinite scroll: the shop shows six products first', 6 === await products.count() );
+	// Scroll to the end of the list again and again, as a visitor would, until no page is left.
+	for ( let turn = 0; turn < 6 && made.products > await products.count(); turn++ ) {
+		const before = await products.count();
+		await page.locator( '.zola-more' ).last().scrollIntoViewIfNeeded();
+		await page.waitForFunction( ( count ) => document.querySelectorAll( 'ul.products[data-zola-more] > li.product' ).length > count, before, { timeout: 15000 } );
+	}
+	check( 'infinite scroll: scrolling down adds every product, page after page', made.products === await products.count() && await page.locator( '.zola-more--end' ).isVisible() );
+	check( 'infinite scroll: the added products work like the first ones', await products.last().locator( '.add_to_cart_button, .product_type_variable, .product_type_simple' ).count() > 0 );
+	check( 'load more: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
+}

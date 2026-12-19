@@ -1712,6 +1712,22 @@ body.zola-home .site-main--full-width {
 	transform: translateY(0);
 }
 
+/* Load more and infinite scroll (inc/extensions/load-more/): the link that takes the place of the page numbers. */
+.zola-more {
+	display: flex;
+	justify-content: center;
+	margin-block-start: 32px;
+}
+
+.zola-more--end {
+	color: var(--zola-muted);
+}
+
+.zola-more__button[aria-busy="true"] {
+	opacity: .75;
+	cursor: progress;
+}
+
 .page-links,
 .nav-links {
 	display: flex;

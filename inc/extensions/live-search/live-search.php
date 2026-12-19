@@ -262,4 +262,4 @@ function zola_live_search_customize( WP_Customize_Manager $wp_customize ): void 
 		'priority' => 30,
 	) );
 }
-add_action( 'customize_register', 'zola_live_search_customize', 20 );
+add_action( 'customize_register', 'zola_live_search_customize', 25 );

@@ -21,7 +21,7 @@ $zola_list = wp_parse_args( $args, array( 'grid_class' => '', 'pagination' => ar
 <div class="wrap archive-layout<?php echo zola_blog_sidebar_visible() ? ' archive-layout--with-sidebar' : ''; ?>">
 	<div class="archive-layout__main">
 	<?php if ( have_posts() ) : ?>
-		<div class="post-grid <?php echo esc_attr( trim( zola_archive_layout_class() . ' ' . $zola_list['grid_class'] ) ); ?>">
+		<div class="post-grid <?php echo esc_attr( trim( zola_archive_layout_class() . ' ' . $zola_list['grid_class'] ) ); ?>"<?php echo zola_load_more_blog_attrs(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it is built. ?>>
 			<?php
 			$zola_card = 0;
 			while ( have_posts() ) :
