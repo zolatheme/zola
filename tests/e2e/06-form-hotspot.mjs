@@ -21,7 +21,8 @@ export default async function ( ui, check ) {
 	const form = live.locator( '#form-test form.zola-el-form' );
 	const size = form.locator( 'select[name="field_1"]' );
 	const date = form.locator( 'input[name="field_2"]' );
-	const top = async ( field ) => Math.round( ( await field.boundingBox() ).y );
+	// The top of the field's box (label and control): Safari draws a select shorter than an input, so the controls themselves may differ by a pixel.
+	const top = ( field ) => field.evaluate( ( node ) => Math.round( node.closest( '.zola-el-form__field' ).getBoundingClientRect().y ) );
 	check( 'the fields are numbered in order', 1 === await size.count() && 'date' === await date.getAttribute( 'type' ) && 2 === await form.locator( '[name="field_3[]"]' ).count() && 1 === await form.locator( '[name="field_4"]' ).count() );
 	check( 'two half-width fields share a row', await top( size ) === await top( date ) );
 	await live.setViewportSize( { width: 390, height: 844 } );

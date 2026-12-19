@@ -18,7 +18,9 @@ export default async function ( ui, check ) {
 	// Popover: the browser's own, no script.
 	const panel = box.locator( '.zola-el-popover__panel' );
 	check( 'popover: the panel is hidden until its button is pressed', ! await panel.isVisible() );
-	await box.locator( '.zola-el-popover__open' ).click();
+	// From the keyboard, the way the focus matters: Safari does not focus a button that is clicked.
+	await box.locator( '.zola-el-popover__open' ).focus();
+	await live.keyboard.press( 'Enter' );
 	check( 'popover: the button opens it over the page', await panel.isVisible() && await panel.evaluate( ( node ) => node.matches( ':popover-open' ) ) );
 	await live.keyboard.press( 'Escape' );
 	check( 'popover: Escape closes it and the focus goes back to the button', ! await panel.isVisible() && await box.locator( '.zola-el-popover__open' ).evaluate( ( button ) => button === document.activeElement ) );
@@ -31,6 +33,8 @@ export default async function ( ui, check ) {
 	check( 'switcher: only the first state shows', await states.nth( 0 ).isVisible() && ! await states.nth( 1 ).isVisible() );
 	await box.locator( '.zola-el-switcher__choice' ).nth( 1 ).click();
 	check( 'switcher: choosing the second shows it instead', ! await states.nth( 0 ).isVisible() && await states.nth( 1 ).isVisible() );
+	// Safari does not focus a radio button that is clicked; a keyboard user is on it already.
+	await box.locator( '.zola-el-switcher__choice input' ).nth( 1 ).focus();
 	await live.keyboard.press( 'ArrowLeft' );
 	check( 'switcher: the arrow keys move between the choices', await states.nth( 0 ).isVisible() && ! await states.nth( 1 ).isVisible() );
 

@@ -1,6 +1,6 @@
 # Zola — สถานะและโรดแมป
 
-> อัปเดต: 2026-12-19 · เวอร์ชันธีม 1.0.0 · ล่าสุด: จัดโครงสร้างไฟล์ใหม่ตามหน้าที่ (`inc/` และ `assets/` แยกโฟลเดอร์, element ของ builder ไฟล์ละตัว), ย้ายบล็อกทั้ง 5 เข้า Zola Builder, ต่อยอดฟอร์มและ Hotspot (ช่องฟอร์มกำหนดเอง, กล่องข้อความในหลังบ้าน, ลากจุด Hotspot ในตัวแก้ไข), เฟส 6.6 เสร็จ (Price Table, Team, Countdown, Map, Hotspot, Contact Form + global colors, animation), 6.5 (ชุดสไตล์สำเร็จรูป + รูปทรงที่ขอบ), 6.4 (element Products), 6.3 (element Posts), 6.2 (ตัวควบคุม option), 6.1 (ชุด option ใช้ซ้ำ), Zola Builder เฟส 5.2 (Video), 5.1 (Slider), กู้คืนชุดทดสอบ, เฟส 4, breadcrumbs, WooCommerce, แปลไทย
+> อัปเดต: 2026-12-19 · เวอร์ชันธีม 1.0.0 · ล่าสุด: ชุด element 100 ตัว เฟส A (20 element ใหม่ รวมเป็น 45 ตัวในแผง แบ่ง 7 กลุ่ม, branch `builder-blocks`), ชุดไอคอน, lightbox, จัดโครงสร้างไฟล์ใหม่ตามหน้าที่ (`inc/` และ `assets/` แยกโฟลเดอร์, element ของ builder ไฟล์ละตัว), ย้ายบล็อกทั้ง 5 เข้า Zola Builder, ต่อยอดฟอร์มและ Hotspot (ช่องฟอร์มกำหนดเอง, กล่องข้อความในหลังบ้าน, ลากจุด Hotspot ในตัวแก้ไข), เฟส 6.6 เสร็จ (Price Table, Team, Countdown, Map, Hotspot, Contact Form + global colors, animation), 6.5 (ชุดสไตล์สำเร็จรูป + รูปทรงที่ขอบ), 6.4 (element Products), 6.3 (element Posts), 6.2 (ตัวควบคุม option), 6.1 (ชุด option ใช้ซ้ำ), Zola Builder เฟส 5.2 (Video), 5.1 (Slider), กู้คืนชุดทดสอบ, เฟส 4, breadcrumbs, WooCommerce, แปลไทย
 >
 > เอกสารนี้สรุปว่าอะไร **ทำแล้ว / กำลังทำต่อ / ยังไม่ได้ทำ** สำหรับนักพัฒนาธีม
 > รายการความสามารถแบบตาราง: [FEATURES.md](FEATURES.md) · วิธีใช้: [README.md](README.md) · ทิศทางและกฎการทำงานสำหรับ AI: [CLAUDE.md](CLAUDE.md)
@@ -26,7 +26,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
   - `extensions/cookie-consent/`
   - `integrations/`: `multi-language/` และ `seo-plugins/`
   - `woocommerce/`
-- **element ของ Zola Builder ไฟล์ละตัว** ใน `inc/builder/elements/` (26 ไฟล์ แต่ละไฟล์ลงทะเบียน element ของตัวเองบน `init` ลำดับ 9 และมี renderer ของมันเอง) · `inc/builder/elements.php` เก็บ helper ที่ใช้ร่วมกันและรายชื่อไฟล์ที่ต้องโหลด **ลำดับในรายชื่อ = ลำดับในแผง element** · `inc/builder-elements-extra.php` ถูกรวมเข้ามาแล้ว
+- **element ของ Zola Builder ไฟล์ละตัว** ใน `inc/builder/elements/` (45 ไฟล์ แต่ละไฟล์ลงทะเบียน element ของตัวเองบน `init` ลำดับ 9 และมี renderer ของมันเอง) · `inc/builder/elements.php` เก็บ helper ที่ใช้ร่วมกันและรายชื่อไฟล์ที่ต้องโหลด **ลำดับในรายชื่อ = ลำดับในแผง element** · `inc/builder-elements-extra.php` ถูกรวมเข้ามาแล้ว
 - `assets/` แยกตามหน้าที่:
   - `css/builder/`: `content.css`, `extra.css`, `editor.css`, `preview.css` และ `elements/`
   - `css/admin/`
@@ -175,6 +175,33 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 
 ---
 
+  - [ ] **ชุด element 100 ตัว** (เจ้าของสั่ง 2026-12-19: อยากได้ 100 block ตามรายการ 7 กลุ่ม) — "block" ในที่นี้คือ **element ของ Zola Builder** ไม่ใช่บล็อก Gutenberg · แผง element แบ่งเป็น 7 กลุ่ม: Layout, Content, Media, Interactive, Header and navigation, Dynamic content, Shop (กลุ่มที่ยังไม่มี element จะไม่แสดง) · ทุก element มีไอคอนจากชุดของธีม (กลุ่มใหม่ "เลย์เอาต์และส่วนติดต่อ" 48 ไอคอน)
+    - [x] **เฟส A** (branch `builder-blocks`) — 20 element ใหม่ + เปลี่ยนชื่อ Spacer → Gap, Text → Rich Text, Contact Form → Form และย้ายกลุ่มให้ตรง:
+      - **Flex** (เรียงแถว/คอลัมน์ จัดแนว ระยะห่าง ขึ้นบรรทัดใหม่ แยกจอ) · **Grid** (คอลัมน์เท่ากัน 1–12 แยกจอ มือถือ 1 คอลัมน์) · **Card** (กล่องมีพื้น ระยะใน มุมโค้ง เงา ยกขึ้นเมื่อชี้ ลิงก์ทั้งใบโดยตั้งชื่อลิงก์จากหัวข้อในการ์ด) · **Widget Area** (พื้นที่วิดเจ็ต "วิดเจ็ตในหน้า 1/2")
+      - **Paragraph** · **List** + List Item (ไอคอนหน้ารายการ ไอคอนและลิงก์แยกรายการ) · **Icon** (บนวงกลม/สี่เหลี่ยมได้ มีชื่อให้ screen reader เมื่อเป็นลิงก์) · **Section Title** (เส้นข้าง/สองข้าง/ใต้ ลิงก์ท้ายหัวข้อ) · **Message Box** (ข้อมูล/สำเร็จ/เตือน/ปัญหา) · **Rating** (ดาวครึ่งดวงได้ อ่านเป็นรูปเดียว) · **Progress Bar** (เติมเมื่อเลื่อนมาเห็น เป็น progressbar ของ ARIA) · **HTML** (กล่องโค้ด เก็บตามที่พิมพ์สำหรับคนที่มีสิทธิ์ `unfiltered_html` คนอื่นถูกทำความสะอาดแบบโพสต์ของ WordPress)
+      - **Video Button** (ปุ่มเล่นกลม เปิดวิดีโอ YouTube/Vimeo ใน lightbox ไม่เรียกทั้งสองเว็บจนกว่าจะกด) · **Image Comparer** (ก่อน/หลัง แถบเลื่อนจริง ใช้คีย์บอร์ดได้) · **Marquee** (ข้อความ/รูป/โลโก้วิ่ง ใช้แค่ transform หยุดเมื่อชี้และมีปุ่มหยุด หยุดนิ่งเมื่อขอลดการเคลื่อนไหว สำเนาที่วนซ่อนจาก screen reader และคีย์บอร์ด · รับเฉพาะ paragraph/heading/text/image/icon/button/rating)
+      - **Popover** (popover ของเบราว์เซอร์ ไม่ใช้ JS ปิดด้วย Esc/คลิกข้างนอก/ปุ่มปิด) · **State Switcher** + State (เช่น รายเดือน/รายปี สลับด้วย radio + CSS ไม่ใช้ JS สูงสุด 6 แบบ) · **Share Icons** (Facebook, X, LINE, LinkedIn, WhatsApp, Telegram, Pinterest, อีเมล, คัดลอกลิงก์) · **Follow Icons** (17 เครือข่าย อีเมลซ่อนจากบอตเก็บอีเมล) · **Age Gate** (หน้าต่างยืนยันอายุ จำคำตอบในเบราว์เซอร์ตามจำนวนวัน ไม่ใช้คุกกี้ Esc ปิดไม่ได้ ปุ่ม "ไม่" ไปที่อยู่ที่ตั้งหรือแสดงข้อความ)
+      - ในตัวแก้ไข: Marquee หยุดนิ่ง, Popover แสดงแผงใต้ปุ่ม, State Switcher แสดงทุกแบบพร้อมชื่อ, Age Gate เป็นกล่องบนหน้า เพื่อให้แก้ไขได้
+      - JS: `interactive.js` (Image Comparer + Age Gate) และ `social.js` (ปุ่มคัดลอกลิงก์) โหลดเฉพาะหน้าที่ใช้ · CSS ของแต่ละตัวพิมพ์ inline เฉพาะหน้าที่ใช้
+      - แก้บั๊กที่เจอระหว่างทาง: **builder เขียนบล็อกอื่นใหม่ตอนบันทึก** — เดิมเก็บบล็อกที่ไม่ใช่ของ builder ด้วย `serialize_block()` ทำให้ค่า `{}` กลายเป็น `[]` (เจอในหน้า Cart ของ WooCommerce) ตอนนี้ตัดข้อความเดิมของบล็อกออกมาตรงตัว (`zola_builder_top_level_blocks()`) · ปุ่มของ Age Gate ไม่หายเมื่อกด "ไม่" (CSS `display:flex` ชนะ `hidden`)
+      - ทดสอบ: `tests/content-blocks.php`, `tests/e2e/10-blocks.mjs`
+    - สถานะเทียบรายการ 100 ตัว (✅ มีแล้ว · 🟡 มีในธีมแต่ยังไม่เป็น element หรือยังไม่ครบตามแบบ · ⏳ ยังไม่ทำ พร้อมเฟสที่วางไว้):
+
+      | กลุ่ม | ✅ | รายการ |
+      | --- | --- | --- |
+      | Layout (9) | 8 | ✅ Section, Row, Flex, Grid, Card, Gap, Divider, Widget Area · ⏳ Repeater (B) |
+      | Content (14) | 14 | ✅ Heading, Paragraph, Rich Text, List, Button, Icon, Icon Box, Section Title, Message Box, Testimonial, Rating, Progress Bar, Form, HTML |
+      | Media (12) | 8 | ✅ Image, Gallery, Slider, Video, Video Button, Image Comparer, Marquee, Map · ⏳ Lottie, Instagram (E) · ❓ Banner, Banner Grid (รอเจ้าของยืนยัน เพราะเคยสั่งลบ Banner) |
+      | Interactive (9) | 8 | ✅ Tabs, Accordion, Popover, State Switcher, Countdown, Share Icons, Follow Icons, Age Gate · 🟡 Cookie Notice (มีเป็นส่วนขยายของธีม ยังไม่เป็น element — E) |
+      | Header and navigation (17) | 0 | 🟡 Header, Site Logo, Navigation, Off-Canvas Menu, Breadcrumbs, Search, Language Switcher, Account Menu, Mini-Cart (มีใน Header Builder / ธีม ยังไม่เป็น element) · ⏳ Logo, Navigation Card, Menu, Accordion Navigation, Page List, Search Form, Account Nav Item, Wishlist Nav Item (C) |
+      | Dynamic content (9) | 0 | 🟡 Posts Query (element Posts ใช้การ์ดของธีม ยังออกแบบการ์ดเองไม่ได้) · ⏳ Terms Query, Post Title, Post Excerpt, Post Date, Post Date Badge, Post Author, Post Terms, Post Read More (B) |
+      | WooCommerce (30) | 0 | 🟡 Products Query (element Products ใช้การ์ดของร้าน) · ⏳ อีก 29 ตัว: product template และส่วนของหน้าสินค้า (D), wishlist, deals, free shipping, estimated delivery, payment icons (E) |
+      | **รวม** | **38** | นอกจากนี้ยังมี element ที่ไม่อยู่ในรายการ: Column, Counter, Call to Action, Price Table, Team Member, Hotspot Image |
+    - [ ] **เฟส B** — Repeater / query ที่ออกแบบรายการเดียวด้วย element ข้อมูลโพสต์ (ชื่อ, เกริ่น, วันที่, ป้ายวันที่, ผู้เขียน, หมวด/แท็ก, ลิงก์อ่านต่อ) + Terms Query
+    - [ ] **เฟส C** — site template สร้างใน builder (header, footer, single, archive พร้อมเงื่อนไขว่าใช้ที่ไหน) + element ส่วนหัวและการนำทาง
+    - [ ] **เฟส D** — element ของ product template (ชื่อ ราคา แกลเลอรี รูป คะแนน คำอธิบายสั้น meta จำนวน แท็บ ปุ่มซื้อ สินค้าที่เกี่ยวข้อง up-sells …)
+    - [ ] **เฟส E** — wishlist, deals/ราคาตามจำนวน, Lottie, Instagram, element Cookie Notice · Banner/Banner Grid เมื่อเจ้าของยืนยัน
+
 ## ❌ ยังไม่ได้ทำ / ช่องว่างที่รู้
 
 ### ในโค้ดธีม
@@ -183,8 +210,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - [ ] ตั้งค่าฝั่งไซต์ (ไม่ใช่โค้ด): ใส่ Tagline และ Site Icon เพื่อให้ SEO/Best Practices หน้าแรกได้ 100
 
 ### การทดสอบ (`tests/`, ไม่ถูกรวมใน zip ของธีม)
-- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`), element ของ 6.6 และสิ่งที่ route ฟอร์มยอม/ไม่ยอมรับ (`content-extra.php`), ช่องฟอร์มกำหนดเอง, ที่เก็บข้อความ, สิทธิ์ และเครื่องมือความเป็นส่วนตัว (`content-form.php`), excerpt/H1/canonical/OG/ขนาดรูป/ข้อความลิงก์ (`content-seo.php`) — จับอีเมลไว้ ไม่ส่งจริง และลบข้อความที่เก็บระหว่างทดสอบทิ้ง
-- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + ปุ่มเปิด builder ใน block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่) + ฟอร์มที่มีช่องกำหนดเองส่งจริงเข้าหลังบ้านแล้วเปิดอ่านในหน้า Messages, ลาก/เพิ่ม/เลื่อนจุด Hotspot ในตัวแก้ไข (`06-form-hotspot.mjs`) + สิ่งที่เครื่องมือค้นหาและ Lighthouse ดู (`07-seo.mjs`: คำเตือน H1 ในตัวแก้ไข, ขนาดจุด slider, OG tag, H1 ซ่อนในเทมเพลตไม่มีชื่อ) — ไม่มีการส่งอีเมล
+- `php tests/content.php` — parse/sanitize/render ของทุก element (รวม preset ของแต่ละตัว), breadcrumbs (`content-breadcrumbs.php`) และ slider, video, posts, products, สีของธีม, animation, รูปทรงขอบ, preset (`content-features.php`), element ของ 6.6 และสิ่งที่ route ฟอร์มยอม/ไม่ยอมรับ (`content-extra.php`), ช่องฟอร์มกำหนดเอง, ที่เก็บข้อความ, สิทธิ์ และเครื่องมือความเป็นส่วนตัว (`content-form.php`), excerpt/H1/canonical/OG/ขนาดรูป/ข้อความลิงก์ (`content-seo.php`), element ของเฟส A และไอคอนของทุก element ในแผง (`content-blocks.php`) — จับอีเมลไว้ ไม่ส่งจริง และลบข้อความที่เก็บระหว่างทดสอบทิ้ง
+- `node tests/e2e.mjs` — builder ใน browser จริง (Chrome; `BROWSER=webkit` สำหรับ Safari) + ปุ่มเปิด builder ใน block editor + element ของ 6.6 บนหน้าเว็บจริง (`05-extra.mjs`: นับถอยหลังเดิน, แผนที่รอคลิก, hotspot, ฟอร์มตอบในที่) + ฟอร์มที่มีช่องกำหนดเองส่งจริงเข้าหลังบ้านแล้วเปิดอ่านในหน้า Messages, ลาก/เพิ่ม/เลื่อนจุด Hotspot ในตัวแก้ไข (`06-form-hotspot.mjs`) + สิ่งที่เครื่องมือค้นหาและ Lighthouse ดู (`07-seo.mjs`: คำเตือน H1 ในตัวแก้ไข, ขนาดจุด slider, OG tag, H1 ซ่อนในเทมเพลตไม่มีชื่อ) + lightbox (`08`), ไอคอน (`09`), element ของเฟส A บนหน้าเว็บจริงและ Age Gate ในเบราว์เซอร์ที่ยังไม่ตอบ (`10-blocks.mjs`) — ไม่มีการส่งอีเมล
 - `npm run speed` — Lighthouse มือถือ+เดสก์ท็อป ต่ำกว่า 95 = fail
 - `tests/shop/setup.sh` + `node tests/shop.mjs` — ร้าน WooCommerce ชั่วคราว (นอก web root) สำหรับทดสอบ mini-cart/quick view/ป้ายลดราคา และ element Products ของ builder
 
