@@ -498,6 +498,10 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 	}
 
 	$atts = zola_builder_parse_atts( $element['options'], $node['atts'] );
+	// Left out of the page when its conditions say so; the editor always shows it.
+	if ( ! $preview && ! zola_builder_is_preview() && ! zola_builder_conditions_met( $atts ) ) {
+		return '';
+	}
 	if ( $element['container'] ) {
 		$share       =& zola_builder_width_share();
 		$outer_share = $share;

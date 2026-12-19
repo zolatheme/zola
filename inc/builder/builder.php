@@ -271,7 +271,96 @@ function zola_builder_common_options(): array {
 		// Only the editor reads it: the element's name in the layers list.
 		'layer'        => array( 'type' => 'text', 'label' => __( 'Name in the layers list', 'zola' ) ),
 	);
-	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common );
+	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common + zola_builder_condition_options() );
+}
+
+/**
+ * The options that say when an element is shown, in the "Display conditions" group.
+ *
+ * Read by zola_builder_conditions_met(): an element whose conditions are not met is
+ * left out of the page, so nothing of it reaches the visitor. The editor always shows it.
+ */
+function zola_builder_condition_options(): array {
+	static $options = null;
+	if ( null !== $options ) {
+		return $options;
+	}
+	$roles = array( '' => __( 'Any role', 'zola' ) );
+	foreach ( wp_roles()->get_names() as $role => $name ) {
+		$roles[ $role ] = translate_user_role( $name );
+	}
+	$options = array(
+		'show_to'    => array( 'type' => 'select', 'label' => __( 'Show to', 'zola' ), 'choices' => array(
+			''    => __( 'Everyone', 'zola' ),
+			'in'  => __( 'Signed-in visitors', 'zola' ),
+			'out' => __( 'Visitors who are not signed in', 'zola' ),
+		) ),
+		'show_role'  => array( 'type' => 'select', 'label' => __( 'Only this role', 'zola' ), 'choices' => $roles ),
+		'show_from'  => array( 'type' => 'datetime', 'label' => __( 'Show from', 'zola' ) ),
+		'show_until' => array( 'type' => 'datetime', 'label' => __( 'Show until', 'zola' ) ),
+	);
+	$languages = zola_builder_condition_languages();
+	if ( $languages ) {
+		$options['show_lang'] = array( 'type' => 'select', 'label' => __( 'Only in this language', 'zola' ), 'choices' => array( '' => __( 'Every language', 'zola' ) ) + $languages );
+	}
+	$options = array_map( static fn( array $field ): array => $field + array( 'group' => 'conditions' ), $options );
+	return $options;
+}
+
+/** The site's languages (code => name) when a translation plugin offers them, else an empty list. */
+function zola_builder_condition_languages(): array {
+	if ( ! function_exists( 'pll_languages_list' ) ) {
+		return array();
+	}
+	$codes = (array) pll_languages_list( array( 'fields' => 'slug' ) );
+	$names = (array) pll_languages_list( array( 'fields' => 'name' ) );
+	return count( $codes ) === count( $names ) ? array_combine( array_map( 'strval', $codes ), array_map( 'strval', $names ) ) : array();
+}
+
+/** The keys of the display conditions, which the editor marks in the layers list. */
+function zola_builder_condition_keys(): array {
+	return array( 'show_to', 'show_role', 'show_from', 'show_until', 'show_lang' );
+}
+
+/**
+ * Whether an element's display conditions allow it on this request.
+ *
+ * Dates are the site's time, compared as written (YYYY-MM-DDTHH:MM), so "until" ends the
+ * minute it names. A role implies a signed-in visitor. Filter zola_builder_conditions_met
+ * to add conditions of your own.
+ *
+ * @param array $atts The element's clean atts.
+ */
+function zola_builder_conditions_met( array $atts ): bool {
+	$to   = (string) ( $atts['show_to'] ?? '' );
+	$role = (string) ( $atts['show_role'] ?? '' );
+	$from = (string) ( $atts['show_from'] ?? '' );
+	$end  = (string) ( $atts['show_until'] ?? '' );
+	$lang = (string) ( $atts['show_lang'] ?? '' );
+	$met  = true;
+
+	if ( ( 'in' === $to || '' !== $role ) && ! is_user_logged_in() ) {
+		$met = false;
+	} elseif ( 'out' === $to && is_user_logged_in() ) {
+		$met = false;
+	} elseif ( '' !== $role && ! in_array( $role, (array) wp_get_current_user()->roles, true ) ) {
+		$met = false;
+	}
+	if ( $met && ( '' !== $from || '' !== $end ) ) {
+		$now = current_datetime()->format( 'Y-m-d\TH:i' );
+		$met = ( '' === $from || $now >= $from ) && ( '' === $end || $now < $end );
+	}
+	if ( $met && '' !== $lang && function_exists( 'pll_current_language' ) ) {
+		$met = pll_current_language( 'slug' ) === $lang;
+	}
+
+	/**
+	 * Filters whether an element is shown on this request.
+	 *
+	 * @param bool  $met  Whether the element's own conditions are met.
+	 * @param array $atts The element's clean atts.
+	 */
+	return (bool) apply_filters( 'zola_builder_conditions_met', $met, $atts );
 }
 
 /**
@@ -339,6 +428,7 @@ function zola_builder_option_groups(): array {
 		'links'      => __( 'Links', 'zola' ),
 		'networks'   => __( 'Networks', 'zola' ),
 		'advanced'   => __( 'Spacing, visibility and more', 'zola' ),
+		'conditions' => __( 'Display conditions', 'zola' ),
 	);
 }
 

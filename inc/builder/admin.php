@@ -192,9 +192,12 @@ function zola_builder_groups_for_ui(): array {
 
 /** The headings for the collapsible groups in the options panel, in the order they appear. */
 function zola_builder_option_groups_for_ui(): array {
+	$notes  = array(
+		'conditions' => __( 'The editor always shows the element. A page kept by a cache plugin changes only once its cache is cleared, so dates work best with the cache cleared on a schedule.', 'zola' ),
+	);
 	$groups = array();
 	foreach ( zola_builder_option_groups() as $name => $label ) {
-		$groups[] = array( 'name' => $name, 'label' => $label );
+		$groups[] = array( 'name' => $name, 'label' => $label, 'note' => $notes[ $name ] ?? '' );
 	}
 	return $groups;
 }
@@ -291,6 +294,7 @@ function zola_builder_ui_strings(): array {
 		'layerName'    => __( 'Name in the layers list', 'zola' ),
 		'draft'        => __( 'Draft', 'zola' ),
 		'notChosen'    => __( 'Not chosen', 'zola' ),
+		'conditional'  => __( 'Shown only when its display conditions are met', 'zola' ),
 		'hiddenDesktop' => __( 'Hidden on desktop', 'zola' ),
 		'hiddenTablet' => __( 'Hidden on tablet', 'zola' ),
 		'hiddenMobile' => __( 'Hidden on mobile', 'zola' ),
@@ -467,6 +471,7 @@ function zola_builder_render_shell( int $post_id ): void {
 		'elements'     => zola_builder_registry_for_ui(),
 		'groups'       => zola_builder_groups_for_ui(),
 		'optionGroups' => zola_builder_option_groups_for_ui(),
+		'conditionKeys' => zola_builder_condition_keys(),
 		'colors'       => zola_builder_colors_for_ui(),
 		'icons'        => zola_icon_picker_data(),
 		'ready'        => zola_builder_ready_for_ui(),

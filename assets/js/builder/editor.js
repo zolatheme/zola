@@ -1460,6 +1460,13 @@
 		return t[ 'hidden' + name.charAt( 0 ).toUpperCase() + name.slice( 1 ) ];
 	}
 
+	/** Whether the element has display conditions of its own. */
+	function conditional( node ) {
+		return ( data.conditionKeys || [] ).some( function ( key ) {
+			return '' !== String( node.atts[ key ] || '' );
+		} );
+	}
+
 	function layer( node ) {
 		var def = defs[ node.tag ];
 		var open = isOpen( node );
@@ -1509,6 +1516,7 @@
 			def ? elementIcon( def ) : icon( 'file-text' ),
 			el( 'span', { class: 'zb-layer__title', text: name } ),
 			el( 'span', { class: 'zb-layer__text', text: node.atts.layer ? '' : snippet( node ) } ),
+			conditional( node ) ? el( 'span', { class: 'zb-layer__hidden zb-layer__conditional', title: t.conditional }, [ icon( 'filter' ), el( 'span', { class: 'screen-reader-text', text: t.conditional } ) ] ) : null,
 			hidden ? el( 'span', { class: 'zb-layer__hidden', title: hidden }, [ icon( 'eye-off' ), el( 'span', { class: 'screen-reader-text', text: hidden } ) ] ) : null,
 		] );
 		var toggle = holds || node.children.length ? el( 'button', {
@@ -1662,6 +1670,9 @@
 			var box = el( 'details', { class: 'zb-advanced', open: !! state.groupsOpen[ heading.name ], toggle: function () {
 				state.groupsOpen[ heading.name ] = box.open;
 			} }, [ el( 'summary', { text: heading.label } ) ] );
+			if ( heading.note ) {
+				box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: heading.note } ) );
+			}
 			groups[ heading.name ] = box;
 		} );
 		def.options.forEach( function ( field ) {
@@ -1682,7 +1693,7 @@
 		} );
 		// A heading with nothing under it holds only its own summary, so it is left out.
 		( data.optionGroups || [] ).forEach( function ( heading ) {
-			if ( groups[ heading.name ].children.length > 1 ) {
+			if ( groups[ heading.name ].querySelector( '[data-field]' ) ) {
 				body.appendChild( groups[ heading.name ] );
 			}
 		} );
