@@ -818,6 +818,49 @@ body.zola-dropdown-text--uppercase .site-nav .sub-menu a {
 	border-bottom: 1px solid var(--zola-line);
 }
 
+/* Mega menu: a saved Block as a wide panel under the header (inc/structure/mega-menu.php). */
+.site-nav li.zola-mega-item,
+.site-header-builder__inner:has(.zola-mega-item) {
+	position: static;
+}
+
+.site-nav .zola-mega {
+	position: absolute;
+	z-index: 200;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	display: none;
+	border-block: 1px var(--zola-dropdown-border-style, solid) var(--zola-dropdown-border-color, var(--zola-border));
+	background: var(--zola-dropdown-background, var(--zola-surface));
+	box-shadow: var(--zola-dropdown-shadow, 0 12px 28px rgba(0, 0, 0, .12));
+	color: var(--zola-dropdown-text-color, var(--zola-text));
+	text-align: start;
+}
+
+.site-nav .zola-mega-item:hover > .zola-mega,
+.site-nav .zola-mega-item:focus-within > .zola-mega,
+.site-nav .zola-mega-item.is-submenu-open > .zola-mega {
+	display: block;
+}
+
+.site-nav .zola-mega-item > .sub-menu {
+	display: none !important;
+}
+
+.zola-mega__inner {
+	width: min(calc(100% - var(--zola-gutter) * 2), var(--zola-wrap));
+	max-height: calc(100dvh - var(--zola-header-height, 70px) - 24px);
+	margin-inline: auto;
+	padding-block: 24px;
+	overflow-y: auto;
+}
+
+/* Undo the menu's own link look inside the panel; the elements' styles, loaded later, still win. */
+.zola-mega a {
+	display: revert;
+	padding: revert;
+}
+
 .site-nav .sub-menu li:last-child > a {
 	border-bottom: 0;
 }
@@ -2531,6 +2574,27 @@ body.zola-boxed {
 
 	html.has-js .site-nav .menu-item-has-children:not(.is-submenu-open) > .sub-menu {
 		display: none;
+	}
+
+	.site-nav .zola-mega-item > .zola-mega {
+		position: static;
+		grid-column: 1 / -1;
+		grid-row: 2;
+		width: 100%;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+		color: inherit;
+	}
+
+	html.has-js .site-nav .zola-mega-item:not(.is-submenu-open) > .zola-mega {
+		display: none;
+	}
+
+	.zola-mega__inner {
+		width: 100%;
+		max-height: none;
+		padding-block: 8px;
 	}
 
 	html:not(.has-js) .site-nav .sub-menu {

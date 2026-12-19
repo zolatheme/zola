@@ -255,7 +255,7 @@
 	document.querySelectorAll('.site-nav').forEach(function (navigation) {
 		navigation.querySelectorAll('li.menu-item-has-children').forEach(function (item) {
 			const submenu = Array.from(item.children).find(function (child) {
-				return child.matches('ul.sub-menu, ul.children');
+				return child.matches('ul.sub-menu, ul.children, div.zola-mega');
 			});
 			const link = Array.from(item.children).find(function (child) {
 				return child.matches('a');

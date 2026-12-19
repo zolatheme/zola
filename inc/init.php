@@ -28,6 +28,7 @@ require_once ZOLA_DIR . '/inc/extensions/popups/popups.php';
 require_once ZOLA_DIR . '/inc/icons/icons.php';
 require_once ZOLA_DIR . '/inc/integrations/multi-language/multi-language.php';
 require_once ZOLA_DIR . '/inc/structure/header.php';
+require_once ZOLA_DIR . '/inc/structure/mega-menu.php';
 require_once ZOLA_DIR . '/inc/structure/posts.php';
 require_once ZOLA_DIR . '/inc/structure/breadcrumbs.php';
 require_once ZOLA_DIR . '/inc/admin/site-builder.php';

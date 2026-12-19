@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -48,6 +48,7 @@ try {
 	await shopFilters();
 	await catalog();
 	await popups();
+	await megaMenu();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
@@ -55,6 +56,7 @@ try {
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
@@ -513,4 +515,52 @@ async function popups() {
 	check( 'popups: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await context.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
+}
+
+// The mega menu: a saved Block as a wide panel under the header, by pointer, keyboard and on a phone.
+async function megaMenu() {
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'on' ], { encoding: 'utf8' } );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 800 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/sample-page/' );
+	const desktop = page.locator( '.site-header-builder__device--desktop' );
+	const item = desktop.locator( 'li.zola-mega-item' );
+	const panel = item.locator( '> .zola-mega' );
+	check( 'mega menu: the item is marked, its panel closed', 1 === await item.count() && ! await panel.isVisible() );
+	await item.locator( '> a' ).hover();
+	await panel.waitFor( { state: 'visible' } );
+	const box = await panel.boundingBox();
+	const header = await page.locator( '[data-site-header]' ).boundingBox();
+	check( 'mega menu: pointing opens a panel as wide as the header, right under it', box.width >= 1270 && Math.abs( box.y - ( header.y + header.height ) ) < 3, { box, header } );
+	const columns = panel.locator( '.zola-el-col' );
+	const first = await columns.nth( 0 ).boundingBox();
+	const second = await columns.nth( 1 ).boundingBox();
+	check( 'mega menu: the Block’s columns sit side by side', 3 === await columns.count() && second.x > first.x + first.width - 1 && Math.abs( second.y - first.y ) < 2 );
+	check( 'mega menu: links keep their own look, not the menu’s', 'inline' === await panel.locator( '.zola-el-text a' ).first().evaluate( ( node ) => getComputedStyle( node ).display ) );
+	await page.mouse.move( 640, 700 );
+	await page.locator( 'body' ).click( { position: { x: 5, y: 700 } } );
+	check( 'mega menu: it closes when the pointer leaves', ! await panel.isVisible() );
+
+	// The keyboard: reaching the item's link opens it, and Tab goes on into it.
+	await item.locator( '> a' ).focus();
+	check( 'mega menu: the keyboard opens it from the item’s link', await panel.isVisible() );
+	await page.keyboard.press( 'Tab' );
+	check( 'mega menu: Tab goes into the panel', await panel.evaluate( ( node ) => node.contains( document.activeElement ) ) && await panel.isVisible() );
+
+	// A phone: inside the menu, folded like a submenu, opened by its button.
+	await page.setViewportSize( { width: 390, height: 800 } );
+	await page.goto( base + '/sample-page/' );
+	await page.locator( '.site-header-builder__device--mobile .menu-toggle' ).first().click();
+	const phoneItem = page.locator( '.zola-mega-item:visible' ).first();
+	const phonePanel = phoneItem.locator( '> .zola-mega' );
+	const phoneToggle = phoneItem.locator( '> .site-nav__submenu-toggle' );
+	check( 'mega menu: on a phone it starts folded', ! await phonePanel.isVisible() );
+	await phoneToggle.click();
+	const phoneBox = await phonePanel.boundingBox();
+	check( 'mega menu: its button unfolds it inside the menu, says so, and it fits', !! phoneBox && 'true' === await phoneToggle.getAttribute( 'aria-expanded' ) && phoneBox.width <= 390 && 'static' === await phonePanel.evaluate( ( node ) => getComputedStyle( node ).position ), phoneBox );
+	check( 'mega menu: nothing wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'mega menu: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
 }

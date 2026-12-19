@@ -242,5 +242,23 @@ remove_filter( 'theme_mod_zola_catalog_mode', $catalog );
 remove_filter( 'theme_mod_zola_catalog_button_url', $catalog_url );
 zola_shop_check( 'catalog: no address, no button', '' === zola_catalog_button_html( $plain_product ) );
 
+// Mega menu: a top-level item names a published saved Block and opens it; anything else is a plain item.
+$mega_block = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zola mega check', 'post_content' => '<!-- wp:shortcode -->' . "\n" . '[zola_row][zola_col][zola_heading]Mega check[/zola_heading][/zola_col][/zola_row]' . "\n" . '<!-- /wp:shortcode -->' ) );
+$mega_menu  = wp_create_nav_menu( 'Zola mega check' );
+$mega_item  = wp_update_nav_menu_item( $mega_menu, 0, array( 'menu-item-title' => 'Shop', 'menu-item-url' => home_url( '/shop/' ), 'menu-item-status' => 'publish' ) );
+$mega_post  = get_post( $mega_item );
+zola_shop_check( 'mega menu: an item without a Block is a plain item', 0 === zola_mega_block( $mega_item ) && array( 'menu-item' ) === zola_mega_item_class( array( 'menu-item' ), $mega_post, null, 0 ) );
+update_post_meta( $mega_item, '_zola_mega_block', $mega_block );
+$mega_html = zola_mega_item_output( '<a href="#">Shop</a>', $mega_post, 0 );
+zola_shop_check( 'mega menu: its Block is rendered after the link, in the panel', $mega_block === zola_mega_block( $mega_item ) && str_starts_with( $mega_html, '<a href="#">Shop</a><div class="zola-mega"><div class="zola-mega__inner' ) && str_contains( $mega_html, 'Mega check</h2>' ) && ! str_contains( $mega_html, '[zola_' ), $mega_html );
+zola_shop_check( 'mega menu: the item is marked as one with a submenu', in_array( 'zola-mega-item', zola_mega_item_class( array(), $mega_post, null, 0 ), true ) && in_array( 'menu-item-has-children', zola_mega_item_class( array(), $mega_post, null, 0 ), true ) );
+zola_shop_check( 'mega menu: deeper items never open one', array() === zola_mega_item_class( array(), $mega_post, null, 1 ) && 'x' === zola_mega_item_output( 'x', $mega_post, 1 ) );
+wp_update_post( array( 'ID' => $mega_block, 'post_status' => 'draft' ) );
+zola_shop_check( 'mega menu: a Block that is not published is not shown', 0 === zola_mega_block( $mega_item ) && 'x' === zola_mega_item_output( 'x', $mega_post, 0 ) );
+update_post_meta( $mega_item, '_zola_mega_block', $plain );
+zola_shop_check( 'mega menu: a post that is not a Block is not shown', 0 === zola_mega_block( $mega_item ) );
+wp_delete_nav_menu( $mega_menu );
+wp_delete_post( $mega_block, true );
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );
