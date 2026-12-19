@@ -18,7 +18,12 @@ get_header();
 		?>
 		<div class="wrap">
 			<?php zola_breadcrumbs(); ?>
-			<?php woocommerce_content(); ?>
+			<?php
+			// The filters beside or above the list, and the part that changes when they are used (inc/woocommerce/filters.php).
+			zola_shop_filters_open();
+			woocommerce_content();
+			zola_shop_filters_close();
+			?>
 		</div>
 		<?php
 	endif;

@@ -2,8 +2,13 @@
  * Zola — WooCommerce styles. Loaded only when WooCommerce is active, after its
  * own stylesheets, so rules with the same weight as theirs win.
  */
+/* Room for the fixed header first, as .page-main has, then the shop's own space. */
 .woocommerce-main {
-	padding-block: clamp(24px, 4vw, 48px) clamp(56px, 8vw, 104px);
+	padding-block: calc(var(--zola-header-height) + clamp(8px, 2vw, 24px)) clamp(56px, 8vw, 104px);
+}
+
+body.zola-nonsticky-header .woocommerce-main {
+	padding-block-start: clamp(24px, 4vw, 48px);
 }
 
 .woocommerce .woocommerce-breadcrumb {
@@ -781,5 +786,104 @@
 	.zola-sticky-cart,
 	.zola-sticky-cart.is-shown {
 		transition: none;
+	}
+}
+
+/* Filters on the shop's lists (Customizer > WooCommerce) */
+.zola-shop-layout--sidebar {
+	display: grid;
+	grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+	gap: clamp(24px, 4vw, 48px);
+	align-items: start;
+}
+
+.zola-shop-sidebar .widget + .widget,
+.zola-shop-panel .widget + .widget {
+	margin-block-start: 28px;
+}
+
+.zola-shop-filters .widget-title {
+	margin: 0 0 12px;
+	font-size: 1rem;
+}
+
+.zola-shop-filters ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-shop-filters li a {
+	display: inline-block;
+	padding-block: 4px;
+}
+
+.woocommerce button.zola-shop-filter-button {
+	display: inline-flex;
+	float: right;
+	min-height: 44px;
+	align-items: center;
+	gap: 8px;
+	margin: 0 12px 24px 0;
+}
+
+.woocommerce-no-products-found button.zola-shop-filter-button {
+	float: none;
+}
+
+.zola-shop-main ul.products {
+	clear: both;
+}
+
+.zola-shop-panel {
+	position: fixed;
+	inset: 0 auto 0 0;
+	width: min(360px, 92vw);
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 56px 24px 24px;
+	overflow-y: auto;
+	border: 0;
+	background: var(--zola-paper);
+	color: var(--zola-text);
+	box-shadow: 4px 0 24px rgb(0 0 0 / .15);
+}
+
+.zola-shop-panel::backdrop {
+	background: rgb(0 0 0 / .35);
+}
+
+.zola-shop-panel__close {
+	position: absolute;
+	inset-block-start: 12px;
+	inset-inline-end: 12px;
+	display: grid;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font-size: 1.25rem;
+	cursor: pointer;
+}
+
+[data-zola-shop-region="results"].is-loading {
+	opacity: .5;
+	transition: opacity .2s ease;
+}
+
+@media (max-width: 782px) {
+	.zola-shop-layout--sidebar {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 600px) {
+	.woocommerce button.zola-shop-filter-button {
+		float: left;
+		clear: left;
+		margin: 0 0 16px;
 	}
 }

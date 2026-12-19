@@ -18,8 +18,16 @@
 	var NAV = '.navigation.pagination, nav.woocommerce-pagination';
 
 	document.querySelectorAll( '[data-zola-more]' ).forEach( setUp );
+	// The shop's filters swap the list for a new one (shop-filters.js).
+	document.addEventListener( 'zola:shop-updated', function () {
+		document.querySelectorAll( '[data-zola-more]' ).forEach( setUp );
+	} );
 
 	function setUp( list, index ) {
+		if ( list.getAttribute( 'data-zola-more-ready' ) ) {
+			return;
+		}
+		list.setAttribute( 'data-zola-more-ready', '1' );
 		var nav = navAfter( list );
 		var next = nav && nav.querySelector( 'a.next' );
 		if ( ! next ) {

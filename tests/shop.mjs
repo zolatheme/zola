@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -45,13 +45,14 @@ try {
 	await themeOptions();
 	await swatches();
 	await stickyCart();
+	await shopFilters();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
 	}
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
-	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
@@ -390,4 +391,67 @@ async function stickyCart() {
 	php( 'unset', 'zola_sticky_add_to_cart' );
 	php( 'set', 'zola_sticky_add_to_cart', 'false' );
 	php( 'unset', 'zola_sticky_add_to_cart' );
+}
+
+// Filters on the shop's own list: a sidebar of the shop's filter widgets, and the list changed in place.
+async function shopFilters() {
+	const php = ( file, ...args ) => execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', file ), ...args ], { encoding: 'utf8' } );
+	php( 'swatches.php', 'on' );
+	php( 'mod.php', 'set', 'zola_shop_filters', '"sidebar"' );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/shop/' );
+	const sidebar = page.locator( 'aside.zola-shop-sidebar' );
+	const products = page.locator( '[data-zola-shop-region="results"] ul.products > li.product' );
+	const all = await products.count();
+	check( 'filters: a sidebar beside the products, with the shop’s own filters', await sidebar.isVisible() && await sidebar.locator( '.widget_product_categories' ).count() === 1 && await sidebar.locator( '.widget_price_filter' ).count() === 1 && await sidebar.locator( '.widget_layered_nav' ).count() >= 1 );
+	const before = await sidebar.boundingBox();
+	const list = await page.locator( '[data-zola-shop-region="results"]' ).boundingBox();
+	check( 'filters: the sidebar is on the left of the list', before.x + before.width <= list.x );
+
+	// A colour filter: the list changes, the page is not loaded again, the address follows.
+	await page.evaluate( () => { window.zolaStillHere = true; } );
+	const blue = sidebar.locator( '.widget_layered_nav a', { hasText: 'Blue' } );
+	await blue.click();
+	await page.waitForURL( /filter_zola-colour=blue/ );
+	await page.waitForFunction( () => ! document.querySelector( '[data-zola-shop-region="results"][aria-busy]' ) );
+	check( 'filters: a filter changes the list in place', true === await page.evaluate( () => window.zolaStillHere ) && 1 === await products.count() && ( await products.first().textContent() ).includes( 'Zola swatch tee' ) );
+	check( 'filters: the number found is read out', /1|result/i.test( await page.locator( '.zola-shop-status' ).textContent() ) );
+	check( 'filters: the active filter shows in the sidebar', 1 === await sidebar.locator( '.widget_layered_nav_filters a', { hasText: 'Blue' } ).count() );
+
+	// The sort order, then Back.
+	await page.goBack();
+	await page.waitForFunction( ( count ) => document.querySelectorAll( '[data-zola-shop-region="results"] ul.products > li.product' ).length === count, all );
+	check( 'filters: Back brings the whole list back', true === await page.evaluate( () => window.zolaStillHere ) && all === await products.count() );
+	await page.locator( '.woocommerce-ordering select.orderby' ).selectOption( 'price-desc' );
+	await page.waitForURL( /orderby=price-desc/ );
+	await page.waitForFunction( () => ! document.querySelector( '[data-zola-shop-region="results"][aria-busy]' ) );
+	const prices = await products.evaluateAll( ( items ) => items.map( ( item ) => Number( ( item.querySelector( '.price ins .amount, .price > .amount, .price .amount' ) || { textContent: '0' } ).textContent.replace( /[^0-9.]/g, '' ) ) ) );
+	check( 'filters: the sort order changes the list in place', true === await page.evaluate( () => window.zolaStillHere ) && prices[ 0 ] >= prices[ prices.length - 1 ], prices );
+
+	// A category link, and a new tab left to the browser.
+	await sidebar.locator( '.widget_product_categories a', { hasText: 'Shirts' } ).click();
+	await page.waitForURL( /product-category\/shirts/ );
+	await page.waitForFunction( () => ! document.querySelector( '[data-zola-shop-region="results"][aria-busy]' ) );
+	check( 'filters: a category opens in place too', true === await page.evaluate( () => window.zolaStillHere ) && ( await page.title() ).includes( 'Shirts' ) );
+	check( 'filters: no script errors', ! errors.length, errors.join( ' | ' ) );
+
+	// The panel: a Filter button opens the filters over the page; it stays open while the list changes.
+	php( 'mod.php', 'set', 'zola_shop_filters', '"panel"' );
+	await page.goto( base + '/shop/' );
+	await page.locator( '.zola-shop-filter-button' ).click();
+	const panel = page.locator( '#zola-shop-panel' );
+	check( 'filters: the Filter button opens the panel', await panel.isVisible() );
+	await panel.locator( '.widget_layered_nav a', { hasText: 'Red' } ).click();
+	await page.waitForURL( /filter_zola-colour=red/ );
+	await page.waitForFunction( () => ! document.querySelector( '[data-zola-shop-region="results"][aria-busy]' ) );
+	check( 'filters: the panel stays open while the list changes', await panel.isVisible() && 1 === await products.count() );
+	await page.keyboard.press( 'Escape' );
+	check( 'filters: Escape closes the panel', ! await panel.isVisible() );
+	await page.setViewportSize( { width: 390, height: 800 } );
+	check( 'filters: nothing wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	await page.close();
+	php( 'mod.php', 'unset', 'zola_shop_filters' );
+	php( 'swatches.php', 'off' );
 }

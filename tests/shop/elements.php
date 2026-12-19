@@ -204,5 +204,18 @@ $bar = zola_sticky_cart_html( wc_get_product( $plain ) );
 zola_shop_check( 'sticky cart: a product without choices is added from its own form', str_contains( $bar, '<input type="hidden" name="add-to-cart" value="' . $plain . '">' ) && str_contains( $bar, 'method="post"' ) );
 zola_shop_check( 'sticky cart: not on other pages', null === zola_sticky_cart_product() );
 
+// Shop filters: none by default; the list is still wrapped so a theme script finds it; the shop's own filters fill an empty area.
+zola_shop_check( 'filters: none by default', 'off' === zola_shop_filters_mode() );
+ob_start();
+zola_shop_filters_open();
+zola_shop_filters_close();
+zola_shop_check( 'filters: off, the list is only marked', '<div data-zola-shop-region="results"></div>' === ob_get_clean() );
+$filters_html = zola_shop_filters_html();
+zola_shop_check( 'filters: an empty widget area gives the shop’s own filters', str_contains( $filters_html, 'data-zola-shop-region="filters"' ) && str_contains( $filters_html, 'widget_product_categories' ), substr( $filters_html, 0, 400 ) );
+$filters_bad = static fn(): string => 'everywhere';
+add_filter( 'theme_mod_zola_shop_filters', $filters_bad );
+zola_shop_check( 'filters: a setting outside the choices means none', 'off' === zola_shop_filters_mode() );
+remove_filter( 'theme_mod_zola_shop_filters', $filters_bad );
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );
