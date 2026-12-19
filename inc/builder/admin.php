@@ -16,14 +16,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Post types with no page of their own that the builder shows on a preview
+ * page it makes: saved Blocks, and what adds itself (popups).
+ */
+function zola_builder_canvas_types(): array {
+	return (array) apply_filters( 'zola_builder_canvas_types', array( 'wp_block' ) );
+}
+
 /** Can the current user open the builder for this post? */
 function zola_builder_user_can_edit( int $post_id ): bool {
 	$post = get_post( $post_id );
 	if ( ! $post || 'trash' === $post->post_status || ! post_type_supports( $post->post_type, 'editor' ) ) {
 		return false;
 	}
-	// The preview needs a page of its own that prints the post's content. Saved Blocks get one from the builder.
-	$viewable = is_post_type_viewable( $post->post_type ) || 'wp_block' === $post->post_type;
+	// The preview needs a page of its own that prints the post's content. Saved Blocks and popups get one from the builder.
+	$viewable = is_post_type_viewable( $post->post_type ) || in_array( $post->post_type, zola_builder_canvas_types(), true );
 	if ( ! $viewable || (int) get_option( 'page_for_posts' ) === $post_id ) {
 		return false;
 	}
@@ -432,6 +440,7 @@ function zola_builder_documents_for_ui( WP_Post $current ): array {
 		array( 'name' => 'pages', 'label' => __( 'Pages', 'zola' ), 'icon' => 'file-text', 'items' => zola_builder_document_items( 'page', $current ) ),
 		array( 'name' => 'posts', 'label' => __( 'Posts', 'zola' ), 'icon' => 'news', 'items' => zola_builder_document_items( 'post', $current ) ),
 		array( 'name' => 'blocks', 'label' => __( 'Blocks', 'zola' ), 'heading' => __( 'Reusable', 'zola' ), 'icon' => 'components', 'items' => zola_builder_document_items( 'wp_block', $current ) ),
+		array( 'name' => 'popups', 'label' => __( 'Popups', 'zola' ), 'icon' => 'app-window', 'items' => zola_builder_document_items( 'zola_popup', $current ) ),
 		array( 'name' => 'parts', 'label' => __( 'Site templates', 'zola' ), 'heading' => __( 'Layout', 'zola' ), 'icon' => 'template', 'items' => zola_builder_template_parts( $current ) ),
 	);
 	return array_values( array_filter( $lists, static fn( array $list ): bool => (bool) $list['items'] ) );
@@ -458,7 +467,7 @@ function zola_builder_samples_for_ui( WP_Post $post ): array {
 /** Output the full-screen builder shell for a post, then the caller exits. */
 function zola_builder_render_shell( int $post_id ): void {
 	$post     = get_post( $post_id );
-	if ( 'wp_block' === $post->post_type ) {
+	if ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ) {
 		$view_url    = '';
 		$preview_url = add_query_arg( array( 'zola_builder_block' => $post_id, 'zola_builder_preview' => '1' ), home_url( '/' ) );
 	} else {
@@ -501,7 +510,7 @@ function zola_builder_render_shell( int $post_id ): void {
 		'template'     => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
 		'tree'         => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
 		'published'    => 'publish' === $post->post_status,
-		'kind'         => 'wp_block' === $post->post_type ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ),
+		'kind'         => 'zola_popup' === $post->post_type ? 'popup' : ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ) ),
 		'documents'    => zola_builder_documents_for_ui( $post ),
 		'samples'      => zola_builder_samples_for_ui( $post ),
 		'i18n'         => zola_builder_ui_strings(),

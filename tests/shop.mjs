@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -47,12 +47,14 @@ try {
 	await stickyCart();
 	await shopFilters();
 	await catalog();
+	await popups();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
 	}
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
@@ -476,4 +478,39 @@ async function catalog() {
 	check( 'catalog: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await context.close();
 	php( 'unset', 'zola_catalog_mode', 'zola_catalog_button_url' );
+}
+
+// Popups: one opens by itself after a second and not again the next time; one opens only from a link, in the corner.
+async function popups() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 800 } } );
+	const page = await context.newPage();
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( made.page );
+	const timed = page.locator( '#zola-popup-' + made.timed );
+	const linked = page.locator( '#zola-popup-' + made.linked );
+	check( 'popups: both are in the page, closed', 2 === await page.locator( 'dialog[data-zola-popup]' ).count() && ! await timed.isVisible() && ! await linked.isVisible() );
+	await timed.waitFor( { state: 'visible', timeout: 5000 } );
+	check( 'popups: the timed one opens by itself, modal, named and with its content', await timed.evaluate( ( node ) => node.matches( ':modal' ) ) && 'Zola popup test: news' === await timed.getAttribute( 'aria-label' ) && ( await timed.textContent() ).includes( 'Join the newsletter' ) );
+	const box = await timed.boundingBox();
+	check( 'popups: small is at most 420px wide, in the middle', box.width <= 420 && Math.abs( box.x + box.width / 2 - 640 ) < 4, box );
+	await page.keyboard.press( 'Escape' );
+	check( 'popups: Escape closes it', ! await timed.isVisible() );
+	await page.reload();
+	await page.waitForTimeout( 2000 );
+	check( 'popups: once seen it waits its days', ! await timed.isVisible() );
+
+	// The linked one: only from its link, in the corner, the page still usable; the close button closes it and the focus goes back.
+	const link = page.locator( 'a[href="#zola-popup-' + made.linked + '"]' );
+	await link.click();
+	await linked.waitFor( { state: 'visible' } );
+	const corner = await linked.boundingBox();
+	check( 'popups: a link opens it, in the corner, not modal', await linked.evaluate( ( node ) => node.open && ! node.matches( ':modal' ) ) && corner.x + corner.width > 1200 && corner.y + corner.height > 760, corner );
+	check( 'popups: the close button is at least 24px', ( await linked.locator( '.zola-popup__close' ).boundingBox() ).width >= 24 );
+	await linked.locator( '.zola-popup__close' ).click();
+	check( 'popups: the close button closes it and the focus goes back to the link', ! await linked.isVisible() && await link.evaluate( ( node ) => node === document.activeElement ) );
+	check( 'popups: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
 }

@@ -24,6 +24,7 @@ require_once ZOLA_DIR . '/inc/extensions/cookie-consent/cookie-consent.php';
 require_once ZOLA_DIR . '/inc/extensions/lightbox/lightbox.php';
 require_once ZOLA_DIR . '/inc/extensions/live-search/live-search.php';
 require_once ZOLA_DIR . '/inc/extensions/load-more/load-more.php';
+require_once ZOLA_DIR . '/inc/extensions/popups/popups.php';
 require_once ZOLA_DIR . '/inc/icons/icons.php';
 require_once ZOLA_DIR . '/inc/integrations/multi-language/multi-language.php';
 require_once ZOLA_DIR . '/inc/structure/header.php';

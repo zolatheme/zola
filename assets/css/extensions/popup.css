@@ -1,0 +1,111 @@
+/* Popups (inc/extensions/popups/popups.php) */
+.zola-popup {
+	width: min(calc(100vw - 32px), var(--zola-popup-width, 640px));
+	max-height: calc(100dvh - 32px);
+	padding: 0;
+	overflow: auto;
+	border: 0;
+	border-radius: 12px;
+	background: var(--zola-paper);
+	color: var(--zola-text);
+	box-shadow: 0 20px 60px rgb(0 0 0 / .25);
+}
+
+.zola-popup--small {
+	--zola-popup-width: 420px;
+}
+
+.zola-popup--large {
+	--zola-popup-width: 920px;
+}
+
+.zola-popup--full {
+	--zola-popup-width: 100vw;
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	border-radius: 0;
+}
+
+.zola-popup::backdrop {
+	background: rgb(0 0 0 / .5);
+}
+
+.zola-popup--corner[open] {
+	position: fixed;
+	inset: auto 16px 16px auto;
+	margin: 0;
+	--zola-popup-width: 380px;
+	z-index: 100;
+}
+
+.zola-popup--bar[open] {
+	position: fixed;
+	inset: auto 0 0;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	border-radius: 0;
+	z-index: 100;
+}
+
+.zola-popup__body {
+	padding: clamp(24px, 4vw, 40px);
+}
+
+.zola-popup__body > :first-child {
+	margin-block-start: 0;
+}
+
+.zola-popup__body > :last-child {
+	margin-block-end: 0;
+}
+
+.zola-popup__close {
+	position: sticky;
+	inset-block-start: 8px;
+	z-index: 1;
+	display: grid;
+	width: 40px;
+	height: 40px;
+	place-items: center;
+	float: right;
+	margin: 8px 8px -48px 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgb(255 255 255 / .85);
+	color: var(--zola-ink);
+	font-size: 1.25rem;
+	cursor: pointer;
+}
+
+.zola-popup__close:hover,
+.zola-popup__close:focus-visible {
+	background: var(--zola-ink);
+	color: var(--zola-paper);
+}
+
+[dir="rtl"] .zola-popup__close {
+	float: left;
+	margin: 8px 0 -48px 8px;
+}
+
+/* In the builder: the popup's box on a dimmed page, at its own width. */
+.zola-popup-preview {
+	display: grid;
+	min-height: 70vh;
+	place-items: center;
+	padding: calc(var(--zola-header-height, 0px) + 40px) 16px 40px;
+	background: rgb(0 0 0 / .45);
+}
+
+.zola-popup--preview {
+	display: block;
+	position: static;
+}
+
+.zola-popup--preview.zola-popup--full {
+	height: auto;
+	min-height: 60vh;
+}

@@ -30,7 +30,7 @@ function zola_builder_is_preview(): bool {
 /** The saved Block being edited, when the preview page is one. */
 function zola_builder_preview_block_id(): int {
 	$id = isset( $_GET['zola_builder_block'] ) ? absint( wp_unslash( $_GET['zola_builder_block'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only view, gated by capability.
-	return $id && 'wp_block' === get_post_type( $id ) && zola_builder_user_can_edit( $id ) ? $id : 0;
+	return $id && in_array( get_post_type( $id ), zola_builder_canvas_types(), true ) && zola_builder_user_can_edit( $id ) ? $id : 0;
 }
 
 /**
@@ -58,6 +58,15 @@ function zola_builder_block_preview_page(): void {
 		do_action( 'zola_after_footer' );
 		wp_footer();
 		echo '</body></html>';
+		exit;
+	}
+	if ( 'zola_popup' === get_post_type( zola_builder_preview_block_id() ) && function_exists( 'zola_popup_settings' ) ) {
+		// A popup is edited in a box of its own size, as it opens over the page.
+		$settings = zola_popup_settings( zola_builder_preview_block_id() );
+		wp_enqueue_style( 'zola-popup', ZOLA_URI . '/assets/css/extensions/popup.css', array(), (string) filemtime( ZOLA_DIR . '/assets/css/extensions/popup.css' ) );
+		get_header();
+		echo '<main id="main-content" class="site-main zola-popup-preview"><div class="zola-popup zola-popup--' . esc_attr( $settings['size'] ) . ' zola-popup--' . esc_attr( $settings['position'] ) . ' zola-popup--preview"><div class="zola-popup__body entry-content entry-content--builder">' . $canvas . '</div></div></main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
+		get_footer();
 		exit;
 	}
 	get_header();

@@ -2695,7 +2695,7 @@
 				return item.current;
 			} );
 		} );
-		return isPart ? 'template' : { page: 'file-text', post: 'news', block: 'components' }[ data.kind ] || 'file-text';
+		return isPart ? 'template' : { page: 'file-text', post: 'news', block: 'components', popup: 'app-window' }[ data.kind ] || 'file-text';
 	}
 
 	var LOGO = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10.5 10.5h11l-11 11h11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
