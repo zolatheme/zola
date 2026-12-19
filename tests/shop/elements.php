@@ -189,5 +189,20 @@ add_filter( 'get_term_metadata', $bad_meta, 10, 3 );
 zola_shop_check( 'swatches: a colour that is not one is dropped', '' === zola_swatch_color( 1 ) );
 remove_filter( 'get_term_metadata', $bad_meta );
 
+// The sticky Add to cart bar: off by default; a product without choices gets a form, one with choices a link to them.
+$view( $hoodie_id );
+zola_shop_check( 'sticky cart: off by default', null === zola_sticky_cart_product() );
+$sticky_on = static fn(): bool => true;
+add_filter( 'theme_mod_zola_sticky_add_to_cart', $sticky_on );
+$bar_product = zola_sticky_cart_product();
+remove_filter( 'theme_mod_zola_sticky_add_to_cart', $sticky_on );
+zola_shop_check( 'sticky cart: on a product page with the setting on', $bar_product instanceof WC_Product && $hoodie_id === $bar_product->get_id() );
+wp_reset_query();
+$bar = zola_sticky_cart_html( $hoodie );
+zola_shop_check( 'sticky cart: a product with choices links to them', str_contains( $bar, 'href="#product-' . $hoodie_id . '"' ) && ! str_contains( $bar, 'name="add-to-cart"' ) && str_contains( $bar, 'aria-label="Buy Hoodie"' ) );
+$bar = zola_sticky_cart_html( wc_get_product( $plain ) );
+zola_shop_check( 'sticky cart: a product without choices is added from its own form', str_contains( $bar, '<input type="hidden" name="add-to-cart" value="' . $plain . '">' ) && str_contains( $bar, 'method="post"' ) );
+zola_shop_check( 'sticky cart: not on other pages', null === zola_sticky_cart_product() );
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

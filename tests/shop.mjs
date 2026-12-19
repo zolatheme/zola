@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -44,12 +44,14 @@ try {
 	await loadMore();
 	await themeOptions();
 	await swatches();
+	await stickyCart();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
 	}
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
@@ -346,4 +348,46 @@ async function swatches() {
 	check( 'swatches: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
+}
+
+// The sticky Add to cart bar: hidden until the product's own button has scrolled away.
+async function stickyCart() {
+	const php = ( ...args ) => execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), ...args ] );
+	php( 'set', 'zola_sticky_add_to_cart', 'true' );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 700 } } );
+	const page = await context.newPage();
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/product/plain-tee/' );
+	const bar = page.locator( '[data-zola-sticky-cart]' );
+	check( 'sticky cart: the bar is there but hidden at the top of the page', 1 === await bar.count() && ! await bar.isVisible() );
+	await page.mouse.wheel( 0, 3000 );
+	await page.waitForFunction( () => document.querySelector( '[data-zola-sticky-cart]' ).classList.contains( 'is-shown' ) );
+	await page.waitForTimeout( 350 );
+	const box = await bar.boundingBox();
+	check( 'sticky cart: once the button scrolls away the bar shows at the bottom', await bar.isVisible() && Math.round( box.y + box.height ) === 700 && ( await bar.locator( '.zola-sticky-cart__name' ).textContent() ) === 'Plain tee' );
+	await bar.locator( 'button[type="submit"]' ).click();
+	await page.waitForLoadState( 'load' );
+	check( 'sticky cart: its button puts the product in the cart', '1' === ( await page.locator( '.zola-cart__count' ).first().textContent() ).trim() );
+	await page.mouse.wheel( 0, 3000 );
+	await page.waitForFunction( () => document.querySelector( '[data-zola-sticky-cart]' ).classList.contains( 'is-shown' ) );
+	await page.mouse.wheel( 0, -5000 );
+	await page.waitForFunction( () => ! document.querySelector( '[data-zola-sticky-cart]' ).classList.contains( 'is-shown' ) );
+	await page.waitForTimeout( 350 );
+	check( 'sticky cart: back at the button, the bar goes away', ! await bar.isVisible() );
+
+	// A product with choices: the bar takes the visitor back to them.
+	await page.goto( base + '/product/hoodie/' );
+	await page.mouse.wheel( 0, 3000 );
+	await page.waitForFunction( () => document.querySelector( '[data-zola-sticky-cart]' ).classList.contains( 'is-shown' ) );
+	await bar.locator( '.zola-sticky-cart__choose' ).click();
+	await page.waitForFunction( () => document.activeElement && document.activeElement.closest( 'form.cart' ) );
+	check( 'sticky cart: Choose options moves to the choices', await page.evaluate( () => !! document.activeElement.closest( '.summary form.cart' ) ) );
+	await page.setViewportSize( { width: 390, height: 700 } );
+	check( 'sticky cart: nothing wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'sticky cart: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	php( 'unset', 'zola_sticky_add_to_cart' );
+	php( 'set', 'zola_sticky_add_to_cart', 'false' );
+	php( 'unset', 'zola_sticky_add_to_cart' );
 }
