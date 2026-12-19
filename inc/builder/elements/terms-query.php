@@ -61,9 +61,11 @@ function zola_builder_terms_query_items( array $atts ): array {
 		'hide_empty' => '' === $atts['empty_terms'],
 		'number'     => max( 1, min( 48, (int) $atts['count'] ) ),
 	) + ( $order[ $atts['order'] ] ?? $order['name'] );
-	if ( 'menu' === $atts['order'] && 'product_cat' === $taxonomy ) {
-		// The shop plugin keeps its own drag-and-drop order of categories.
-		$args = array( 'orderby' => 'meta_value_num', 'meta_key' => 'order' ) + $args; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_query_meta_key -- A handful of terms.
+	// The shop plugin keeps its own drag-and-drop order of categories in term meta, which a new category may not have yet.
+	$shop_order = 'menu' === $atts['order'] && 'product_cat' === $taxonomy;
+	if ( $shop_order ) {
+		$args['orderby'] = 'name';
+		unset( $args['number'] );
 	}
 	if ( '' !== $atts['top'] ) {
 		$args['parent'] = 0;
@@ -73,7 +75,12 @@ function zola_builder_terms_query_items( array $atts ): array {
 		$args['slug'] = $slugs;
 	}
 	$terms = get_terms( $args );
-	return is_array( $terms ) ? array_values( array_filter( $terms, static fn( $term ): bool => $term instanceof WP_Term ) ) : array();
+	$terms = is_array( $terms ) ? array_values( array_filter( $terms, static fn( $term ): bool => $term instanceof WP_Term ) ) : array();
+	if ( $shop_order ) {
+		usort( $terms, static fn( WP_Term $a, WP_Term $b ): int => (int) get_term_meta( $a->term_id, 'order', true ) <=> (int) get_term_meta( $b->term_id, 'order', true ) );
+		$terms = array_slice( $terms, 0, max( 1, min( 48, (int) $atts['count'] ) ) );
+	}
+	return $terms;
 }
 
 function zola_builder_render_terms_query( array $atts, string $inner, string $tag, array $node ): string {

@@ -81,32 +81,7 @@ function zola_builder_products_cards( array $atts, int $page, int &$pages ): str
 	}
 	$count = max( 1, (int) $atts['count'] );
 	$skip  = max( 0, (int) $atts['skip'] );
-	$order = array(
-		'new'    => array( 'orderby' => 'date', 'order' => 'DESC' ),
-		'old'    => array( 'orderby' => 'date', 'order' => 'ASC' ),
-		'title'  => array( 'orderby' => 'title', 'order' => 'ASC' ),
-		'cheap'  => array( 'orderby' => 'meta_value_num', 'order' => 'ASC', 'meta_key' => '_price' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the price in meta and indexes it.
-		'dear'   => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => '_price' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the price in meta and indexes it.
-		'sales'  => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => 'total_sales' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the sales count in meta.
-		'rating' => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => '_wc_average_rating' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the rating in meta.
-		'random' => array( 'orderby' => 'rand', 'order' => 'ASC' ),
-		'menu'   => array( 'orderby' => 'menu_order title', 'order' => 'ASC' ),
-	);
-	$args = array(
-		'post_type'           => 'product',
-		'post_status'         => 'publish',
-		'posts_per_page'      => $count,
-		'offset'              => $skip + ( $page - 1 ) * $count,
-		'ignore_sticky_posts' => true,
-		'has_password'        => false,
-		'tax_query'           => zola_builder_products_tax_query( $atts ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_tax_query -- The terms come from the element, not the request.
-	) + ( $order[ $atts['order'] ] ?? $order['new'] );
-
-	if ( 'sale' === $atts['show'] ) {
-		// 0 keeps the list empty when nothing is on sale, instead of showing everything.
-		$args['post__in'] = array_merge( array( 0 ), wc_get_product_ids_on_sale() );
-	}
-
+	$args  = zola_builder_products_query_args( $atts, $page );
 	$query = new WP_Query( $args );
 	$pages = (int) ceil( max( 0, (int) $query->found_posts - $skip ) / $count );
 	if ( ! $query->have_posts() ) {
@@ -136,6 +111,43 @@ function zola_builder_products_cards( array $atts, int $page, int &$pages ): str
 	wc_reset_loop();
 	wp_reset_postdata();
 	return $html;
+}
+
+/**
+ * The query a list of products stands for, from the element's stored options
+ * only: which ones (all, featured, on sale), their categories or tags, order,
+ * how many and which page.
+ */
+function zola_builder_products_query_args( array $atts, int $page ): array {
+	$count = max( 1, (int) $atts['count'] );
+	$skip  = max( 0, (int) ( $atts['skip'] ?? 0 ) );
+	$order = array(
+		'new'    => array( 'orderby' => 'date', 'order' => 'DESC' ),
+		'old'    => array( 'orderby' => 'date', 'order' => 'ASC' ),
+		'title'  => array( 'orderby' => 'title', 'order' => 'ASC' ),
+		'cheap'  => array( 'orderby' => 'meta_value_num', 'order' => 'ASC', 'meta_key' => '_price' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the price in meta and indexes it.
+		'dear'   => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => '_price' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the price in meta and indexes it.
+		'sales'  => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => 'total_sales' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the sales count in meta.
+		'rating' => array( 'orderby' => 'meta_value_num', 'order' => 'DESC', 'meta_key' => '_wc_average_rating' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- The shop plugin keeps the rating in meta.
+		'random' => array( 'orderby' => 'rand', 'order' => 'ASC' ),
+		'menu'   => array( 'orderby' => 'menu_order title', 'order' => 'ASC' ),
+	);
+	$args = array(
+		'post_type'           => 'product',
+		'post_status'         => 'publish',
+		'posts_per_page'      => $count,
+		'offset'              => $skip + ( $page - 1 ) * $count,
+		'ignore_sticky_posts' => true,
+		'has_password'        => false,
+		'tax_query'           => zola_builder_products_tax_query( $atts ), // phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_tax_query -- The terms come from the element, not the request.
+	) + ( $order[ $atts['order'] ] ?? $order['new'] );
+
+	if ( 'sale' === $atts['show'] ) {
+		// 0 keeps the list empty when nothing is on sale, instead of showing everything.
+		$args['post__in'] = array_merge( array( 0 ), wc_get_product_ids_on_sale() );
+	}
+
+	return $args;
 }
 
 /** Which products the shop lets a visitor see, narrowed to the chosen categories or tags. */

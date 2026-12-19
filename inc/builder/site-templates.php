@@ -108,7 +108,13 @@ function zola_render_site_template( string $slot ): bool {
 		}
 		$html = '<div class="entry-content entry-content--builder zola-site-template zola-site-template--' . esc_attr( $slot ) . '">' . $html . '</div>';
 	}
-	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Builder elements escape their own output.
+	/**
+	 * Filters a part's template as printed: the shop wraps its product page template in the product's own markup.
+	 *
+	 * @param string $html The template, wrapped.
+	 * @param string $slot header, single, archive, search, 404, product or shop.
+	 */
+	echo apply_filters( 'zola_site_template_html', $html, $slot ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Builder elements escape their own output.
 	return true;
 }
 

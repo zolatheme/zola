@@ -1,5 +1,7 @@
 // The shop features in a real browser, on the throwaway store (sh shop/setup.sh, then node shop/server.mjs).
-import { launch, check, finish } from './lib.mjs';
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { launch, check, finish, dir } from './lib.mjs';
 
 const base = process.argv[ 2 ] || 'http://127.0.0.1:8899';
 const browser = await launch();
@@ -32,7 +34,90 @@ try {
 	await page.setViewportSize( { width: 390, height: 800 } );
 	check( 'nothing is wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
 	check( 'no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
+	await shopElements();
 } finally {
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	await browser.close();
+}
+
+// The shop elements of Zola Builder: a product page template and a page of lists.
+async function shopElements() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( made.product );
+
+	const template = page.locator( '.zola-product-template' );
+	check( 'template: the product page is drawn from the template, in the product\'s own markup', 1 === await template.count() && 1 === await page.locator( '.zola-site-template--product' ).count() );
+	check( 'template: one main heading, the product\'s name', 1 === await page.locator( 'h1' ).count() && 'Striped tee' === ( await page.locator( 'h1' ).textContent() ).trim() );
+	check( 'template: the product\'s data for search engines is kept', ( await page.locator( 'script[type="application/ld+json"]' ).allTextContents() ).some( ( text ) => text.includes( '"Product"' ) ) );
+
+	// Gallery: the strip, its thumbnails and the lightbox.
+	const gallery = template.locator( '.zola-el-product-gallery' );
+	const slides = gallery.locator( '.zola-el-product-gallery__slide' );
+	check( 'gallery: every picture of the product', await slides.count() >= 3, await slides.count() );
+	await gallery.locator( '.zola-el-product-gallery__thumb' ).nth( 2 ).click();
+	await page.waitForTimeout( 600 );
+	const shown = await gallery.locator( '.zola-el-product-gallery__slides' ).evaluate( ( strip ) => Math.round( strip.scrollLeft / strip.clientWidth ) );
+	check( 'gallery: a thumbnail shows its picture, without moving the page', 2 === shown && 'true' === await gallery.locator( '.zola-el-product-gallery__thumb' ).nth( 2 ).getAttribute( 'aria-current' ), shown );
+	await slides.nth( 2 ).locator( 'a' ).click();
+	const box = page.locator( 'dialog.zola-lightbox' );
+	await box.waitFor( { state: 'visible' } );
+	check( 'gallery: a picture opens larger in the lightbox', await box.isVisible() );
+	await page.keyboard.press( 'Escape' );
+
+	check( 'price: the saving on sale', /\d+%/.test( await template.locator( '.zola-el-product-price__saving' ).textContent() ) );
+	check( 'tabs: description and reviews as tabs', 2 <= await template.locator( '.zola-el-product-tabs .zola-el-tabs__button' ).count() && 'tablist' === await template.locator( '.zola-el-product-tabs .zola-el-tabs__list' ).getAttribute( 'role' ) );
+	await template.locator( '.zola-el-product-rating__count' ).click();
+	check( 'rating: the review count opens the reviews tab', await template.locator( '#tab-reviews' ).isVisible() );
+	check( 'related: other products, each with its own design', 0 < await template.locator( '.zola-el-products-related .zola-el-query__item' ).count() );
+	check( 'next/previous: links to other products', 0 < await template.locator( '.zola-el-product-nav__link' ).count() );
+
+	// Add to cart from the template's form: the shop's own notice says so.
+	await template.locator( '.zola-el-add-to-cart .qty' ).fill( '2' );
+	await template.locator( '.single_add_to_cart_button' ).click();
+	await page.waitForLoadState();
+	check( 'add to cart: the shop\'s notice shows on the template', await page.locator( '.woocommerce-message' ).first().isVisible() );
+	check( 'add to cart: the header count follows', '2' === ( await page.locator( '.zola-cart__count' ).first().textContent() ).trim() );
+
+	// Buy now: the quantity chosen beside it, then straight to the checkout.
+	await page.locator( '.zola-product-template .zola-el-add-to-cart .qty' ).fill( '1' );
+	await page.locator( '.zola-el-buy-now button' ).click();
+	await page.waitForURL( /checkout/ );
+	check( 'buy now: goes to the checkout', /checkout/.test( page.url() ) );
+	check( 'buy now: the product is in the cart once more', '3' === ( await page.locator( '.zola-cart__count' ).first().textContent() ).trim() );
+
+	// A product with choices: the gallery shows the picture of the choice made.
+	await page.goto( made.variable );
+	const first = page.locator( '.zola-product-template .zola-el-product-gallery__slide img' ).first();
+	const before = await first.getAttribute( 'src' );
+	await page.locator( '.zola-product-template form.variations_form select' ).first().selectOption( { index: 1 } );
+	await page.waitForFunction( ( old ) => document.querySelector( '.zola-product-template .zola-el-product-gallery__slide img' ).getAttribute( 'src' ) !== old, before, { timeout: 5000 } ).catch( () => {} );
+	check( 'gallery: a choice shows its own picture', made.choice === await first.getAttribute( 'src' ), await first.getAttribute( 'src' ) );
+
+	// A page of lists: Products Query and Product Categories Query.
+	await page.goto( made.page );
+	const items = page.locator( '#shop-lists .zola-el-products-query .zola-el-query__item' );
+	check( 'products query: three products, each with its design', 3 === await items.count() && 3 === await items.locator( '.zola-el-product-title a' ).count() );
+	const tops = await items.evaluateAll( ( nodes ) => nodes.map( ( node ) => Math.round( node.getBoundingClientRect().top ) ) );
+	check( 'products query: side by side', 1 === new Set( tops ).size, tops );
+	check( 'products query: its pages', 0 < await page.locator( '#shop-lists .zola-el-query__nav a' ).count() );
+	check( 'view product: named after the product for screen readers', ( await items.first().locator( '.zola-el-product-view a' ).textContent() ).includes( await items.first().locator( '.zola-el-product-title' ).textContent() ) );
+	const simple = items.filter( { has: page.locator( '.ajax_add_to_cart' ) } ).first();
+	await simple.locator( '.ajax_add_to_cart' ).click();
+	await simple.locator( 'a.added_to_cart' ).waitFor();
+	check( 'products query: the shop\'s button adds without leaving the page', page.url() === made.page );
+	check( 'product categories query: the shop\'s categories', 0 < await page.locator( '#shop-lists .zola-el-product-categories .zola-el-query__item' ).count() );
+	check( 'shop elements: their stylesheet is printed inline', 1 === await page.locator( 'style#zola-builder-shop-inline-css' ).count() );
+	const small = await page.locator( '#shop-lists' ).locator( 'a, button' ).evaluateAll( ( nodes ) => nodes.filter( ( node ) => node.checkVisibility() && ( node.getBoundingClientRect().height < 24 || node.getBoundingClientRect().width < 24 ) ).map( ( node ) => node.outerHTML.slice( 0, 100 ) ) );
+	check( 'shop elements: everything tapped is at least 24 pixels', ! small.length, small );
+	await page.setViewportSize( { width: 390, height: 800 } );
+	check( 'shop elements: nothing is wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	await page.goto( made.product );
+	check( 'template: nothing is wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'shop elements: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
 }
 finish();

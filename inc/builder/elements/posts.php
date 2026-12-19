@@ -146,7 +146,7 @@ function zola_builder_canonical_list_page( $url, $post ) {
 	}
 	$lists = array_count_values( array_column( array_filter( zola_builder_tokenize( $post->post_content ), static fn( array $token ): bool => ! $token['close'] ), 'tag' ) );
 	$keep  = array();
-	foreach ( array( 'posts', 'products', 'query' ) as $kind ) {
+	foreach ( array( 'posts', 'products', 'query', 'products_query' ) as $kind ) {
 		for ( $index = 1; $index <= ( $lists[ 'zola_' . $kind ] ?? 0 ); $index++ ) {
 			$page = isset( $_GET[ 'zb-' . $kind . '-' . $index ] ) ? absint( $_GET[ 'zb-' . $kind . '-' . $index ] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only a page number.
 			if ( $page > 1 ) {

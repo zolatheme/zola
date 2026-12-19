@@ -497,11 +497,35 @@
 			buttons[next].focus();
 		});
 
-		// A link to a tab's anchor opens that tab.
-		const linked = panels.findIndex(function (panel) {
-			return ['#' + panel.id, '#' + encodeURIComponent(panel.id)].includes(window.location.hash);
-		});
+		// A link to a tab's anchor, or to anything inside it (such as a product's #reviews), opens that tab.
+		function panelFor(hash) {
+			let target = null;
+			try {
+				target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+			} catch (error) {
+				return -1;
+			}
+			return target ? panels.findIndex(function (panel) {
+				return panel === target || panel.contains(target);
+			}) : -1;
+		}
+		const linked = panelFor(window.location.hash);
 		show(linked > 0 ? linked : 0);
+		document.addEventListener('click', function (event) {
+			const link = event.target.closest && event.target.closest('a[href*="#"]');
+			if (link && link.pathname === window.location.pathname) {
+				const index = panelFor(link.hash);
+				if (index >= 0) {
+					show(index);
+				}
+			}
+		});
+		window.addEventListener('hashchange', function () {
+			const index = panelFor(window.location.hash);
+			if (index >= 0) {
+				show(index);
+			}
+		});
 		tabs.classList.add('is-ready');
 	});
 })();

@@ -90,6 +90,8 @@
 .zola-el-post-title a {
 	color: inherit;
 	text-decoration: none;
+	display: inline-block;
+	padding-block: 3px; /* At least 24px to tap, even in small type. */
 }
 
 .zola-el-post-title a:hover,

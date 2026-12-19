@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 12:35+0700\n"
+"POT-Creation-Date: 2026-12-19 12:50+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -320,6 +320,8 @@ msgstr "ปกติ"
 #: inc/admin/customizer/customizer.php:145
 #: inc/admin/customizer/customizer.php:183
 #: inc/admin/customizer/customizer.php:1789
+#: inc/builder/elements/product-buy-now.php:26
+#: inc/builder/elements/product-view.php:23
 msgid "Outline"
 msgstr "เส้นขอบ"
 
@@ -352,6 +354,7 @@ msgstr "เงามัน"
 #: inc/builder/elements/image.php:23 inc/builder/elements/list.php:45
 #: inc/builder/elements/logo.php:23 inc/builder/elements/nav-card.php:27
 #: inc/builder/elements/post-read-more.php:23
+#: inc/builder/elements/product-view.php:23
 msgid "Link"
 msgstr "ลิงก์"
 
@@ -403,7 +406,8 @@ msgstr "แนวตั้ง"
 msgid "Bold"
 msgstr "ตัวหนา"
 
-#: inc/admin/customizer/customizer.php:185 inc/builder/elements/tabs.php:15
+#: inc/admin/customizer/customizer.php:185
+#: inc/builder/elements/product-tabs.php:23 inc/builder/elements/tabs.php:15
 msgid "Tabs"
 msgstr "แท็บ"
 
@@ -683,7 +687,8 @@ msgid "Cookie Consent"
 msgstr "การยินยอมคุกกี้"
 
 #: inc/admin/customizer/customizer.php:849
-#: inc/admin/customizer/customizer.php:2345 template-parts/posts/share.php:19
+#: inc/admin/customizer/customizer.php:2345
+#: inc/builder/elements/product-hook.php:24 template-parts/posts/share.php:19
 msgid "Share"
 msgstr "แชร์"
 
@@ -1435,6 +1440,7 @@ msgstr "ตำแหน่งโลโก้"
 #: inc/admin/customizer/customizer.php:2622 inc/builder/admin.php:286
 #: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
 #: inc/builder/elements/icon-box.php:22 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/product-tabs.php:23
 #: inc/builder/elements/team-member.php:14
 msgid "Left"
 msgstr "ซ้าย"
@@ -1443,7 +1449,8 @@ msgstr "ซ้าย"
 #: inc/admin/customizer/customizer.php:2526
 #: inc/admin/customizer/customizer.php:2623 inc/builder/elements.php:20
 #: inc/builder/elements/countdown.php:14
-#: inc/builder/elements/price-table.php:14 inc/builder/elements/row.php:21
+#: inc/builder/elements/price-table.php:14
+#: inc/builder/elements/product-tabs.php:23 inc/builder/elements/row.php:21
 #: inc/builder/elements/slider.php:59 inc/builder/elements/team-member.php:14
 msgid "Center"
 msgstr "กึ่งกลาง"
@@ -2080,6 +2087,8 @@ msgstr "เหมือนบนจอที่ใหญ่กว่า"
 #: inc/builder/elements/navigation.php:25
 #: inc/builder/elements/post-read-more.php:23
 #: inc/builder/elements/post-terms.php:23
+#: inc/builder/elements/product-buy-now.php:26
+#: inc/builder/elements/product-view.php:23
 msgid "Look"
 msgstr "สไตล์"
 
@@ -2256,11 +2265,14 @@ msgid "Use a size such as 24px, 2rem or 50%."
 msgstr "ใช้ขนาดเช่น 24px, 2rem หรือ 50%"
 
 #: inc/builder/admin.php:294 inc/builder/elements/paragraph.php:16
+#: inc/builder/elements/product-title.php:23
 msgid "Paragraph"
 msgstr "ย่อหน้า"
 
 #: inc/builder/admin.php:295 inc/builder/elements/call-to-action.php:18
 #: inc/builder/elements/heading.php:15 inc/builder/elements/heading.php:21
+#: inc/builder/elements/product-related.php:25
+#: inc/builder/elements/product-upsells.php:25
 msgid "Heading"
 msgstr "หัวข้อ"
 
@@ -2419,8 +2431,9 @@ msgstr "ความสูงขั้นต่ำ"
 
 #: inc/builder/builder.php:304 inc/builder/elements/gallery.php:23
 #: inc/builder/elements/image.php:29 inc/builder/elements/instagram.php:30
-#: inc/builder/elements/map.php:24 inc/builder/elements/search-form.php:24
-#: inc/builder/elements/video.php:25
+#: inc/builder/elements/map.php:24 inc/builder/elements/product-gallery.php:29
+#: inc/builder/elements/product-image.php:27
+#: inc/builder/elements/search-form.php:24 inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr "ความโค้งของมุม"
 
@@ -2517,7 +2530,7 @@ msgstr "ข้อความเมื่อไม่มีอะไรให้
 msgid "Nothing to show here yet."
 msgstr "ยังไม่มีอะไรให้แสดงที่นี่"
 
-#: inc/builder/dynamic.php:321
+#: inc/builder/dynamic.php:321 inc/builder/elements/product-meta.php:24
 msgid "Categories"
 msgstr "หมวดหมู่"
 
@@ -2558,6 +2571,7 @@ msgid "Accordion"
 msgstr "แอคคอร์เดียน"
 
 #: inc/builder/elements/accordion.php:20
+#: inc/builder/elements/product-accordion.php:23
 msgid "Only one open at a time"
 msgstr "เปิดได้ทีละรายการ"
 
@@ -2696,6 +2710,7 @@ msgstr "ชื่อหน้ารายการ"
 
 #: inc/builder/elements/archive-title.php:23
 #: inc/builder/elements/heading.php:19 inc/builder/elements/post-title.php:22
+#: inc/builder/elements/product-title.php:23
 #: inc/builder/elements/section-title.php:20
 msgid "Level"
 msgstr "ระดับ"
@@ -2708,13 +2723,13 @@ msgstr "แสดงคำอธิบาย"
 msgid "Say what kind of list it is (Category: …)"
 msgstr "บอกประเภทของรายการ (หมวดหมู่: …)"
 
-#: inc/builder/elements/archive-title.php:37 inc/builder/site-templates.php:122
+#: inc/builder/elements/archive-title.php:37 inc/builder/site-templates.php:128
 #: inc/structure/breadcrumbs.php:83 search.php:19
 #, php-format
 msgid "Results for “%s”"
 msgstr "ผลการค้นหา “%s”"
 
-#: inc/builder/elements/archive-title.php:39 inc/builder/site-templates.php:125
+#: inc/builder/elements/archive-title.php:39 inc/builder/site-templates.php:131
 #: inc/structure/breadcrumbs.php:78 index.php:19
 msgid "Latest posts"
 msgstr "บทความล่าสุด"
@@ -3127,6 +3142,8 @@ msgid "What is counted"
 msgstr "สิ่งที่นับ"
 
 #: inc/builder/elements/divider.php:19
+#: inc/builder/elements/product-buy-now.php:26
+#: inc/builder/elements/product-view.php:23
 msgid "Solid"
 msgstr "เส้นทึบ"
 
@@ -3451,17 +3468,24 @@ msgid "Image shape"
 msgstr "รูปทรงของรูป"
 
 #: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
-#: inc/builder/elements/lottie.php:28 inc/builder/elements/team-member.php:31
+#: inc/builder/elements/lottie.php:28
+#: inc/builder/elements/product-gallery.php:26
+#: inc/builder/elements/product-image.php:23
+#: inc/builder/elements/team-member.php:31
 #: inc/builder/elements/video-button.php:26
 msgid "Square"
 msgstr "สี่เหลี่ยมจัตุรัส"
 
 #: inc/builder/elements/gallery.php:22
+#: inc/builder/elements/product-gallery.php:26
+#: inc/builder/elements/product-image.php:23
 msgid "Landscape"
 msgstr "แนวนอน"
 
 #: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
 #: inc/builder/elements/lottie.php:28
+#: inc/builder/elements/product-gallery.php:26
+#: inc/builder/elements/product-image.php:23
 msgid "Portrait"
 msgstr "แนวตั้ง"
 
@@ -3684,11 +3708,15 @@ msgid "Link to the post shown (with the featured image)"
 msgstr "ลิงก์ไปยังเรื่องที่แสดง (เมื่อใช้รูปเด่น)"
 
 #: inc/builder/elements/image.php:25 inc/builder/elements/lottie.php:28
+#: inc/builder/elements/product-gallery.php:26
+#: inc/builder/elements/product-image.php:23
 #: inc/builder/elements/social-icons.php:41
 msgid "Shape"
 msgstr "รูปทรง"
 
 #: inc/builder/elements/image.php:25
+#: inc/builder/elements/product-gallery.php:26
+#: inc/builder/elements/product-image.php:23
 msgid "As uploaded"
 msgstr "ตามที่อัปโหลด"
 
@@ -3723,6 +3751,9 @@ msgid "Shows the account set in Customizer > Instagram; without one, the picture
 msgstr "แสดงบัญชีที่ตั้งไว้ใน ปรับแต่ง > Instagram ถ้าไม่มีจะแสดงรูปที่เลือกด้านล่าง"
 
 #: inc/builder/elements/instagram.php:27
+#: inc/builder/elements/product-categories.php:27
+#: inc/builder/elements/product-related.php:26
+#: inc/builder/elements/product-upsells.php:26
 #: inc/builder/elements/terms-query.php:28
 msgid "How many"
 msgstr "จำนวน"
@@ -4017,7 +4048,7 @@ msgstr "สั่งซื้อก่อนบ่ายสองโมง จ�
 msgid "Mini-Cart"
 msgstr "ตะกร้าสินค้าย่อ"
 
-#: inc/builder/elements/mini-cart.php:21
+#: inc/builder/elements/mini-cart.php:21 inc/builder/shop.php:76
 msgid "Needs WooCommerce."
 msgstr "ต้องใช้ WooCommerce"
 
@@ -4066,6 +4097,7 @@ msgid "On phones"
 msgstr "บนโทรศัพท์"
 
 #: inc/builder/elements/navigation.php:27
+#: inc/builder/elements/product-title.php:24
 msgid "Never"
 msgstr "ไม่เปลี่ยน"
 
@@ -4095,6 +4127,8 @@ msgid "Button icon"
 msgstr "ไอคอนบนปุ่ม"
 
 #: inc/builder/elements/offcanvas.php:28 inc/builder/elements/popover.php:25
+#: inc/builder/elements/product-buy-now.php:25
+#: inc/builder/elements/product-view.php:22
 msgid "Button text"
 msgstr "ข้อความบนปุ่ม"
 
@@ -4354,8 +4388,8 @@ msgstr "แสดงอะไร"
 msgid "Only these categories or tags (slugs, separated by commas)"
 msgstr "เฉพาะหมวดหมู่หรือแท็กเหล่านี้ (slug คั่นด้วยจุลภาค)"
 
-#: inc/builder/elements/posts.php:21 inc/builder/elements/products.php:23
-#: inc/builder/elements/query.php:28
+#: inc/builder/elements/posts.php:21 inc/builder/elements/products-query.php:30
+#: inc/builder/elements/products.php:23 inc/builder/elements/query.php:28
 msgid "How many at a time"
 msgstr "แสดงครั้งละกี่รายการ"
 
@@ -4363,48 +4397,52 @@ msgstr "แสดงครั้งละกี่รายการ"
 msgid "Cover"
 msgstr "ภาพเต็มใบ"
 
-#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
-#: inc/builder/elements/query.php:29 inc/builder/elements/terms-query.php:29
+#: inc/builder/elements/posts.php:24
+#: inc/builder/elements/product-categories.php:28
+#: inc/builder/elements/products-query.php:43
+#: inc/builder/elements/products.php:25 inc/builder/elements/query.php:29
+#: inc/builder/elements/terms-query.php:29
 msgid "Order"
 msgstr "การเรียงลำดับ"
 
-#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
-#: inc/builder/elements/query.php:29
+#: inc/builder/elements/posts.php:24 inc/builder/elements/products-query.php:43
+#: inc/builder/elements/products.php:25 inc/builder/elements/query.php:29
 msgid "Newest first"
 msgstr "ใหม่สุดก่อน"
 
-#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
-#: inc/builder/elements/query.php:29
+#: inc/builder/elements/posts.php:24 inc/builder/elements/products-query.php:43
+#: inc/builder/elements/products.php:25 inc/builder/elements/query.php:29
 msgid "Oldest first"
 msgstr "เก่าสุดก่อน"
 
-#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
-#: inc/builder/elements/query.php:29
+#: inc/builder/elements/posts.php:24 inc/builder/elements/products-query.php:43
+#: inc/builder/elements/products.php:25 inc/builder/elements/query.php:29
 msgid "By title"
 msgstr "ตามชื่อเรื่อง"
 
-#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
-#: inc/builder/elements/query.php:29
+#: inc/builder/elements/posts.php:24 inc/builder/elements/products-query.php:43
+#: inc/builder/elements/products.php:25 inc/builder/elements/query.php:29
 msgid "Shuffled"
 msgstr "สุ่มลำดับ"
 
-#: inc/builder/elements/posts.php:24 inc/builder/elements/products.php:25
-#: inc/builder/elements/query.php:29 inc/builder/elements/terms-query.php:29
+#: inc/builder/elements/posts.php:24 inc/builder/elements/products-query.php:43
+#: inc/builder/elements/products.php:25 inc/builder/elements/query.php:29
+#: inc/builder/elements/terms-query.php:29
 msgid "The order set in WordPress"
 msgstr "ตามลำดับที่ตั้งไว้ใน WordPress"
 
-#: inc/builder/elements/posts.php:25 inc/builder/elements/products.php:26
-#: inc/builder/elements/query.php:30
+#: inc/builder/elements/posts.php:25 inc/builder/elements/products-query.php:32
+#: inc/builder/elements/products.php:26 inc/builder/elements/query.php:30
 msgid "Skip the first"
 msgstr "ข้ามรายการแรก"
 
-#: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
-#: inc/builder/elements/query.php:32
+#: inc/builder/elements/posts.php:26 inc/builder/elements/products-query.php:33
+#: inc/builder/elements/products.php:27 inc/builder/elements/query.php:32
 msgid "When there are more"
 msgstr "เมื่อมีมากกว่านั้น"
 
-#: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
-#: inc/builder/elements/query.php:32
+#: inc/builder/elements/posts.php:26 inc/builder/elements/products-query.php:33
+#: inc/builder/elements/products.php:27 inc/builder/elements/query.php:32
 msgid "Show nothing more"
 msgstr "ไม่ต้องแสดงเพิ่ม"
 
@@ -4412,13 +4450,13 @@ msgstr "ไม่ต้องแสดงเพิ่ม"
 msgid "A Load more button"
 msgstr "ปุ่มโหลดเพิ่ม"
 
-#: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
-#: inc/builder/elements/query.php:32
+#: inc/builder/elements/posts.php:26 inc/builder/elements/products-query.php:33
+#: inc/builder/elements/products.php:27 inc/builder/elements/query.php:32
 msgid "Page numbers"
 msgstr "เลขหน้า"
 
-#: inc/builder/elements/posts.php:26 inc/builder/elements/products.php:27
-#: inc/builder/elements/query.php:32
+#: inc/builder/elements/posts.php:26 inc/builder/elements/products-query.php:33
+#: inc/builder/elements/products.php:27 inc/builder/elements/query.php:32
 msgid "Newer and older links"
 msgstr "ลิงก์ใหม่กว่า/เก่ากว่า"
 
@@ -4499,53 +4537,469 @@ msgstr "สิ่งที่รวมอยู่ข้อที่สอง"
 msgid "Third thing included"
 msgstr "สิ่งที่รวมอยู่ข้อที่สาม"
 
-#: inc/builder/elements/products.php:15
-msgid "Products"
-msgstr "สินค้า"
+#: inc/builder/elements/product-accordion.php:16
+msgid "Product Accordion"
+msgstr "แอคคอร์เดียนสินค้า"
 
+#: inc/builder/elements/product-accordion.php:22
+msgid "The first one starts open"
+msgstr "เปิดอันแรกไว้ตั้งแต่ต้น"
+
+#: inc/builder/elements/product-add-to-cart.php:17
+msgid "Add to Cart"
+msgstr "เพิ่มลงตะกร้า"
+
+#: inc/builder/elements/product-add-to-cart.php:22
+msgid "The quantity box and the choices of a product show on its page; in a list only the button."
+msgstr "ช่องจำนวนและตัวเลือกของสินค้าแสดงในหน้าสินค้า ในรายการแสดงเฉพาะปุ่ม"
+
+#: inc/builder/elements/product-add-to-cart.php:24
+#: inc/builder/elements/products-query.php:28
+msgid "Show"
+msgstr "แสดง"
+
+#: inc/builder/elements/product-add-to-cart.php:24
+msgid "The form on the product page, a button in a list"
+msgstr "ฟอร์มในหน้าสินค้า ปุ่มในรายการ"
+
+#: inc/builder/elements/product-add-to-cart.php:24
+msgid "Always the form"
+msgstr "ฟอร์มเสมอ"
+
+#: inc/builder/elements/product-add-to-cart.php:24
+msgid "Always a button"
+msgstr "ปุ่มเสมอ"
+
+#: inc/builder/elements/product-add-to-cart.php:25
+msgid "Show the quantity box"
+msgstr "แสดงช่องจำนวน"
+
+#: inc/builder/elements/product-add-to-cart.php:26
+msgid "Show the stock"
+msgstr "แสดงสต็อก"
+
+#: inc/builder/elements/product-add-to-cart.php:27
+msgid "Button as wide as the space"
+msgstr "ปุ่มกว้างเต็มพื้นที่"
+
+#: inc/builder/elements/product-buy-now.php:18
+msgid "Buy Now"
+msgstr "ซื้อเลย"
+
+#: inc/builder/elements/product-buy-now.php:25
+#: inc/builder/elements/product-buy-now.php:42
+msgid "Buy now"
+msgstr "ซื้อเลย"
+
+#: inc/builder/elements/product-buy-now.php:27
+#: inc/builder/elements/product-view.php:24
+msgid "As wide as the space"
+msgstr "กว้างเต็มพื้นที่"
+
+#: inc/builder/elements/product-categories.php:17
+msgid "Product Categories Query"
+msgstr "รายการหมวดหมู่สินค้า"
+
+#: inc/builder/elements/product-categories.php:24
+msgid "Design the first item: Image (featured) shows the category's picture, Post Title its name, Post Excerpt its description."
+msgstr "ออกแบบรายการแรก: Image (รูปเด่น) แสดงรูปของหมวด Post Title แสดงชื่อ Post Excerpt แสดงคำอธิบาย"
+
+#: inc/builder/elements/product-categories.php:26
+#: inc/builder/elements/terms-query.php:27
+msgid "Only these (slugs, separated by commas)"
+msgstr "เฉพาะรายการเหล่านี้ (slug คั่นด้วยจุลภาค)"
+
+#: inc/builder/elements/product-categories.php:28
+msgid "The order set in the shop"
+msgstr "ลำดับที่ตั้งไว้ในร้านค้า"
+
+#: inc/builder/elements/product-categories.php:28
+#: inc/builder/elements/terms-query.php:29
+msgid "By name"
+msgstr "ตามชื่อ"
+
+#: inc/builder/elements/product-categories.php:28
+msgid "Most products first"
+msgstr "สินค้ามากที่สุดก่อน"
+
+#: inc/builder/elements/product-categories.php:29
+#: inc/builder/elements/terms-query.php:30
+msgid "Only the top level"
+msgstr "เฉพาะระดับบนสุด"
+
+#: inc/builder/elements/product-categories.php:30
+msgid "Show the ones with no products"
+msgstr "แสดงหมวดที่ไม่มีสินค้า"
+
+#: inc/builder/elements/product-gallery.php:18
+msgid "Product Gallery"
+msgstr "แกลเลอรีสินค้า"
+
+#: inc/builder/elements/product-gallery.php:25
+msgid "Thumbnails"
+msgstr "รูปย่อ"
+
+#: inc/builder/elements/product-gallery.php:25
+msgid "Below"
+msgstr "ด้านล่าง"
+
+#: inc/builder/elements/product-gallery.php:25
+msgid "On the left"
+msgstr "ด้านซ้าย"
+
+#: inc/builder/elements/product-gallery.php:25
+msgid "None (dots)"
+msgstr "ไม่มี (จุด)"
+
+#: inc/builder/elements/product-gallery.php:27
+msgid "Open larger in a lightbox"
+msgstr "เปิดภาพใหญ่ใน lightbox"
+
+#: inc/builder/elements/product-gallery.php:28
+#: inc/builder/elements/product-image.php:24
+msgid "Show the sale badge"
+msgstr "แสดงป้ายลดราคา"
+
+#: inc/builder/elements/product-gallery.php:61
+#, php-format
+msgid "Show picture %1$d of %2$d larger"
+msgstr "แสดงรูปที่ %1$d จาก %2$d ขนาดใหญ่"
+
+#: inc/builder/elements/product-gallery.php:66
+#, php-format
+msgid "Picture %d"
+msgstr "รูปที่ %d"
+
+#: inc/builder/elements/product-gallery.php:74
+#: inc/builder/elements/product-image.php:54
+msgid "Sale!"
+msgstr "ลดราคา!"
+
+#: inc/builder/elements/product-gallery.php:81
+#, php-format
+msgid "Pictures of %s"
+msgstr "รูปของ %s"
+
+#: inc/builder/elements/product-hook.php:17
+msgid "Before the product"
+msgstr "ก่อนสินค้า"
+
+#: inc/builder/elements/product-hook.php:18
+msgid "Before the summary (pictures)"
+msgstr "ก่อนส่วนสรุป (รูปภาพ)"
+
+#: inc/builder/elements/product-hook.php:19
+msgid "The summary (title, price, cart, meta …)"
+msgstr "ส่วนสรุป (ชื่อ ราคา ตะกร้า ข้อมูล …)"
+
+#: inc/builder/elements/product-hook.php:20
+msgid "Before the add to cart form"
+msgstr "ก่อนฟอร์มเพิ่มลงตะกร้า"
+
+#: inc/builder/elements/product-hook.php:21
+msgid "After the add to cart form"
+msgstr "หลังฟอร์มเพิ่มลงตะกร้า"
+
+#: inc/builder/elements/product-hook.php:22
+msgid "Start of the product meta"
+msgstr "ต้นข้อมูลสินค้า"
+
+#: inc/builder/elements/product-hook.php:23
+msgid "End of the product meta"
+msgstr "ท้ายข้อมูลสินค้า"
+
+#: inc/builder/elements/product-hook.php:25
+msgid "After the summary (tabs, up-sells, related)"
+msgstr "หลังส่วนสรุป (แท็บ up-sells สินค้าที่เกี่ยวข้อง)"
+
+#: inc/builder/elements/product-hook.php:26
+msgid "After the product"
+msgstr "หลังสินค้า"
+
+#: inc/builder/elements/product-hook.php:33
+msgid "Product Hook"
+msgstr "Hook ของสินค้า"
+
+#: inc/builder/elements/product-hook.php:38
+msgid "For plugins that add to the product page: choose the place they add to."
+msgstr "สำหรับปลั๊กอินที่เพิ่มของลงในหน้าสินค้า: เลือกตำแหน่งที่ปลั๊กอินเพิ่มเข้ามา"
+
+#: inc/builder/elements/product-hook.php:40
+msgid "Hook"
+msgstr "Hook"
+
+#: inc/builder/elements/product-hook.php:58
+#, php-format
+msgid "Nothing is added at “%s” yet."
+msgstr "ยังไม่มีอะไรเพิ่มที่ “%s”"
+
+#: inc/builder/elements/product-image.php:17
+msgid "Product Image"
+msgstr "รูปสินค้า"
+
+#: inc/builder/elements/product-image.php:25
+msgid "Show the second picture when pointed at"
+msgstr "แสดงรูปที่สองเมื่อชี้"
+
+#: inc/builder/elements/product-image.php:26
+#: inc/builder/elements/product-title.php:24
+msgid "Link to the product"
+msgstr "ลิงก์ไปยังสินค้า"
+
+#: inc/builder/elements/product-meta.php:16
+msgid "Product Meta"
+msgstr "ข้อมูลสินค้า"
+
+#: inc/builder/elements/product-meta.php:23
+msgid "Product code (SKU)"
+msgstr "รหัสสินค้า (SKU)"
+
+#: inc/builder/elements/product-meta.php:25
+msgid "Tags"
+msgstr "แท็ก"
+
+#: inc/builder/elements/product-meta.php:26
+msgid "Stock"
+msgstr "สต็อก"
+
+#: inc/builder/elements/product-meta.php:40
+msgid "SKU:"
+msgstr "SKU:"
+
+#: inc/builder/elements/product-meta.php:45
+msgid "Category:"
+msgid_plural "Categories:"
+msgstr[0] "หมวดหมู่:"
+
+#: inc/builder/elements/product-meta.php:51
+msgid "Tag:"
+msgid_plural "Tags:"
+msgstr[0] "แท็ก:"
+
+#: inc/builder/elements/product-meta.php:57
+msgid "Availability:"
+msgstr "สถานะสินค้า:"
+
+#: inc/builder/elements/product-meta.php:61
+msgid "Nothing to show for this product."
+msgstr "ไม่มีข้อมูลให้แสดงสำหรับสินค้านี้"
+
+#: inc/builder/elements/product-nav.php:16
+msgid "Product Next/Prev"
+msgstr "สินค้าก่อนหน้า/ถัดไป"
+
+#: inc/builder/elements/product-nav.php:22
+msgid "Only within the same category"
+msgstr "เฉพาะในหมวดเดียวกัน"
+
+#: inc/builder/elements/product-nav.php:23
+msgid "Show their pictures"
+msgstr "แสดงรูป"
+
+#: inc/builder/elements/product-nav.php:24
+msgid "Show their names"
+msgstr "แสดงชื่อ"
+
+#: inc/builder/elements/product-nav.php:47
+msgid "Previous product"
+msgstr "สินค้าก่อนหน้า"
+
+#: inc/builder/elements/product-nav.php:47
+msgid "Next product"
+msgstr "สินค้าถัดไป"
+
+#: inc/builder/elements/product-nav.php:55
+msgid "No other products to go to."
+msgstr "ไม่มีสินค้าอื่นให้ไป"
+
+#: inc/builder/elements/product-nav.php:57
+msgid "More products"
+msgstr "สินค้าอื่น ๆ"
+
+#: inc/builder/elements/product-price.php:16
+msgid "Product Price"
+msgstr "ราคาสินค้า"
+
+#: inc/builder/elements/product-price.php:23
+msgid "Say how much is saved on sale"
+msgstr "บอกว่าลดไปเท่าไรเมื่อลดราคา"
+
+#: inc/builder/elements/product-price.php:45
+#, php-format
+msgid "Save %s"
+msgstr "ประหยัด %s"
+
+#: inc/builder/elements/product-rating.php:16
+msgid "Product Rating"
+msgstr "คะแนนสินค้า"
+
+#: inc/builder/elements/product-rating.php:22
+msgid "Show the number of reviews"
+msgstr "แสดงจำนวนรีวิว"
+
+#: inc/builder/elements/product-rating.php:23
+msgid "Show empty stars before the first review"
+msgstr "แสดงดาวว่างก่อนมีรีวิวแรก"
+
+#: inc/builder/elements/product-rating.php:41
+#: inc/builder/elements/product-review-count.php:36
+msgid "No reviews yet"
+msgstr "ยังไม่มีรีวิว"
+
+#: inc/builder/elements/product-rating.php:44
+#: inc/builder/elements/rating.php:42
+#, php-format
+msgid "Rated %s out of 5"
+msgstr "ได้คะแนน %s จาก 5"
+
+#: inc/builder/elements/product-rating.php:54
+#, php-format
+msgid "%s customer review"
+msgid_plural "%s customer reviews"
+msgstr[0] "%s รีวิวจากลูกค้า"
+
+#: inc/builder/elements/product-related.php:16
+msgid "Product Related"
+msgstr "สินค้าที่เกี่ยวข้อง"
+
+#: inc/builder/elements/product-related.php:23
+msgid "Products like the one shown, by category and tag, as the shop picks them."
+msgstr "สินค้าที่คล้ายกับสินค้าที่แสดง ตามหมวดและแท็ก ตามที่ร้านค้าเลือก"
+
+#: inc/builder/elements/product-related.php:25
+msgid "Related products"
+msgstr "สินค้าที่เกี่ยวข้อง"
+
+#: inc/builder/elements/product-review-count.php:16
+msgid "Product Review Count"
+msgstr "จำนวนรีวิวสินค้า"
+
+#: inc/builder/elements/product-review-count.php:23
+msgid "Show it before the first review"
+msgstr "แสดงก่อนมีรีวิวแรก"
+
+#: inc/builder/elements/product-short-description.php:16
+msgid "Product Short Description"
+msgstr "คำอธิบายสั้นของสินค้า"
+
+#: inc/builder/elements/product-short-description.php:23
+msgid "Shorten to words (0 keeps it whole)"
+msgstr "ตัดให้เหลือคำ (0 = แสดงทั้งหมด)"
+
+#: inc/builder/elements/product-short-description.php:38
+msgid "This product has no short description."
+msgstr "สินค้านี้ไม่มีคำอธิบายสั้น"
+
+#: inc/builder/elements/product-tabs.php:17
+msgid "Product Tabs"
+msgstr "แท็บสินค้า"
+
+#: inc/builder/elements/product-title.php:16
+msgid "Product Title"
+msgstr "ชื่อสินค้า"
+
+#: inc/builder/elements/product-title.php:24
+msgid "In a list only"
+msgstr "เฉพาะในรายการ"
+
+#: inc/builder/elements/product-title.php:24
+msgid "Always"
+msgstr "เสมอ"
+
+#: inc/builder/elements/product-upsells.php:16
+msgid "Product Up-sells"
+msgstr "สินค้า Up-sells"
+
+#: inc/builder/elements/product-upsells.php:23
+msgid "The products set as up-sells of the product shown (Product data > Linked products)."
+msgstr "สินค้าที่ตั้งเป็น up-sells ของสินค้าที่แสดง (ข้อมูลสินค้า > สินค้าที่เชื่อมโยง)"
+
+#: inc/builder/elements/product-upsells.php:25
+msgid "You may also like"
+msgstr "คุณอาจชอบ"
+
+#: inc/builder/elements/product-view.php:16
+msgid "View Product"
+msgstr "ดูสินค้า"
+
+#: inc/builder/elements/product-view.php:22
+#: inc/builder/elements/product-view.php:36
+msgid "View product"
+msgstr "ดูสินค้า"
+
+#: inc/builder/elements/products-query.php:18
+msgid "Products Query"
+msgstr "รายการสินค้า"
+
+#: inc/builder/elements/products-query.php:25
+msgid "Design the first item with Product Image, Product Title, Product Price, Add to Cart …; every product in the list gets the same design."
+msgstr "ออกแบบรายการแรกด้วย รูปสินค้า ชื่อสินค้า ราคาสินค้า เพิ่มลงตะกร้า … สินค้าทุกชิ้นในรายการจะใช้แบบเดียวกัน"
+
+#: inc/builder/elements/products-query.php:27
 #: inc/builder/elements/products.php:21
 msgid "Which products"
 msgstr "สินค้าแบบไหน"
 
+#: inc/builder/elements/products-query.php:27 inc/builder/elements/query.php:25
+msgid "The ones chosen below"
+msgstr "ตามที่เลือกด้านล่าง"
+
+#: inc/builder/elements/products-query.php:27
+msgid "The ones the page is listing (shop template)"
+msgstr "สินค้าที่หน้านั้นกำลังแสดง (เทมเพลตร้านค้า)"
+
+#: inc/builder/elements/products-query.php:28
 #: inc/builder/elements/products.php:21
 msgid "All"
 msgstr "ทั้งหมด"
 
+#: inc/builder/elements/products-query.php:28
 #: inc/builder/elements/products.php:21
 msgid "Featured"
 msgstr "สินค้าแนะนำ"
 
+#: inc/builder/elements/products-query.php:28
 #: inc/builder/elements/products.php:21
 msgid "On sale"
 msgstr "ที่ลดราคา"
 
+#: inc/builder/elements/products-query.php:29
 #: inc/builder/elements/products.php:22
 msgid "Only these product categories or tags (slugs, separated by commas)"
 msgstr "เฉพาะหมวดหมู่หรือแท็กสินค้าเหล่านี้ (slug คั่นด้วยจุลภาค)"
 
+#: inc/builder/elements/products-query.php:43
 #: inc/builder/elements/products.php:25
 msgid "Price, lowest first"
 msgstr "ราคาต่ำไปสูง"
 
+#: inc/builder/elements/products-query.php:43
 #: inc/builder/elements/products.php:25
 msgid "Price, highest first"
 msgstr "ราคาสูงไปต่ำ"
 
+#: inc/builder/elements/products-query.php:43
 #: inc/builder/elements/products.php:25
 msgid "Best selling"
 msgstr "ขายดีที่สุด"
 
+#: inc/builder/elements/products-query.php:43
 #: inc/builder/elements/products.php:25
 msgid "Best rated"
 msgstr "คะแนนดีที่สุด"
 
-#: inc/builder/elements/products.php:48
-msgid "Products need the shop plugin, which is not active."
-msgstr "element สินค้าต้องใช้ปลั๊กอินร้านค้า ซึ่งยังไม่ได้เปิดใช้งาน"
-
+#: inc/builder/elements/products-query.php:51
 #: inc/builder/elements/products.php:57
 msgid "No products to show here yet."
 msgstr "ยังไม่มีสินค้าให้แสดงที่นี่"
+
+#: inc/builder/elements/products.php:15
+msgid "Products"
+msgstr "สินค้า"
+
+#: inc/builder/elements/products.php:48
+msgid "Products need the shop plugin, which is not active."
+msgstr "element สินค้าต้องใช้ปลั๊กอินร้านค้า ซึ่งยังไม่ได้เปิดใช้งาน"
 
 #: inc/builder/elements/progress-bar.php:16
 msgid "Progress Bar"
@@ -4601,10 +5055,6 @@ msgid "Which posts"
 msgstr "เรื่องใดบ้าง"
 
 #: inc/builder/elements/query.php:25
-msgid "The ones chosen below"
-msgstr "ตามที่เลือกด้านล่าง"
-
-#: inc/builder/elements/query.php:25
 msgid "The ones the page is listing (archive and search templates)"
 msgstr "เรื่องที่หน้านั้นกำลังแสดง (แม่แบบหน้ารวมและหน้าค้นหา)"
 
@@ -4643,11 +5093,6 @@ msgstr "แสดงคะแนนเป็นตัวเลข"
 #: inc/builder/elements/rating.php:30
 msgid "Text after it, such as \"from 120 reviews\""
 msgstr "ข้อความต่อท้าย เช่น \"จาก 120 รีวิว\""
-
-#: inc/builder/elements/rating.php:42
-#, php-format
-msgid "Rated %s out of 5"
-msgstr "ได้คะแนน %s จาก 5"
 
 #: inc/builder/elements/repeater.php:18
 msgid "Repeater"
@@ -5043,21 +5488,9 @@ msgstr "รายการหมวดหมู่"
 msgid "Design the first item: Post Title shows the name, Post Excerpt the description, Image (featured) the picture."
 msgstr "ออกแบบรายการแรก: ชื่อเรื่องจะแสดงชื่อหมวดหมู่ สรุปย่อของเรื่องแสดงคำอธิบาย รูปภาพ (รูปเด่น) แสดงรูปของหมวดหมู่"
 
-#: inc/builder/elements/terms-query.php:27
-msgid "Only these (slugs, separated by commas)"
-msgstr "เฉพาะรายการเหล่านี้ (slug คั่นด้วยจุลภาค)"
-
-#: inc/builder/elements/terms-query.php:29
-msgid "By name"
-msgstr "ตามชื่อ"
-
 #: inc/builder/elements/terms-query.php:29
 msgid "Most used first"
 msgstr "ใช้มากที่สุดก่อน"
-
-#: inc/builder/elements/terms-query.php:30
-msgid "Only the top level"
-msgstr "เฉพาะระดับบนสุด"
 
 #: inc/builder/elements/terms-query.php:31
 msgid "Show the ones with nothing in them"
@@ -5329,6 +5762,26 @@ msgstr "ไม่มีโพสต์ให้แสดงเพิ่มแล
 msgid "This content was changed somewhere else."
 msgstr "เนื้อหานี้ถูกแก้ไขจากที่อื่น"
 
+#: inc/builder/shop.php:78
+msgid "Shows the product of the page or the list item."
+msgstr "แสดงสินค้าของหน้าหรือของรายการ"
+
+#: inc/builder/shop.php:94
+msgid "Product page"
+msgstr "หน้าสินค้า"
+
+#: inc/builder/shop.php:94
+msgid "Each product. Use Product Title, Product Price, Product Gallery, Add to Cart and the other product elements."
+msgstr "สินค้าแต่ละชิ้น ใช้ ชื่อสินค้า ราคาสินค้า แกลเลอรีสินค้า เพิ่มลงตะกร้า และองค์ประกอบสินค้าอื่น ๆ"
+
+#: inc/builder/shop.php:95
+msgid "Shop and product categories"
+msgstr "ร้านค้าและหมวดหมู่สินค้า"
+
+#: inc/builder/shop.php:95
+msgid "The shop page, product categories and tags. Use Archive Title and a Products Query set to the ones the page is listing."
+msgstr "หน้าร้านค้า หมวดหมู่และแท็กสินค้า ใช้ ชื่อหน้ารายการ และ รายการสินค้า ที่ตั้งเป็นสินค้าที่หน้านั้นแสดงอยู่"
+
 #: inc/builder/site-templates.php:28
 msgid "The top of every page."
 msgstr "ส่วนบนสุดของทุกหน้า"
@@ -5357,7 +5810,7 @@ msgstr "ผลการค้นหา"
 msgid "The search results page."
 msgstr "หน้าผลการค้นหา"
 
-#: inc/builder/site-templates.php:32 inc/builder/site-templates.php:118
+#: inc/builder/site-templates.php:32 inc/builder/site-templates.php:124
 #: inc/structure/breadcrumbs.php:89 template-parts/pages/not-found.php:12
 msgid "Page not found"
 msgstr "ไม่พบหน้านี้"
@@ -5366,15 +5819,15 @@ msgstr "ไม่พบหน้านี้"
 msgid "The page shown for an address that does not exist."
 msgstr "หน้าที่แสดงเมื่อเปิดที่อยู่ที่ไม่มีอยู่จริง"
 
-#: inc/builder/site-templates.php:183
+#: inc/builder/site-templates.php:189
 msgid "Site templates"
 msgstr "เทมเพลตของเว็บไซต์"
 
-#: inc/builder/site-templates.php:184
+#: inc/builder/site-templates.php:190
 msgid "Design a part of the site as a Block (Appearance > Blocks, then Edit with Zola Builder) and choose it here. The footer is chosen under Footer."
 msgstr "ออกแบบส่วนหนึ่งของเว็บไซต์เป็น Block (หน้าตา > Blocks แล้วแก้ไขด้วย Zola Builder) แล้วเลือกใช้ที่นี่ ส่วนท้ายเลือกได้ที่ ส่วนท้าย"
 
-#: inc/builder/site-templates.php:188
+#: inc/builder/site-templates.php:194
 msgid "Use the theme's own"
 msgstr "ใช้ของธีม"
 

@@ -6,10 +6,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 get_header();
 ?>
 <main id="main-content" class="site-main page-main woocommerce-main">
-	<div class="wrap">
-		<?php zola_breadcrumbs(); ?>
-		<?php woocommerce_content(); ?>
-	</div>
+	<?php
+	// A product page or shop template built in Zola Builder (Customizer > Site templates), or the shop's own.
+	$zola_template = zola_site_template_for_request();
+	if ( '' !== $zola_template && zola_site_template_id( $zola_template ) ) :
+		if ( is_singular() ) {
+			the_post();
+		}
+		zola_render_site_main();
+	else :
+		?>
+		<div class="wrap">
+			<?php zola_breadcrumbs(); ?>
+			<?php woocommerce_content(); ?>
+		</div>
+		<?php
+	endif;
+	?>
 </main>
 <?php get_footer(); ?>
 

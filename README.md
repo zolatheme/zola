@@ -27,7 +27,7 @@ When WordPress shows the posts index instead of a static page, the admin bar sho
 - Build and arrange a single main header for Desktop and Mobile/Tablet at **Zola → Header Builder**, or at **Appearance → Customize → Header → Presets / Header Main**.
 - **Zola → Site Builder** collects shortcuts to the Header Builder and the Footer settings.
 - Edit the logo, menu, CTA button, announcement bar, and the sticky/transparent options of the Header Builder from the Customizer; create menu items at **Appearance → Menus**.
-- Or design the header — and single posts, the blog and archives, search results or the page-not-found page — as a saved Block in **Zola Builder** (Appearance → Blocks → Edit with Zola Builder) with the Header and navigation elements (Header, Site Logo, Navigation, Off-Canvas Menu, Search, Language Switcher, Account, Mini-Cart …), then choose it at **Appearance → Customize → Site templates**. Nothing chosen keeps the theme's own.
+- Or design the header — and single posts, the blog and archives, search results or the page-not-found page — as a saved Block in **Zola Builder** (Appearance → Blocks → Edit with Zola Builder) with the Header and navigation elements (Header, Site Logo, Navigation, Off-Canvas Menu, Search, Language Switcher, Account, Mini-Cart …), then choose it at **Appearance → Customize → Site templates**. Nothing chosen keeps the theme's own. With WooCommerce active, the product page and the shop's lists can be designed the same way, with the shop elements (Products Query, Product Gallery, Product Price, Add to Cart, Buy Now, Product Tabs …).
 - **Zola Full Width** keeps the theme's Header/Footer; **Zola Canvas** hides both.
 
 ## Customizer sections
