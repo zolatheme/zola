@@ -664,7 +664,7 @@
 		return !! element.closest('[data-zb-id]');
 	};
 
-	document.querySelectorAll('.zola-el-video--embed > .zola-el-video__start').forEach(function (start) {
+	document.querySelectorAll('.zola-el-video--embed > .zola-el-video__start:not([data-zola-lightbox])').forEach(function (start) {
 		// Inside the builder a click picks the element, so leave the cover as it is.
 		if (inBuilder(start) || ! start.dataset.embed) {
 			return;

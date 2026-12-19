@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 07:02+0700\n"
+"POT-Creation-Date: 2026-12-19 07:17+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1853,7 +1853,8 @@ msgstr ""
 msgid "Custom"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:2652 inc/woocommerce/woocommerce.php:102
+#: inc/admin/customizer/customizer.php:2652
+#: inc/extensions/lightbox/lightbox.php:88 inc/woocommerce/woocommerce.php:102
 msgid "Close"
 msgstr ""
 
@@ -2420,7 +2421,7 @@ msgid "Minimum height"
 msgstr ""
 
 #: inc/builder/builder.php:293 inc/builder/elements/gallery.php:23
-#: inc/builder/elements/image.php:25 inc/builder/elements/map.php:24
+#: inc/builder/elements/image.php:26 inc/builder/elements/map.php:24
 #: inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr ""
@@ -2452,7 +2453,7 @@ msgstr ""
 #: inc/builder/builder.php:306 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
 #: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:21
-#: inc/builder/elements/image.php:24 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/image.php:25 inc/builder/elements/price-table.php:14
 #: inc/builder/elements/team-member.php:14
 #: inc/builder/elements/testimonial.php:22 inc/builder/elements/video.php:24
 msgid "Align"
@@ -2974,7 +2975,11 @@ msgstr ""
 msgid "Open the full image on click"
 msgstr ""
 
-#: inc/builder/elements/gallery.php:44
+#: inc/builder/elements/gallery.php:25
+msgid "Show the images larger, one after another, on click"
+msgstr ""
+
+#: inc/builder/elements/gallery.php:47
 #, php-format
 msgid "Open image: %s"
 msgstr ""
@@ -3088,8 +3093,21 @@ msgstr ""
 msgid "Alt text"
 msgstr ""
 
-#: inc/builder/elements/image.php:23 inc/builder/elements/video.php:23
+#: inc/builder/elements/image.php:23
+msgid "Show it larger on click (when there is no link)"
+msgstr ""
+
+#: inc/builder/elements/image.php:24 inc/builder/elements/video.php:23
 msgid "Max width"
+msgstr ""
+
+#: inc/builder/elements/image.php:54
+msgid "Show the picture larger"
+msgstr ""
+
+#: inc/builder/elements/image.php:57
+#, php-format
+msgid "Show larger: %s"
 msgstr ""
 
 #: inc/builder/elements/map.php:17
@@ -3412,7 +3430,7 @@ msgstr ""
 msgid "slide"
 msgstr ""
 
-#: inc/builder/elements/slider.php:95
+#: inc/builder/elements/slider.php:95 inc/extensions/lightbox/lightbox.php:85
 #, php-format
 msgid "%1$d of %2$d"
 msgstr ""
@@ -3550,7 +3568,7 @@ msgstr ""
 msgid "Rated %d out of 5"
 msgstr ""
 
-#: inc/builder/elements/video.php:15 inc/builder/elements/video.php:131
+#: inc/builder/elements/video.php:15 inc/builder/elements/video.php:133
 msgid "Video"
 msgstr ""
 
@@ -3606,11 +3624,15 @@ msgstr ""
 msgid "Start playing on its own, without sound (video file)"
 msgstr ""
 
-#: inc/builder/elements/video.php:130
+#: inc/builder/elements/video.php:30
+msgid "Play it in a window over the page (YouTube or Vimeo)"
+msgstr ""
+
+#: inc/builder/elements/video.php:132
 msgid "Play the video"
 msgstr ""
 
-#: inc/builder/elements/video.php:134
+#: inc/builder/elements/video.php:136
 #, php-format
 msgid "Play the video: %s"
 msgstr ""
@@ -3871,6 +3893,18 @@ msgstr ""
 
 #: inc/extensions/cookie-consent/cookie-consent.php:39
 msgid "Accept"
+msgstr ""
+
+#: inc/extensions/lightbox/lightbox.php:83
+msgid "Larger view"
+msgstr ""
+
+#: inc/extensions/lightbox/lightbox.php:86
+msgid "Previous picture"
+msgstr ""
+
+#: inc/extensions/lightbox/lightbox.php:87
+msgid "Next picture"
 msgstr ""
 
 #: inc/functions/assets.php:39

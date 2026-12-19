@@ -16,12 +16,13 @@ function zola_builder_register_gallery_element(): void {
 		'icon'    => 'format-gallery',
 		'group'   => 'media',
 		'options' => array(
-			'ids'     => array( 'type' => 'images', 'label' => __( 'Images', 'zola' ) ),
-			'columns' => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 8, 'responsive' => true, 'mobile' => '2' ),
-			'gap'     => array( 'type' => 'length', 'label' => __( 'Space between images', 'zola' ), 'default' => '12px' ),
-			'ratio'   => array( 'type' => 'select', 'label' => __( 'Image shape', 'zola' ), 'default' => '1/1', 'choices' => array( '1/1' => __( 'Square', 'zola' ), '4/3' => __( 'Landscape', 'zola' ), '3/4' => __( 'Portrait', 'zola' ), '' => __( 'Original', 'zola' ) ) ),
-			'radius'  => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ) ),
-			'link'    => array( 'type' => 'toggle', 'label' => __( 'Open the full image on click', 'zola' ) ),
+			'ids'      => array( 'type' => 'images', 'label' => __( 'Images', 'zola' ) ),
+			'columns'  => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 8, 'responsive' => true, 'mobile' => '2' ),
+			'gap'      => array( 'type' => 'length', 'label' => __( 'Space between images', 'zola' ), 'default' => '12px' ),
+			'ratio'    => array( 'type' => 'select', 'label' => __( 'Image shape', 'zola' ), 'default' => '1/1', 'choices' => array( '1/1' => __( 'Square', 'zola' ), '4/3' => __( 'Landscape', 'zola' ), '3/4' => __( 'Portrait', 'zola' ), '' => __( 'Original', 'zola' ) ) ),
+			'radius'   => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ) ),
+			'link'     => array( 'type' => 'toggle', 'label' => __( 'Open the full image on click', 'zola' ) ),
+			'lightbox' => array( 'type' => 'toggle', 'label' => __( 'Show the images larger, one after another, on click', 'zola' ) ),
 		),
 		'render'  => 'zola_builder_render_gallery',
 	) );
@@ -36,13 +37,16 @@ function zola_builder_render_gallery( array $atts ): string {
 		'mobile'  => '' === $atts['columns_m'] ? 2 : (int) $atts['columns_m'],
 	) );
 
-	$items = '';
+	// The lightbox needs a link to open, so it turns the links on too.
+	$lightbox = '' !== $atts['lightbox'];
+	$items    = '';
 	foreach ( wp_parse_id_list( $atts['ids'] ) as $id ) {
 		$image = wp_attachment_is_image( $id ) ? wp_get_attachment_image( $id, 'medium_large', false, array( 'class' => 'zola-el-gallery__img', 'sizes' => $sizes ) ) : '';
-		if ( '' !== $image && '' !== $atts['link'] ) {
+		if ( '' !== $image && ( '' !== $atts['link'] || $lightbox ) ) {
 			/* translators: %s: image title. */
 			$label = sprintf( __( 'Open image: %s', 'zola' ), get_the_title( $id ) );
-			$image = '<a href="' . esc_url( (string) wp_get_attachment_url( $id ) ) . '" aria-label="' . esc_attr( $label ) . '">' . $image . '</a>';
+			$extra = $lightbox ? zola_lightbox_image_attrs( $id, (string) get_post_meta( $id, '_wp_attachment_image_alt', true ), (string) wp_get_attachment_caption( $id ) ) : '';
+			$image = '<a href="' . esc_url( (string) wp_get_attachment_url( $id ) ) . '" aria-label="' . esc_attr( $label ) . '"' . $extra . '>' . $image . '</a>';
 		}
 		$items .= $image;
 	}
@@ -54,5 +58,5 @@ function zola_builder_render_gallery( array $atts ): string {
 		'--zb-ratio'       => $atts['ratio'],
 		'--zb-radius'      => $atts['radius'],
 	) );
-	return '<div class="zola-el-gallery"' . zola_builder_style_attr( $style ) . '>' . $items . '</div>';
+	return '<div class="zola-el-gallery"' . ( $lightbox ? ' data-zola-lightbox-group' : '' ) . zola_builder_style_attr( $style ) . '>' . $items . '</div>';
 }

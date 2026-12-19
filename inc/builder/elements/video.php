@@ -27,6 +27,7 @@ function zola_builder_register_video_element(): void {
 			'loop'     => array( 'type' => 'toggle', 'label' => __( 'Play again when it ends (video file)', 'zola' ) ),
 			'muted'    => array( 'type' => 'toggle', 'label' => __( 'Start with the sound off (video file)', 'zola' ) ),
 			'autoplay' => array( 'type' => 'toggle', 'label' => __( 'Start playing on its own, without sound (video file)', 'zola' ) ),
+			'lightbox' => array( 'type' => 'toggle', 'label' => __( 'Play it in a window over the page (YouTube or Vimeo)', 'zola' ) ),
 		),
 		'render'  => 'zola_builder_render_video',
 	) );
@@ -38,8 +39,9 @@ add_action( 'init', 'zola_builder_register_video_element', 9 );
  *
  * Nothing is fetched from YouTube or Vimeo until the visitor asks for the
  * video: the cover image stands in for the player, and the script in theme.js
- * puts the real player in its place on the first click. With no script the
- * cover is a plain link to the video's own page, so it still works.
+ * puts the real player in its place on the first click (or the lightbox plays
+ * it in a window over the page). With no script the cover is a plain link to
+ * the video's own page, so it still works.
  */
 function zola_builder_render_video( array $atts ): string {
 	$source = zola_builder_video_source( $atts['url'] );
@@ -136,11 +138,12 @@ function zola_builder_video_cover( array $atts, array $source ): string {
 	}
 
 	return sprintf(
-		'<a class="zola-el-video__start" href="%s" aria-label="%s" data-embed="%s" data-title="%s">%s<span class="zola-el-video__play" aria-hidden="true"></span></a>',
+		'<a class="zola-el-video__start" href="%s" aria-label="%s" data-embed="%s" data-title="%s"%s>%s<span class="zola-el-video__play" aria-hidden="true"></span></a>',
 		esc_url( $source['page'] ),
 		esc_attr( $label ),
 		esc_url( $source['embed'] ),
 		esc_attr( $title ),
+		'' !== $atts['lightbox'] ? zola_lightbox_video_attrs( $atts['ratio'] ) : '',
 		$image
 	);
 }

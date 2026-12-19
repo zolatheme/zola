@@ -10,6 +10,7 @@
  *   php fixture.php publish <page>     prints the page's address
  *   php fixture.php page <title> <content>  makes a published page, prints JSON: id and address
  *   php fixture.php template <page> <file>  sets the page template (empty for the default)
+ *   php fixture.php images <count>    makes that many more test pictures, with alt text and a caption; prints their ids
  *   php fixture.php forget-sends      lets this computer send form messages again at once
  *   php fixture.php delete            removes everything the tests made
  *
@@ -130,6 +131,23 @@ switch ( $command ) {
 	case 'template':
 		// The page template, such as template-full-width.php; empty for the default.
 		update_post_meta( $page, '_wp_page_template', sanitize_file_name( $argv[3] ?? '' ) ?: 'default' );
+		break;
+	case 'images':
+		$user = get_user_by( 'login', ZOLA_TEST_LOGIN );
+		if ( ! $user ) {
+			fwrite( STDERR, "Run create first.\n" );
+			exit( 1 );
+		}
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		$ids = array();
+		for ( $i = 1; $i <= max( 1, min( 10, (int) ( $argv[2] ?? 3 ) ) ); $i++ ) {
+			$upload = wp_upload_bits( 'zola-builder-test-' . $i . '.png', null, (string) file_get_contents( ZOLA_DIR . '/logo.png' ) );
+			$id     = wp_insert_attachment( array( 'post_title' => 'Test picture ' . $i, 'post_excerpt' => 'Caption ' . $i, 'post_mime_type' => 'image/png', 'post_author' => $user->ID, 'post_status' => 'inherit' ), $upload['file'] );
+			wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
+			update_post_meta( $id, '_wp_attachment_image_alt', 'Picture ' . $i );
+			$ids[] = $id;
+		}
+		echo wp_json_encode( $ids );
 		break;
 	case 'forget-sends':
 		zola_tests_forget_sends();

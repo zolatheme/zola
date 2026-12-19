@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 07:02+0700\n"
+"POT-Creation-Date: 2026-12-19 07:17+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -1785,7 +1785,8 @@ msgstr "เลย์เอาต์ปัจจุบัน"
 msgid "Custom"
 msgstr "กำหนดเอง"
 
-#: inc/admin/customizer/customizer.php:2652 inc/woocommerce/woocommerce.php:102
+#: inc/admin/customizer/customizer.php:2652
+#: inc/extensions/lightbox/lightbox.php:88 inc/woocommerce/woocommerce.php:102
 msgid "Close"
 msgstr "ปิด"
 
@@ -2337,7 +2338,7 @@ msgid "Minimum height"
 msgstr "ความสูงขั้นต่ำ"
 
 #: inc/builder/builder.php:293 inc/builder/elements/gallery.php:23
-#: inc/builder/elements/image.php:25 inc/builder/elements/map.php:24
+#: inc/builder/elements/image.php:26 inc/builder/elements/map.php:24
 #: inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr "ความโค้งของมุม"
@@ -2369,7 +2370,7 @@ msgstr "ความสูงรูปทรง"
 #: inc/builder/builder.php:306 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
 #: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:21
-#: inc/builder/elements/image.php:24 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/image.php:25 inc/builder/elements/price-table.php:14
 #: inc/builder/elements/team-member.php:14
 #: inc/builder/elements/testimonial.php:22 inc/builder/elements/video.php:24
 msgid "Align"
@@ -2888,7 +2889,11 @@ msgstr "ตามต้นฉบับ"
 msgid "Open the full image on click"
 msgstr "คลิกเพื่อเปิดรูปเต็ม"
 
-#: inc/builder/elements/gallery.php:44
+#: inc/builder/elements/gallery.php:25
+msgid "Show the images larger, one after another, on click"
+msgstr "แสดงรูปขนาดใหญ่ทีละรูปเมื่อคลิก"
+
+#: inc/builder/elements/gallery.php:47
 #, php-format
 msgid "Open image: %s"
 msgstr "เปิดรูป: %s"
@@ -2998,9 +3003,22 @@ msgstr "หรือ URL ของรูปภาพ"
 msgid "Alt text"
 msgstr "ข้อความแทนรูป"
 
-#: inc/builder/elements/image.php:23 inc/builder/elements/video.php:23
+#: inc/builder/elements/image.php:23
+msgid "Show it larger on click (when there is no link)"
+msgstr "แสดงรูปขนาดใหญ่เมื่อคลิก (เมื่อไม่ได้ใส่ลิงก์)"
+
+#: inc/builder/elements/image.php:24 inc/builder/elements/video.php:23
 msgid "Max width"
 msgstr "ความกว้างสูงสุด"
+
+#: inc/builder/elements/image.php:54
+msgid "Show the picture larger"
+msgstr "ดูรูปขนาดใหญ่"
+
+#: inc/builder/elements/image.php:57
+#, php-format
+msgid "Show larger: %s"
+msgstr "ดูขนาดใหญ่: %s"
 
 #: inc/builder/elements/map.php:17
 msgid "Map"
@@ -3322,7 +3340,7 @@ msgstr "สไลด์"
 msgid "slide"
 msgstr "สไลด์"
 
-#: inc/builder/elements/slider.php:95
+#: inc/builder/elements/slider.php:95 inc/extensions/lightbox/lightbox.php:85
 #, php-format
 msgid "%1$d of %2$d"
 msgstr "%1$d จาก %2$d"
@@ -3460,7 +3478,7 @@ msgstr "สิ่งที่ลูกค้ารายนี้พูดถึ
 msgid "Rated %d out of 5"
 msgstr "ได้คะแนน %d จาก 5"
 
-#: inc/builder/elements/video.php:15 inc/builder/elements/video.php:131
+#: inc/builder/elements/video.php:15 inc/builder/elements/video.php:133
 msgid "Video"
 msgstr "วิดีโอ"
 
@@ -3516,11 +3534,15 @@ msgstr "เริ่มเล่นโดยปิดเสียง (ไฟล�
 msgid "Start playing on its own, without sound (video file)"
 msgstr "เล่นเองอัตโนมัติโดยไม่มีเสียง (ไฟล์วิดีโอ)"
 
-#: inc/builder/elements/video.php:130
+#: inc/builder/elements/video.php:30
+msgid "Play it in a window over the page (YouTube or Vimeo)"
+msgstr "เล่นในหน้าต่างซ้อนบนหน้าเว็บ (YouTube หรือ Vimeo)"
+
+#: inc/builder/elements/video.php:132
 msgid "Play the video"
 msgstr "เล่นวิดีโอ"
 
-#: inc/builder/elements/video.php:134
+#: inc/builder/elements/video.php:136
 #, php-format
 msgid "Play the video: %s"
 msgstr "เล่นวิดีโอ: %s"
@@ -3774,6 +3796,18 @@ msgstr "ปฏิเสธ"
 #: inc/extensions/cookie-consent/cookie-consent.php:39
 msgid "Accept"
 msgstr "ยอมรับ"
+
+#: inc/extensions/lightbox/lightbox.php:83
+msgid "Larger view"
+msgstr "ภาพขยาย"
+
+#: inc/extensions/lightbox/lightbox.php:86
+msgid "Previous picture"
+msgstr "รูปก่อนหน้า"
+
+#: inc/extensions/lightbox/lightbox.php:87
+msgid "Next picture"
+msgstr "รูปถัดไป"
 
 #: inc/functions/assets.php:39
 msgid "Open navigation"

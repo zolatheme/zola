@@ -1,0 +1,161 @@
+/* Lightbox: the window pictures and videos from Zola Builder elements open in. */
+.zola-lightbox-open {
+	overflow: hidden;
+}
+
+.zola-lightbox {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	max-height: none;
+	margin: 0;
+	padding: 3.75rem 4.25rem 1.25rem;
+	border: 0;
+	background: rgba(12, 12, 14, 0.94);
+	color: #fff;
+}
+
+.zola-lightbox[open] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+}
+
+.zola-lightbox::backdrop {
+	background: transparent;
+}
+
+.zola-lightbox__stage {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	min-height: 0;
+	touch-action: pan-y;
+}
+
+.zola-lightbox__image {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: 100%;
+	object-fit: contain;
+	user-select: none;
+}
+
+.zola-lightbox__frame {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	border: 0;
+	background: #000;
+}
+
+.zola-lightbox__caption,
+.zola-lightbox__count {
+	margin: 0;
+	text-align: center;
+}
+
+.zola-lightbox__caption {
+	max-width: 60rem;
+	font-size: 0.95rem;
+}
+
+.zola-lightbox__count {
+	color: #d4d4d8;
+	font-size: 0.85rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.zola-lightbox__button {
+	position: absolute;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: rgba(255, 255, 255, 0.14);
+	color: #fff;
+	cursor: pointer;
+}
+
+.zola-lightbox__button:hover {
+	background: rgba(255, 255, 255, 0.26);
+}
+
+.zola-lightbox__button:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
+}
+
+.zola-lightbox__button[hidden] {
+	display: none;
+}
+
+.zola-lightbox__button svg {
+	width: 1.5rem;
+	height: 1.5rem;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.zola-lightbox__close {
+	top: 0.75rem;
+	inset-inline-end: 0.75rem;
+}
+
+.zola-lightbox__prev,
+.zola-lightbox__next {
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+.zola-lightbox__prev {
+	inset-inline-start: 0.75rem;
+}
+
+.zola-lightbox__next {
+	inset-inline-end: 0.75rem;
+}
+
+[dir="rtl"] .zola-lightbox__prev svg,
+[dir="rtl"] .zola-lightbox__next svg {
+	transform: scaleX(-1);
+}
+
+@media (max-width: 600px) {
+	.zola-lightbox {
+		padding: 3.75rem 0.75rem 4.25rem;
+	}
+
+	.zola-lightbox__prev,
+	.zola-lightbox__next {
+		top: auto;
+		bottom: 0.75rem;
+		transform: none;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zola-lightbox[open] {
+		animation: zola-lightbox-in 0.18s ease-out;
+	}
+
+	@keyframes zola-lightbox-in {
+		from {
+			opacity: 0;
+		}
+	}
+}
