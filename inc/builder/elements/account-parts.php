@@ -13,5 +13,5 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $zola_account_parts = zola_builder_account_parts();
 if ( null !== $zola_account_parts ) {
-	echo zola_builder_account_children( $zola_account_parts[0], $zola_account_parts[1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered elements, each escaped by its own renderer.
+	echo zola_builder_render_children( $zola_account_parts[0], $zola_account_parts[1] ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered elements, each escaped by its own renderer.
 }

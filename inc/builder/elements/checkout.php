@@ -58,6 +58,48 @@ function zola_builder_register_checkout_elements(): void {
 		'help'   => __( 'Goes inside a Checkout element: the payment methods, the terms and the Place order button. A checkout cannot be sent without it.', 'zola' ),
 		'render' => 'zola_builder_render_checkout_payment',
 	) );
+	zola_builder_register_element( 'zola_thankyou', $shop + array(
+		'title'     => __( 'Thank-you Page', 'zola' ),
+		'icon'      => 'confetti',
+		'container' => true,
+		// Drawn by the Checkout element after an order, once the shop has checked who may see it.
+		'loop'      => true,
+		'help'      => __( 'Goes inside a Checkout element. After an order the page shows what you put here instead of the form: Order Message, Order Overview, Order Details and anything else. The editor shows it with the shop’s newest order.', 'zola' ),
+		'render'    => 'zola_builder_render_thankyou',
+	) );
+	zola_builder_register_element( 'zola_order_message', $shop + array(
+		'title'   => __( 'Order Message', 'zola' ),
+		'icon'    => 'message',
+		'help'    => __( 'Goes inside a Thank-you Page element. Leave the text empty for the shop’s own words.', 'zola' ),
+		'options' => array(
+			'text' => array( 'type' => 'text', 'label' => __( 'Text', 'zola' ), 'default' => '' ),
+		),
+		'render'  => 'zola_builder_render_order_message',
+	) );
+	zola_builder_register_element( 'zola_order_overview', $shop + array(
+		'title'   => __( 'Order Overview', 'zola' ),
+		'icon'    => 'checklist',
+		'help'    => __( 'Goes inside a Thank-you Page element: the order number, date, email, total and payment method.', 'zola' ),
+		'options' => array(
+			'layout' => array(
+				'type'    => 'select',
+				'label'   => __( 'Layout', 'zola' ),
+				'default' => 'row',
+				'choices' => array(
+					'row'  => __( 'In a row', 'zola' ),
+					'list' => __( 'A list, one under another', 'zola' ),
+				),
+				'control' => 'buttons',
+			),
+		),
+		'render'  => 'zola_builder_render_order_overview',
+	) );
+	zola_builder_register_element( 'zola_order_details', $shop + array(
+		'title'  => __( 'Order Details', 'zola' ),
+		'icon'   => 'package',
+		'help'   => __( 'Goes inside a Thank-you Page element: what the payment method has to say (such as bank details for a transfer), the products, the totals and the addresses.', 'zola' ),
+		'render' => 'zola_builder_render_order_details',
+	) );
 }
 add_action( 'init', 'zola_builder_register_checkout_elements', 9 );
 
@@ -79,14 +121,14 @@ function zola_builder_checkout_endpoint(): bool {
 }
 
 /** The Checkout element: the form, its prompts above, and the parts inside. */
-function zola_builder_render_checkout( array $atts, string $inner ): string {
+function zola_builder_render_checkout( array $atts, string $inner, string $tag = '', array $node = array() ): string {
 	if ( ! zola_builder_checkout_ready() ) {
 		return zola_builder_no_product( 'zola-el-checkout' );
 	}
 	$preview = zola_builder_is_preview();
 	if ( zola_builder_checkout_endpoint() || ( ! $preview && WC()->cart->is_empty() ) ) {
-		// The shop's own pages: the thanks, paying for an order, or an empty cart.
-		return '<div class="woocommerce zola-el-checkout">' . WC_Shortcodes::checkout( array() ) . '</div>';
+		// The shop's own pages: the thanks (or the Thank-you Page placed inside), paying for an order, or an empty cart.
+		return '<div class="woocommerce zola-el-checkout">' . zola_builder_checkout_shop_page( $node ) . '</div>';
 	}
 
 	ob_start();
@@ -176,6 +218,141 @@ function zola_builder_render_checkout_payment(): string {
 	return '<div class="zola-el-checkout-payment">' . ob_get_clean() . '</div>';
 }
 
+/** The shop's own checkout output; after an order, with the Thank-you Page placed in the Checkout element drawn in its template's place. */
+function zola_builder_checkout_shop_page( array $node ): string {
+	global $wp;
+	$thanks = isset( $wp->query_vars['order-received'] ) ? zola_builder_find_node( $node, 'zola_thankyou' ) : null;
+	if ( null === $thanks ) {
+		return WC_Shortcodes::checkout( array() );
+	}
+	$state =& zola_builder_thankyou_state();
+	$outer = $state;
+	$state = array( 'node' => $thanks, 'order' => null, 'details' => false, 'preview' => false );
+	add_filter( 'wc_get_template', 'zola_builder_thankyou_template', 10, 3 );
+	try {
+		$html = WC_Shortcodes::checkout( array() );
+	} finally {
+		remove_filter( 'wc_get_template', 'zola_builder_thankyou_template', 10 );
+		$state = $outer;
+	}
+	return $html;
+}
+
+/** What the Thank-you Page is drawing: its node, the order, and whether the order details (with the payment method's words) are out. */
+function &zola_builder_thankyou_state(): ?array {
+	static $state = null;
+	return $state;
+}
+
+/** The order a thank-you part shows, or null outside a Thank-you Page. */
+function zola_builder_thankyou_order(): ?WC_Order {
+	$state = zola_builder_thankyou_state();
+	return ( $state['order'] ?? null ) instanceof WC_Order ? $state['order'] : null;
+}
+
+/**
+ * The shop's thank-you template is the Thank-you Page's parts, but only for an order the shop has
+ * already checked this visitor may see and that went through; anything else keeps the shop's own words.
+ */
+function zola_builder_thankyou_template( $located, $template_name, $args ) {
+	$state = zola_builder_thankyou_state();
+	if ( 'checkout/thankyou.php' !== $template_name || empty( $state['node'] ) ) {
+		return $located;
+	}
+	$order = is_array( $args ) ? ( $args['order'] ?? null ) : null;
+	return $order instanceof WC_Order && ! $order->has_status( 'failed' ) ? ZOLA_DIR . '/inc/builder/elements/thankyou-parts.php' : $located;
+}
+
+/** The newest order, for the editor's sample of the Thank-you Page; only for someone who may see the shop's orders. */
+function zola_builder_thankyou_sample(): ?WC_Order {
+	if ( ! current_user_can( 'edit_shop_orders' ) ) {
+		return null;
+	}
+	$orders = wc_get_orders( array( 'limit' => 1, 'orderby' => 'date', 'order' => 'DESC', 'type' => 'shop_order' ) );
+	return ( $orders[0] ?? null ) instanceof WC_Order ? $orders[0] : null;
+}
+
+/** The Thank-you Page: nothing on the checkout itself; in the editor, its parts with the newest order. */
+function zola_builder_render_thankyou( array $atts, string $inner, string $tag, array $node ): string {
+	if ( ! zola_builder_is_preview() || ! zola_builder_checkout_ready() ) {
+		return '';
+	}
+	$sample = zola_builder_thankyou_sample();
+	$state  =& zola_builder_thankyou_state();
+	$outer  = $state;
+	$state  = array( 'node' => $node, 'order' => $sample, 'details' => false, 'preview' => true );
+	try {
+		$parts = zola_builder_render_children( $node, zola_builder_rendering_preview() );
+	} finally {
+		$state = $outer;
+	}
+	$note = $sample
+		? __( 'After an order, the page shows this instead of the form. Shown here with the shop’s newest order.', 'zola' )
+		: __( 'After an order, the page shows this instead of the form. Its parts fill in once the shop has an order.', 'zola' );
+	return '<div class="zola-el-thankyou"><p class="zola-el-dyn-empty">' . esc_html( $note ) . '</p><div class="woocommerce-order">' . $parts . '</div></div>';
+}
+
+/** Order Message: the shop's thanks, or the editor's own words. */
+function zola_builder_render_order_message( array $atts ): string {
+	$order = zola_builder_thankyou_order();
+	if ( ! $order ) {
+		return zola_builder_dynamic_placeholder( 'zola-el-order-message', __( 'The thanks for the order shows here.', 'zola' ) );
+	}
+	if ( '' !== trim( $atts['text'] ) ) {
+		$html = '<p class="woocommerce-notice woocommerce-notice--success woocommerce-thankyou-order-received">' . esc_html( $atts['text'] ) . '</p>';
+	} else {
+		ob_start();
+		wc_get_template( 'checkout/order-received.php', array( 'order' => $order ) );
+		$html = (string) ob_get_clean();
+	}
+	return '<div class="zola-el-order-message">' . $html . '</div>';
+}
+
+/** Order Overview: number, date, email (to its own customer only, as the shop does), total and payment method. */
+function zola_builder_render_order_overview( array $atts ): string {
+	$order = zola_builder_thankyou_order();
+	if ( ! $order ) {
+		return zola_builder_dynamic_placeholder( 'zola-el-order-overview', __( 'The order number, date, total and payment method show here.', 'zola' ) );
+	}
+	// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The shop's own words.
+	$items = array(
+		'order' => array( __( 'Order number:', 'woocommerce' ), esc_html( (string) $order->get_order_number() ) ),
+		'date'  => array( __( 'Date:', 'woocommerce' ), esc_html( wc_format_datetime( $order->get_date_created() ) ) ),
+	);
+	if ( is_user_logged_in() && $order->get_user_id() === get_current_user_id() && $order->get_billing_email() ) {
+		$items['email'] = array( __( 'Email:', 'woocommerce' ), esc_html( $order->get_billing_email() ) );
+	}
+	$items['total'] = array( __( 'Total:', 'woocommerce' ), wp_kses_post( $order->get_formatted_order_total() ) );
+	if ( $order->get_payment_method_title() ) {
+		$items['method'] = array( __( 'Payment method:', 'woocommerce' ), wp_kses_post( $order->get_payment_method_title() ) );
+	}
+	// phpcs:enable WordPress.WP.I18n.TextDomainMismatch
+	$html = '';
+	foreach ( $items as $key => $item ) {
+		$html .= '<li class="woocommerce-order-overview__' . esc_attr( 'method' === $key ? 'payment-method method' : $key . ' ' . $key ) . '">' . esc_html( $item[0] ) . ' <strong>' . $item[1] . '</strong></li>';
+	}
+	return '<div class="zola-el-order-overview zola-el-order-overview--' . ( 'list' === $atts['layout'] ? 'list' : 'row' ) . '"><ul class="woocommerce-order-overview woocommerce-thankyou-order-details order_details">' . $html . '</ul></div>';
+}
+
+/** Order Details: the payment method's own words, then the shop's table of products, totals and addresses. */
+function zola_builder_render_order_details(): string {
+	$order = zola_builder_thankyou_order();
+	if ( ! $order ) {
+		return zola_builder_dynamic_placeholder( 'zola-el-order-details', __( 'The products, totals and addresses of the order show here.', 'zola' ) );
+	}
+	$state =& zola_builder_thankyou_state();
+	ob_start();
+	if ( empty( $state['preview'] ) ) {
+		do_action( 'woocommerce_thankyou_' . $order->get_payment_method(), $order->get_id() );
+		$state['details'] = true;
+	} else {
+		// A payment method may do more than print on this hook: the editor never runs it.
+		echo '<p class="zola-el-dyn-empty">' . esc_html__( 'What the payment method has to say, such as bank details for a transfer, shows here.', 'zola' ) . '</p>';
+	}
+	woocommerce_order_details_table( $order->get_id() );
+	return '<div class="zola-el-order-details">' . ob_get_clean() . '</div>';
+}
+
 /** The checkout page opened in the builder with an empty cart stays there, instead of going to the cart. */
 function zola_builder_checkout_keep_preview( $redirect ) {
 	return zola_builder_is_preview() ? false : $redirect;
@@ -201,6 +378,20 @@ function zola_builder_checkout_ready_sections( array $sections ): array {
 	);
 	$row = array( 'gap' => '56px', 'gap_t' => '32px', 'gap_m' => '24px' );
 	$box = array( 'bg' => '#f5f6f8', 'radius' => '12px', 'padding' => '32px', 'padding_m' => '20px' );
+	// After an order: the thanks, the details beside a summary, and the way back to the shop.
+	$thanks = zola_builder_part( 'thankyou', array(), array(
+		zola_builder_part( 'order_message', array( 'mb' => '24px' ) ),
+		zola_builder_part( 'row', $row, array(
+			zola_builder_part( 'col', array( 'span' => '7', 'span_t' => '12' ), array( zola_builder_part( 'order_details' ) ) ),
+			zola_builder_part( 'col', array( 'span' => '5', 'span_t' => '12' ), array(
+				zola_builder_part( 'card', $box, array(
+					zola_builder_part( 'heading', array( 'level' => '2', 'size' => '24px' ), __( 'Your order', 'zola' ) ),
+					zola_builder_part( 'order_overview', array( 'layout' => 'list' ) ),
+					zola_builder_part( 'button', array( 'link' => (string) wc_get_page_permalink( 'shop' ), 'mt' => '24px' ), __( 'Continue shopping', 'zola' ) ),
+				) ),
+			) ),
+		) ),
+	) );
 
 	$sections['checkout-two'] = array(
 		'title' => __( 'Details beside the order', 'zola' ),
@@ -215,6 +406,7 @@ function zola_builder_checkout_ready_sections( array $sections ): array {
 						zola_builder_part( 'card', $box, $order() ),
 					) ),
 				) ),
+				$thanks,
 			) ),
 		) ),
 	);
@@ -234,6 +426,7 @@ function zola_builder_checkout_ready_sections( array $sections ): array {
 						) ) ),
 					) ),
 				) ),
+				$thanks,
 			) ),
 		) ),
 	);
@@ -243,7 +436,7 @@ function zola_builder_checkout_ready_sections( array $sections ): array {
 		'group' => 'checkout',
 		'tree'  => zola_builder_part( 'section', array( 'width' => 'content' ), array(
 			zola_builder_part( 'checkout_breadcrumbs', array( 'mb' => '32px' ) ),
-			zola_builder_part( 'checkout', array(), array_merge( $details, array( zola_builder_part( 'card', $box + array( 'mt' => '40px' ), $order() ) ) ) ),
+			zola_builder_part( 'checkout', array(), array_merge( $details, array( zola_builder_part( 'card', $box + array( 'mt' => '40px' ), $order() ), $thanks ) ) ),
 		) ),
 	);
 	return $sections;

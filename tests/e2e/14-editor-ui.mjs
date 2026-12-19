@@ -127,7 +127,7 @@ export default async function ( ui, check ) {
 	await bare.waitForTimeout( 400 );
 	await bare.waitForFunction( () => ! document.querySelector( '.zb-canvas.is-loading' ) );
 	const nodes = await bare.locator( '.zb-layer__row' ).count();
-	check( 'without the shop, its elements show greyed out under a note', 41 === await locked.count() && 'true' === await locked.first().getAttribute( 'aria-disabled' ) && await bare.locator( '.zb-locked-note' ).first().isVisible() );
+	check( 'without the shop, its elements show greyed out under a note', 45 === await locked.count() && 'true' === await locked.first().getAttribute( 'aria-disabled' ) && await bare.locator( '.zb-locked-note' ).first().isVisible() );
 	await locked.first().click( { force: true } );
 	await bare.waitForTimeout( 400 );
 	check( 'a greyed-out element adds nothing', nodes === await bare.locator( '.zb-layer__row' ).count(), nodes );

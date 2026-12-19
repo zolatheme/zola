@@ -744,8 +744,10 @@ async function checkoutPage() {
 	await page.click( '#place_order' );
 	await page.waitForURL( /order-received/, { timeout: 20000 } ).catch( () => {} );
 	check( 'checkout: placing the order through it reaches the shop’s own thank-you page', /order-received/.test( page.url() ) && 1 === await page.locator( '.woocommerce-order-overview, .woocommerce-thankyou-order-details' ).count(), page.url() + ' ' + ( await page.locator( '.woocommerce-error, .woocommerce-NoticeGroup' ).allTextContents() ).join( ' ' ) );
+	check( 'checkout: the thank-you page is the one laid out in the builder, with the order', 1 === await page.locator( '.zola-el-thankyou .woocommerce-order-overview__order' ).count() && 1 === await page.locator( '.zola-el-thankyou section.woocommerce-order-details' ).count() && 0 === await page.locator( 'form.checkout' ).count() );
+	check( 'checkout: the steps above mark the order as complete', /Order complete|เรียบร้อย/.test( await page.locator( '.zola-el-checkout-steps [aria-current="step"]' ).textContent() ) );
 	if ( process.env.SHOTS ) {
-		await page.screenshot( { path: process.env.SHOTS + '/checkout-3-thanks.png' } );
+		await page.screenshot( { path: process.env.SHOTS + '/checkout-3-thanks.png', fullPage: true } );
 	}
 
 	// A phone: one column, nothing wider than the screen.

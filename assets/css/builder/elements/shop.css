@@ -801,7 +801,7 @@
 	content: "";
 }
 
-.zola-el-checkout-steps__step :is(a, span) {
+.zola-el-checkout-steps__step > :is(a, span) {
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
@@ -998,4 +998,30 @@
 .zola-el-account .woocommerce > form.woocommerce-form-login {
 	max-width: 520px;
 	margin-inline: auto;
+}
+
+/* Thank-you page parts: the order overview as a list, one detail under another. */
+.woocommerce .zola-el-order-overview--list ul.order_details {
+	display: grid;
+	gap: 12px;
+	margin: 16px 0 0;
+	padding: 0;
+}
+
+.woocommerce .zola-el-order-overview--list ul.order_details::before,
+.woocommerce .zola-el-order-overview--list ul.order_details::after {
+	display: none;
+}
+
+.woocommerce .zola-el-order-overview--list ul.order_details li {
+	float: none;
+	margin: 0;
+	padding: 0 0 12px;
+	border: 0;
+	border-bottom: 1px dashed var(--zola-line, #d6dae0);
+}
+
+.woocommerce .zola-el-order-overview--list ul.order_details li:last-child {
+	padding-bottom: 0;
+	border-bottom: 0;
 }

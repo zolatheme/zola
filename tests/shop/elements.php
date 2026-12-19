@@ -36,7 +36,7 @@ $plain = $id_of( 'Plain tee' );
 $hood  = $id_of( 'Hoodie' );
 
 $shop = array_filter( zola_builder_get_elements(), static fn( array $element ): bool => 'shop' === $element['group'] && ! empty( $element['listed'] ) );
-zola_shop_check( 'registry: forty-two shop elements in the panel, each with an icon of the set', 42 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
+zola_shop_check( 'registry: forty-six shop elements in the panel, each with an icon of the set', 46 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
 
 // Outside a product, the shop elements print nothing; the editor shows the newest product.
 zola_shop_check( 'no product: nothing on the page', '' === trim( $html( '[zola_product_title][zola_product_price][zola_product_gallery][zola_product_add_to_cart]' ) ) );
@@ -392,6 +392,44 @@ zola_shop_check( 'account: in the editor, the parts as the editor’s own accoun
 $out = $preview( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['account-tabs']['tree'] ) ) ) );
 zola_shop_check( 'account: the menu as tabs', str_contains( $out, 'zola-el-account-nav--tabs' ) );
 wp_set_current_user( $account_user );
+
+// The Thank-you Page inside the Checkout element: drawn after an order the shop has checked, between the
+// shop's own hooks (each run once); the shop's own words for a wrong key or a failed order.
+// Making and failing an order mails the shop: never send anything.
+add_filter( 'pre_wp_mail', '__return_false' );
+$thanks_page  = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( zola_builder_ready_sections()['checkout-two']['tree'] ) ) );
+$thanks_order = wc_create_order();
+$thanks_order->add_product( wc_get_product( $plain ), 1 );
+$thanks_order->set_billing_email( 'thanks-test@example.invalid' );
+$thanks_order->set_payment_method( 'cod' );
+$thanks_order->set_payment_method_title( 'Cash on delivery' );
+$thanks_order->calculate_totals();
+$thanks_order->save();
+$thanks_hooks = array( 'woocommerce_thankyou' => did_action( 'woocommerce_thankyou' ), 'woocommerce_thankyou_cod' => did_action( 'woocommerce_thankyou_cod' ) );
+$GLOBALS['wp']->query_vars['order-received'] = (string) $thanks_order->get_id();
+$_GET['key'] = $thanks_order->get_order_key();
+$out = $html( $thanks_page );
+zola_shop_check( 'thank-you: after an order, its parts instead of the form, with the order', str_contains( $out, 'zola-el-thankyou' ) && str_contains( $out, 'woocommerce-order-overview__order' ) && str_contains( $out, '<strong>' . $thanks_order->get_order_number() . '</strong>' ) && ! str_contains( $out, '<form name="checkout"' ) && str_contains( $out, 'Continue shopping' ), $out );
+zola_shop_check( 'thank-you: the order’s table once, and the shop’s two hooks run once each', 1 === substr_count( $out, '<section class="woocommerce-order-details"' ) && did_action( 'woocommerce_thankyou' ) === $thanks_hooks['woocommerce_thankyou'] + 1 && did_action( 'woocommerce_thankyou_cod' ) === $thanks_hooks['woocommerce_thankyou_cod'] + 1, (string) substr_count( $out, '<section class="woocommerce-order-details"' ) );
+zola_shop_check( 'thank-you: the shop’s hooks and template are its own again afterwards', false === has_filter( 'wc_get_template', 'zola_builder_thankyou_template' ) && 10 === has_action( 'woocommerce_thankyou', 'woocommerce_order_details_table' ) && null === zola_builder_thankyou_state() );
+$_GET['key'] = 'wc_order_wrong';
+$out = $html( $thanks_page );
+zola_shop_check( 'thank-you: a wrong order key shows nothing of the order', ! str_contains( $out, 'zola-el-thankyou' ) && ! str_contains( $out, 'woocommerce-order-overview__order' ), $out );
+$_GET['key'] = $thanks_order->get_order_key();
+$thanks_order->set_status( 'failed' );
+$thanks_order->save();
+$out = $html( $thanks_page );
+zola_shop_check( 'thank-you: a failed order keeps the shop’s own page, with its Pay button', ! str_contains( $out, 'zola-el-thankyou' ) && str_contains( $out, 'woocommerce-thankyou-order-failed' ), $out );
+unset( $GLOBALS['wp']->query_vars['order-received'], $_GET['key'] );
+zola_shop_check( 'thank-you: on the checkout itself it prints nothing', ! str_contains( $html( '[zola_thankyou][zola_order_overview][/zola_thankyou]' ), 'order_details' ) );
+$thanks_user = get_current_user_id();
+wp_set_current_user( 1 );
+$thanks_hooks = array( 'woocommerce_thankyou' => did_action( 'woocommerce_thankyou' ), 'woocommerce_thankyou_cod' => did_action( 'woocommerce_thankyou_cod' ) );
+$out = $preview( $thanks_page );
+zola_shop_check( 'thank-you: the editor shows it below the form with the newest order, never running the payment method’s hook', str_contains( $out, 'zola-el-thankyou' ) && str_contains( $out, 'woocommerce-order-overview__order' ) && did_action( 'woocommerce_thankyou_cod' ) === $thanks_hooks['woocommerce_thankyou_cod'] && did_action( 'woocommerce_thankyou' ) === $thanks_hooks['woocommerce_thankyou'], $out );
+wp_set_current_user( $thanks_user );
+$thanks_order->delete( true );
+remove_filter( 'pre_wp_mail', '__return_false' );
 
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

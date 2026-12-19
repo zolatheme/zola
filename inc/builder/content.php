@@ -539,6 +539,29 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 	return $preview ? zola_builder_mark_element( $html, $node, $element ) : $html;
 }
 
+/** Render a container's children, for a loop container that draws them itself, later than the engine would. */
+function zola_builder_render_children( array $node, bool $preview = false ): string {
+	$html = '';
+	foreach ( $node['children'] as $child ) {
+		$html .= zola_builder_render_node( $child, $preview );
+	}
+	return $html;
+}
+
+/** The first element of a tag inside a node, at any depth, or null. */
+function zola_builder_find_node( array $node, string $tag ): ?array {
+	foreach ( $node['children'] ?? array() as $child ) {
+		if ( $tag === $child['tag'] ) {
+			return $child;
+		}
+		$found = zola_builder_find_node( $child, $tag );
+		if ( null !== $found ) {
+			return $found;
+		}
+	}
+	return null;
+}
+
 /** Put the options every element has (spacing, visibility, anchor, classes) on its root tag. */
 function zola_builder_apply_common( string $html, array $atts, bool $preview ): string {
 	$common = array( 'mt', 'mt_t', 'mt_m', 'mb', 'mb_t', 'mb_m', 'animation', 'animation_time', 'animation_delay', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'anchor', 'class' );

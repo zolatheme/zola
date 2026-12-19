@@ -69,15 +69,6 @@ function &zola_builder_account_parts(): ?array {
 	return $parts;
 }
 
-/** Draw the parts placed inside the Account element. */
-function zola_builder_account_children( array $node, bool $preview ): string {
-	$html = '';
-	foreach ( $node['children'] as $child ) {
-		$html .= zola_builder_render_node( $child, $preview );
-	}
-	return $html;
-}
-
 /** The Account element: the shop's own account page, with the parts drawn where its signed-in account would be. */
 function zola_builder_render_account( array $atts, string $inner, string $tag, array $node ): string {
 	if ( ! zola_builder_checkout_ready() ) {
@@ -90,7 +81,7 @@ function zola_builder_render_account( array $atts, string $inner, string $tag, a
 	try {
 		if ( zola_builder_is_preview() ) {
 			// The editor: the parts as the person editing sees their own account.
-			$html = '<div class="woocommerce">' . zola_builder_account_children( $node, $preview ) . '</div>';
+			$html = '<div class="woocommerce">' . zola_builder_render_children( $node, $preview ) . '</div>';
 		} else {
 			add_filter( 'wc_get_template', 'zola_builder_account_template', 10, 2 );
 			$html = WC_Shortcodes::my_account( array() );
