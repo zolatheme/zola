@@ -2,11 +2,11 @@
 /**
  * Loads the theme's code, grouped by job:
  *
- * - admin/         dashboard screens, the Customizer and the Site Builder
- * - extensions/    optional front-end features (cookie notice, lightbox, live search, load more)
+ * - admin/         dashboard screens, the Customizer, the Site Builder and starter sites
+ * - extensions/    optional front-end features (cookie notice, lightbox, live search, load more, popups)
  * - icons/         the icon set elements draw from (Tabler Icons, MIT)
  * - integrations/  support for plugins (language and SEO plugins)
- * - structure/     what templates print: head tags, header, posts, breadcrumbs
+ * - structure/     what templates print: head tags, header, mega menus, posts, breadcrumbs
  * - blocks/        the block editor's palette, saved Blocks and the footer block
  * - builder/       Zola Builder: the element engine, the elements and the editor
  * - woocommerce/   shop support, loaded only with WooCommerce
