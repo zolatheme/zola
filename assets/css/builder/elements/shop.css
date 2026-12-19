@@ -904,3 +904,37 @@
 .zola-el-checkout-review table.shop_table {
 	background: var(--zola-paper, #fff);
 }
+
+/* Cart page parts: the totals box fills whatever holds it, such as a card. */
+.zola-el-cart-totals .cart_totals {
+	width: 100%;
+	float: none;
+}
+
+.zola-el-cart-totals .cart_totals > h2,
+.zola-el-cart-cross-sells .cross-sells > h2 {
+	margin-block: 0 16px;
+	font-size: 1.5rem;
+}
+
+.zola-el-cart-totals table.shop_table,
+.zola-el-cart-items table.shop_table {
+	background: var(--zola-paper, #fff);
+}
+
+.zola-el-cart-totals .wc-proceed-to-checkout {
+	padding-block-end: 0;
+}
+
+.zola-el-cart-cross-sells .cross-sells {
+	width: 100%;
+	float: none;
+}
+
+.zola-el-cart-items .coupon #coupon_code {
+	width: 12em;
+	max-width: 100%;
+	min-height: 44px;
+	padding: 0 12px;
+	margin-inline-end: 8px;
+}

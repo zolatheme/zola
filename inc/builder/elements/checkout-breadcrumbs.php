@@ -37,7 +37,8 @@ function zola_builder_render_checkout_breadcrumbs( array $atts ): string {
 	$step = 0;
 	if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
 		$step = 2;
-	} elseif ( is_checkout() || zola_builder_is_preview() ) {
+	} elseif ( is_checkout() || ( zola_builder_is_preview() && wc_get_page_id( 'cart' ) !== get_the_ID() ) ) {
+		// In the editor: the checkout step, unless the page being edited is the cart.
 		$step = 1;
 	}
 	$steps = array(

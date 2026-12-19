@@ -42,6 +42,18 @@ function zola_woocommerce_styles(): void {
 }
 add_action( 'wp_enqueue_scripts', 'zola_woocommerce_styles', 20 );
 
+/**
+ * Keep the header's cart count right on the cart page: the shop leaves out the script that
+ * refreshes it there, and its cart script does not ask for a refresh when the cart empties.
+ */
+function zola_woocommerce_cart_emptied_script(): void {
+	if ( wp_script_is( 'wc-cart', 'enqueued' ) ) {
+		wp_enqueue_script( 'wc-cart-fragments' );
+		wp_add_inline_script( 'wc-cart', "jQuery( document.body ).on( 'wc_cart_emptied', function () { jQuery( document.body ).trigger( 'wc_fragment_refresh' ); } );" );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'zola_woocommerce_cart_emptied_script', 30 );
+
 /* ---------- header mini cart ---------- */
 
 /** The count shown on the header cart. */

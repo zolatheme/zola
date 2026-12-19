@@ -36,7 +36,7 @@ $plain = $id_of( 'Plain tee' );
 $hood  = $id_of( 'Hoodie' );
 
 $shop = array_filter( zola_builder_get_elements(), static fn( array $element ): bool => 'shop' === $element['group'] && ! empty( $element['listed'] ) );
-zola_shop_check( 'registry: thirty-five shop elements in the panel, each with an icon of the set', 35 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
+zola_shop_check( 'registry: thirty-nine shop elements in the panel, each with an icon of the set', 39 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
 
 // Outside a product, the shop elements print nothing; the editor shows the newest product.
 zola_shop_check( 'no product: nothing on the page', '' === trim( $html( '[zola_product_title][zola_product_price][zola_product_gallery][zola_product_add_to_cart]' ) ) );
@@ -340,6 +340,34 @@ WC()->cart->empty_cart();
 if ( $cod ) {
 	$cod->enabled = $cod_was;
 }
+
+// The cart page laid out in the builder: three ready-made layouts, the shop's own form and totals as parts,
+// its hooks run once, a note in the editor with an empty cart, the shop's own message for an empty cart.
+$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'cart' === ( $section['group'] ?? '' ) );
+zola_shop_check( 'cart layouts: three ready-made cart pages', array( 'cart-two', 'cart-trust', 'cart-one' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+foreach ( $ready as $name => $section ) {
+	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $section['tree'] ) ) );
+	zola_shop_check( "cart layouts: $name keeps every part inside the cart", (bool) preg_match( '/\[zola_cart[ \]].*\[zola_cart_items.*\[zola_cart_totals.*\[\/zola_cart\]/s', $stored ), $stored );
+}
+zola_shop_check( 'cart layouts: one shows free shipping, the deals and the ways to pay', (bool) preg_match( '/\[zola_free_shipping.*\[zola_payment_icons/s', zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['cart-trust']['tree'] ) ) ) ) && str_contains( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['cart-trust']['tree'] ) ) ), '[zola_cart_deals' ) );
+$cart_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['cart-two']['tree'] ) ) );
+WC()->cart->empty_cart();
+$out = $preview( $cart_stored );
+zola_shop_check( 'cart: in the editor with an empty cart, the form, the totals, a note and a stand-in for the suggestions', str_contains( $out, 'woocommerce-cart-form' ) && str_contains( $out, 'class="cart_totals' ) && str_contains( $out, 'zola-el-dyn-empty' ) && str_contains( $out, 'zola-el-cart-cross-sells zola-el-dyn-empty' ), $out );
+$out = $html( $cart_stored );
+zola_shop_check( 'cart: the live page with an empty cart shows the shop’s own message, with no form', str_contains( $out, 'wc-empty-cart-message' ) && ! str_contains( $out, 'woocommerce-cart-form' ), $out );
+$before_cart = 0;
+$count_hook  = static function () use ( &$before_cart ): void {
+	++$before_cart;
+};
+add_action( 'woocommerce_before_cart', $count_hook );
+WC()->cart->add_to_cart( $plain );
+$out = $html( $cart_stored );
+remove_action( 'woocommerce_before_cart', $count_hook );
+zola_shop_check( 'cart: with a product, one form with its nonce and the product, one totals box with the way to the checkout', 1 === substr_count( $out, '<form class="woocommerce-cart-form"' ) && str_contains( $out, 'woocommerce-cart-nonce' ) && str_contains( $out, 'Plain tee' ) && 1 === substr_count( $out, 'class="cart_totals' ) && str_contains( $out, esc_url( wc_get_checkout_url() ) ), $out );
+zola_shop_check( 'cart: the shop’s hooks around the cart run once, and no empty totals box is left behind', 1 === $before_cart && ! str_contains( $out, 'cart-collaterals' ), (string) $before_cart );
+zola_shop_check( 'cart: the shop’s own hooks are all back afterwards', false !== has_action( 'woocommerce_cart_collaterals', 'woocommerce_cart_totals' ) && false !== has_action( 'woocommerce_before_cart', 'woocommerce_output_all_notices' ) );
+WC()->cart->empty_cart();
 
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

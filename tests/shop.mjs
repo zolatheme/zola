@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites, checkoutPage } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites, checkoutPage, cartPage } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -51,6 +51,7 @@ try {
 	await megaMenu();
 	await starterSites();
 	await checkoutPage();
+	await cartPage();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
@@ -61,6 +62,7 @@ try {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'cart.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
@@ -589,6 +591,64 @@ async function starterSites() {
 	check( 'starter sites: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
+}
+
+// The cart page laid out in Zola Builder: the shop's own form and totals in the builder's columns, updated in place.
+async function cartPage() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'cart.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+	const page = await context.newPage();
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/?add-to-cart=' + made.product );
+	await page.goto( made.cart );
+	const cart = page.locator( '.zola-el-cart' );
+	check( 'cart: the builder’s page holds the shop’s cart form and totals, once each', 1 === await cart.locator( 'form.woocommerce-cart-form' ).count() && 1 === await cart.locator( '.cart_totals' ).count() && 0 === await page.locator( '.cart-collaterals' ).count() );
+	check( 'cart: the product is listed with its quantity', /Plain tee/.test( await cart.locator( '.woocommerce-cart-form' ).textContent() ) && '1' === await cart.locator( 'input.qty' ).first().inputValue() );
+	const items = await cart.locator( '.zola-el-cart-items' ).boundingBox();
+	const totals = await cart.locator( '.zola-el-cart-totals' ).boundingBox();
+	check( 'cart: the products and the totals sit side by side on a wide screen', totals.x > items.x + items.width - 1, { items, totals } );
+	check( 'cart: the steps above show the cart as the current one', /Shopping cart|ตะกร้า/.test( await page.locator( '.zola-el-checkout-steps [aria-current="step"]' ).textContent() ) );
+	check( 'cart: the products suggested for it are shown', ( await cart.locator( '.zola-el-cart-cross-sells' ).textContent() ).includes( made.suggests ) );
+	check( 'cart: Proceed to checkout leads to the checkout', made.checkout === await cart.locator( '.cart_totals a.checkout-button' ).getAttribute( 'href' ) );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/cart-1-desktop.png', fullPage: true } );
+	}
+
+	// A new quantity: the shop's script sends the form and swaps the totals in place, wherever they sit.
+	const before = await cart.locator( '.cart_totals .order-total' ).textContent();
+	await cart.locator( 'input.qty' ).first().fill( '3' );
+	await cart.locator( 'button[name="update_cart"]' ).click();
+	await page.waitForFunction( ( was ) => {
+		const total = document.querySelector( '.cart_totals .order-total' );
+		return total && total.textContent !== was && ! document.querySelector( '.blockUI' );
+	}, before, { timeout: 20000 } ).catch( () => {} );
+	const after = ( await cart.locator( '.cart_totals .order-total' ).textContent() ).replace( /[^\d.]/g, '' );
+	check( 'cart: a new quantity updates the totals in their own column, without reloading', Math.abs( parseFloat( after ) - made.price * 3 ) < 0.01 && 1 === await page.locator( '.zola-el-cart-totals .cart_totals' ).count(), after );
+
+	// A phone: one column, nothing wider than the screen.
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.reload();
+	const narrowItems = await page.locator( '.zola-el-cart-items' ).boundingBox();
+	const narrowTotals = await page.locator( '.zola-el-cart-totals' ).boundingBox();
+	check( 'cart: on a phone the totals come below the products, nothing wider than the screen', narrowTotals.y > narrowItems.y + narrowItems.height - 1 && await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/cart-2-phone.png', fullPage: true } );
+	}
+
+	// Taking the last product out: the shop's own empty cart message, in place.
+	await page.setViewportSize( { width: 1280, height: 900 } );
+	await page.locator( '.woocommerce-cart-form a.remove' ).first().click();
+	await page.locator( '.wc-empty-cart-message' ).waitFor( { timeout: 20000 } ).catch( () => {} );
+	check( 'cart: taking the last product out shows the shop’s empty cart message', 1 === await page.locator( '.zola-el-cart .wc-empty-cart-message' ).count() && 0 === await page.locator( 'form.woocommerce-cart-form' ).count() );
+	await page.waitForFunction( () => '0' === document.querySelector( '.zola-cart__count' )?.textContent.trim(), null, { timeout: 10000 } ).catch( () => {} );
+	check( 'cart: the header’s count follows the emptied cart', '0' === ( await page.locator( '.zola-cart__count' ).first().textContent() ).trim() );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/cart-3-empty.png' } );
+	}
+	check( 'cart: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'cart.php' ), 'off' ] );
 }
 
 // The checkout page laid out in Zola Builder: the shop's own form in the builder's columns, and an order placed through it.
