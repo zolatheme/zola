@@ -24,13 +24,14 @@ function zola_builder_register_team_member_element(): void {
 		'title'   => __( 'Team Member', 'zola' ),
 		'icon'    => 'id',
 		'options' => array(
-			'id'    => array( 'type' => 'image', 'label' => __( 'Photo', 'zola' ) ),
-			'name'  => array( 'type' => 'text', 'label' => __( 'Name', 'zola' ) ),
-			'role'  => array( 'type' => 'text', 'label' => __( 'Role', 'zola' ) ),
-			'level' => $level,
-			'shape' => array( 'type' => 'select', 'label' => __( 'Photo shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'rounded' => __( 'Rounded', 'zola' ), 'square' => __( 'Square', 'zola' ) ), 'control' => 'buttons' ),
-			'align' => $align,
-			'email' => array( 'type' => 'email', 'label' => __( 'Email', 'zola' ), 'group' => 'links' ),
+			'id'         => array( 'type' => 'image', 'label' => __( 'Photo', 'zola' ) ),
+			'name'       => array( 'type' => 'text', 'label' => __( 'Name', 'zola' ) ),
+			'role'       => array( 'type' => 'text', 'label' => __( 'Role', 'zola' ) ),
+			'level'      => $level,
+			'shape'      => array( 'type' => 'select', 'label' => __( 'Photo shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'rounded' => __( 'Rounded', 'zola' ), 'square' => __( 'Square', 'zola' ) ), 'control' => 'buttons' ),
+			'align'      => $align,
+			'link_style' => array( 'type' => 'select', 'label' => __( 'Show links as', 'zola' ), 'default' => 'text', 'choices' => array( 'text' => __( 'Names', 'zola' ), 'icons' => __( 'Icons', 'zola' ) ), 'control' => 'buttons', 'group' => 'links' ),
+			'email'      => array( 'type' => 'email', 'label' => __( 'Email', 'zola' ), 'group' => 'links' ),
 		) + $links,
 		'content' => array( 'type' => 'rich', 'label' => __( 'About', 'zola' ), 'target' => 'zola-el-team__bio' ),
 		'preset'  => array(
@@ -41,6 +42,20 @@ function zola_builder_register_team_member_element(): void {
 	) + $assets );
 }
 add_action( 'init', 'zola_builder_register_team_member_element', 9 );
+
+/** The icon each link shows when links are shown as icons, link key => icon name. */
+function zola_builder_team_icons(): array {
+	return array(
+		'email'     => 'mail',
+		'website'   => 'world-www',
+		'linkedin'  => 'brand-linkedin',
+		'facebook'  => 'brand-facebook',
+		'instagram' => 'brand-instagram',
+		'x'         => 'brand-x',
+		'youtube'   => 'brand-youtube',
+		'line'      => 'brand-line',
+	);
+}
 
 /** Sites a team member can link to, key => name. */
 function zola_builder_team_networks(): array {
@@ -71,20 +86,27 @@ function zola_builder_render_team( array $atts, string $inner ): string {
 		$html .= '<div class="zola-el-team__bio">' . zola_builder_rich( $inner ) . '</div>';
 	}
 
+	// As icons, a link is named by its label for screen readers and shows the site's mark.
+	$icons = 'icons' === $atts['link_style'] ? zola_builder_team_icons() : array();
+	$text  = static function ( string $key, string $label ) use ( $icons ): string {
+		return isset( $icons[ $key ] )
+			? ' aria-label="' . esc_attr( $label ) . '" title="' . esc_attr( $label ) . '">' . zola_icon( $icons[ $key ] )
+			: '>' . esc_html( $label );
+	};
 	$links = array();
 	if ( '' !== $atts['email'] ) {
 		$email   = antispambot( $atts['email'] );
-		$links[] = '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html__( 'Email', 'zola' ) . '</a>';
+		$links[] = '<a href="mailto:' . esc_attr( $email ) . '"' . $text( 'email', __( 'Email', 'zola' ) ) . '</a>';
 	}
 	foreach ( zola_builder_team_networks() as $key => $label ) {
 		$url = esc_url( $atts[ $key ] );
 		if ( '' !== $url ) {
-			$links[] = '<a href="' . $url . '" rel="noopener">' . esc_html( $label ) . '</a>';
+			$links[] = '<a href="' . $url . '" rel="noopener"' . $text( $key, $label ) . '</a>';
 		}
 	}
 	if ( $links ) {
 		$name  = '' === $atts['name'] ? __( 'Links', 'zola' ) : $atts['name'];
-		$html .= '<ul class="zola-el-team__links" aria-label="' . esc_attr( $name ) . '"><li>' . implode( '</li><li>', $links ) . '</li></ul>';
+		$html .= '<ul class="zola-el-team__links' . ( $icons ? ' zola-el-team__links--icons' : '' ) . '" aria-label="' . esc_attr( $name ) . '"><li>' . implode( '</li><li>', $links ) . '</li></ul>';
 	}
 	if ( '' === $html ) {
 		return '';

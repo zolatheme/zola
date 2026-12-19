@@ -529,6 +529,109 @@
 	color: #fff;
 }
 
+/* The icon picker: the chosen icon, then a panel of the whole set. */
+.zb-icon-pick {
+	display: inline-flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 36px;
+	padding: 4px 10px;
+	border: 1px solid #8b919e;
+	border-radius: 6px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.zb-icon-pick:hover {
+	border-color: var(--zb-accent);
+}
+
+.zb-icon-pick__svg {
+	display: inline-flex;
+	flex: none;
+	width: 22px;
+	height: 22px;
+}
+
+.zb-icon-pick__svg:empty {
+	border: 1px dashed var(--zb-border);
+	border-radius: 4px;
+}
+
+.zb-icon-pick__name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.zb-icon-picker {
+	max-height: 320px;
+	margin-top: 6px;
+	padding: 8px;
+	overflow-y: auto;
+	border: 1px solid var(--zb-border);
+	border-radius: 6px;
+	background: var(--zb-soft);
+}
+
+.zb-icon-picker__search {
+	width: 100%;
+	margin-bottom: 8px;
+}
+
+.zb-icon-picker__heading {
+	display: block;
+	margin: 6px 0 4px;
+	color: var(--zb-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+.zb-icon-picker__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(36px, 1fr));
+	gap: 4px;
+}
+
+.zb-icon-picker__icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 1;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	background: #fff;
+	color: var(--zb-text);
+	cursor: pointer;
+}
+
+.zb-icon-picker__icon:hover {
+	border-color: var(--zb-accent);
+}
+
+.zb-icon-picker__icon[aria-pressed="true"] {
+	border-color: var(--zb-accent);
+	background: var(--zb-accent);
+	color: #fff;
+}
+
+.zb-icon-pick svg,
+.zb-icon-picker__icon svg {
+	width: 22px;
+	height: 22px;
+}
+
+.zb-icon-picker__empty {
+	margin: 4px 0;
+	color: var(--zb-muted);
+}
+
 /* The theme's own colours, offered under every colour control. */
 .zb-swatches {
 	display: flex;

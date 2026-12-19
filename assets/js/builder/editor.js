@@ -1420,6 +1420,9 @@
 			case 'images':
 				return imagesField( node, field, value );
 
+			case 'icon':
+				return iconField( node, field, value );
+
 			case 'datetime':
 				input = el( 'input', { type: 'datetime-local', input: function () {
 					if ( input.checkValidity() ) {
@@ -1651,6 +1654,113 @@
 				} } ) : null,
 			] ),
 		] );
+	}
+
+	/**
+	 * An icon from the theme's set: a button showing the one chosen opens a
+	 * panel of every icon, grouped and searchable by name. The panel is only
+	 * built the first time it opens.
+	 */
+	function iconField( node, field, value ) {
+		var icons = data.icons || { groups: [], svg: {} };
+		var panelId = 'zb-icons-' + node.id + '-' + field.key;
+		var preview = el( 'span', { class: 'zb-icon-pick__svg', 'aria-hidden': 'true' } );
+		var name = el( 'span', { class: 'zb-icon-pick__name' } );
+		var toggle = el( 'button', { type: 'button', class: 'zb-icon-pick', 'aria-expanded': 'false', 'aria-controls': panelId, click: function () {
+			show( panel.hidden );
+		} }, [ preview, name ] );
+		var clear = el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.noIcon, click: function () {
+			choose( '' );
+		} } );
+		var panel = el( 'div', { class: 'zb-icon-picker', id: panelId, hidden: true, keydown: function ( event ) {
+			if ( 'Escape' === event.key ) {
+				event.stopPropagation();
+				show( false );
+				toggle.focus();
+			}
+		} } );
+		var search, empty, buttons = [];
+
+		function label( icon ) {
+			return icon ? icon.replace( /-/g, ' ' ) : t.noIcon;
+		}
+		/** An icon drawn as zola_icon() draws it. Its shapes come from the theme's own set, checked when it was built. */
+		function svg( icon ) {
+			if ( ! icons.svg[ icon ] ) {
+				return '';
+			}
+			var look = /-filled$/.test( icon ) ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+			return '<svg viewBox="0 0 24 24" width="24" height="24" ' + look + ' aria-hidden="true" focusable="false">' + icons.svg[ icon ] + '</svg>';
+		}
+		function paint() {
+			preview.innerHTML = svg( value );
+			name.textContent = label( value );
+			toggle.setAttribute( 'aria-label', field.label + ': ' + label( value ) + '. ' + t.chooseIcon );
+			clear.hidden = ! value;
+			buttons.forEach( function ( button ) {
+				button.setAttribute( 'aria-pressed', String( button.dataset.icon === value ) );
+			} );
+		}
+		function choose( icon ) {
+			value = icon;
+			setOption( node, field, icon );
+			// Each icon chosen is its own undo step, as a picture chosen is.
+			state.lastKey = null;
+			paint();
+			show( false );
+			toggle.focus();
+		}
+		function filter() {
+			var words = search.value.trim().toLowerCase().split( /[\s-]+/ ).filter( Boolean );
+			var found = 0;
+			panel.querySelectorAll( '.zb-icon-picker__group' ).forEach( function ( part ) {
+				var shown = 0;
+				part.querySelectorAll( 'button' ).forEach( function ( button ) {
+					var match = words.every( function ( word ) {
+						return -1 !== button.dataset.icon.indexOf( word );
+					} );
+					button.hidden = ! match;
+					shown += match ? 1 : 0;
+				} );
+				part.hidden = ! shown;
+				found += shown;
+			} );
+			empty.hidden = !! found;
+		}
+		function build() {
+			search = el( 'input', { type: 'search', class: 'zb-icon-picker__search', 'aria-label': t.searchIcons, placeholder: t.searchIcons, input: filter } );
+			empty = el( 'p', { class: 'zb-icon-picker__empty', text: t.noIconsFound, hidden: true } );
+			panel.appendChild( search );
+			icons.groups.forEach( function ( part ) {
+				var grid = el( 'div', { class: 'zb-icon-picker__grid' }, part.names.map( function ( icon ) {
+					var button = el( 'button', { type: 'button', class: 'zb-icon-picker__icon', title: label( icon ), 'aria-label': label( icon ), 'data-icon': icon, click: function () {
+						choose( icon );
+					} } );
+					button.innerHTML = svg( icon );
+					buttons.push( button );
+					return button;
+				} ) );
+				panel.appendChild( el( 'div', { class: 'zb-icon-picker__group', role: 'group', 'aria-label': part.label }, [
+					el( 'span', { class: 'zb-icon-picker__heading', text: part.label } ),
+					grid,
+				] ) );
+			} );
+			panel.appendChild( empty );
+			paint();
+		}
+		function show( open ) {
+			if ( open && ! search ) {
+				build();
+			}
+			panel.hidden = ! open;
+			toggle.setAttribute( 'aria-expanded', String( open ) );
+			if ( open ) {
+				search.focus();
+			}
+		}
+
+		paint();
+		return group( field.label, [ el( 'div', { class: 'zb-inline' }, [ toggle, clear ] ), panel ] );
 	}
 
 	/** A list of images in order. */

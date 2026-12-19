@@ -53,6 +53,14 @@
 	max-width: 100%;
 }
 
+/* An icon from the theme's set: a slightly finer line than at text size, in the accent colour unless set. */
+.zola-icon-box__svg {
+	width: var(--zola-icon-w, 72px);
+	height: var(--zola-icon-w, 72px);
+	color: var(--zola-icon-color, var(--zola-accent, #2563eb));
+	stroke-width: 1.5;
+}
+
 .zola-icon-box--circle > .zola-icon-box__icon {
 	padding: calc(var(--zola-icon-w, 72px) * 0.35);
 	background: var(--zola-icon-bg, #f3f4f6);

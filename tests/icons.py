@@ -1,0 +1,119 @@
+# Builds inc/icons/set.php, the theme's icons, from the Tabler Icons package (MIT).
+#
+# Usage, from the theme folder:
+#   mkdir -p /tmp/tabler && cd /tmp/tabler && npm pack @tabler/icons && tar -xzf tabler-icons-*.tgz
+#   python3 -I tests/icons.py /tmp/tabler/package
+#
+# The package is read as data only: every shape is checked against a short
+# list of SVG elements, attributes and plain values, and nothing in it is run.
+# To add or remove an icon, change GROUPS below and build the file again; keep
+# inc/icons/LICENSE.txt in step with the package's LICENSE.
+import json
+import os
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+if len(sys.argv) != 2:
+    raise SystemExit('usage: python3 -I tests/icons.py <path to the unpacked @tabler/icons package>')
+pkg = sys.argv[1]
+theme = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+version = json.load(open(f'{pkg}/package.json', encoding='utf-8'))['version']
+if not re.fullmatch(r'\d+\.\d+\.\d+', version):
+    raise SystemExit(f'unexpected package version {version!r}')
+
+# The icons the theme ships, by group. A name ending in -filled comes from Tabler's filled set.
+GROUPS = {
+    'general': 'check x plus minus circle-check circle-check-filled circle-x circle-plus info-circle alert-triangle help-circle star star-filled heart heart-filled bookmark flag bolt sparkles crown award trophy medal thumb-up mood-smile bell search eye lock lock-open shield-check key settings adjustments filter list-check clipboard-check calendar calendar-event clock hourglass alarm infinity square-check rosette-discount-check badge certificate gift confetti',
+    'arrows': 'arrow-right arrow-left arrow-up arrow-down arrow-up-right arrow-narrow-right arrow-narrow-left chevron-right chevron-left chevron-down chevron-up chevrons-right circle-arrow-right external-link download upload refresh repeat arrows-maximize corner-down-right switch-horizontal login logout',
+    'contact': 'phone phone-filled phone-call mail mail-opened message message-circle messages message-dots send at headset speakerphone inbox address-book id world-www link share rss qrcode help',
+    'shop': 'shopping-cart shopping-bag basket building-store credit-card cash coin coins wallet receipt discount percentage tag tags gift-card truck truck-delivery truck-return package box barcode currency-baht currency-dollar pig-money calculator',
+    'business': 'briefcase building building-skyscraper chart-bar chart-line chart-pie trending-up target bulb rocket presentation file-text files folder clipboard-list checklist report-analytics user-check users-group sitemap puzzle gavel license writing signature stack-2 layout-grid timeline scale',
+    'people': 'user users user-circle user-plus mood-happy friends man woman accessible school heart-handshake baby-carriage',
+    'tech': 'device-laptop device-desktop device-mobile device-tablet device-tv code terminal-2 cloud cloud-upload database server wifi cpu world api plug battery printer fingerprint robot brain keyboard mouse bluetooth device-gamepad-2 headphones',
+    'places': 'home map-pin map-pin-filled map map-2 compass navigation route building-community plane car bus bike train ship parking beach mountain tent globe',
+    'media': 'photo camera video movie player-play player-play-filled player-pause music microphone volume brush palette pencil ruler scissors book book-2 books news notebook quote typography color-swatch layout',
+    'nature': 'leaf plant plant-2 tree flower sun moon cloud-rain snowflake droplet flame recycle paw heartbeat stethoscope pill first-aid-kit dental yoga run barbell swimming coffee cup tools-kitchen-2 chef-hat pizza salad bread glass-full cake',
+    'brands': 'brand-facebook brand-instagram brand-x brand-tiktok brand-youtube brand-line brand-linkedin brand-whatsapp brand-telegram brand-messenger brand-pinterest brand-threads brand-discord brand-github brand-google brand-apple brand-android brand-spotify brand-shopee brand-visa brand-mastercard brand-paypal brand-stripe brand-amazon brand-google-maps brand-wechat brand-snapchat brand-reddit brand-vimeo brand-twitch brand-dribbble brand-behance brand-figma brand-wordpress',
+}
+
+SVG = '{http://www.w3.org/2000/svg}'
+SHAPES = {'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'ellipse'}
+ATTRS = {'d', 'cx', 'cy', 'r', 'rx', 'ry', 'x', 'y', 'width', 'height', 'x1', 'y1', 'x2', 'y2', 'points', 'fill', 'stroke', 'stroke-width'}
+VALUE = re.compile(r'^[0-9A-Za-z .,\-]+$')
+PAINT = {'none', 'currentColor'}
+
+
+def inner(path):
+    text = open(path, encoding='utf-8').read()
+    if '<!' in text or '<?xml-stylesheet' in text:
+        raise SystemExit(f'{path}: unexpected declaration')
+    root = ET.fromstring(text)
+    parts = []
+    for child in root:
+        tag = child.tag.replace(SVG, '')
+        if tag not in SHAPES:
+            raise SystemExit(f'{path}: unexpected element {tag}')
+        attrs = dict(child.attrib)
+        # Tabler's invisible 24x24 frame, kept only for design tools.
+        if 'path' == tag and attrs.get('d') == 'M0 0h24v24H0z':
+            continue
+        out = []
+        for key, value in attrs.items():
+            if key not in ATTRS or not VALUE.match(value):
+                raise SystemExit(f'{path}: unexpected attribute {key}="{value}"')
+            if key in ('fill', 'stroke') and value not in PAINT:
+                raise SystemExit(f'{path}: unexpected paint {value}')
+            out.append(f'{key}="{value}"')
+        parts.append('<' + tag + ' ' + ' '.join(out) + '/>')
+    if not parts:
+        raise SystemExit(f'{path}: empty')
+    return ''.join(parts)
+
+
+icons = {}
+groups = {}
+for group, names in GROUPS.items():
+    groups[group] = names.split()
+    for name in groups[group]:
+        if name.endswith('-filled'):
+            icons[name] = inner(f'{pkg}/icons/filled/{name[:-7]}.svg')
+        else:
+            icons[name] = inner(f'{pkg}/icons/outline/{name}.svg')
+
+
+def php(value):
+    return "'" + value.replace('\\', '\\\\').replace("'", "\\'") + "'"
+
+
+lines = [
+    '<?php',
+    '/**',
+    f' * The theme\'s icons: a selection from Tabler Icons {version} (MIT License, see',
+    ' * LICENSE.txt in this folder), https://tabler.io/icons.',
+    ' *',
+    ' * Generated, do not edit by hand. Each icon is the inside of a 24x24 SVG;',
+    ' * names ending in -filled are filled shapes, the rest are drawn with a line.',
+    ' * Add or remove icons in GROUPS in tests/icons.py, then build this file',
+    ' * again with it.',
+    ' *',
+    ' * @package Zola',
+    ' */',
+    '',
+    "if ( ! defined( 'ABSPATH' ) ) {",
+    '\texit;',
+    '}',
+    '',
+    'return array(',
+    "\t'groups' => array(",
+]
+for group, names in groups.items():
+    lines.append(f"\t\t{php(group)} => array( " + ', '.join(php(n) for n in names) + ' ),')
+lines.append('\t),')
+lines.append("\t'icons'  => array(")
+for name in sorted(icons):
+    lines.append(f'\t\t{php(name)} => {php(icons[name])},')
+lines.append('\t),')
+lines.append(');')
+open(f'{theme}/inc/icons/set.php', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+print(len(icons), 'icons in', len(groups), 'groups')

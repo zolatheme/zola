@@ -165,7 +165,8 @@ function zola_builder_preset_style( array $atts ): string {
  *                                (mobile). "mobile" is the value phones use when none is set. Types: text, url,
  *                                color, length, sides (one to four lengths, as CSS writes padding), select,
  *                                number, toggle, image, images, class, anchor, email, datetime (a local date
- *                                and time, YYYY-MM-DDTHH:MM, in the site's time zone). Three keys change how the panel
+ *                                and time, YYYY-MM-DDTHH:MM, in the site's time zone), icon (a name from the
+ *                                theme's icon set, see inc/icons/icons.php). Three keys change how the panel
  *                                draws the field: "control" => "buttons" shows a select as buttons in a row and
  *                                "range" shows a number as a slider; "library" on a url field adds a button that
  *                                picks a file of that kind ("video", "audio", "any", …) from the media library;

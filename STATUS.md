@@ -160,6 +160,15 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - ปิด JS ลิงก์ยังเปิดไฟล์รูป/หน้าวิดีโอตามปกติ
     - เบราว์เซอร์เลือกขนาดรูปที่พอดีจอจาก srcset
     - ทดสอบ: `tests/content-lightbox.php`, `tests/e2e/08-lightbox.mjs`
+  - [x] **ชุดไอคอน** (2026-12-19, `inc/icons/`):
+    - 295 ไอคอนจาก Tabler Icons 3.60.0 (MIT) แบ่ง 11 กลุ่ม: ทั่วไป, ลูกศร, ติดต่อ, ช้อปปิ้ง, ธุรกิจ, ผู้คน, เทคโนโลยี, สถานที่และการเดินทาง, สื่อและการออกแบบ, ธรรมชาติ สุขภาพ และอาหาร, แบรนด์ (LINE, Facebook, Instagram, TikTok, YouTube, X, Shopee, Visa, Mastercard, PayPal ฯลฯ)
+    - เป็น SVG inline เฉพาะไอคอนที่หน้าใช้ ไม่มี icon font หรือไฟล์เพิ่ม · ใส่ `LICENSE.txt` ของชุดไว้ในธีม
+    - ชนิด option ใหม่ `icon`: แผงเลือกไอคอนในตัวแก้ไข แบ่งกลุ่ม ค้นหาตามชื่อ ไอคอนที่ใช้อยู่ถูกทำเครื่องหมาย มีปุ่ม "ไม่มีไอคอน" · เลือกแต่ละครั้งเป็น undo หนึ่งขั้น · ค่าที่ไม่อยู่ในชุดถูกตัดทิ้งทั้งตอนบันทึกและตอน render
+    - Icon Box: เลือกไอคอนและสีไอคอนได้ (ค่าเริ่มต้นสีหลักของธีม) ยังใช้รูปของตัวเองแทนได้ · Icon Box ใหม่และ section สำเร็จรูป "ความสามารถ" มีไอคอนมาให้
+    - Button: ไอคอนหน้าหรือหลังข้อความ วาดด้วย CSS mask ลิงก์จึงมีแค่ข้อความ ยังแก้ข้อความบนหน้าได้
+    - Team Member: แสดงลิงก์เป็นไอคอนแทนชื่อได้ ปุ่มกลม 40px และมีชื่อให้ screen reader
+    - `zola_icon( $name, $args )` ให้ child theme/ปลั๊กอินใช้ได้ · สร้าง `set.php` ใหม่ด้วย `tests/icons.py` (ตรวจทุก shape กับรายการที่อนุญาต)
+    - ทดสอบ: `tests/content-icons.php`, `tests/e2e/09-icons.mjs`
 
 ### ชุด Block Gutenberg
 - ปิดแทร็กนี้แล้ว: ธีมไม่มีบล็อกของตัวเอง ทุกส่วนของหน้าเป็น element ของ Zola Builder (Accordion, Tabs, Price Table, Team Member, Gallery มีเป็น element แล้ว)
@@ -184,8 +193,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - [ ] สิทธิ์ `wp-config.php` = `666` → ควรเป็น `640`/`440`
 
 ### ฟีเจอร์ขั้นสูงที่ยังขาด
-- [ ] ต่อจาก lightbox (ลำดับที่เสนอ): live search, swatches และรูปตามตัวเลือกสินค้า (WooCommerce), ไอคอนช่องทางชำระเงิน, ชุดไอคอนให้ Icon Box/ปุ่ม, infinite scroll
-- [ ] **ชุดไอคอน (สำรวจแล้ว 2026-12-19)**
+- [ ] ต่อจากชุดไอคอน (ลำดับที่เสนอ): live search, swatches และรูปตามตัวเลือกสินค้า (WooCommerce), ไอคอนช่องทางชำระเงิน (ใช้ brand-visa/mastercard/paypal จากชุดได้ ส่วน PromptPay ฯลฯ ต้องใช้ไฟล์ทางการ), infinite scroll
+- [x] **ชุดไอคอน (สำรวจแล้ว 2026-12-19, ทำแล้ว — ดูหัวข้อ "ชุดไอคอน" ด้านบน)**
   - ใช้ได้กับธีม GPL:
     - Tabler Icons (MIT): outline 5,701 + filled 1,376 มีโลโก้ LINE/Facebook/Instagram/TikTok/YouTube/X/Visa/Mastercard/PayPal/Shopee
     - Lucide (ISC)

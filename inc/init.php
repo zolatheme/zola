@@ -4,6 +4,7 @@
  *
  * - admin/         dashboard screens, the Customizer and the Site Builder
  * - extensions/    optional front-end features (cookie notice, lightbox)
+ * - icons/         the icon set elements draw from (Tabler Icons, MIT)
  * - integrations/  support for plugins (language and SEO plugins)
  * - structure/     what templates print: head tags, header, posts, breadcrumbs
  * - blocks/        the block editor's palette, saved Blocks and the footer block
@@ -21,6 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 require_once ZOLA_DIR . '/inc/admin/customizer/customizer.php';
 require_once ZOLA_DIR . '/inc/extensions/cookie-consent/cookie-consent.php';
 require_once ZOLA_DIR . '/inc/extensions/lightbox/lightbox.php';
+require_once ZOLA_DIR . '/inc/icons/icons.php';
 require_once ZOLA_DIR . '/inc/integrations/multi-language/multi-language.php';
 require_once ZOLA_DIR . '/inc/structure/header.php';
 require_once ZOLA_DIR . '/inc/structure/posts.php';

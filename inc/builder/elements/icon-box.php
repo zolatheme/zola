@@ -15,7 +15,9 @@ function zola_builder_register_icon_box_element(): void {
 		'title'   => __( 'Icon Box', 'zola' ),
 		'icon'    => 'star-empty',
 		'options' => array(
-			'id'           => array( 'type' => 'image', 'label' => __( 'Icon image', 'zola' ) ),
+			'icon'         => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ) ),
+			'icon_color'   => array( 'type' => 'color', 'label' => __( 'Icon color', 'zola' ) ),
+			'id'           => array( 'type' => 'image', 'label' => __( 'Or a picture of your own', 'zola' ) ),
 			'icon_width'   => array( 'type' => 'length', 'label' => __( 'Icon width', 'zola' ), 'default' => '72px' ),
 			'layout'       => array( 'type' => 'select', 'label' => __( 'Icon position', 'zola' ), 'default' => 'top', 'choices' => array( 'top' => __( 'Top', 'zola' ), 'left' => __( 'Left', 'zola' ), 'right' => __( 'Right', 'zola' ) ) ),
 			'align'        => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
@@ -27,7 +29,7 @@ function zola_builder_register_icon_box_element(): void {
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ), 'target' => 'zola-icon-box__text' ),
 		'styles'  => array( 'zola-builder-icon-box' ),
 		'preset'  => array(
-			'atts'    => array( 'title' => __( 'A good reason', 'zola' ) ),
+			'atts'    => array( 'icon' => 'sparkles', 'icon_width' => '48px', 'title' => __( 'A good reason', 'zola' ) ),
 			'content' => '<p>' . esc_html__( 'Explain it in one or two sentences.', 'zola' ) . '</p>',
 		),
 		'render'  => 'zola_builder_render_icon_box',
@@ -47,6 +49,10 @@ function zola_builder_render_icon_box( array $atts, string $inner ): string {
 		// The picture shows at the icon's width (72px unless set), so the browser picks a file near that size.
 		'sizes'    => preg_match( '/^\d+(\.\d+)?(px|r?em|vw)$/', $width ) ? $width : ( '' === $width ? '72px' : '100vw' ),
 	) );
+	if ( '' === $icon ) {
+		// A picture of the editor's own wins over an icon from the set.
+		$icon = zola_icon( $atts['icon'], array( 'class' => 'zola-icon-box__svg' ) );
+	}
 	if ( '' === $icon . $title . $text ) {
 		return '';
 	}
@@ -54,8 +60,9 @@ function zola_builder_render_icon_box( array $atts, string $inner ): string {
 	$circle = '' !== $atts['circle'];
 	$class  = 'zola-icon-box zola-icon-box--' . $atts['layout'] . ' zola-icon-box--align-' . $atts['align'] . ( $circle ? ' zola-icon-box--circle' : '' );
 	$style  = zola_builder_style( array(
-		'--zola-icon-w'  => $width,
-		'--zola-icon-bg' => $circle ? zola_builder_color( $atts['circle_color'] ) : '',
+		'--zola-icon-w'     => $width,
+		'--zola-icon-bg'    => $circle ? zola_builder_color( $atts['circle_color'] ) : '',
+		'--zola-icon-color' => zola_builder_color( $atts['icon_color'] ),
 	) );
 
 	$html = '<div class="' . esc_attr( $class ) . '"' . zola_builder_style_attr( $style ) . '>';

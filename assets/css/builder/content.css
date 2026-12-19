@@ -200,6 +200,23 @@
 	opacity: 0.9;
 }
 
+/* An icon beside the label, drawn from a mask so the label stays the link's only content. */
+.zola-el-button--icon,
+.zola-el-button--icon-after {
+	gap: 0.5em;
+}
+
+.zola-el-button--icon::before,
+.zola-el-button--icon-after::after {
+	content: "";
+	flex: none;
+	width: 1.15em;
+	height: 1.15em;
+	background: currentColor;
+	-webkit-mask: var(--zb-icon) center / contain no-repeat;
+	mask: var(--zb-icon) center / contain no-repeat;
+}
+
 .zola-el-button-line--left { text-align: left; }
 .zola-el-button-line--center { text-align: center; }
 .zola-el-button-line--right { text-align: right; }

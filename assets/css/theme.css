@@ -70,6 +70,15 @@ svg {
 	max-width: 100%;
 }
 
+/* An icon from the theme's set: as tall as the text and in its colour, unless a part sizes it. */
+.zola-icon {
+	display: inline-block;
+	flex: none;
+	width: 1em;
+	height: 1em;
+	vertical-align: -0.125em;
+}
+
 .wrap {
 	width: min(calc(100% - var(--zola-gutter) * 2), var(--zola-wrap));
 	margin-inline: auto;

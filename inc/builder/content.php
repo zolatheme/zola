@@ -256,6 +256,8 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 			// Only a real date in exactly this form: 2026-02-30 or a time zone are turned away.
 			$date = DateTime::createFromFormat( '!Y-m-d\TH:i', $value );
 			return $date && $date->format( 'Y-m-d\TH:i' ) === $value ? $value : $default;
+		case 'icon':
+			return zola_icon_exists( $value ) ? $value : $default;
 		case 'anchor':
 			return (string) preg_replace( '/[^\p{L}\p{M}\p{N}_-]+/u', '', str_replace( ' ', '-', $value ) );
 		default:

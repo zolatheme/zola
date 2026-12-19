@@ -37,8 +37,8 @@ function zola_builder_ready_sections(): array {
 	$half     = array( 'span' => '6' );
 
 	$features = array();
-	foreach ( array( __( 'Fast', 'zola' ), __( 'Reliable', 'zola' ), __( 'Friendly', 'zola' ) ) as $title ) {
-		$features[] = zola_builder_part( 'col', $thirds, array( zola_builder_part( 'icon_box', array( 'title' => $title ), $sentence ) ) );
+	foreach ( array( 'bolt' => __( 'Fast', 'zola' ), 'shield-check' => __( 'Reliable', 'zola' ), 'heart-handshake' => __( 'Friendly', 'zola' ) ) as $icon => $title ) {
+		$features[] = zola_builder_part( 'col', $thirds, array( zola_builder_part( 'icon_box', array( 'icon' => $icon, 'icon_width' => '48px', 'title' => $title ), $sentence ) ) );
 	}
 
 	$stats = array();

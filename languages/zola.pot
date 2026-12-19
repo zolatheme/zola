@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 07:17+0700\n"
+"POT-Creation-Date: 2026-12-19 07:39+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -372,7 +372,7 @@ msgstr ""
 
 #: inc/admin/customizer/customizer.php:150
 #: inc/admin/customizer/customizer.php:1794
-#: inc/admin/customizer/customizer.php:1818 inc/builder/admin.php:290
+#: inc/admin/customizer/customizer.php:1818 inc/builder/admin.php:294
 #: inc/builder/elements/button.php:18 inc/builder/elements/image.php:22
 msgid "Link"
 msgstr ""
@@ -421,7 +421,7 @@ msgstr ""
 msgid "Vertical"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:184 inc/builder/admin.php:286
+#: inc/admin/customizer/customizer.php:184 inc/builder/admin.php:290
 msgid "Bold"
 msgstr ""
 
@@ -804,7 +804,7 @@ msgid "Button style"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:1083
-#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:274
+#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:275
 #: inc/builder/elements/call-to-action.php:27
 msgid "Text color"
 msgstr ""
@@ -1038,8 +1038,8 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:326
-#: inc/builder/elements/team-member.php:86
+#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:327
+#: inc/builder/elements/team-member.php:108
 msgid "Links"
 msgstr ""
 
@@ -1363,7 +1363,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:1814 inc/blocks/blocks.php:18
 #: inc/builder/builder.php:36 inc/builder/elements/call-to-action.php:29
 #: inc/builder/elements/hotspot-image.php:45
-#: inc/builder/elements/icon-box.php:27 inc/builder/elements/text.php:15
+#: inc/builder/elements/icon-box.php:29 inc/builder/elements/text.php:15
 #: inc/builder/elements/text.php:18
 msgid "Text"
 msgstr ""
@@ -1388,7 +1388,8 @@ msgstr ""
 msgid "Radius (px)"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:1832
+#: inc/admin/customizer/customizer.php:1832 inc/builder/elements/button.php:23
+#: inc/builder/elements/icon-box.php:18
 msgid "Icon"
 msgstr ""
 
@@ -1413,8 +1414,8 @@ msgstr ""
 
 #: inc/admin/customizer/customizer.php:1838 inc/builder/elements/form.php:109
 #: inc/builder/elements/form.php:324 inc/builder/elements/form.php:498
-#: inc/builder/elements/team-member.php:33
-#: inc/builder/elements/team-member.php:77 inc/builder/messages.php:100
+#: inc/builder/elements/team-member.php:34
+#: inc/builder/elements/team-member.php:99 inc/builder/messages.php:100
 #: inc/builder/messages.php:253
 msgid "Email"
 msgstr ""
@@ -1453,7 +1454,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:2525
 #: inc/admin/customizer/customizer.php:2622 inc/builder/admin.php:280
 #: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
-#: inc/builder/elements/icon-box.php:20 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/icon-box.php:22 inc/builder/elements/price-table.php:14
 #: inc/builder/elements/team-member.php:14
 msgid "Left"
 msgstr ""
@@ -1497,7 +1498,7 @@ msgstr ""
 
 #: inc/admin/customizer/customizer.php:2084
 #: inc/admin/customizer/customizer.php:2624 inc/builder/admin.php:278
-#: inc/builder/elements.php:20 inc/builder/elements/icon-box.php:20
+#: inc/builder/elements.php:20 inc/builder/elements/icon-box.php:22
 msgid "Right"
 msgstr ""
 
@@ -1998,7 +1999,7 @@ msgstr ""
 msgid "Open the Zola Builder"
 msgstr ""
 
-#: inc/builder/admin.php:72 inc/builder/admin.php:91 inc/builder/admin.php:360
+#: inc/builder/admin.php:72 inc/builder/admin.php:91 inc/builder/admin.php:365
 msgid "Zola Builder"
 msgstr ""
 
@@ -2233,7 +2234,7 @@ msgstr ""
 msgid "Choose file"
 msgstr ""
 
-#: inc/builder/admin.php:277 inc/builder/elements/icon-box.php:20
+#: inc/builder/admin.php:277 inc/builder/elements/icon-box.php:22
 #: inc/builder/elements/row.php:21 inc/builder/elements/slider.php:59
 msgid "Top"
 msgstr ""
@@ -2252,53 +2253,69 @@ msgid "Remove image"
 msgstr ""
 
 #: inc/builder/admin.php:283
-msgid "Use a size such as 24px, 2rem or 50%."
+msgid "Choose an icon"
 msgstr ""
 
 #: inc/builder/admin.php:284
+msgid "No icon"
+msgstr ""
+
+#: inc/builder/admin.php:285
+msgid "Search icons"
+msgstr ""
+
+#: inc/builder/admin.php:286
+msgid "No icon has that name."
+msgstr ""
+
+#: inc/builder/admin.php:287
+msgid "Use a size such as 24px, 2rem or 50%."
+msgstr ""
+
+#: inc/builder/admin.php:288
 msgid "Paragraph"
 msgstr ""
 
-#: inc/builder/admin.php:285 inc/builder/elements/call-to-action.php:18
+#: inc/builder/admin.php:289 inc/builder/elements/call-to-action.php:18
 #: inc/builder/elements/heading.php:15 inc/builder/elements/heading.php:21
 msgid "Heading"
 msgstr ""
 
-#: inc/builder/admin.php:287
+#: inc/builder/admin.php:291
 msgid "Italic"
 msgstr ""
 
-#: inc/builder/admin.php:288
+#: inc/builder/admin.php:292
 msgid "Bulleted list"
 msgstr ""
 
-#: inc/builder/admin.php:289
+#: inc/builder/admin.php:293
 msgid "Numbered list"
 msgstr ""
 
-#: inc/builder/admin.php:291
+#: inc/builder/admin.php:295
 msgid "Link address (leave empty to remove the link)"
 msgstr ""
 
-#: inc/builder/admin.php:292
+#: inc/builder/admin.php:296
 msgid "Edit as HTML"
 msgstr ""
 
-#: inc/builder/admin.php:293
+#: inc/builder/admin.php:297
 msgid "The preview could not be updated."
 msgstr ""
 
-#: inc/builder/admin.php:294
+#: inc/builder/admin.php:298
 msgid ""
 "The preview page does not show this content, so it cannot be edited on the "
 "page. Use the Layers tab instead."
 msgstr ""
 
-#: inc/builder/admin.php:295
+#: inc/builder/admin.php:299
 msgid "Saving failed. Your changes are still here; please try again."
 msgstr ""
 
-#: inc/builder/admin.php:296
+#: inc/builder/admin.php:300
 msgid ""
 "This content was changed somewhere else since you opened it. Overwrite it "
 "with your version?"
@@ -2356,130 +2373,130 @@ msgstr ""
 msgid "Notch"
 msgstr ""
 
-#: inc/builder/builder.php:250
+#: inc/builder/builder.php:251
 msgid "Space above"
 msgstr ""
 
-#: inc/builder/builder.php:251
+#: inc/builder/builder.php:252
 msgid "Space below"
 msgstr ""
 
-#: inc/builder/builder.php:252
+#: inc/builder/builder.php:253
 msgid "Animation when it scrolls into view"
 msgstr ""
 
-#: inc/builder/builder.php:253
+#: inc/builder/builder.php:254
 msgid "How long it takes (ms)"
 msgstr ""
 
-#: inc/builder/builder.php:254
+#: inc/builder/builder.php:255
 msgid "Wait before it starts (ms)"
 msgstr ""
 
-#: inc/builder/builder.php:255
+#: inc/builder/builder.php:256
 msgid "Hide on desktop"
 msgstr ""
 
-#: inc/builder/builder.php:256
+#: inc/builder/builder.php:257
 msgid "Hide on tablet"
 msgstr ""
 
-#: inc/builder/builder.php:257
+#: inc/builder/builder.php:258
 msgid "Hide on mobile"
 msgstr ""
 
-#: inc/builder/builder.php:258
+#: inc/builder/builder.php:259
 msgid "Anchor for links (#name)"
 msgstr ""
 
-#: inc/builder/builder.php:259
+#: inc/builder/builder.php:260
 msgid "CSS classes"
 msgstr ""
 
-#: inc/builder/builder.php:273 inc/builder/elements/call-to-action.php:26
+#: inc/builder/builder.php:274 inc/builder/elements/call-to-action.php:26
 msgid "Background"
 msgstr ""
 
-#: inc/builder/builder.php:282 inc/builder/builder.php:322
+#: inc/builder/builder.php:283 inc/builder/builder.php:323
 msgid "Background image"
 msgstr ""
 
-#: inc/builder/builder.php:283
+#: inc/builder/builder.php:284
 msgid "Overlay color"
 msgstr ""
 
-#: inc/builder/builder.php:284
+#: inc/builder/builder.php:285
 msgid "Overlay opacity (0-100)"
 msgstr ""
 
-#: inc/builder/builder.php:288
+#: inc/builder/builder.php:289
 msgid "Padding"
 msgstr ""
 
-#: inc/builder/builder.php:289
+#: inc/builder/builder.php:290
 msgid "Minimum height"
 msgstr ""
 
-#: inc/builder/builder.php:293 inc/builder/elements/gallery.php:23
+#: inc/builder/builder.php:294 inc/builder/elements/gallery.php:23
 #: inc/builder/elements/image.php:26 inc/builder/elements/map.php:24
 #: inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr ""
 
-#: inc/builder/builder.php:294
+#: inc/builder/builder.php:295
 msgid "Border width"
 msgstr ""
 
-#: inc/builder/builder.php:295
+#: inc/builder/builder.php:296
 msgid "Border color"
 msgstr ""
 
-#: inc/builder/builder.php:299
+#: inc/builder/builder.php:300
 msgid "Shape at the top"
 msgstr ""
 
-#: inc/builder/builder.php:300
+#: inc/builder/builder.php:301
 msgid "Shape at the bottom"
 msgstr ""
 
-#: inc/builder/builder.php:301
+#: inc/builder/builder.php:302
 msgid "Shape color"
 msgstr ""
 
-#: inc/builder/builder.php:302
+#: inc/builder/builder.php:303
 msgid "Shape height"
 msgstr ""
 
-#: inc/builder/builder.php:306 inc/builder/elements/button.php:21
+#: inc/builder/builder.php:307 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
-#: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:21
+#: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:23
 #: inc/builder/elements/image.php:25 inc/builder/elements/price-table.php:14
 #: inc/builder/elements/team-member.php:14
 #: inc/builder/elements/testimonial.php:22 inc/builder/elements/video.php:24
 msgid "Align"
 msgstr ""
 
-#: inc/builder/builder.php:307
+#: inc/builder/builder.php:308
 msgid "Text size"
 msgstr ""
 
-#: inc/builder/builder.php:323
+#: inc/builder/builder.php:324
 msgid "Shape at the edges"
 msgstr ""
 
-#: inc/builder/builder.php:324
+#: inc/builder/builder.php:325
 msgid "Animation"
 msgstr ""
 
-#: inc/builder/builder.php:325
+#: inc/builder/builder.php:326
 msgid "Border and corners"
 msgstr ""
 
-#: inc/builder/builder.php:327
+#: inc/builder/builder.php:328
 msgid "Spacing, visibility and more"
 msgstr ""
 
-#: inc/builder/content.php:506
+#: inc/builder/content.php:508
 #, php-format
 msgid "%s: not shown until it is filled in"
 msgstr ""
@@ -2511,7 +2528,7 @@ msgstr ""
 
 #: inc/builder/elements/accordion.php:37
 #: inc/builder/elements/hotspot-image.php:41
-#: inc/builder/elements/icon-box.php:24 inc/builder/elements/tabs.php:37
+#: inc/builder/elements/icon-box.php:26 inc/builder/elements/tabs.php:37
 msgid "Title"
 msgstr ""
 
@@ -2523,7 +2540,7 @@ msgstr ""
 msgid "New question"
 msgstr ""
 
-#: inc/builder/elements/button.php:15 inc/builder/elements/button.php:25
+#: inc/builder/elements/button.php:15 inc/builder/elements/button.php:27
 msgid "Button"
 msgstr ""
 
@@ -2549,7 +2566,19 @@ msgstr ""
 msgid "Open in a new tab"
 msgstr ""
 
-#: inc/builder/elements/button.php:24 inc/builder/elements/counter.php:23
+#: inc/builder/elements/button.php:24
+msgid "Icon side"
+msgstr ""
+
+#: inc/builder/elements/button.php:24
+msgid "Before the label"
+msgstr ""
+
+#: inc/builder/elements/button.php:24
+msgid "After the label"
+msgstr ""
+
+#: inc/builder/elements/button.php:26 inc/builder/elements/counter.php:23
 #: inc/builder/elements/form.php:56
 msgid "Label"
 msgstr ""
@@ -3052,36 +3081,40 @@ msgstr ""
 msgid "Icon Box"
 msgstr ""
 
-#: inc/builder/elements/icon-box.php:18
-msgid "Icon image"
-msgstr ""
-
 #: inc/builder/elements/icon-box.php:19
-msgid "Icon width"
+msgid "Icon color"
 msgstr ""
 
 #: inc/builder/elements/icon-box.php:20
-msgid "Icon position"
+msgid "Or a picture of your own"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:21
+msgid "Icon width"
 msgstr ""
 
 #: inc/builder/elements/icon-box.php:22
+msgid "Icon position"
+msgstr ""
+
+#: inc/builder/elements/icon-box.php:24
 msgid "Circle behind the icon"
 msgstr ""
 
-#: inc/builder/elements/icon-box.php:23
+#: inc/builder/elements/icon-box.php:25
 msgid "Circle color"
 msgstr ""
 
-#: inc/builder/elements/icon-box.php:25 inc/builder/elements/price-table.php:15
+#: inc/builder/elements/icon-box.php:27 inc/builder/elements/price-table.php:15
 #: inc/builder/elements/team-member.php:15
 msgid "Title level"
 msgstr ""
 
-#: inc/builder/elements/icon-box.php:30
+#: inc/builder/elements/icon-box.php:32
 msgid "A good reason"
 msgstr ""
 
-#: inc/builder/elements/icon-box.php:31 inc/builder/templates.php:35
+#: inc/builder/elements/icon-box.php:33 inc/builder/templates.php:35
 msgid "Explain it in one or two sentences."
 msgstr ""
 
@@ -3272,6 +3305,7 @@ msgid "What is included"
 msgstr ""
 
 #: inc/builder/elements/price-table.php:40 inc/builder/templates.php:57
+#: inc/icons/icons.php:41
 msgid "Business"
 msgstr ""
 
@@ -3499,7 +3533,7 @@ msgid "Photo"
 msgstr ""
 
 #: inc/builder/elements/team-member.php:29
-#: inc/builder/elements/team-member.php:37
+#: inc/builder/elements/team-member.php:38
 msgid "Role"
 msgstr ""
 
@@ -3515,19 +3549,31 @@ msgstr ""
 msgid "Rounded"
 msgstr ""
 
-#: inc/builder/elements/team-member.php:35
+#: inc/builder/elements/team-member.php:33
+msgid "Show links as"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:33
+msgid "Names"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:33
+msgid "Icons"
+msgstr ""
+
+#: inc/builder/elements/team-member.php:36
 msgid "About"
 msgstr ""
 
-#: inc/builder/elements/team-member.php:37
+#: inc/builder/elements/team-member.php:38
 msgid "Full name"
 msgstr ""
 
-#: inc/builder/elements/team-member.php:38
+#: inc/builder/elements/team-member.php:39
 msgid "One or two sentences about this person."
 msgstr ""
 
-#: inc/builder/elements/team-member.php:48
+#: inc/builder/elements/team-member.php:63
 msgid "Website"
 msgstr ""
 
@@ -3859,7 +3905,7 @@ msgstr ""
 msgid "Common questions"
 msgstr ""
 
-#: inc/builder/templates.php:148
+#: inc/builder/templates.php:148 inc/icons/icons.php:39
 msgid "Contact"
 msgstr ""
 
@@ -3959,6 +4005,42 @@ msgstr ""
 msgid ""
 "Widgets shown beside blog archives and single posts when enabled in the Blog "
 "Customizer section."
+msgstr ""
+
+#: inc/icons/icons.php:37
+msgid "General"
+msgstr ""
+
+#: inc/icons/icons.php:38
+msgid "Arrows"
+msgstr ""
+
+#: inc/icons/icons.php:40
+msgid "Shopping"
+msgstr ""
+
+#: inc/icons/icons.php:42
+msgid "People"
+msgstr ""
+
+#: inc/icons/icons.php:43
+msgid "Technology"
+msgstr ""
+
+#: inc/icons/icons.php:44
+msgid "Places and travel"
+msgstr ""
+
+#: inc/icons/icons.php:45
+msgid "Media and design"
+msgstr ""
+
+#: inc/icons/icons.php:46
+msgid "Nature, health and food"
+msgstr ""
+
+#: inc/icons/icons.php:47
+msgid "Brands"
 msgstr ""
 
 #: inc/structure/breadcrumbs.php:78 index.php:18

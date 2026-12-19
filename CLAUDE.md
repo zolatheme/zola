@@ -43,6 +43,10 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
   - Those calls load the script and the inline style, and print the `<dialog>` once in `wp_footer`. Pages without a lightbox load nothing.
   - Links inside one `data-zola-lightbox-group` are shown one after another.
   - A lightbox link needs a name (`aria-label`) when its picture has no alt text.
+- **Icons** (`inc/icons/`): almost 300 icons chosen from Tabler Icons (MIT; its `LICENSE.txt` stays beside them).
+  - `zola_icon( $name, $args )` prints one as inline SVG, 1em in the text colour, hidden from screen readers unless `'label'` names it. `zola_icon_css_url()` gives it as a CSS `url()` for a mask, which the Button uses so its `<a>` keeps only the label and stays editable on the page.
+  - An option of type `icon` offers the set in the editor (a searchable panel, grouped as in `zola_icon_groups()`); the value is the icon's name, and anything not in the set is dropped.
+  - `inc/icons/set.php` is generated: change `GROUPS` in `tests/icons.py` and run it on the unpacked `@tabler/icons` package (its header says how). It checks every shape against a short list of SVG elements and plain values. Never edit `set.php` by hand, and add only icons from a set whose license allows it in a GPL theme.
 - `inc/builder/elements/form.php` — the Contact Form, its child **Form Field** and `POST zola/v1/form`. **Never take the recipient or any setting from the request**: settings travel sealed (`zola_form_seal()` / `zola_form_open()`, sodium with a key from the site's salts), and so does what each field asks (`zola_form_field_spec()`), so answers are checked against the form as shown (`zola_form_field_value()`). Fields render with a stand-in name that the form numbers in order (`field_1` …). Spam guards: hidden `website` field, signed time stamp (3 s minimum), 5 sends per 10 minutes per visitor. Tests must never send mail: catch it with `pre_wp_mail`, or in the browser only send what the server refuses before mailing or a form set to keep messages in the dashboard only — and delete every message a test keeps.
 - `inc/builder/messages.php` — the private `zola_message` post type behind **Messages** in the dashboard: editors and administrators only, never written by hand, stored before the email is sent, wired to WordPress' personal data export and erase tools by email address.
 - `inc/builder/templates.php` — ready-made sections and the private `zola_template` post type for saved items (`zola/v1/builder-templates`).
@@ -85,6 +89,7 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - `inc/builder/` — Zola Builder (engine, `elements/` one file each, editor, routes).
 - `inc/blocks/` — the block editor's palette, saved Blocks and the footer block (no theme blocks).
 - `inc/extensions/<name>/<name>.php` — an optional front-end feature (cookie notice, lightbox; a future live search, etc.). Its files go in `assets/{css,js}/extensions/` and load only on pages that use it.
+- `inc/icons/` — the icon set and `zola_icon()`, loaded before the builder so elements can use it.
 - `inc/integrations/<name>/` — support for another plugin (multi-language, SEO plugins).
 - `inc/woocommerce/` — shop support, loaded only when WooCommerce is active.
 - **Templates are thin**: a root template (`index.php`, `archive.php`, `search.php`, `single.php`, `page.php`, `404.php`, `footer.php`) only opens `<main>` and calls `get_template_part()`; the markup lives in `template-parts/`, so a child theme can replace one piece by copying one file:
