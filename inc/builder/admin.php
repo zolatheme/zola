@@ -241,6 +241,7 @@ function zola_builder_ui_strings(): array {
 		'templates'    => __( 'Templates', 'zola' ),
 		'ready'        => __( 'Ready-made sections', 'zola' ),
 		'readyShop'    => __( 'Product page', 'zola' ),
+		'readyCheckout' => __( 'Checkout page', 'zola' ),
 		'siteStyles'   => __( 'Site styles', 'zola' ),
 		'stylesHint'   => __( 'These change the whole site. The page shows them as you go; nothing is kept until you save.', 'zola' ),
 		'stylesSave'   => __( 'Save site styles', 'zola' ),

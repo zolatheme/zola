@@ -145,6 +145,7 @@ foreach ( array(
 	'estimated-delivery',
 	'payment-icons',
 	'checkout-breadcrumbs',
+	'checkout',
 	'product-filters',
 	'repeater',
 	'query',

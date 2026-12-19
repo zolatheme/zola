@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites, checkoutPage } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -50,6 +50,7 @@ try {
 	await popups();
 	await megaMenu();
 	await starterSites();
+	await checkoutPage();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
@@ -59,6 +60,7 @@ try {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
@@ -587,4 +589,66 @@ async function starterSites() {
 	check( 'starter sites: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
+}
+
+// The checkout page laid out in Zola Builder: the shop's own form in the builder's columns, and an order placed through it.
+async function checkoutPage() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+	const page = await context.newPage();
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/?add-to-cart=' + made.product );
+	await page.goto( made.checkout );
+	const form = page.locator( 'form.checkout.woocommerce-checkout' );
+	check( 'checkout: the builder’s page holds the shop’s checkout form', 1 === await form.count() );
+	check( 'checkout: billing, order summary and payment sit inside the form', 1 === await form.locator( '#billing_first_name' ).count() && 1 === await form.locator( '.woocommerce-checkout-review-order-table' ).count() && 1 === await form.locator( '#place_order' ).count() && 1 === await form.locator( '[name="woocommerce-process-checkout-nonce"]' ).count() );
+	check( 'checkout: the cart’s product is in the order summary', /Plain tee/.test( await form.locator( '.woocommerce-checkout-review-order-table' ).textContent() ) );
+	const details = await form.locator( '.zola-el-checkout-billing' ).boundingBox();
+	const order = await form.locator( '.zola-el-checkout-review' ).boundingBox();
+	check( 'checkout: the details and the order sit side by side on a wide screen', order.x > details.x + details.width - 1, { details, order } );
+	check( 'checkout: the steps above show the checkout as the current one', 1 === await page.locator( '.zola-el-checkout-steps [aria-current="step"]' ).count() );
+	// The shop's script refreshes the order summary in place, as on its own checkout.
+	await page.waitForFunction( () => ! document.querySelector( '.woocommerce-checkout-payment .blockUI, .woocommerce-checkout-review-order-table.processing' ) );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/checkout-1-desktop.png', fullPage: true } );
+	}
+
+	// Fill what the form asks for and place the order.
+	await page.fill( '#billing_first_name', 'Test' );
+	await page.fill( '#billing_last_name', 'Buyer' );
+	await page.fill( '#billing_email', made.email );
+	for ( const field of await form.locator( '.woocommerce-billing-fields .validate-required' ).all() ) {
+		const input = field.locator( 'input:visible' );
+		if ( await input.count() && '' === await input.first().inputValue() ) {
+			await input.first().fill( /postcode/.test( await input.first().getAttribute( 'id' ) ) ? '10110' : /phone/.test( await input.first().getAttribute( 'id' ) ) ? '0812345678' : 'Somewhere 1' );
+		}
+		const select = field.locator( 'select' );
+		if ( await select.count() && '' === await select.first().inputValue() ) {
+			const value = await select.first().locator( 'option:not([value=""])' ).first().getAttribute( 'value' );
+			await select.first().selectOption( value, { force: true } );
+		}
+	}
+	await page.waitForFunction( () => ! document.querySelector( '.blockUI' ) );
+	await page.check( '#payment_method_cod', { force: true } );
+	await page.click( '#place_order' );
+	await page.waitForURL( /order-received/, { timeout: 20000 } ).catch( () => {} );
+	check( 'checkout: placing the order through it reaches the shop’s own thank-you page', /order-received/.test( page.url() ) && 1 === await page.locator( '.woocommerce-order-overview, .woocommerce-thankyou-order-details' ).count(), page.url() + ' ' + ( await page.locator( '.woocommerce-error, .woocommerce-NoticeGroup' ).allTextContents() ).join( ' ' ) );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/checkout-3-thanks.png' } );
+	}
+
+	// A phone: one column, nothing wider than the screen.
+	await page.goto( base + '/?add-to-cart=' + made.product );
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( made.checkout );
+	const narrowDetails = await page.locator( '.zola-el-checkout-billing' ).boundingBox();
+	const narrowOrder = await page.locator( '.zola-el-checkout-review' ).boundingBox();
+	check( 'checkout: on a phone the order comes below the details, nothing wider than the screen', narrowOrder.y > narrowDetails.y + narrowDetails.height - 1 && await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/checkout-2-phone.png', fullPage: true } );
+	}
+	check( 'checkout: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'off' ] );
 }

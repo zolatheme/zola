@@ -36,7 +36,7 @@ $plain = $id_of( 'Plain tee' );
 $hood  = $id_of( 'Hoodie' );
 
 $shop = array_filter( zola_builder_get_elements(), static fn( array $element ): bool => 'shop' === $element['group'] && ! empty( $element['listed'] ) );
-zola_shop_check( 'registry: thirty shop elements in the panel, each with an icon of the set', 30 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
+zola_shop_check( 'registry: thirty-five shop elements in the panel, each with an icon of the set', 35 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
 
 // Outside a product, the shop elements print nothing; the editor shows the newest product.
 zola_shop_check( 'no product: nothing on the page', '' === trim( $html( '[zola_product_title][zola_product_price][zola_product_gallery][zola_product_add_to_cart]' ) ) );
@@ -303,6 +303,43 @@ if ( is_array( $starter ) ) {
 }
 wp_delete_post( $starter_kept, true );
 wp_set_current_user( $starter_user );
+
+// The checkout page laid out in the builder: three ready-made layouts, the shop's own form around the parts,
+// the payment methods shown in the editor with an empty cart, the shop's own page after an order.
+$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'checkout' === ( $section['group'] ?? '' ) );
+zola_shop_check( 'checkout layouts: three ready-made checkout pages', array( 'checkout-two', 'checkout-trust', 'checkout-one' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+foreach ( $ready as $name => $section ) {
+	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $section['tree'] ) ) );
+	zola_shop_check( "checkout layouts: $name keeps every part inside the checkout", (bool) preg_match( '/\[zola_checkout[ \]].*\[zola_checkout_billing.*\[zola_checkout_review.*\[zola_checkout_payment.*\[\/zola_checkout\]/s', $stored ), $stored );
+}
+zola_shop_check( 'checkout layouts: one shows the ways to pay and how far to free shipping', str_contains( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['checkout-trust']['tree'] ) ) ), '[zola_payment_icons' ) );
+$checkout_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['checkout-two']['tree'] ) ) );
+$cod             = WC()->payment_gateways()->payment_gateways()['cod'] ?? null;
+$cod_was         = $cod ? $cod->enabled : '';
+if ( $cod ) {
+	$cod->enabled = 'yes'; // In memory only.
+}
+WC()->cart->empty_cart();
+$out = $preview( $checkout_stored );
+zola_shop_check( 'checkout: in the editor with an empty cart, the form, the fields, a note in the summary and the methods the shop turned on', str_contains( $out, '<form name="checkout"' ) && str_contains( $out, 'id="billing_first_name"' ) && str_contains( $out, 'zola-el-dyn-empty' ) && str_contains( $out, 'id="place_order"' ) && ( ! $cod || str_contains( $out, 'payment_method_cod' ) ), $out );
+zola_shop_check( 'checkout: the editor never says the empty cart needs no payment for long', ! has_filter( 'woocommerce_cart_needs_payment', '__return_true' ) );
+$rendering =& zola_builder_rendering_for_editor();
+$rendering = true;
+$kept      = apply_filters( 'woocommerce_checkout_redirect_empty_cart', true );
+$rendering = false;
+zola_shop_check( 'checkout: the editor stays on an empty checkout; visitors still go back to the cart', false === $kept && true === apply_filters( 'woocommerce_checkout_redirect_empty_cart', true ) );
+zola_shop_check( 'checkout: the live page with an empty cart is the shop’s own, with no form of ours', ! str_contains( $html( $checkout_stored ), '<form name="checkout"' ) );
+WC()->cart->add_to_cart( $plain );
+$out = $html( $checkout_stored );
+zola_shop_check( 'checkout: with a product in the cart, one form holds the fields, the product, the payment and its nonce', 1 === substr_count( $out, '<form name="checkout"' ) && str_contains( $out, 'Plain tee' ) && str_contains( $out, 'woocommerce-process-checkout-nonce' ) && strpos( $out, 'id="billing_first_name"' ) < strpos( $out, 'id="place_order"' ) && strpos( $out, 'id="place_order"' ) < strrpos( $out, '</form>' ), $out );
+$GLOBALS['wp']->query_vars['order-received'] = 0;
+$out = $html( $checkout_stored );
+unset( $GLOBALS['wp']->query_vars['order-received'] );
+zola_shop_check( 'checkout: after an order the shop’s own page shows, with no fields of ours', ! str_contains( $out, '<form name="checkout"' ) && ! str_contains( $out, 'zola-el-checkout-billing' ), $out );
+WC()->cart->empty_cart();
+if ( $cod ) {
+	$cod->enabled = $cod_was;
+}
 
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

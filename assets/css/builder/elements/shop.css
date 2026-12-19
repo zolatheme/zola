@@ -878,3 +878,29 @@
 		order: 0;
 	}
 }
+
+/* Checkout page parts: the payment area takes the colour of whatever holds it, such as a card. */
+.woocommerce.zola-el-checkout #payment {
+	background: transparent;
+	border-radius: 0;
+}
+
+.woocommerce.zola-el-checkout #payment ul.payment_methods {
+	padding: 0 0 16px;
+}
+
+.woocommerce.zola-el-checkout #payment div.form-row {
+	padding: 16px 0 0;
+}
+
+.woocommerce.zola-el-checkout #payment div.payment_box {
+	background: var(--zola-paper, #fff);
+}
+
+.woocommerce.zola-el-checkout #payment div.payment_box::before {
+	border-bottom-color: var(--zola-paper, #fff);
+}
+
+.zola-el-checkout-review table.shop_table {
+	background: var(--zola-paper, #fff);
+}
