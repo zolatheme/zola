@@ -42,6 +42,8 @@
 		device: DEVICES[ 0 ],
 		template: data.template,
 		savedTemplate: data.template,
+		header: data.header ? data.header.style + '|' + data.header.text : '',
+		savedHeader: data.header ? data.header.style + '|' + data.header.text : '',
 		groupsOpen: {},
 		collapsed: {},
 		past: [],
@@ -264,7 +266,7 @@
 	/* ---------- changes and history ---------- */
 
 	function isDirty() {
-		return state.template !== state.savedTemplate || signature( state.tree ) !== state.savedTree;
+		return state.template !== state.savedTemplate || state.header !== state.savedHeader || signature( state.tree ) !== state.savedTree;
 	}
 
 	/**
@@ -602,14 +604,21 @@
 		}
 		var sent = signature( state.tree );
 		var template = state.template;
+		var header = state.header;
 		state.saving = true;
 		state.message = '';
 		drawStatus();
 
-		post( 'save', { tree: state.tree, hash: state.hash, force: true === force, template: template } ).then( function ( result ) {
+		var body = { tree: state.tree, hash: state.hash, force: true === force, template: template };
+		if ( data.header ) {
+			body.header_style = header.split( '|' )[ 0 ];
+			body.header_text = header.split( '|' )[ 1 ];
+		}
+		post( 'save', body ).then( function ( result ) {
 			state.saving = false;
 			state.hash = result.hash;
 			state.savedTemplate = template;
+			state.savedHeader = header;
 			var stored = result.tree.map( makeNode );
 			state.savedTree = signature( stored );
 			// Adopt what was stored if the server cleaned something, unless editing went on meanwhile.
@@ -2398,13 +2407,44 @@
 		var select = el( 'select', { class: 'zb-page-template', 'aria-label': t.pageTemplate, change: function () {
 			finishInline();
 			state.template = select.value;
-			refs.iframe.src = data.previewUrl + '&zola_builder_template=' + encodeURIComponent( select.value );
+			reloadPreview();
 			drawStatus();
 		} }, data.templates.map( function ( choice ) {
 			return el( 'option', { value: choice.value, text: choice.label } );
 		} ) );
 		select.value = state.template;
 		return select;
+	}
+
+	/** Load the preview page again with the page settings not saved yet (template, header). */
+	function reloadPreview() {
+		var url = data.previewUrl + '&zola_builder_template=' + encodeURIComponent( state.template );
+		if ( data.header ) {
+			var parts = state.header.split( '|' );
+			url += '&zola_builder_header_style=' + encodeURIComponent( parts[ 0 ] ) + '&zola_builder_header_text=' + encodeURIComponent( parts[ 1 ] );
+		}
+		refs.iframe.src = url;
+	}
+
+	/** The header of this page: transparent or solid, and its text while transparent; the preview shows it at once. */
+	function headerFields() {
+		if ( ! data.header ) {
+			return [];
+		}
+		return [ 'style', 'text' ].map( function ( key, index ) {
+			var select = el( 'select', { class: 'zb-page-header', 'data-key': key, 'aria-label': t[ 'header_' + key ], change: function () {
+				finishInline();
+				var parts = state.header.split( '|' );
+				parts[ index ] = select.value;
+				state.header = parts.join( '|' );
+				reloadPreview();
+				drawStatus();
+			} }, Object.keys( data.headerChoices[ key ] ).map( function ( value ) {
+				return el( 'option', { value: value, text: data.headerChoices[ key ][ value ] } );
+			} ) );
+			select.value = state.header.split( '|' )[ index ];
+			return el( 'div', { class: 'zb-menu__field' }, [ el( 'span', { class: 'zb-menu__heading', text: t[ 'header_' + key ] } ), select ] );
+		} );
 	}
 
 	/** A menu under its button: the browser's popover, so it closes with Escape or a click elsewhere. */
@@ -2679,13 +2719,14 @@
 		var select = templateSelect();
 		return menu( 'zb-settings', button, [
 			select ? el( 'div', { class: 'zb-menu__field' }, [ el( 'span', { class: 'zb-menu__heading', text: t.pageTemplate } ), select ] ) : null,
+		].concat( headerFields(), [
 			menuItem( 'update', t.reload, { click: function () {
 				finishInline();
 				refs.iframe.contentWindow.location.reload();
 			} } ),
 			data.viewUrl ? menuItem( 'external-link', t.view, { href: data.viewUrl, target: '_blank', rel: 'noopener' } ) : null,
 			menuItem( 'logout', t.exit, { href: data.editUrl } ),
-		] );
+		] ) );
 	}
 
 	/** What is being edited, as an icon: a page, a post, a saved Block or a part of the site. */

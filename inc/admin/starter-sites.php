@@ -22,14 +22,6 @@ function zola_starter_sections(): array {
 	foreach ( zola_builder_ready_sections() as $key => $section ) {
 		$sections[ $key ] = $section['tree'];
 	}
-	// The header sits over the top of the home page by default, in dark text unless set to light:
-	// the hero is the light band then, so the menu stays readable over it.
-	if ( isset( $sections['hero'] ) && 'light' !== get_theme_mod( 'zola_header_text_mode', 'dark' ) ) {
-		$sections['hero']['atts'] = array_merge(
-			array_diff_key( $sections['hero']['atts'], array_flip( array( 'color', 'overlay', 'overlay_opacity' ) ) ),
-			array( 'bg' => '#f5f6f7' )
-		);
-	}
 	$sections['latest-posts'] = zola_builder_part( 'section', array(), array(
 		zola_builder_part( 'heading', array( 'align' => 'center', 'mb' => '32px' ), __( 'Latest from the blog', 'zola' ) ),
 		zola_builder_part( 'posts', array( 'count' => '6', 'pagination' => 'none' ) ),

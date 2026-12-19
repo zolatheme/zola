@@ -282,6 +282,15 @@ svg {
 	color: var(--zola-text);
 }
 
+/* The text one page chose, or its first section asked for, while the header lies over it (inc/structure/page-header.php). */
+.site-header--overlay:not(.is-scrolled).site-header--over-light {
+	color: #fff;
+}
+
+.site-header--overlay:not(.is-scrolled).site-header--over-dark {
+	color: var(--zola-text);
+}
+
 .site-header--has-shadow {
 	box-shadow: 0 1px 8px rgba(0, 0, 0, .12);
 }
@@ -488,6 +497,14 @@ body.admin-bar .site-header--sticky {
 .site-header--text-light .site-brand--has-light-logo .site-brand__logo--light,
 .site-header--overlay:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--light {
 	display: block;
+}
+
+.site-header--overlay.site-header--over-dark:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--standard {
+	display: block;
+}
+
+.site-header--overlay.site-header--over-dark:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--light {
+	display: none;
 }
 
 .site-brand--position-center .site-brand__copy--below {
@@ -1285,8 +1302,14 @@ body.zola-nonsticky-header .site-main {
 	padding-block-start: var(--zola-header-height);
 }
 
-body.zola-home .site-main--full-width {
+/* A header that lies over the page: the content starts at the top, under it. */
+body.zola-header-overlay .site-main--full-width,
+body.zola-header-overlay .page-main {
 	padding-block-start: 0;
+}
+
+body.zola-header-overlay .page-main .page-intro {
+	padding-block-start: calc(var(--zola-header-height) + clamp(48px, 7vw, 88px));
 }
 
 .entry-content--builder {

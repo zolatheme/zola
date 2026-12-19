@@ -259,6 +259,8 @@ function zola_builder_ui_strings(): array {
 		'templateSaved' => __( 'Template saved', 'zola' ),
 		'templateError' => __( 'The template could not be changed. Please try again.', 'zola' ),
 		'pageTemplate' => __( 'Page template', 'zola' ),
+		'header_style' => __( 'Header', 'zola' ),
+		'header_text'  => __( 'Header text while transparent', 'zola' ),
 		/* translators: %s: element name, e.g. "Tab". */
 		'addChild'     => __( 'Add: %s', 'zola' ),
 		/* translators: %s: device name, e.g. "Tablet". */
@@ -508,6 +510,8 @@ function zola_builder_render_shell( int $post_id ): void {
 		'saveUrl'      => rest_url( 'zola/v1/builder-templates' ),
 		'templates'    => zola_builder_page_templates( $post ),
 		'template'     => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
+		'header'       => in_array( $post->post_type, zola_page_header_types(), true ) ? zola_page_header_meta( $post->ID ) : null,
+		'headerChoices' => zola_page_header_choices(),
 		'tree'         => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
 		'published'    => 'publish' === $post->post_status,
 		'kind'         => 'zola_popup' === $post->post_type ? 'popup' : ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ) ),

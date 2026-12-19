@@ -160,6 +160,9 @@ function zola_builder_register_routes(): void {
 			'hash'     => array( 'type' => 'string', 'required' => true ),
 			'force'    => array( 'type' => 'boolean', 'default' => false ),
 			'template' => array( 'type' => 'string', 'default' => '' ),
+			// The header of this page (inc/structure/page-header.php); left as it is when not sent.
+			'header_style' => array( 'type' => 'string' ),
+			'header_text'  => array( 'type' => 'string' ),
 		),
 	) + $shared );
 
@@ -259,6 +262,10 @@ function zola_builder_rest_save( WP_REST_Request $request ): WP_REST_Response|WP
 	if ( is_wp_error( $result ) ) {
 		$result->add_data( array( 'status' => 500 ) );
 		return $result;
+	}
+
+	if ( null !== $request['header_style'] && in_array( $post->post_type, zola_page_header_types(), true ) ) {
+		zola_page_header_store( $post->ID, sanitize_key( (string) $request['header_style'] ), sanitize_key( (string) $request['header_text'] ) );
 	}
 
 	$saved = get_post( $post->ID );
