@@ -243,6 +243,7 @@ function zola_builder_ui_strings(): array {
 		'readyShop'    => __( 'Product page', 'zola' ),
 		'readyCart'     => __( 'Cart page', 'zola' ),
 		'readyCheckout' => __( 'Checkout page', 'zola' ),
+		'readyAccount'  => __( 'Account page', 'zola' ),
 		'siteStyles'   => __( 'Site styles', 'zola' ),
 		'stylesHint'   => __( 'These change the whole site. The page shows them as you go; nothing is kept until you save.', 'zola' ),
 		'stylesSave'   => __( 'Save site styles', 'zola' ),

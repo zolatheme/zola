@@ -36,7 +36,7 @@ $plain = $id_of( 'Plain tee' );
 $hood  = $id_of( 'Hoodie' );
 
 $shop = array_filter( zola_builder_get_elements(), static fn( array $element ): bool => 'shop' === $element['group'] && ! empty( $element['listed'] ) );
-zola_shop_check( 'registry: thirty-nine shop elements in the panel, each with an icon of the set', 39 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
+zola_shop_check( 'registry: forty-two shop elements in the panel, each with an icon of the set', 42 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
 
 // Outside a product, the shop elements print nothing; the editor shows the newest product.
 zola_shop_check( 'no product: nothing on the page', '' === trim( $html( '[zola_product_title][zola_product_price][zola_product_gallery][zola_product_add_to_cart]' ) ) );
@@ -368,6 +368,30 @@ zola_shop_check( 'cart: with a product, one form with its nonce and the product,
 zola_shop_check( 'cart: the shop’s hooks around the cart run once, and no empty totals box is left behind', 1 === $before_cart && ! str_contains( $out, 'cart-collaterals' ), (string) $before_cart );
 zola_shop_check( 'cart: the shop’s own hooks are all back afterwards', false !== has_action( 'woocommerce_cart_collaterals', 'woocommerce_cart_totals' ) && false !== has_action( 'woocommerce_before_cart', 'woocommerce_output_all_notices' ) );
 WC()->cart->empty_cart();
+
+// The My account page laid out in the builder: the shop's sign-in form for visitors, the parts for a customer,
+// drawn where the shop would draw its account, the shop's template filter taken off again.
+$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'account' === ( $section['group'] ?? '' ) );
+zola_shop_check( 'account layouts: two ready-made account pages', array( 'account-side', 'account-tabs' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+foreach ( $ready as $name => $section ) {
+	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $section['tree'] ) ) );
+	zola_shop_check( "account layouts: $name keeps the menu and the content inside the account", (bool) preg_match( '/\[zola_account[ \]].*\[zola_account_navigation.*\[zola_account_content.*\[\/zola_account\]/s', $stored ), $stored );
+}
+$account_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['account-side']['tree'] ) ) );
+$account_user   = get_current_user_id();
+wp_set_current_user( 0 );
+$out = $html( $account_stored );
+zola_shop_check( 'account: signed out, the shop’s own sign-in form, and no parts', str_contains( $out, 'woocommerce-form-login' ) && ! str_contains( $out, 'woocommerce-MyAccount-navigation' ) && str_contains( $out, 'zola-el-account' ), $out );
+wp_set_current_user( 1 );
+$out = $html( $account_stored );
+zola_shop_check( 'account: signed in, the menu and the content once each, in the builder’s columns', 1 === substr_count( $out, '<nav class="woocommerce-MyAccount-navigation' ) && 1 === substr_count( $out, 'class="woocommerce-MyAccount-content"' ) && str_contains( $out, 'zola-el-account-nav--list' ) && str_contains( $out, 'zola-el-col' ) && ! str_contains( $out, 'woocommerce-form-login' ), $out );
+zola_shop_check( 'account: the shop’s template is its own again afterwards', false === has_filter( 'wc_get_template', 'zola_builder_account_template' ) && null === zola_builder_account_parts() && str_ends_with( wc_locate_template( 'myaccount/my-account.php' ), 'myaccount/my-account.php' ) && ! str_contains( wc_locate_template( 'myaccount/my-account.php' ), 'account-parts' ) );
+zola_shop_check( 'account: a part outside an Account element prints nothing on the page', '' === $html( '[zola_account_navigation][zola_account_content]' ) );
+$out = $preview( $account_stored );
+zola_shop_check( 'account: in the editor, the parts as the editor’s own account', str_contains( $out, 'woocommerce-MyAccount-navigation' ) && str_contains( $out, 'woocommerce-MyAccount-content' ) );
+$out = $preview( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['account-tabs']['tree'] ) ) ) );
+zola_shop_check( 'account: the menu as tabs', str_contains( $out, 'zola-el-account-nav--tabs' ) );
+wp_set_current_user( $account_user );
 
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

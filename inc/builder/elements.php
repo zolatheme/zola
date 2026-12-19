@@ -147,6 +147,7 @@ foreach ( array(
 	'checkout-breadcrumbs',
 	'cart',
 	'checkout',
+	'account',
 	'product-filters',
 	'repeater',
 	'query',

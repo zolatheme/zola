@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites, checkoutPage, cartPage } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites, checkoutPage, cartPage, accountPage } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -52,6 +52,7 @@ try {
 	await starterSites();
 	await checkoutPage();
 	await cartPage();
+	await accountPage();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
@@ -63,6 +64,7 @@ try {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'cart.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'account.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
@@ -649,6 +651,54 @@ async function cartPage() {
 	check( 'cart: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await context.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'cart.php' ), 'off' ] );
+}
+
+// The My account page laid out in Zola Builder: the shop's sign-in form for visitors, the menu and content where the builder put them.
+async function accountPage() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'account.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+	const page = await context.newPage();
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( made.account );
+	check( 'account: signed out, the shop’s own sign-in form shows in the builder’s page', 1 === await page.locator( '.zola-el-account form.woocommerce-form-login' ).count() && 0 === await page.locator( '.zola-el-account-nav, .zola-el-account-content' ).count() );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/account-3-signin.png' } );
+	}
+
+	await page.fill( '#username', made.login );
+	await page.fill( '#password', made.password );
+	await page.locator( 'button[name="login"]' ).click();
+	const nav = page.locator( '.zola-el-account-nav .woocommerce-MyAccount-navigation' );
+	await nav.waitFor( { timeout: 20000 } ).catch( () => {} );
+	const menu = await page.locator( '.zola-el-account-nav' ).boundingBox();
+	const content = await page.locator( '.zola-el-account-content' ).boundingBox();
+	check( 'account: signed in, the menu and the content sit side by side', menu && content && content.x > menu.x + menu.width - 1, { menu, content } );
+	check( 'account: the menu and the content are there once each', 1 === await nav.count() && 1 === await page.locator( '.woocommerce-MyAccount-content' ).count() );
+	check( 'account: the dashboard is the menu’s current link', 1 === await nav.locator( '.woocommerce-MyAccount-navigation-link--dashboard.is-active' ).count() );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/account-1-desktop.png', fullPage: true } );
+	}
+
+	await nav.locator( '.woocommerce-MyAccount-navigation-link--orders a' ).click();
+	await page.waitForURL( /orders/ );
+	check( 'account: Orders lists the customer’s order, the menu marking it', ( await page.locator( '.zola-el-account-content' ).textContent() ).includes( '#' + made.order ) && 1 === await page.locator( '.woocommerce-MyAccount-navigation-link--orders.is-active' ).count() );
+	if ( process.env.SHOTS ) {
+		await page.screenshot( { path: process.env.SHOTS + '/account-2-orders.png', fullPage: true } );
+	}
+
+	// The shop's own notices still show: signing out from a plain link asks first.
+	await page.goto( made.account + 'customer-logout/' );
+	check( 'account: the shop’s notices show above the content', 1 === await page.locator( '.zola-el-account-content .woocommerce-notices-wrapper a[href*="action=logout"]' ).count() );
+
+	await page.setViewportSize( { width: 390, height: 844 } );
+	await page.goto( made.account );
+	const narrowMenu = await page.locator( '.zola-el-account-nav' ).boundingBox();
+	const narrowContent = await page.locator( '.zola-el-account-content' ).boundingBox();
+	check( 'account: on a phone the content comes below the menu, nothing wider than the screen', narrowContent.y > narrowMenu.y + narrowMenu.height - 1 && await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'account: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'account.php' ), 'off' ] );
 }
 
 // The checkout page laid out in Zola Builder: the shop's own form in the builder's columns, and an order placed through it.

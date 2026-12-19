@@ -938,3 +938,64 @@
 	padding: 0 12px;
 	margin-inline-end: 8px;
 }
+
+/* Account page parts: the menu and the content sit where the builder puts them, not floated side by side. */
+.zola-el-account .woocommerce .woocommerce-MyAccount-navigation,
+.zola-el-account .woocommerce .woocommerce-MyAccount-content {
+	float: none;
+	width: auto;
+}
+
+.zola-el-account-nav ul {
+	display: grid;
+	gap: 4px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-el-account-nav a {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 8px 14px;
+	border-radius: var(--zola-radius, 8px);
+	color: inherit;
+	text-decoration: none;
+}
+
+.zola-el-account-nav a:hover,
+.zola-el-account-nav a:focus-visible {
+	background: var(--zola-surface-soft, #f5f6f8);
+}
+
+.zola-el-account-nav .is-active a {
+	background: var(--zola-surface-soft, #f5f6f8);
+	color: var(--zola-accent, #2563eb);
+	font-weight: 600;
+}
+
+.zola-el-account-nav--tabs ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	border-bottom: 1px solid var(--zola-line, #e3e6ea);
+}
+
+.zola-el-account-nav--tabs a {
+	border-radius: 0;
+	border-bottom: 2px solid transparent;
+	margin-bottom: -1px;
+}
+
+.zola-el-account-nav--tabs .is-active a {
+	background: none;
+	border-bottom-color: var(--zola-accent, #2563eb);
+}
+
+/* The shop's sign-in form, when it is alone, at a width that suits two fields. */
+.zola-el-account .woocommerce > h2:has(+ form.woocommerce-form-login),
+.zola-el-account .woocommerce > form.woocommerce-form-login {
+	max-width: 520px;
+	margin-inline: auto;
+}

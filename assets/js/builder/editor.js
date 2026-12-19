@@ -1323,7 +1323,7 @@
 			} ).map( function ( item ) {
 				return templateItem( item, item.icon );
 			} ) ),
-		].concat( readyGroup( 'shop', t.readyShop ), readyGroup( 'cart', t.readyCart ), readyGroup( 'checkout', t.readyCheckout ) ).concat( [
+		].concat( readyGroup( 'shop', t.readyShop ), readyGroup( 'cart', t.readyCart ), readyGroup( 'checkout', t.readyCheckout ), readyGroup( 'account', t.readyAccount ) ).concat( [
 			el( 'h2', { class: 'zb-group', text: t.mine } ),
 			data.saved.length ? null : el( 'p', { class: 'zb-muted', text: t.mineEmpty } ),
 			el( 'div', {}, data.saved.filter( function ( item ) {
