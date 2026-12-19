@@ -24,7 +24,7 @@ function zola_page_header_choices(): array {
 		'style' => array(
 			''        => __( 'As the site is set', 'zola' ),
 			'overlay' => __( 'Transparent, over the content', 'zola' ),
-			'solid'   => __( 'Solid', 'zola' ),
+			'solid'   => __( 'Solid, above the content', 'zola' ),
 		),
 		'text'  => array(
 			''      => __( 'Automatic, from the first section', 'zola' ),
