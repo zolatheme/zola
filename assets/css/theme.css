@@ -240,6 +240,10 @@ svg {
 	.site-header--sticky.is-scrolled {
 		animation: none !important;
 	}
+
+	.zola-to-top {
+		transition: none;
+	}
 }
 
 .site-header--flow.site-header--overlay {
@@ -1420,6 +1424,102 @@ body.zola-home .site-main--full-width {
 	color: var(--zola-accent);
 }
 
+/* Author box and previous / next post links (Customizer > Single posts) */
+.author-box {
+	display: flex;
+	width: min(100%, var(--zola-content-width));
+	align-items: flex-start;
+	gap: 20px;
+	margin: 32px auto;
+	padding: 24px;
+	border-radius: 8px;
+	background: var(--zola-surface-soft);
+}
+
+.author-box__avatar {
+	flex: none;
+	border-radius: 50%;
+}
+
+.author-box__text {
+	min-width: 0;
+}
+
+.author-box__name {
+	margin: 0 0 6px;
+	color: var(--zola-headline);
+	font-weight: 700;
+}
+
+.author-box__bio {
+	margin: 0 0 10px;
+	color: var(--zola-text);
+}
+
+.author-box__link {
+	display: inline-block;
+	padding-block: 4px;
+	font-size: .875rem;
+}
+
+.post-navigation {
+	width: min(100%, var(--zola-content-width));
+	margin: 32px auto;
+}
+
+.post-navigation .nav-links {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.post-navigation .nav-next {
+	grid-column: 2;
+	text-align: end;
+}
+
+.post-navigation a {
+	display: block;
+	height: 100%;
+	padding: 16px;
+	border: 1px solid var(--zola-border);
+	border-radius: 8px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.post-navigation a:hover,
+.post-navigation a:focus-visible {
+	border-color: var(--zola-accent);
+}
+
+.post-navigation__label {
+	display: block;
+	margin-block-end: 4px;
+	color: var(--zola-muted);
+	font-size: .8125rem;
+}
+
+.post-navigation__title {
+	display: block;
+	color: var(--zola-headline);
+	font-weight: 600;
+}
+
+@media (max-width: 600px) {
+	.author-box {
+		flex-direction: column;
+	}
+
+	.post-navigation .nav-links {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.post-navigation .nav-next {
+		grid-column: auto;
+	}
+}
+
 .comments-area {
 	width: min(100%, var(--zola-content-width));
 	margin-inline: auto;
@@ -1844,6 +1944,84 @@ body.zola-home .site-main--full-width {
 
 .back-to-top:hover {
 	color: var(--zola-accent);
+}
+
+/* Floating back-to-top button (Customizer > Footer): a link to #top, shown by
+   theme.js once the page has been scrolled; without the script it stays shown. */
+.zola-to-top {
+	position: fixed;
+	inset-block-end: 20px;
+	inset-inline-end: 20px;
+	z-index: 90;
+	display: grid;
+	width: 44px;
+	height: 44px;
+	place-items: center;
+	border-radius: 50%;
+	background: var(--zola-ink);
+	color: var(--zola-paper);
+	box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+	font-size: 1.25rem;
+	text-decoration: none;
+	transition: opacity .2s ease, transform .2s ease;
+}
+
+.zola-to-top:hover,
+.zola-to-top:focus-visible {
+	background: var(--zola-accent);
+	color: #fff;
+}
+
+.js-to-top .zola-to-top:not(.is-shown) {
+	opacity: 0;
+	transform: translateY(8px);
+	pointer-events: none;
+	visibility: hidden;
+}
+
+/* Boxed layout (Customizer > Layout): the site in a box of the site width. */
+html:has(body.zola-boxed) {
+	background: var(--zola-boxed-background, #eef0f3);
+}
+
+body.zola-boxed {
+	max-width: calc(var(--zola-wrap) + var(--zola-gutter) * 2);
+	margin-inline: auto;
+	box-shadow: 0 0 24px rgb(0 0 0 / .08);
+}
+
+.zola-boxed .site-header--sticky {
+	max-width: calc(var(--zola-wrap) + var(--zola-gutter) * 2);
+	margin-inline: auto;
+}
+
+/* Maintenance and coming-soon page (Customizer > Advanced) */
+.zola-maintenance__main {
+	display: grid;
+	min-height: 100vh;
+	min-height: 100dvh;
+	align-content: center;
+}
+
+.zola-maintenance__box {
+	width: min(calc(100% - var(--zola-gutter) * 2), 640px);
+	margin: 0 auto;
+	padding-block: 48px;
+	text-align: center;
+}
+
+.zola-maintenance__site {
+	margin: 0 0 12px;
+	color: var(--zola-muted);
+	font-weight: 600;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+}
+
+.zola-maintenance__box h1 {
+	margin: 0 0 16px;
+	font-size: clamp(2rem, 6vw, 3.5rem);
+	line-height: 1.1;
 }
 
 /* Cookie notice */

@@ -143,6 +143,30 @@ function zola_body_classes( array $classes ): array {
 	if ( wp_validate_boolean( get_theme_mod( 'zola_dropdown_add_arrow', true ) ) ) {
 		$classes[] = 'zola-dropdown-has-arrow';
 	}
+	if ( zola_is_boxed_layout() ) {
+		$classes[] = 'zola-boxed';
+	}
 	return $classes;
 }
 add_filter( 'body_class', 'zola_body_classes' );
+
+/** Whether the site sits in a box of the site width on a background colour (Customizer > Layout). */
+function zola_is_boxed_layout(): bool {
+	return 'boxed' === get_theme_mod( 'zola_layout_style', 'full' );
+}
+
+/**
+ * The floating button that takes the visitor back to the top, shown once they have scrolled
+ * (Customizer > Footer). It is a plain link to #top, so it works without the script.
+ */
+function zola_back_to_top_button(): void {
+	if ( ! get_theme_mod( 'zola_back_to_top_button', false ) || ( function_exists( 'zola_builder_is_preview' ) && zola_builder_is_preview() ) ) {
+		return;
+	}
+	printf(
+		'<a href="#top" class="zola-to-top" aria-label="%1$s">%2$s</a>',
+		esc_attr__( 'Back to top', 'zola' ),
+		function_exists( 'zola_icon' ) ? zola_icon( 'arrow-up' ) : '<span aria-hidden="true">↑</span>' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Inline SVG from the theme's own set.
+	);
+}
+add_action( 'wp_footer', 'zola_back_to_top_button', 5 );

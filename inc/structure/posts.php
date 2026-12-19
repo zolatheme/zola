@@ -81,3 +81,55 @@ function zola_the_content_with_title(): void {
 	}
 	echo $html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The content, as the_content() prints it.
 }
+
+/**
+ * Whether a part of a single post is shown, from Customizer > Single posts.
+ *
+ * @param string $part "image" (the featured image), "meta" (date, author, categories),
+ *                     "author" (the author box) or "nav" (previous and next posts).
+ */
+function zola_single_option( string $part ): bool {
+	$defaults = array( 'image' => true, 'meta' => true, 'author' => false, 'nav' => false );
+	if ( ! isset( $defaults[ $part ] ) ) {
+		return false;
+	}
+	return wp_validate_boolean( get_theme_mod( 'zola_single_' . $part, $defaults[ $part ] ) );
+}
+
+/** The author box under a post: picture, name, the words from their profile and a link to their posts. */
+function zola_author_box(): void {
+	if ( ! zola_single_option( 'author' ) || 'post' !== get_post_type() ) {
+		return;
+	}
+	$author = (int) get_the_author_meta( 'ID' );
+	if ( ! $author ) {
+		return;
+	}
+	$bio   = (string) get_the_author_meta( 'description', $author );
+	$name  = get_the_author_meta( 'display_name', $author );
+	$posts = get_author_posts_url( $author );
+	?>
+	<aside class="author-box" aria-label="<?php esc_attr_e( 'About the author', 'zola' ); ?>">
+		<?php echo get_avatar( $author, 72, '', '', array( 'class' => 'author-box__avatar', 'loading' => 'lazy' ) ); ?>
+		<div class="author-box__text">
+			<p class="author-box__name"><?php echo esc_html( $name ); ?></p>
+			<?php if ( '' !== trim( $bio ) ) : ?><p class="author-box__bio"><?php echo esc_html( $bio ); ?></p><?php endif; ?>
+			<?php /* translators: %s: the author's name. */ ?>
+			<a class="author-box__link" href="<?php echo esc_url( $posts ); ?>"><?php echo esc_html( sprintf( __( 'More posts by %s', 'zola' ), $name ) ); ?></a>
+		</div>
+	</aside>
+	<?php
+}
+
+/** Links to the previous and next posts under a post. */
+function zola_single_post_navigation(): void {
+	if ( ! zola_single_option( 'nav' ) || 'post' !== get_post_type() ) {
+		return;
+	}
+	the_post_navigation( array(
+		'prev_text'          => '<span class="post-navigation__label">' . esc_html__( 'Previous post', 'zola' ) . '</span> <span class="post-navigation__title">%title</span>',
+		'next_text'          => '<span class="post-navigation__label">' . esc_html__( 'Next post', 'zola' ) . '</span> <span class="post-navigation__title">%title</span>',
+		'screen_reader_text' => __( 'More posts', 'zola' ),
+		'class'              => 'post-navigation',
+	) );
+}

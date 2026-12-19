@@ -804,3 +804,25 @@
 		});
 	});
 })();
+
+/* The floating back-to-top button: hidden until the page has been scrolled a
+   screen down. Without this script it simply stays in the corner. */
+(function () {
+	const button = document.querySelector('.zola-to-top');
+	if (!button) {
+		return;
+	}
+	document.documentElement.classList.add('js-to-top');
+	let waiting = false;
+	function update() {
+		waiting = false;
+		button.classList.toggle('is-shown', window.scrollY > window.innerHeight * 0.6);
+	}
+	window.addEventListener('scroll', function () {
+		if (!waiting) {
+			waiting = true;
+			window.requestAnimationFrame(update);
+		}
+	}, { passive: true });
+	update();
+})();

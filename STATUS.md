@@ -276,7 +276,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - ใส่ไฟล์ LICENSE ของชุดไว้ในธีม
 - [x] **หน้าสินค้าหลายเลย์เอาต์สำเร็จรูป** ✅ — Customizer > WooCommerce: เลย์เอาต์หน้าสินค้าของร้าน (แกลเลอรีซ้าย / ขวา / ใหญ่ / อยู่บน) และให้รายละเอียดค้างบนจอ · builder: แท็บ Sections มีหัวข้อ "Product page" 4 แบบ (แกลเลอรีข้างรายละเอียด, รายละเอียดข้างแกลเลอรี, แกลเลอรีใหญ่ + คำถาม, จัดกลางคอลัมน์เดียว) เมื่อเปิดร้านค้า · Column มี option "ค้างอยู่บนจอขณะเลื่อน" · ทดสอบ: `tests/shop/elements.php`, `tests/shop.mjs`, `tests/e2e/14-editor-ui.mjs`
 - [x] **Global Styles ใน editor ("Site styles")** ✅ — เมนูเอกสารมี "Site styles" เปิดในแผงด้านข้าง: สีของธีม 9 สี, ฟอนต์ข้อความและหัวข้อ, ขนาดข้อความ, มุมปุ่ม, ความกว้างเว็บและความกว้างอ่าน · หน้าเว็บแสดงผลทันที (ฟอนต์แสดงหลังบันทึก) · บันทึกเป็น theme mod เดียวกับ Customizer · เฉพาะผู้ที่แก้ Customizer ได้ · ทดสอบ: `tests/content-styles.php`, `tests/e2e/16-site-styles.mjs` (ไม่บันทึกค่าลงเว็บจริง)
-- [ ] Theme Options เชิงลึก — มีพื้นฐานแต่ยังไม่ครบ
+- [x] **Theme Options เชิงลึก** ✅ — Customizer > Single posts (รูปเด่น, บรรทัดวันที่/ผู้เขียน, กล่องผู้เขียน, ลิงก์โพสต์ก่อนหน้า/ถัดไป) · Layout: เว็บแบบกล่อง (Boxed) พร้อมสีพื้นหลังรอบกล่อง · Footer: ปุ่มลอยกลับขึ้นด้านบน (แสดงเมื่อเลื่อนลง) · Customizer > Advanced (`inc/functions/advanced.php`): โค้ดส่วนบน/ท้ายทุกหน้า (เฉพาะผู้มีสิทธิ์ `unfiltered_html`, ไม่พิมพ์ในหน้าตัวอย่าง builder), โหมดเร็ว ๆ นี้ / ปิดปรับปรุง (503 + Retry-After, noindex, ผู้แก้โพสต์ได้ยังเห็นเว็บปกติ, เลือก Block ที่บันทึกไว้เป็นหน้าได้, แถบเครื่องมือเตือน), ปิดสคริปต์อีโมจิและลิงก์ embed ของ WordPress (ความเร็ว) · ทดสอบ: `tests/content-options.php`, `tests/shop.mjs` (`shop/options.php`)
 
 ---
 

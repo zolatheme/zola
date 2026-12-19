@@ -10,7 +10,7 @@
  * - blocks/        the block editor's palette, saved Blocks and the footer block
  * - builder/       Zola Builder: the element engine, the elements and the editor
  * - woocommerce/   shop support, loaded only with WooCommerce
- * - functions/     theme setup, fonts, the Customizer's CSS and front-end assets
+ * - functions/     theme setup, fonts, the Customizer's CSS, front-end assets and Advanced (code, maintenance)
  *
  * @package Zola
  */
@@ -44,3 +44,4 @@ require_once ZOLA_DIR . '/inc/functions/setup.php';
 require_once ZOLA_DIR . '/inc/functions/fonts.php';
 require_once ZOLA_DIR . '/inc/functions/custom-css.php';
 require_once ZOLA_DIR . '/inc/functions/assets.php';
+require_once ZOLA_DIR . '/inc/functions/advanced.php';

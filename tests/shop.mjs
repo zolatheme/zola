@@ -37,9 +37,11 @@ try {
 	await page.close();
 	await shopElements();
 	await loadMore();
+	await themeOptions();
 } finally {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
 	await browser.close();
 }
 
@@ -236,4 +238,46 @@ async function loadMore() {
 	check( 'product layout: one column on a phone', 'none' === await page.locator( 'div.product div.images' ).first().evaluate( ( node ) => getComputedStyle( node ).float ) );
 	check( 'load more: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
+}
+
+// The deeper theme options: a boxed site, the floating back-to-top button, the
+// author box and post links, code at the end of the page, WordPress' extras left
+// out, then the maintenance page visitors get.
+async function themeOptions() {
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const page = await browser.newPage( { viewport: { width: 1600, height: 900 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( made.post );
+
+	const body = await page.locator( 'body' ).boundingBox();
+	check( 'boxed: the site sits in a box with the colour around it', await page.locator( 'body.zola-boxed' ).count() === 1 && body.x > 0 && body.width < 1600 && 'rgb(217, 226, 236)' === await page.evaluate( () => getComputedStyle( document.documentElement ).backgroundColor ), body );
+	check( 'single: the author box and a link to the previous post', await page.locator( 'aside.author-box' ).isVisible() && made.previous === await page.locator( '.post-navigation .nav-previous a' ).getAttribute( 'href' ) );
+	check( 'code: the footer code ran', 1 === await page.evaluate( () => window.zolaFooterCode ) );
+	check( 'extras: no emoji script and no embed links', ! await page.locator( 'script#wp-emoji-settings, script[src*="wp-emoji"], link[type="application/json+oembed"]' ).count() );
+
+	const button = page.locator( 'a.zola-to-top' );
+	check( 'to top: the button is hidden at the top of the page', ! await button.isVisible() );
+	await page.mouse.wheel( 0, 2400 );
+	await page.waitForFunction( () => document.querySelector( '.zola-to-top.is-shown' ) );
+	await page.waitForTimeout( 300 );
+	const corner = await button.boundingBox();
+	check( 'to top: it shows in the corner once scrolled, at least 24px', await button.isVisible() && corner.width >= 24 && corner.x + corner.width > 1500, corner );
+	await button.click();
+	await page.waitForFunction( () => window.scrollY < 10 );
+	check( 'to top: a click goes back to the top', ( await page.evaluate( () => window.scrollY ) ) < 10 );
+	check( 'theme options: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
+
+	// Under maintenance a visitor gets one page, with 503 and a time to come back.
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'closed' ], { encoding: 'utf8' } );
+	const visitor = await browser.newContext();
+	const closed = await visitor.newPage();
+	const response = await closed.goto( made.home );
+	check( 'maintenance: visitors get 503, a time to come back and the notice', 503 === response.status() && '3600' === response.headers()[ 'retry-after' ] && 1 === await closed.locator( 'h1' ).count() && 1 === await closed.locator( 'meta[name="robots"][content*="noindex"]' ).count() );
+	const robots = await closed.request.get( made.home + 'robots.txt' );
+	check( 'maintenance: robots.txt is still served', 200 === robots.status() );
+	await visitor.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'options.php' ), 'off' ] );
 }

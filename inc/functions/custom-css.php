@@ -110,6 +110,10 @@ function zola_css_variables( array $typography_settings ): string {
 	$inline .= ':root{--zola-mobile-header-height:' . $mobile_header_height . 'px;--zola-mobile-overlay-background:' . ( $mobile_overlay_background ? $mobile_overlay_background : '#0a0a0a' ) . ';--zola-mobile-overlay-color:' . $mobile_overlay_text_color . ';}';
 	$inline .= ':root{--zola-sticky-header-height:' . $sticky_header_height . 'px;--zola-sticky-logo-padding:' . $sticky_logo_padding . 'px;--zola-sticky-nav-height:' . $sticky_nav_height . 'px;}';
 	$inline .= ':root{--zola-dropdown-width:' . $dropdown_width . 'px;--zola-dropdown-radius:' . $dropdown_radius . 'px;--zola-dropdown-background:' . ( $dropdown_background ? $dropdown_background : 'var(--zola-surface)' ) . ';--zola-dropdown-border-color:' . ( $dropdown_border_color ? $dropdown_border_color : 'var(--zola-border)' ) . ';--zola-dropdown-border-style:' . $dropdown_border_style . ';--zola-dropdown-shadow:' . $dropdown_shadow . ';--zola-dropdown-text-color:' . $dropdown_text_color . ';--zola-dropdown-hover-background:' . $dropdown_hover_background . ';}';
+	if ( zola_is_boxed_layout() ) {
+		$boxed_background = sanitize_hex_color( (string) get_theme_mod( 'zola_boxed_background', '#eef0f3' ) );
+		$inline .= ':root{--zola-boxed-background:' . ( $boxed_background ? $boxed_background : '#eef0f3' ) . ';}';
+	}
 
 	return $inline;
 }

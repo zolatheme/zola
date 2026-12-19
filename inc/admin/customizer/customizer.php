@@ -652,11 +652,15 @@ function zola_header_builder_has_module( string $module, string $device = 'deskt
 
 /** Add a setting and its matching Customizer control from a small definition. */
 function zola_add_customizer_control( WP_Customize_Manager $wp_customize, string $section_id, string $setting_id, array $control ): void {
-	$wp_customize->add_setting( $setting_id, array(
+	$setting_args = array(
 		'default'           => $control['default'],
 		'sanitize_callback' => $control['sanitize'],
 		'transport'         => 'refresh',
-	) );
+	);
+	if ( isset( $control['capability'] ) ) {
+		$setting_args['capability'] = $control['capability'];
+	}
+	$wp_customize->add_setting( $setting_id, $setting_args );
 
 	$control_args = array(
 		'label'       => $control['label'],
@@ -820,6 +824,11 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'title'       => esc_html__( 'Blog', 'zola' ),
 			'description' => esc_html__( 'Choose how posts appear in blog, search and category listings.', 'zola' ),
 			'priority'    => 50,
+		),
+		'zola_single' => array(
+			'title'       => esc_html__( 'Single posts', 'zola' ),
+			'description' => esc_html__( 'Choose what a blog post shows around its text.', 'zola' ),
+			'priority'    => 55,
 		),
 		'zola_layout' => array(
 			'title'       => esc_html__( 'Layout', 'zola' ),
@@ -1669,6 +1678,23 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'sanitize'    => 'zola_sanitize_content_width',
 			'input_attrs' => array( 'min' => 560, 'max' => 1100, 'step' => 20 ),
 		),
+		'zola_layout_style' => array(
+			'label'       => esc_html__( 'Site layout', 'zola' ),
+			'description' => esc_html__( 'Boxed puts the whole site in a box of the site width on a background colour.', 'zola' ),
+			'type'        => 'select',
+			'default'     => 'full',
+			'sanitize'    => static fn( $value ): string => 'boxed' === $value ? 'boxed' : 'full',
+			'choices'     => array(
+				'full'  => esc_html__( 'Full width', 'zola' ),
+				'boxed' => esc_html__( 'Boxed', 'zola' ),
+			),
+		),
+		'zola_boxed_background' => array(
+			'label'    => esc_html__( 'Background around the box', 'zola' ),
+			'type'     => 'color',
+			'default'  => '#eef0f3',
+			'sanitize' => 'sanitize_hex_color',
+		),
 		'zola_breadcrumbs' => array(
 			'label'       => esc_html__( 'Show breadcrumbs', 'zola' ),
 			'description' => esc_html__( 'A trail such as Home › Blog › Post above page titles. An SEO plugin’s breadcrumbs are used when it makes them.', 'zola' ),
@@ -1735,6 +1761,21 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	);
 	foreach ( $blog_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_blog', $setting_id, $control );
+	}
+
+	$single_controls = array(
+		'zola_single_image'  => array( esc_html__( 'Show the featured image', 'zola' ), true ),
+		'zola_single_meta'   => array( esc_html__( 'Show the date and author above the title', 'zola' ), true ),
+		'zola_single_author' => array( esc_html__( 'Show an author box after the post', 'zola' ), false ),
+		'zola_single_nav'    => array( esc_html__( 'Show links to the previous and next post', 'zola' ), false ),
+	);
+	foreach ( $single_controls as $setting_id => $control ) {
+		zola_add_customizer_control( $wp_customize, 'zola_single', $setting_id, array(
+			'label'    => $control[0],
+			'type'     => 'checkbox',
+			'default'  => $control[1],
+			'sanitize' => 'wp_validate_boolean',
+		) );
 	}
 
 	$button_instances = array(
@@ -2255,6 +2296,13 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'type'     => 'checkbox',
 			'default'  => true,
 			'sanitize' => 'wp_validate_boolean',
+		),
+		'zola_back_to_top_button' => array(
+			'label'       => esc_html__( 'Show a floating back-to-top button', 'zola' ),
+			'description' => esc_html__( 'A round button in the corner that appears once the visitor scrolls down, on every page.', 'zola' ),
+			'type'        => 'checkbox',
+			'default'     => false,
+			'sanitize'    => 'wp_validate_boolean',
 		),
 	);
 	foreach ( $footer_controls as $setting_id => $control ) {
