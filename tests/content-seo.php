@@ -365,3 +365,16 @@ $GLOBALS['wp_query'] = $seo_saved_query; // phpcs:ignore WordPress.WP.GlobalVari
 remove_filter( 'pre_option_show_on_front', $seo_front );
 remove_filter( 'option_blogdescription', $seo_no_tagline );
 zola_check( 'seo: an empty home page with no tagline is described by the site name', '' !== $seo_home_text && $seo_home_text === zola_trim_description( trim( wp_strip_all_tags( get_bloginfo( 'name' ) ) ) ), $seo_home_text );
+
+// A page with no words yet, on a site with no tagline: its title and the site name.
+$seo_empty = new WP_Query();
+$seo_empty->is_page = true;
+$seo_empty->is_singular = true;
+$seo_empty->queried_object = new WP_Post( (object) array( 'ID' => 987654, 'post_type' => 'page', 'post_title' => 'Gallery <b>only</b>', 'post_content' => '<!-- wp:image /-->', 'post_excerpt' => '', 'post_status' => 'publish', 'filter' => 'raw' ) );
+$seo_empty->queried_object_id = 987654;
+add_filter( 'option_blogdescription', $seo_no_tagline );
+$GLOBALS['wp_query'] = $seo_empty; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back below.
+$seo_empty_text = zola_get_meta_description();
+$GLOBALS['wp_query'] = $seo_saved_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+remove_filter( 'option_blogdescription', $seo_no_tagline );
+zola_check( 'seo: a page with no words and no tagline is described by its title and the site name', 'Gallery only — ' . trim( wp_strip_all_tags( get_bloginfo( 'name' ) ) ) === $seo_empty_text, $seo_empty_text );

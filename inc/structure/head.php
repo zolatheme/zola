@@ -63,8 +63,9 @@ function zola_trim_description( string $text ): string {
 /**
  * Describe the current page: a post or page from its excerpt or its text, a
  * list from the description written for it (category, tag, author, post
- * type), then the site tagline, and a list with none of those from its name
- * and the titles it shows, so no page that search engines index goes without.
+ * type), then the site tagline, a list with none of those from its name and
+ * the titles it shows, and a post or page with no words from its title and the
+ * site's name, so no page that search engines index goes without.
  */
 function zola_get_meta_description(): string {
 	$text = '';
@@ -97,6 +98,10 @@ function zola_get_meta_description(): string {
 	if ( '' === $text && is_front_page() ) {
 		// A new site's home page, with no tagline and nothing listed yet, still gets one.
 		$text = $clean( get_bloginfo( 'name' ) );
+	}
+	if ( '' === $text && is_singular() ) {
+		// A page with no words yet (only pictures, or nothing): its title and the site's name.
+		$text = $clean( implode( ' — ', array_filter( array( single_post_title( '', false ), get_bloginfo( 'name' ) ) ) ) );
 	}
 	return zola_trim_description( $text );
 }
