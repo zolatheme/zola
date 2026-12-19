@@ -94,6 +94,10 @@ function zola_get_meta_description(): string {
 	if ( '' === $text && ! is_singular() && ! is_search() && ! is_404() ) {
 		$text = $clean( zola_listing_summary() );
 	}
+	if ( '' === $text && is_front_page() ) {
+		// A new site's home page, with no tagline and nothing listed yet, still gets one.
+		$text = $clean( get_bloginfo( 'name' ) );
+	}
 	return zola_trim_description( $text );
 }
 
@@ -242,3 +246,21 @@ function zola_print_social_meta(): void {
 	}
 }
 add_action( 'wp_head', 'zola_print_social_meta', 2 );
+
+/**
+ * A small icon in the theme colour with the site name's first letter, while no
+ * Site Icon is set (Customizer > Site Identity). Drawn in the page, so the
+ * browser does not ask for a /favicon.ico that is not there.
+ */
+function zola_fallback_site_icon(): void {
+	if ( has_site_icon() || ! apply_filters( 'zola_fallback_site_icon', true ) ) {
+		return;
+	}
+	$accent = sanitize_hex_color( (string) get_theme_mod( 'zola_accent_color', '#2563eb' ) );
+	$name   = trim( wp_strip_all_tags( get_bloginfo( 'name' ) ) );
+	$letter = '' === $name ? 'Z' : mb_strtoupper( mb_substr( $name, 0, 1 ) );
+	$svg    = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="' . ( $accent ? $accent : '#2563eb' ) . '"/>'
+		. '<text x="32" y="45" font-family="Arial,Helvetica,sans-serif" font-size="38" font-weight="700" text-anchor="middle" fill="#fff">' . htmlspecialchars( $letter, ENT_XML1 | ENT_QUOTES, 'UTF-8' ) . '</text></svg>';
+	echo '<link rel="icon" href="' . esc_attr( 'data:image/svg+xml,' . rawurlencode( $svg ) ) . '">' . "\n";
+}
+add_action( 'wp_head', 'zola_fallback_site_icon', 99 );

@@ -337,3 +337,31 @@ if ( defined( 'RANK_MATH_VERSION' ) ) {
 	$found = $head( 'cat=' . $cat['term_id'] );
 	zola_check( 'with rank math: a category keeps one description and one canonical address', array( 'Notes on lists.' ) === $value( $found, 'description' ) && 1 === count( $value( $found, 'canonical' ) ), wp_json_encode( $found['tags'] ) );
 }
+
+// Without a Site Icon the page draws one, so the browser asks for no /favicon.ico; with one, WordPress' own stands.
+ob_start();
+zola_fallback_site_icon();
+$seo_icon = (string) ob_get_clean();
+$seo_has_icon = static fn(): string => 'https://example.com/icon.png';
+add_filter( 'get_site_icon_url', $seo_has_icon );
+ob_start();
+zola_fallback_site_icon();
+$seo_icon_set = (string) ob_get_clean();
+remove_filter( 'get_site_icon_url', $seo_has_icon );
+zola_check( 'seo: a drawn icon stands in while no Site Icon is set', has_site_icon() || ( str_starts_with( $seo_icon, '<link rel="icon" href="data:image/svg+xml,' ) && ! str_contains( $seo_icon, '<svg' ) ), $seo_icon );
+zola_check( 'seo: a Site Icon set leaves no drawn one', '' === $seo_icon_set );
+
+// A home page listing nothing yet, on a site with no tagline, is still described: by the site name.
+$seo_saved_query = $GLOBALS['wp_query'];
+$seo_home        = new WP_Query();
+$seo_home->is_home = true;
+$seo_front       = static fn(): string => 'posts';
+$seo_no_tagline  = static fn(): string => '';
+add_filter( 'pre_option_show_on_front', $seo_front );
+add_filter( 'option_blogdescription', $seo_no_tagline );
+$GLOBALS['wp_query'] = $seo_home; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back below.
+$seo_home_text = zola_get_meta_description();
+$GLOBALS['wp_query'] = $seo_saved_query; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+remove_filter( 'pre_option_show_on_front', $seo_front );
+remove_filter( 'option_blogdescription', $seo_no_tagline );
+zola_check( 'seo: an empty home page with no tagline is described by the site name', '' !== $seo_home_text && $seo_home_text === zola_trim_description( trim( wp_strip_all_tags( get_bloginfo( 'name' ) ) ) ), $seo_home_text );

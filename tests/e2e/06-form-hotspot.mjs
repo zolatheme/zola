@@ -79,7 +79,7 @@ export default async function ( ui, check ) {
 		return [ Number( /--zb-x:\s*(\d+)%/.exec( style )[ 1 ] ), Number( /--zb-y:\s*(\d+)%/.exec( style )[ 1 ] ) ];
 	};
 	const near = ( a, b ) => Math.abs( a[ 0 ] - b[ 0 ] ) <= 2 && Math.abs( a[ 1 ] - b[ 1 ] ) <= 2;
-	check( 'the options say how to place points', t( 'Drag a point on the picture to move it. Double-click the picture to add a point there.' ) === await page.locator( '.zb-help' ).textContent() );
+	check( 'the options say how to place points', t( 'Drag a point on the picture to move it. Double-click the picture to add a point there.' ) === await page.locator( '.zb-help' ).first().textContent() );
 	check( 'while editing, no card covers the picture', 2 === await points.count() && 0 === await spot.locator( '.zola-el-hotspot__card:visible' ).count() );
 
 	// The page scrolls smoothly to a new element: measure once it has stopped.
