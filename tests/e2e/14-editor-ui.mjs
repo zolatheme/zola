@@ -14,6 +14,9 @@ export default async function ( ui, check ) {
 	check( 'Add block opens the Add panel at the search box', await page.locator( '.zb-inserter' ).isVisible() && await page.locator( '.zb-search' ).evaluate( ( node ) => node === document.activeElement ) );
 	check( 'adding at the end of the page needs no note', ! await page.locator( '.zb-adding' ).isVisible() );
 	await ui.tab( 1 );
+	// With the shop on, four product page layouts sit under their own heading; without it, none.
+	const shopOn = await page.locator( '.zb-element[data-tag="zola_product_title"]:not(.is-locked)' ).count();
+	check( 'the product page layouts are offered only with the shop', ( shopOn ? 4 : 0 ) === await page.locator( '[data-ready-group="shop"] [data-template]' ).count() );
 	// Other tests may have left a Hero on the page already: the new one is the last.
 	const heroes = page.locator( '.zb-layer__row', { hasText: t( 'Hero' ) } );
 	const before = await heroes.count();

@@ -514,6 +514,38 @@
 	border-color: var(--zola-border);
 }
 
+/* The layouts of the shop's own product page (Customizer > WooCommerce). Phones keep one column. */
+@media (min-width: 769px) {
+	.zola-product-layout--right.woocommerce div.product div.images {
+		float: right;
+	}
+
+	.zola-product-layout--right.woocommerce div.product div.summary {
+		float: left;
+	}
+
+	.zola-product-layout--wide.woocommerce div.product div.images {
+		width: 58%;
+	}
+
+	.zola-product-layout--wide.woocommerce div.product div.summary {
+		width: 38%;
+	}
+
+	.zola-product-layout--stacked.woocommerce div.product div.images,
+	.zola-product-layout--stacked.woocommerce div.product div.summary {
+		float: none;
+		width: 100%;
+		max-width: var(--zola-content-width, 780px);
+		margin-inline: auto;
+	}
+
+	.zola-product-sticky.woocommerce div.product div.summary {
+		position: sticky;
+		top: calc(var(--zola-sticky-header-height, 0px) + 24px);
+	}
+}
+
 @media (max-width: 1024px) {
 	.woocommerce ul.products,
 	.woocommerce-page ul.products {

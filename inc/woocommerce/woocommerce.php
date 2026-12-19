@@ -10,6 +10,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Classes for the layout of the shop's own product page, chosen in Customizer > WooCommerce.
+ * Left out when a product page template from Site templates draws the page.
+ *
+ * @param array $classes The body classes.
+ */
+function zola_product_layout_body_class( array $classes ): array {
+	if ( ! is_product() || ( function_exists( 'zola_site_template_id' ) && zola_site_template_id( 'product' ) ) ) {
+		return $classes;
+	}
+	$layout = zola_sanitize_product_layout( get_theme_mod( 'zola_product_layout', 'left' ) );
+	if ( 'left' !== $layout ) {
+		$classes[] = 'zola-product-layout--' . $layout;
+	}
+	if ( get_theme_mod( 'zola_product_sticky', false ) ) {
+		$classes[] = 'zola-product-sticky';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'zola_product_layout_body_class' );
+
 /** Load the shop styles after WooCommerce's own. */
 function zola_woocommerce_styles(): void {
 	$file = '/assets/css/woocommerce.css';

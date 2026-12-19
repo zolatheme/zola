@@ -116,6 +116,15 @@
 	padding: var(--zb-col-pad, 0);
 }
 
+/* A column that stays in view while the rest of its row scrolls past, below a sticky header. Wide screens only. */
+@media (min-width: 783px) {
+	.zola-el-col--sticky {
+		position: sticky;
+		top: calc(var(--zola-sticky-header-height, 0px) + 24px);
+		align-self: start;
+	}
+}
+
 /* Space between stacked elements. Zero specificity: any other margin wins. */
 :where(.zola-el-col, .zola-el-section__inner, .zola-el-accordion__body, .zola-el-tab, .zola-el-slide__inner, .zola-el-card) > :where(* + *) {
 	margin-block-start: 20px;

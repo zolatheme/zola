@@ -18,7 +18,7 @@ const ZOLA_MORE_TEST = 'Zola load more test';
 foreach ( get_posts( array( 'post_type' => array( 'post', 'product' ), 's' => ZOLA_MORE_TEST, 'numberposts' => -1, 'fields' => 'ids', 'post_status' => 'any' ) ) as $old ) {
 	wp_delete_post( $old, true );
 }
-foreach ( array( 'zola_blog_pagination', 'zola_shop_pagination', 'zola_shop_per_page' ) as $mod ) {
+foreach ( array( 'zola_blog_pagination', 'zola_shop_pagination', 'zola_shop_per_page', 'zola_product_layout', 'zola_product_sticky' ) as $mod ) {
 	remove_theme_mod( $mod );
 }
 update_option( 'posts_per_page', 10 );
@@ -48,10 +48,14 @@ update_option( 'posts_per_page', 2 );
 set_theme_mod( 'zola_blog_pagination', 'button' );
 set_theme_mod( 'zola_shop_pagination', 'scroll' );
 set_theme_mod( 'zola_shop_per_page', 6 );
+// The shop's own product page, laid out from the Customizer.
+set_theme_mod( 'zola_product_layout', 'right' );
+set_theme_mod( 'zola_product_sticky', true );
 
 echo wp_json_encode( array(
 	'blog'     => get_category_link( (int) $term['term_id'] ),
 	'posts'    => 5,
 	'shop'     => get_permalink( wc_get_page_id( 'shop' ) ),
 	'products' => (int) wp_count_posts( 'product' )->publish,
+	'product'  => get_permalink( (int) ( wc_get_products( array( 'name' => 'Hoodie', 'limit' => 1, 'return' => 'ids' ) )[0] ?? 0 ) ),
 ) );

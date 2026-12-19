@@ -153,5 +153,18 @@ $out = zola_builder_render_preview( zola_builder_sanitize_tree( zola_builder_par
 zola_shop_check( 'editor: the checkout steps on the second step, the filters panel open in the page', str_contains( $out, 'is-current"><span aria-current="step"><span class="zola-el-checkout-steps__number" aria-hidden="true">2</span>' ) && str_contains( $out, 'zola-el-panel--preview' ), $out );
 zola_shop_check( 'filters: the shop filters widget area, which a new toggle shows', isset( $GLOBALS['wp_registered_sidebars']['zola-shop-filters'] ) && 'zola-shop-filters' === zola_builder_get_element( 'zola_product_filters' )['preset']['children'][0]['atts']['area'] );
 
+// Ready-made product page layouts: four of them, under "Product page", each a whole page that stores and renders.
+$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'shop' === ( $section['group'] ?? '' ) );
+zola_shop_check( 'product layouts: four ready-made product pages', array( 'product-classic', 'product-right', 'product-wide', 'product-centered' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+$view( $plain );
+foreach ( $ready as $name => $section ) {
+	$nodes  = zola_builder_sanitize_tree( array( $section['tree'] ) );
+	$stored = zola_builder_serialize_tree( $nodes );
+	$out    = $html( $stored );
+	zola_shop_check( "product layouts: $name keeps every element and shows the product", count( $nodes ) === 1 && str_contains( $stored, '[zola_product_gallery' ) && str_contains( $stored, '[zola_product_add_to_cart' ) && str_contains( $out, 'Plain tee' ) && str_contains( $out, 'zola-el-' ), $stored );
+}
+zola_shop_check( 'product layouts: the details stay in view beside the gallery', str_contains( $html( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['product-classic']['tree'] ) ) ) ), 'zola-el-col--sticky' ) );
+wp_reset_query();
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

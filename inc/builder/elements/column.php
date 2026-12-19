@@ -19,7 +19,9 @@ function zola_builder_register_column_element(): void {
 		'bundles'    => array( 'colors', 'spacing', 'box' ),
 		'var_prefix' => 'col',
 		'options'    => array(
-			'span' => array( 'type' => 'number', 'label' => __( 'Width (1-12)', 'zola' ), 'default' => '12', 'min' => 1, 'max' => 12, 'responsive' => true, 'mobile' => '12' ),
+			'span'   => array( 'type' => 'number', 'label' => __( 'Width (1-12)', 'zola' ), 'default' => '12', 'min' => 1, 'max' => 12, 'responsive' => true, 'mobile' => '12' ),
+			// Product details beside a long gallery, a table of contents beside an article.
+			'sticky' => array( 'type' => 'toggle', 'label' => __( 'Stay in view while the row scrolls (wide screens)', 'zola' ) ),
 		),
 		'parents'    => array( 'zola_row' ),
 		'presets'    => array(
@@ -36,5 +38,6 @@ add_action( 'init', 'zola_builder_register_column_element', 9 );
 function zola_builder_render_col( array $atts, string $inner ): string {
 	$parts = zola_builder_bundle_parts( 'zola_col', $atts );
 	$style = zola_builder_style( zola_builder_device_vars( 'span', $atts, 'span' ) + $parts['style'] );
-	return sprintf( '<div class="zola-el-col%s"%s>%s</div>', $parts['class'], zola_builder_style_attr( $style ), $inner );
+	$class = $parts['class'] . ( '' !== $atts['sticky'] ? ' zola-el-col--sticky' : '' );
+	return sprintf( '<div class="zola-el-col%s"%s>%s</div>', $class, zola_builder_style_attr( $style ), $inner );
 }

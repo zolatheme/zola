@@ -75,7 +75,7 @@ function zola_builder_ready_sections(): array {
 		) );
 	}
 
-	return array(
+	$sections = array(
 		'hero'         => array(
 			'title' => __( 'Hero', 'zola' ),
 			'icon'  => 'cover-image',
@@ -160,6 +160,14 @@ function zola_builder_ready_sections(): array {
 			) ),
 		),
 	);
+
+	/**
+	 * Filters the ready-made sections. A section with 'group' => 'shop' is listed under
+	 * "Product page" in the editor.
+	 *
+	 * @param array $sections name => title, icon, tree (and group).
+	 */
+	return (array) apply_filters( 'zola_builder_ready_sections', $sections );
 }
 
 /* ---------- saved elements ---------- */

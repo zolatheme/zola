@@ -1305,9 +1305,12 @@
 		[
 			el( 'p', { class: 'zb-muted', text: t.readyHint } ),
 			el( 'h2', { class: 'zb-group', text: t.ready } ),
-			el( 'div', {}, data.ready.map( function ( item ) {
+			el( 'div', {}, data.ready.filter( function ( item ) {
+				return ! item.group;
+			} ).map( function ( item ) {
 				return templateItem( item, item.icon );
 			} ) ),
+		].concat( readyGroup( 'shop', t.readyShop ) ).concat( [
 			el( 'h2', { class: 'zb-group', text: t.mine } ),
 			data.saved.length ? null : el( 'p', { class: 'zb-muted', text: t.mineEmpty } ),
 			el( 'div', {}, data.saved.filter( function ( item ) {
@@ -1317,11 +1320,24 @@
 					deleteTemplate( item );
 				} ) : null );
 			} ) ),
-		].forEach( function ( part ) {
+		] ).forEach( function ( part ) {
 			if ( part ) {
 				refs.templates.appendChild( part );
 			}
 		} );
+	}
+
+	/** The ready-made sections of one group under their own heading, or nothing when there are none. */
+	function readyGroup( name, heading ) {
+		var items = data.ready.filter( function ( item ) {
+			return name === item.group;
+		} );
+		return items.length ? [
+			el( 'h2', { class: 'zb-group', text: heading } ),
+			el( 'div', { 'data-ready-group': name }, items.map( function ( item ) {
+				return templateItem( item, item.icon );
+			} ) ),
+		] : [];
 	}
 
 	function saveTemplate( node ) {

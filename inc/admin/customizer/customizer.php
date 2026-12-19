@@ -2407,6 +2407,20 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 				'default'  => true,
 				'sanitize' => 'wp_validate_boolean',
 			),
+			'zola_product_layout' => array(
+				'label'       => esc_html__( 'Product page layout', 'zola' ),
+				'description' => esc_html__( 'For the shop’s own product page. A product page template from Site templates replaces it.', 'zola' ),
+				'type'        => 'select',
+				'default'     => 'left',
+				'sanitize'    => 'zola_sanitize_product_layout',
+				'choices'     => zola_product_layout_choices(),
+			),
+			'zola_product_sticky' => array(
+				'label'    => esc_html__( 'Keep the product details in view beside a long gallery', 'zola' ),
+				'type'     => 'checkbox',
+				'default'  => false,
+				'sanitize' => 'wp_validate_boolean',
+			),
 			'zola_shop_sale_badge' => array(
 				'label'    => esc_html__( 'Sale badge', 'zola' ),
 				'type'     => 'select',
@@ -2421,6 +2435,21 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	}
 }
 add_action( 'customize_register', 'zola_customize_register', 20 );
+
+/** The layouts of the shop's own product page. */
+function zola_product_layout_choices(): array {
+	return array(
+		'left'    => esc_html__( 'Gallery on the left', 'zola' ),
+		'right'   => esc_html__( 'Gallery on the right', 'zola' ),
+		'wide'    => esc_html__( 'Large gallery on the left', 'zola' ),
+		'stacked' => esc_html__( 'Gallery above the details', 'zola' ),
+	);
+}
+
+/** Keep the product page layout to its choices. */
+function zola_sanitize_product_layout( $value ): string {
+	return array_key_exists( (string) $value, zola_product_layout_choices() ) ? (string) $value : 'left';
+}
 
 /** Keep the sale badge setting to its two choices. */
 function zola_sanitize_sale_badge( $value ): string {

@@ -194,6 +194,8 @@ finish();
 
 // Load more on the blog's lists (a button) and infinite scroll in the shop, with two to a page.
 async function loadMore() {
+	// The product page template of the elements check would draw the product page: take it away.
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'on' ], { encoding: 'utf8' } ) );
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
 	const errors = [];
@@ -224,6 +226,14 @@ async function loadMore() {
 	}
 	check( 'infinite scroll: scrolling down adds every product, page after page', made.products === await products.count() && await page.locator( '.zola-more--end' ).isVisible() );
 	check( 'infinite scroll: the added products work like the first ones', await products.last().locator( '.add_to_cart_button, .product_type_variable, .product_type_simple' ).count() > 0 );
+	// The product page layout from the Customizer: the gallery on the right, the details kept in view.
+	await page.goto( made.product );
+	const gallery = await page.locator( 'div.product div.images' ).first().boundingBox();
+	const details = await page.locator( 'div.product div.summary' ).first().boundingBox();
+	check( 'product layout: the gallery on the right of the details', await page.locator( 'body.zola-product-layout--right.zola-product-sticky' ).count() === 1 && gallery.x > details.x, { gallery, details } );
+	check( 'product layout: the details stay in view', 'sticky' === await page.locator( 'div.product div.summary' ).first().evaluate( ( node ) => getComputedStyle( node ).position ) );
+	await page.setViewportSize( { width: 390, height: 800 } );
+	check( 'product layout: one column on a phone', 'none' === await page.locator( 'div.product div.images' ).first().evaluate( ( node ) => getComputedStyle( node ).float ) );
 	check( 'load more: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 }

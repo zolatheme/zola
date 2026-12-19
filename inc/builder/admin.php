@@ -232,6 +232,7 @@ function zola_builder_ui_strings(): array {
 		'inspector'    => __( 'Options', 'zola' ),
 		'templates'    => __( 'Templates', 'zola' ),
 		'ready'        => __( 'Ready-made sections', 'zola' ),
+		'readyShop'    => __( 'Product page', 'zola' ),
 		'mine'         => __( 'Saved by you', 'zola' ),
 		'readyHint'    => __( 'Click a section to add it, or drag it onto the page. Then change its text and colors.', 'zola' ),
 		'mineEmpty'    => __( 'Select an element and press the star to save it here for other pages.', 'zola' ),
