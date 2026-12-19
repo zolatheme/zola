@@ -139,3 +139,18 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
+
+/* Zola > Starter sites (inc/admin/starter-sites.php). */
+.zola-starter__pages {
+	color: #50575e;
+	font-size: 13px;
+}
+
+.zola-starter__card.is-unavailable {
+	opacity: .65;
+}
+
+.zola-starter__current ul,
+.zola-starter__confirm ul {
+	margin-inline-start: 20px;
+}

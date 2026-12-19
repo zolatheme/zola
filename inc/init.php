@@ -32,6 +32,7 @@ require_once ZOLA_DIR . '/inc/structure/mega-menu.php';
 require_once ZOLA_DIR . '/inc/structure/posts.php';
 require_once ZOLA_DIR . '/inc/structure/breadcrumbs.php';
 require_once ZOLA_DIR . '/inc/admin/site-builder.php';
+require_once ZOLA_DIR . '/inc/admin/starter-sites.php';
 require_once ZOLA_DIR . '/inc/admin/admin.php';
 require_once ZOLA_DIR . '/inc/blocks/blocks.php';
 require_once ZOLA_DIR . '/inc/builder/builder.php';

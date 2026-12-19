@@ -8,7 +8,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or another part's name below) runs that part alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu } )[ process.env.ONLY ]();
+		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites } )[ process.env.ONLY ]();
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -49,6 +49,7 @@ try {
 	await catalog();
 	await popups();
 	await megaMenu();
+	await starterSites();
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
@@ -57,6 +58,7 @@ try {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'swatches.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mod.php' ), 'unset', 'zola_sticky_add_to_cart', 'zola_shop_filters', 'zola_shop_pagination', 'zola_catalog_mode', 'zola_catalog_button_url' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'template.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'more.php' ), 'off' ] );
@@ -563,4 +565,26 @@ async function megaMenu() {
 	check( 'mega menu: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
+}
+
+// Starter sites: the imported shop site as a visitor sees it.
+async function starterSites() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 800 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/' );
+	check( 'starter sites: its Home page is the home page, with one main heading', 1 === await page.locator( 'h1' ).count() && /one line/i.test( await page.locator( 'h1' ).textContent() ) );
+	check( 'starter sites: the home page shows the shop’s products', 0 < await page.locator( '.zola-el-products li.product, .zola-el-products .product' ).count() );
+	const nav = page.locator( '.site-header-builder__device--desktop .site-nav' ).first();
+	check( 'starter sites: its menu is in the header', 0 < await nav.getByRole( 'link', { name: 'About us' } ).count() && 0 < await nav.getByRole( 'link', { name: 'Contact' } ).count() );
+	check( 'starter sites: the hero’s button leads to its contact page', made.contact === await page.locator( '.zola-el-button a, a.zola-el-button' ).first().getAttribute( 'href' ) );
+	await page.goto( made.contact );
+	check( 'starter sites: the contact page has its name as the main heading, and a form', 'Contact' === ( await page.locator( 'h1' ).textContent() ).trim() && 1 === await page.locator( 'h1' ).count() && 0 < await page.locator( 'form.zola-el-form, .zola-el-form form' ).count() );
+	await page.setViewportSize( { width: 390, height: 800 } );
+	await page.goto( base + '/' );
+	check( 'starter sites: nothing wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'starter sites: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
 }

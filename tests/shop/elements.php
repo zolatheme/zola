@@ -260,5 +260,38 @@ zola_shop_check( 'mega menu: a post that is not a Block is not shown', 0 === zol
 wp_delete_nav_menu( $mega_menu );
 wp_delete_post( $mega_block, true );
 
+// Starter sites: an import adds published pages, a menu and, when asked, the home page and header menu; removing puts it all back.
+$starter_user = get_current_user_id();
+wp_set_current_user( 1 );
+$starter_before = array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) ( get_theme_mod( 'nav_menu_locations', array() )['primary'] ?? 0 ) );
+$starter = zola_starter_import( 'shop', array( 'front' => true, 'menu' => true ) );
+zola_shop_check( 'starter sites: the shop site imports', is_array( $starter ) && 4 === count( $starter['pages'] ), is_wp_error( $starter ) ? $starter->get_error_message() : '' );
+if ( is_array( $starter ) ) {
+	$starter_home = (int) $starter['pages'][0];
+	zola_shop_check( 'starter sites: its pages are published, marked and full width', ! array_filter( $starter['pages'], static fn( int $id ): bool => 'publish' !== get_post_status( $id ) || 'shop' !== get_post_meta( $id, '_zola_starter', true ) || 'template-full-width.php' !== get_post_meta( $id, '_wp_page_template', true ) ) );
+	zola_shop_check( 'starter sites: its Home page is the home page and its menu is in the header', 'page' === get_option( 'show_on_front' ) && $starter_home === (int) get_option( 'page_on_front' ) && $starter['menu'] === (int) get_theme_mod( 'nav_menu_locations' )['primary'] );
+	$starter_items = array_map( static fn( $item ): int => (int) $item->object_id, wp_get_nav_menu_items( $starter['menu'] ) );
+	zola_shop_check( 'starter sites: the menu has its pages, the shop’s page after Home', array_merge( array( $starter_home, (int) wc_get_page_id( 'shop' ) ), array_slice( $starter['pages'], 1 ) ) === $starter_items, wp_json_encode( $starter_items ) );
+	zola_shop_check( 'starter sites: its home page shows products, and its buttons lead to its contact page', str_contains( get_post_field( 'post_content', $starter_home ), '[zola_products' ) && str_contains( get_post_field( 'post_content', $starter_home ), 'link="' . get_permalink( $starter['pages'][3] ) . '"' ) );
+	zola_shop_check( 'starter sites: a second one waits until the first is removed', is_wp_error( zola_starter_import( 'business' ) ) );
+	zola_shop_check( 'starter sites: removing trashes its pages and puts the settings back', 4 === zola_starter_remove() && ! array_filter( $starter['pages'], static fn( int $id ): bool => 'trash' !== get_post_status( $id ) ) && $starter_before === array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) ( get_theme_mod( 'nav_menu_locations', array() )['primary'] ?? 0 ) ) && ! wp_get_nav_menu_object( $starter['menu'] ) && array() === zola_starter_current() );
+	foreach ( $starter['pages'] as $starter_page ) {
+		wp_delete_post( $starter_page, true );
+	}
+}
+$starter_kept = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Zola kept page' ) );
+$starter = zola_starter_import( 'business' );
+zola_shop_check( 'starter sites: without the choices, settings stay as they were', is_array( $starter ) && $starter_before === array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) ( get_theme_mod( 'nav_menu_locations', array() )['primary'] ?? 0 ) ) );
+if ( is_array( $starter ) ) {
+	update_option( 'zola_starter_import', array( 'pages' => array_merge( $starter['pages'], array( $starter_kept ) ) ) + $starter );
+	zola_starter_remove();
+	zola_shop_check( 'starter sites: removing never touches a page it did not add', 'publish' === get_post_status( $starter_kept ) );
+	foreach ( $starter['pages'] as $starter_page ) {
+		wp_delete_post( $starter_page, true );
+	}
+}
+wp_delete_post( $starter_kept, true );
+wp_set_current_user( $starter_user );
+
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );
