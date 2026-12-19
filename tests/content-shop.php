@@ -12,6 +12,10 @@ if ( 'cli' !== PHP_SAPI ) {
 	exit;
 }
 
+// Every shop element says it needs the shop, so the Add panel can show it greyed out on a site without one.
+$shop_needs = array_filter( zola_builder_registry_for_ui(), static fn( array $item ): bool => 'shop' === $item['needs'] );
+zola_check( 'shop elements: each says it needs the shop', 29 === count( $shop_needs ) && ! array_filter( $shop_needs, static fn( array $item ): bool => 'shop' !== $item['group'] && 'zola_wishlist_nav' !== $item['tag'] ) && ! array_filter( $shop_needs, static fn( array $item ): bool => $item['listed'] !== zola_builder_has_shop() ), count( $shop_needs ) );
+
 if ( class_exists( 'WooCommerce' ) ) {
 	zola_check( 'shop elements: the shop is on here, so they are checked by shop/elements.php', true );
 	return;

@@ -19,6 +19,7 @@ function zola_builder_register_free_shipping_element(): void {
 		'icon'    => 'truck-delivery',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'scripts' => array( 'zola-builder-shop' ),
 		'help'    => __( 'The amount is the minimum order of the shop\'s Free shipping method, for the visitor\'s shipping zone.', 'zola' ),

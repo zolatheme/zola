@@ -615,6 +615,27 @@
 	box-shadow: 0 2px 8px -4px rgb(56 88 233 / 35%);
 }
 
+/* An element the site cannot use yet (the shop is off): shown so its owner knows it is there. */
+.zb-element.is-locked {
+	border-style: dashed;
+	background: transparent;
+	color: var(--zb-muted);
+	cursor: not-allowed;
+}
+
+.zb-element.is-locked:hover {
+	border-color: var(--zb-border);
+	box-shadow: none;
+}
+
+.zb-element.is-locked .zb-element-icon {
+	color: var(--zb-muted);
+}
+
+.zb-locked-note {
+	margin: -2px 0 8px;
+}
+
 /* An element's icon from the theme's set, in the accent colour like a line drawing. */
 .zb-element-icon {
 	display: inline-flex;

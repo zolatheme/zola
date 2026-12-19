@@ -17,6 +17,7 @@ function zola_builder_register_wishlist_nav_element(): void {
 		'icon'    => 'heart',
 		'group'   => 'navigation',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-nav', 'zola-builder-shop' ),
 		'scripts' => array( 'zola-wishlist' ),
 		'help'    => __( 'Needs WooCommerce. The wishlist is kept in the visitor\'s browser.', 'zola' ),

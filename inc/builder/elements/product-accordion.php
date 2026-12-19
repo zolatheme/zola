@@ -17,6 +17,7 @@ function zola_builder_register_product_accordion_element(): void {
 		'icon'    => 'layout-list',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'first' => array( 'type' => 'toggle', 'label' => __( 'The first one starts open', 'zola' ), 'default' => '1' ),

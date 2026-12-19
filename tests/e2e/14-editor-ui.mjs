@@ -99,6 +99,37 @@ export default async function ( ui, check ) {
 	await page.keyboard.press( 'Escape' );
 	check( 'Escape closes the menu', ! await page.locator( '#zb-docs' ).isVisible() );
 
+	// On a site without the shop, its elements show greyed out with a note, and a click adds nothing.
+	// The editor is opened here as such a site would send it, so the check runs with the shop on or off.
+	const bare = await ui.context.newPage();
+	await bare.addInitScript( () => {
+		Object.defineProperty( window, 'ZolaBuilder', {
+			configurable: true,
+			get: () => undefined,
+			set( value ) {
+				value.needs.shop.ready = false;
+				value.elements.forEach( ( element ) => {
+					if ( 'shop' === element.needs ) {
+						element.listed = false;
+					}
+				} );
+				Object.defineProperty( window, 'ZolaBuilder', { value, writable: true, configurable: true } );
+			},
+		} );
+	} );
+	await bare.goto( ui.site.builder );
+	await bare.frameLocator( '.zb-preview' ).locator( 'template[data-zb-start]' ).waitFor( { state: 'attached' } );
+	await bare.locator( '.zb-add-toggle' ).click();
+	const locked = bare.locator( '.zb-element.is-locked' );
+	await bare.waitForTimeout( 400 );
+	await bare.waitForFunction( () => ! document.querySelector( '.zb-canvas.is-loading' ) );
+	const nodes = await bare.locator( '.zb-layer__row' ).count();
+	check( 'without the shop, its elements show greyed out under a note', 29 === await locked.count() && 'true' === await locked.first().getAttribute( 'aria-disabled' ) && await bare.locator( '.zb-locked-note' ).first().isVisible() );
+	await locked.first().click( { force: true } );
+	await bare.waitForTimeout( 400 );
+	check( 'a greyed-out element adds nothing', nodes === await bare.locator( '.zb-layer__row' ).count(), nodes );
+	await bare.close();
+
 	// The side panel can be hidden for a wider page.
 	const wide = ( await page.locator( '.zb-canvas' ).boundingBox() ).width;
 	await page.locator( '.zb-panel-toggle' ).click();

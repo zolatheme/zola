@@ -17,6 +17,7 @@ function zola_builder_register_product_review_count_element(): void {
 		'icon'    => 'message',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'bundles' => array( 'typography' ),
 		'options' => array(

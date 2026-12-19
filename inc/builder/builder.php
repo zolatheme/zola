@@ -158,6 +158,9 @@ function zola_builder_preset_style( array $atts ): string {
  *     @type string   $group      Heading it is listed under in the editor: layout, content, media, interactive,
  *                                navigation, dynamic or shop.
  *     @type bool     $listed     Whether the editor lists it. Off for parts such as a single tab.
+ *     @type string   $needs      What the element cannot work without, when that is missing it is not listed:
+ *                                "shop" (WooCommerce). The Add panel then shows it greyed out, with a note
+ *                                saying what to turn on, so the site owner knows it exists.
  *     @type bool     $container  Whether it holds other elements.
  *     @type callable $render     Receives ( array $atts, string $inner, string $tag, array $node ) and escapes its
  *                                output. The values in $atts are already clean. Returns one root tag.
@@ -210,6 +213,7 @@ function zola_builder_register_element( string $tag, array $args ): void {
 		'icon'       => 'block-default',
 		'group'      => 'content',
 		'listed'     => true,
+		'needs'      => '',
 		'container'  => false,
 		'render'     => '__return_empty_string',
 		'options'    => array(),

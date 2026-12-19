@@ -19,6 +19,7 @@ function zola_builder_register_product_buy_now_element(): void {
 		'icon'    => 'bolt',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'scripts' => array( 'zola-builder-shop' ),
 		'options' => array(

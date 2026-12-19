@@ -17,6 +17,7 @@ function zola_builder_register_checkout_breadcrumbs_element(): void {
 		'icon'    => 'chevrons-right',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'cart'     => array( 'type' => 'text', 'label' => __( 'First step', 'zola' ), 'default' => __( 'Shopping cart', 'zola' ) ),

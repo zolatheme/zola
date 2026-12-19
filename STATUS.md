@@ -240,6 +240,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
     - element ที่ไม่ตรงเงื่อนไขถูกตัดออกจากหน้าทั้งก้อน (รวมสิ่งที่อยู่ข้างใน) ไม่ได้ซ่อนด้วย CSS จึงไม่กระทบความเร็ว · editor แสดงเสมอ และมีไอคอนกรองในรายการเลเยอร์
     - เพิ่มเงื่อนไขเองได้ด้วย filter `zola_builder_conditions_met`
     - ทดสอบ: `tests/content-conditions.php`, `tests/e2e/14-editor-ui.mjs`
+  - [x] **element ร้านค้าแสดงเป็นสีจางเมื่อยังไม่เปิด WooCommerce** ✅ — แผงเพิ่มแสดงครบทั้ง 29 ตัวในกลุ่มเดิม (Wishlist Nav Item อยู่ใน Header and navigation) พร้อมข้อความ "เปิดใช้ WooCommerce ในหน้าปลั๊กอินก่อน" กดหรือลากใส่หน้าไม่ได้ · element บอกสิ่งที่ต้องมีด้วย `'needs' => 'shop'` · ทดสอบ: `tests/content-shop.php`, `tests/e2e/14-editor-ui.mjs`
 
 ## ❌ ยังไม่ได้ทำ / ช่องว่างที่รู้
 

@@ -1157,13 +1157,23 @@
 			el( 'p', { class: 'zb-muted', text: t.elementsHint } ),
 		].concat( data.groups.map( function ( group ) {
 			var items = data.elements.filter( function ( element ) {
-				return element.listed && element.group === group.name;
+				return ( element.listed || locked( element ) ) && element.group === group.name;
+			} );
+			var notes = [];
+			items.forEach( function ( element ) {
+				var note = locked( element );
+				if ( note && -1 === notes.indexOf( note ) ) {
+					notes.push( note );
+				}
 			} );
 			// A heading with nothing under it yet is left out.
 			return items.length ? el( 'section', { class: 'zb-element-group' }, [
 				el( 'h2', { class: 'zb-group', text: group.label } ),
+			].concat( notes.map( function ( note ) {
+				return el( 'p', { class: 'zb-muted zb-small zb-locked-note', text: note } );
+			} ) ).concat( [
 				el( 'div', { class: 'zb-elements' }, items.map( paletteItem ) ),
-			] ) : null;
+			] ) ) : null;
 		} ) ).concat( [ refs.noElements ] ) );
 	}
 
@@ -1184,7 +1194,25 @@
 		refs.noElements.hidden = shown > 0;
 	}
 
+	/** What to turn on before an element can be used, or '' when nothing is missing. */
+	function locked( element ) {
+		var need = element.needs && data.needs ? data.needs[ element.needs ] : null;
+		return ! element.listed && need && ! need.ready ? need.note : '';
+	}
+
 	function paletteItem( element ) {
+		var note = locked( element );
+		if ( note ) {
+			// Shown so the owner knows it exists, but it cannot be added until what it needs is turned on.
+			return el( 'div', {
+				class: 'zb-element is-locked',
+				'data-tag': element.tag,
+				role: 'button',
+				tabindex: '0',
+				'aria-disabled': 'true',
+				title: note,
+			}, [ elementIcon( element ), el( 'span', { text: element.title } ), el( 'span', { class: 'screen-reader-text', text: note } ) ] );
+		}
 		return el( 'div', {
 			class: 'zb-element',
 			'data-tag': element.tag,

@@ -17,6 +17,7 @@ function zola_builder_register_products_element(): void {
 		'group'   => 'shop',
 		// Content keeps the element either way; the editor only offers it where there is a shop.
 		'listed'  => class_exists( 'WooCommerce' ),
+		'needs'   => 'shop',
 		'options' => array(
 			'show'       => array( 'type' => 'select', 'label' => __( 'Which products', 'zola' ), 'default' => 'all', 'choices' => array( 'all' => __( 'All', 'zola' ), 'featured' => __( 'Featured', 'zola' ), 'sale' => __( 'On sale', 'zola' ) ), 'control' => 'buttons' ),
 			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these product categories or tags (slugs, separated by commas)', 'zola' ) ),

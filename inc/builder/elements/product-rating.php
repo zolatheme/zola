@@ -17,6 +17,7 @@ function zola_builder_register_product_rating_element(): void {
 		'icon'    => 'star',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'count' => array( 'type' => 'toggle', 'label' => __( 'Show the number of reviews', 'zola' ) ),

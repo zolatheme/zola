@@ -17,6 +17,7 @@ function zola_builder_register_product_wishlist_element(): void {
 		'icon'    => 'heart',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'scripts' => array( 'zola-wishlist' ),
 		'options' => array(

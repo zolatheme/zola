@@ -17,6 +17,7 @@ function zola_builder_register_product_upsells_element(): void {
 		'icon'      => 'trending-up',
 		'group'     => 'shop',
 		'listed'    => zola_builder_has_shop(),
+		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),

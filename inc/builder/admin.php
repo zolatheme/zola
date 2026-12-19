@@ -136,6 +136,7 @@ function zola_builder_registry_for_ui(): array {
 			'svg'       => zola_icon_exists( $element['icon'] ) ? $element['icon'] : '',
 			'group'     => $element['group'],
 			'listed'    => (bool) $element['listed'],
+			'needs'     => (string) $element['needs'],
 			'container' => (bool) $element['container'],
 			'options'   => $options,
 			'content'   => $element['content'] ? $element['content'] : null,
@@ -472,6 +473,13 @@ function zola_builder_render_shell( int $post_id ): void {
 		'groups'       => zola_builder_groups_for_ui(),
 		'optionGroups' => zola_builder_option_groups_for_ui(),
 		'conditionKeys' => zola_builder_condition_keys(),
+		// What an element may need, and whether the site has it: one that needs what is missing shows greyed out.
+		'needs'        => array(
+			'shop' => array(
+				'ready' => zola_builder_has_shop(),
+				'note'  => __( 'Turn on WooCommerce in Plugins to use these elements.', 'zola' ),
+			),
+		),
 		'colors'       => zola_builder_colors_for_ui(),
 		'icons'        => zola_icon_picker_data(),
 		'ready'        => zola_builder_ready_for_ui(),

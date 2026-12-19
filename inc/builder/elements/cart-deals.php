@@ -18,6 +18,7 @@ function zola_builder_register_cart_deals_element(): void {
 		'icon'    => 'gift',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'help'    => __( 'Put it on the cart page, in the mini-cart panel or anywhere: it shows only when the cart has products with quantity deals.', 'zola' ),
 		'options' => array(),

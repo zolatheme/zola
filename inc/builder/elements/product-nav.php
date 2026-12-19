@@ -17,6 +17,7 @@ function zola_builder_register_product_nav_element(): void {
 		'icon'    => 'arrows-horizontal',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'same'    => array( 'type' => 'toggle', 'label' => __( 'Only within the same category', 'zola' ), 'default' => '1' ),

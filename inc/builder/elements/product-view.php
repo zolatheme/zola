@@ -17,6 +17,7 @@ function zola_builder_register_product_view_element(): void {
 		'icon'    => 'eye',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'text' => array( 'type' => 'text', 'label' => __( 'Button text', 'zola' ), 'default' => __( 'View product', 'zola' ) ),

@@ -34,6 +34,7 @@ function zola_builder_register_product_hook_element(): void {
 		'icon'    => 'plug',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'help'    => __( 'For plugins that add to the product page: choose the place they add to.', 'zola' ),
 		'options' => array(

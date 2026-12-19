@@ -4,7 +4,7 @@ import { fixture, output, t } from '../lib.mjs';
 export default async function ( ui, check ) {
 	const { page, frame, site } = ui;
 	await ui.open();
-	const tags = await page.locator( '.zb-element' ).evaluateAll( ( items ) => items.map( ( item ) => item.dataset.tag ) );
+	const tags = await page.locator( '.zb-element:not(.is-locked)' ).evaluateAll( ( items ) => items.map( ( item ) => item.dataset.tag ) );
 	check( 'parts such as a single tab are not listed', ! tags.includes( 'zola_tab' ) && tags.includes( 'zola_tabs' ) && tags.length >= 16, tags );
 
 	for ( const tag of tags ) {

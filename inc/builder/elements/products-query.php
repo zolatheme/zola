@@ -19,6 +19,7 @@ function zola_builder_register_products_query_element(): void {
 		'icon'      => 'building-store',
 		'group'     => 'shop',
 		'listed'    => zola_builder_has_shop(),
+		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),

@@ -19,6 +19,7 @@ function zola_builder_register_product_gallery_element(): void {
 		'icon'    => 'photo-scan',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'scripts' => array( 'zola-builder-shop' ),
 		'options' => array(

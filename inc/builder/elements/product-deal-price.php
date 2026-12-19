@@ -17,6 +17,7 @@ function zola_builder_register_product_deal_price_element(): void {
 		'icon'    => 'discount',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'bundles' => array( 'typography' ),
 		'help'    => __( 'Quantity deals are set on the product: Product data > General > Quantity deals.', 'zola' ),

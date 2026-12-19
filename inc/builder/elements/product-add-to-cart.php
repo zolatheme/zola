@@ -18,6 +18,7 @@ function zola_builder_register_product_add_to_cart_element(): void {
 		'icon'    => 'basket',
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
+		'needs'   => 'shop',
 		'styles'  => array( 'zola-builder-shop' ),
 		'help'    => __( 'The quantity box and the choices of a product show on its page; in a list only the button.', 'zola' ),
 		'options' => array(

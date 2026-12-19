@@ -35,6 +35,7 @@ function zola_builder_register_product_filters_element(): void {
 		'icon'      => 'adjustments-horizontal',
 		'group'     => 'shop',
 		'listed'    => zola_builder_has_shop(),
+		'needs'     => 'shop',
 		'container' => true,
 		'styles'    => array( 'zola-builder-nav', 'zola-builder-shop' ),
 		'help'      => __( 'What is put inside shows in the panel: by default the Shop filters widget area (Appearance > Widgets).', 'zola' ),
