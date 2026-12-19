@@ -31,7 +31,8 @@ export default async function ( ui, check ) {
 	await shop.locator( ':scope > .zola-el-nav__link' ).focus();
 	const focusOpens = await dropdown.waitFor( { state: 'visible', timeout: 3000 } ).then( () => true, () => false );
 	check( 'navigation: a parent reached with the keyboard opens its dropdown', focusOpens );
-	await live.keyboard.press( 'Tab' );
+	// Safari moves to links with Alt+Tab; Tab alone skips them.
+	await live.keyboard.press( 'webkit' === visitor.browser().browserType().name() ? 'Alt+Tab' : 'Tab' );
 	check( 'navigation: the next key goes into the dropdown', 'Shoes' === ( await live.evaluate( () => document.activeElement.textContent.trim() ) ), await live.evaluate( () => document.activeElement.outerHTML.slice( 0, 200 ) ) );
 	check( 'header: the parts sit in one row', 1 === new Set( await box.locator( '.zola-el-header__inner > *' ).evaluateAll( ( items ) => items.map( ( item ) => Math.round( item.getBoundingClientRect().top / 40 ) ) ) ).size );
 

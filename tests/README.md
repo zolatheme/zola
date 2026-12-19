@@ -18,12 +18,12 @@ WooCommerce is tested on a throwaway store, never on the local site:
 ```sh
 sh shop/setup.sh             # once: copies the local WordPress, adds WooCommerce, SQLite and sample products
 node shop/server.mjs         # serves it on http://127.0.0.1:8899 with gzip, like a production server
-node shop.mjs                # mini cart, quick view, sale badges, then the builder's product page template and shop lists (in another terminal)
-php shop/elements.php        # the shop elements' markup, rendered in the store's memory
+node shop.mjs                # mini cart, quick view, sale badges, the builder's product page template and shop lists, then the wishlist, quantity deals in the cart, free shipping, delivery dates, filters, checkout steps and payment icons (in another terminal)
+php shop/elements.php        # the shop elements' markup, deal prices in the cart and the wishlist route, in the store's memory
 node speed.mjs http://127.0.0.1:8899/shop/ http://127.0.0.1:8899/product/hoodie/
 ```
 
-The store lives outside the web root, in `$SHOP_DIR` (default `zola-shop` in the temporary folder). `shop.mjs` sets up a product page template, gallery pictures and a page of lists with `php shop/template.php on` and takes them away with `off` when it ends. On the local site, which has no shop, `content-shop.php` checks that the shop elements are kept in content, not offered and print nothing.
+The store lives outside the web root, in `$SHOP_DIR` (default `zola-shop` in the temporary folder). `shop.mjs` sets up a product page template, gallery pictures, quantity deals on one product, a page of lists and a page of the other shop elements with `php shop/template.php on` and takes them away with `off` when it ends. On the local site, which has no shop, `content-shop.php` checks that the shop elements are kept in content, not offered and print nothing.
 
 ## Notes
 

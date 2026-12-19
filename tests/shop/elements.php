@@ -36,7 +36,7 @@ $plain = $id_of( 'Plain tee' );
 $hood  = $id_of( 'Hoodie' );
 
 $shop = array_filter( zola_builder_get_elements(), static fn( array $element ): bool => 'shop' === $element['group'] && ! empty( $element['listed'] ) );
-zola_shop_check( 'registry: twenty shop elements in the panel, each with an icon of the set', 20 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
+zola_shop_check( 'registry: thirty shop elements in the panel, each with an icon of the set', 30 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
 
 // Outside a product, the shop elements print nothing; the editor shows the newest product.
 zola_shop_check( 'no product: nothing on the page', '' === trim( $html( '[zola_product_title][zola_product_price][zola_product_gallery][zola_product_add_to_cart]' ) ) );
@@ -93,6 +93,65 @@ zola_shop_check( 'templates: the shop adds a product page and a shop template', 
 $view( $plain );
 zola_shop_check( 'templates: a product page uses the product template', 'product' === zola_site_template_for_request() );
 wp_reset_query();
+
+// Quantity deals.
+zola_shop_check( 'deals: tiers typed on the product, sensible ones kept, in order', array( 3 => 10.0, 6 => 15.5 ) === zola_deal_parse_tiers( "6 = 15,5%\n3: 10\n1 = 50\n4 = 100\nnonsense\n2000 = 5" ), wp_json_encode( zola_deal_parse_tiers( "6 = 15,5%\n3: 10\n1 = 50\n4 = 100\nnonsense\n2000 = 5" ) ) );
+zola_shop_check( 'deals: the tier reached and the next one', 0.0 === zola_deal_percent( array( 3 => 10.0, 6 => 15.0 ), 2 ) && 10.0 === zola_deal_percent( array( 3 => 10.0, 6 => 15.0 ), 5 ) && array( 6, 15.0 ) === zola_deal_next( array( 3 => 10.0, 6 => 15.0 ), 4 ) && null === zola_deal_next( array( 3 => 10.0 ), 9 ) );
+$deal_product = wc_get_product( $plain );
+$deal_product->update_meta_data( '_zola_deal_tiers', array( 3 => 10, 6 => 15 ) );
+$deal_product->save();
+$view( $plain );
+$out = $html( '[zola_product_deal_price][zola_product_deal_tiers]' );
+zola_shop_check( 'deal price: the lowest price each, from how many', (bool) preg_match( '~As low as <strong>.*416\.50.*</strong> each from 6~s', $out ), $out );
+zola_shop_check( 'deal tiers: a row for one, then each tier, with what is saved', 3 === substr_count( $out, '<th scope="row">' ) && str_contains( $out, '>1–2<' ) && str_contains( $out, '>6+<' ) && str_contains( $out, '15% off' ), $out );
+wc_load_cart();
+WC()->cart->empty_cart();
+WC()->cart->add_to_cart( $plain, 3 );
+WC()->cart->calculate_totals();
+WC()->cart->calculate_totals(); // Twice: never discounted twice.
+$line = array_values( WC()->cart->get_cart() )[0] ?? array();
+zola_shop_check( 'deals: the cart charges 10% less each from three, however often it is worked out', isset( $line['data'] ) && 441.0 === (float) $line['data']->get_price() && 1323.0 === (float) WC()->cart->get_subtotal(), isset( $line['data'] ) ? (string) $line['data']->get_price() : 'no line' );
+$out = zola_builder_cart_deals_html();
+zola_shop_check( 'cart deals: the saving reached and the next one', str_contains( $out, 'You save 10% on each Plain tee.' ) && str_contains( $out, 'Add 3 more Plain tee to save 15% on each.' ), $out );
+zola_shop_check( 'cart deals: sent with the cart fragments', isset( apply_filters( 'woocommerce_add_to_cart_fragments', array() )['div.zola-el-cart-deals'] ) );
+zola_shop_check( 'deals: never kept in the session', ! isset( zola_deal_session_item( array( 'zola_deal' => array( 'percent' => 50 ) ) )['zola_deal'] ) );
+$out = $html( '[zola_free_shipping amount="1500"]' );
+zola_shop_check( 'free shipping: what is left, from the cart', str_contains( $out, '177.00' ) && str_contains( $out, 'aria-valuenow="88"' ), $out );
+WC()->cart->empty_cart();
+$deal_product->delete_meta_data( '_zola_deal_tiers' );
+$deal_product->save();
+$out = $html( '[zola_product_deal_price][zola_product_deal_tiers]' );
+zola_shop_check( 'deals: nothing for a product without deals', '' === trim( $out ), $out );
+$out = $html( '[zola_product_deals][zola_product_title][/zola_product_deals]' );
+zola_shop_check( 'product deals: nothing when no product has deals', '' === trim( $out ), $out );
+wp_reset_query();
+
+// Wishlist.
+$route = rest_do_request( new WP_REST_Request( 'GET', '/zola/v1/wishlist' ) );
+zola_shop_check( 'wishlist: the route answers anyone, with nothing for nothing', 200 === $route->get_status() && array() === $route->get_data()['items'] );
+$request = new WP_REST_Request( 'GET', '/zola/v1/wishlist' );
+$draft   = wp_insert_post( array( 'post_type' => 'product', 'post_status' => 'draft', 'post_title' => 'Secret draft' ) );
+$request->set_param( 'ids', $sale . ',' . $draft . ',abc,' . $sale . ',' . implode( ',', range( 100000, 100060 ) ) );
+$data = rest_do_request( $request )->get_data();
+wp_delete_post( $draft, true );
+zola_shop_check( 'wishlist: only published products, each once', 1 === count( $data['items'] ) && $sale === $data['items'][0]['id'] && ! str_contains( wp_json_encode( $data ), 'Secret draft' ), wp_json_encode( $data ) );
+zola_shop_check( 'wishlist: each with a named button to take it off', str_contains( $data['items'][0]['html'] ?? '', 'data-zola-wishlist-remove="' . $sale . '"' ) && str_contains( $data['items'][0]['html'] ?? '', 'Remove Striped tee from the wishlist' ) );
+$view( $sale );
+$out = $html( '[zola_product_wishlist add="&lt;i&gt;Keep&lt;/i&gt;"]' );
+zola_shop_check( 'add to wishlist: a button for the product, its words cleaned, the script named', str_contains( $out, 'data-zola-wishlist="' . $sale . '"' ) && ! str_contains( $out, '<i>' ) && in_array( 'zola-wishlist', zola_builder_get_element( 'zola_product_wishlist' )['scripts'], true ), $out );
+wp_reset_query();
+$out = $html( '[zola_wishlist_nav]' );
+zola_shop_check( 'wishlist nav: a heart with a count, its list in a panel', str_contains( $out, 'zola-wishlist-count' ) && str_contains( $out, 'data-zola-wishlist-list' ) && str_contains( $out, ' popover ' ), $out );
+
+// The other extras.
+$out = $html( '[zola_estimated_delivery min="5" max="2" text="no placeholder" cutoff="99"]' );
+zola_shop_check( 'estimated delivery: days kept in order, the cut-off kept in a day, the words keep where the dates go', str_contains( $out, 'data-min="5" data-max="5"' ) && str_contains( $out, 'data-cutoff="23"' ) && str_contains( $out, 'Get it <strong class="zola-el-delivery__dates">in 5 working days</strong>' ), $out );
+zola_shop_check( 'payment icons: nothing chosen, nothing shown', '' === trim( $html( '[zola_payment_icons visa="" mastercard="" qr="" bank=""]' ) ) );
+$out = $html( '[zola_payment_icons cash="1"]' );
+zola_shop_check( 'payment icons: a named list', str_contains( $out, 'aria-label="Ways to pay"' ) && str_contains( $out, 'Cash on delivery' ) && str_contains( $out, 'Visa' ), $out );
+$out = zola_builder_render_preview( zola_builder_sanitize_tree( zola_builder_parse_content( '[zola_checkout_breadcrumbs][zola_product_filters][zola_paragraph]x[/zola_paragraph][/zola_product_filters]' ) ) );
+zola_shop_check( 'editor: the checkout steps on the second step, the filters panel open in the page', str_contains( $out, 'is-current"><span aria-current="step"><span class="zola-el-checkout-steps__number" aria-hidden="true">2</span>' ) && str_contains( $out, 'zola-el-panel--preview' ), $out );
+zola_shop_check( 'filters: the shop filters widget area, which a new toggle shows', isset( $GLOBALS['wp_registered_sidebars']['zola-shop-filters'] ) && 'zola-shop-filters' === zola_builder_get_element( 'zola_product_filters' )['preset']['children'][0]['atts']['area'] );
 
 echo $failed ? "\n{$failed} FAILED\n" : "\nALL OK\n";
 exit( $failed ? 1 : 0 );

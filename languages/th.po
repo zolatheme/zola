@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 12:50+0700\n"
+"POT-Creation-Date: 2026-12-19 13:05+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -1439,7 +1439,10 @@ msgstr "ตำแหน่งโลโก้"
 #: inc/admin/customizer/customizer.php:2525
 #: inc/admin/customizer/customizer.php:2622 inc/builder/admin.php:286
 #: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
-#: inc/builder/elements/icon-box.php:22 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/icon-box.php:22
+#: inc/builder/elements/payment-icons.php:46
+#: inc/builder/elements/price-table.php:14
+#: inc/builder/elements/product-filters.php:43
 #: inc/builder/elements/product-tabs.php:23
 #: inc/builder/elements/team-member.php:14
 msgid "Left"
@@ -1449,6 +1452,7 @@ msgstr "ซ้าย"
 #: inc/admin/customizer/customizer.php:2526
 #: inc/admin/customizer/customizer.php:2623 inc/builder/elements.php:20
 #: inc/builder/elements/countdown.php:14
+#: inc/builder/elements/payment-icons.php:46
 #: inc/builder/elements/price-table.php:14
 #: inc/builder/elements/product-tabs.php:23 inc/builder/elements/row.php:21
 #: inc/builder/elements/slider.php:59 inc/builder/elements/team-member.php:14
@@ -1486,6 +1490,8 @@ msgstr "เมนูแบบซ้อนทับ"
 #: inc/admin/customizer/customizer.php:2084
 #: inc/admin/customizer/customizer.php:2624 inc/builder/admin.php:284
 #: inc/builder/elements.php:20 inc/builder/elements/icon-box.php:22
+#: inc/builder/elements/payment-icons.php:46
+#: inc/builder/elements/product-filters.php:43
 msgid "Right"
 msgstr "ขวา"
 
@@ -2271,6 +2277,7 @@ msgstr "ย่อหน้า"
 
 #: inc/builder/admin.php:295 inc/builder/elements/call-to-action.php:18
 #: inc/builder/elements/heading.php:15 inc/builder/elements/heading.php:21
+#: inc/builder/elements/product-deals.php:27
 #: inc/builder/elements/product-related.php:25
 #: inc/builder/elements/product-upsells.php:25
 msgid "Heading"
@@ -2596,6 +2603,7 @@ msgstr "รายการแอคคอร์เดียน"
 #: inc/builder/elements/hotspot-image.php:41
 #: inc/builder/elements/icon-box.php:26 inc/builder/elements/message-box.php:21
 #: inc/builder/elements/nav-card.php:25
+#: inc/builder/elements/product-deal-tiers.php:24
 #: inc/builder/elements/section-title.php:27 inc/builder/elements/tabs.php:39
 msgid "Title"
 msgstr "หัวเรื่อง"
@@ -3006,6 +3014,68 @@ msgstr "ลิงก์ของทั้งการ์ด"
 msgid "Where the link goes, for screen readers (the card's heading if empty)"
 msgstr "ลิงก์พาไปที่ใด สำหรับโปรแกรมอ่านหน้าจอ (ใช้หัวข้อของการ์ดถ้าเว้นว่าง)"
 
+#: inc/builder/elements/cart-deals.php:17
+msgid "Cart Deals"
+msgstr "ส่วนลดตามจำนวนในตะกร้า"
+
+#: inc/builder/elements/cart-deals.php:22
+msgid "Put it on the cart page, in the mini-cart panel or anywhere: it shows only when the cart has products with quantity deals."
+msgstr "วางไว้ในหน้าตะกร้า ในแผงตะกร้าย่อ หรือที่ใดก็ได้ จะแสดงเฉพาะเมื่อตะกร้ามีสินค้าที่มีส่วนลดตามจำนวน"
+
+#: inc/builder/elements/cart-deals.php:35
+#: inc/builder/elements/cart-deals.php:68
+#, php-format
+msgid "Add %1$s more %2$s to save %3$s%% on each."
+msgstr "เพิ่ม %2$s อีก %1$s ชิ้น เพื่อรับส่วนลด %3$s%% ทุกชิ้น"
+
+#: inc/builder/elements/cart-deals.php:35
+msgid "of a product"
+msgstr "สินค้า"
+
+#: inc/builder/elements/cart-deals.php:64
+#, php-format
+msgid "You save %1$s%% on each %2$s."
+msgstr "คุณได้ส่วนลด %1$s%% ทุกชิ้นของ %2$s"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:16
+msgid "Checkout Breadcrumbs"
+msgstr "ขั้นตอนการสั่งซื้อ"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:22
+msgid "First step"
+msgstr "ขั้นตอนแรก"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:22
+#: inc/builder/elements/checkout-breadcrumbs.php:43
+msgid "Shopping cart"
+msgstr "ตะกร้าสินค้า"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:23
+msgid "Second step"
+msgstr "ขั้นตอนที่สอง"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:23
+#: inc/builder/elements/checkout-breadcrumbs.php:44
+msgid "Checkout"
+msgstr "ชำระเงิน"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:24
+msgid "Last step"
+msgstr "ขั้นตอนสุดท้าย"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:24
+#: inc/builder/elements/checkout-breadcrumbs.php:45
+msgid "Order complete"
+msgstr "สั่งซื้อเรียบร้อย"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:25
+msgid "Number the steps"
+msgstr "ใส่หมายเลขขั้นตอน"
+
+#: inc/builder/elements/checkout-breadcrumbs.php:55
+msgid "Checkout steps"
+msgstr "ขั้นตอนการสั่งซื้อ"
+
 #: inc/builder/elements/column.php:15
 msgid "Column"
 msgstr "คอลัมน์"
@@ -3163,6 +3233,69 @@ msgstr "ความหนา"
 #: inc/builder/elements/header.php:27
 msgid "Width"
 msgstr "ความกว้าง"
+
+#: inc/builder/elements/estimated-delivery.php:18
+msgid "Estimated Delivery"
+msgstr "วันจัดส่งโดยประมาณ"
+
+#: inc/builder/elements/estimated-delivery.php:24
+msgid "Fewest days"
+msgstr "จำนวนวันน้อยที่สุด"
+
+#: inc/builder/elements/estimated-delivery.php:25
+msgid "Most days"
+msgstr "จำนวนวันมากที่สุด"
+
+#: inc/builder/elements/estimated-delivery.php:26
+msgid "Orders after this hour ship the next day (0–23, site time)"
+msgstr "คำสั่งซื้อหลังเวลานี้จะจัดส่งวันถัดไป (0–23 ตามเวลาของเว็บไซต์)"
+
+#: inc/builder/elements/estimated-delivery.php:27
+msgid "Count only working days (Monday to Friday)"
+msgstr "นับเฉพาะวันทำการ (จันทร์ถึงศุกร์)"
+
+#: inc/builder/elements/estimated-delivery.php:28
+msgid "Words ({dates} is where the dates go)"
+msgstr "ข้อความ ({dates} คือตำแหน่งของวันที่)"
+
+#: inc/builder/elements/estimated-delivery.php:28
+#: inc/builder/elements/estimated-delivery.php:39
+msgid "Get it {dates}"
+msgstr "ได้รับสินค้า {dates}"
+
+#: inc/builder/elements/estimated-delivery.php:29
+msgid "Say how long is left to order for these dates"
+msgstr "บอกเวลาที่เหลือในการสั่งซื้อเพื่อให้ได้รับตามวันที่นี้"
+
+#: inc/builder/elements/estimated-delivery.php:41
+#, php-format
+msgid "in %d day"
+msgid_plural "in %d days"
+msgstr[0] "ภายใน %d วัน"
+
+#: inc/builder/elements/estimated-delivery.php:41
+#, php-format
+msgid "in %1$d–%2$d days"
+msgstr "ภายใน %1$d–%2$d วัน"
+
+#: inc/builder/elements/estimated-delivery.php:44
+#, php-format
+msgid "in %d working day"
+msgid_plural "in %d working days"
+msgstr[0] "ภายใน %d วันทำการ"
+
+#: inc/builder/elements/estimated-delivery.php:44
+#, php-format
+msgid "in %1$d–%2$d working days"
+msgstr "ภายใน %1$d–%2$d วันทำการ"
+
+#: inc/builder/elements/estimated-delivery.php:49
+msgid "Order within {time}"
+msgstr "สั่งซื้อภายใน {time}"
+
+#: inc/builder/elements/estimated-delivery.php:49
+msgid "{h} h {m} min"
+msgstr "{h} ชม. {m} นาที"
 
 #: inc/builder/elements/flex.php:16
 msgid "Flex"
@@ -3450,6 +3583,52 @@ msgstr "กรุณาตรวจช่อง “%s” แล้วส่ง�
 #, php-format
 msgid "New message from %s"
 msgstr "ข้อความใหม่จาก %s"
+
+#: inc/builder/elements/free-shipping.php:18
+msgid "Free Shipping"
+msgstr "จัดส่งฟรี"
+
+#: inc/builder/elements/free-shipping.php:24
+msgid "The amount is the minimum order of the shop's Free shipping method, for the visitor's shipping zone."
+msgstr "ยอดเงินคือยอดสั่งซื้อขั้นต่ำของวิธีจัดส่งฟรีของร้านค้า ตามพื้นที่จัดส่งของผู้เข้าชม"
+
+#: inc/builder/elements/free-shipping.php:26
+msgid "Amount (empty uses the shop's free shipping method)"
+msgstr "ยอดเงิน (เว้นว่างเพื่อใช้วิธีจัดส่งฟรีของร้านค้า)"
+
+#: inc/builder/elements/free-shipping.php:27
+msgid "Words before it is reached ({amount} is what is left)"
+msgstr "ข้อความก่อนถึงยอด ({amount} คือยอดที่ยังขาด)"
+
+#: inc/builder/elements/free-shipping.php:27
+#: inc/builder/elements/free-shipping.php:86
+msgid "Add {amount} more for free shipping"
+msgstr "ซื้อเพิ่มอีก {amount} เพื่อรับการจัดส่งฟรี"
+
+#: inc/builder/elements/free-shipping.php:28
+msgid "Words once it is reached"
+msgstr "ข้อความเมื่อถึงยอดแล้ว"
+
+#: inc/builder/elements/free-shipping.php:28
+#: inc/builder/elements/free-shipping.php:87
+msgid "Your order ships free!"
+msgstr "คำสั่งซื้อของคุณได้รับการจัดส่งฟรี!"
+
+#: inc/builder/elements/free-shipping.php:29
+msgid "Show the bar"
+msgstr "แสดงแถบ"
+
+#: inc/builder/elements/free-shipping.php:30
+msgid "Show it while the cart is empty"
+msgstr "แสดงขณะตะกร้ายังว่าง"
+
+#: inc/builder/elements/free-shipping.php:83
+msgid "Set a minimum order on the shop's Free shipping method, or type an amount."
+msgstr "ตั้งยอดสั่งซื้อขั้นต่ำในวิธีจัดส่งฟรีของร้านค้า หรือพิมพ์ยอดเงิน"
+
+#: inc/builder/elements/free-shipping.php:99
+msgid "Towards free shipping"
+msgstr "ความคืบหน้าสู่การจัดส่งฟรี"
 
 #: inc/builder/elements/gallery.php:15
 msgid "Gallery"
@@ -3752,6 +3931,7 @@ msgstr "แสดงบัญชีที่ตั้งไว้ใน ปร�
 
 #: inc/builder/elements/instagram.php:27
 #: inc/builder/elements/product-categories.php:27
+#: inc/builder/elements/product-deals.php:28
 #: inc/builder/elements/product-related.php:26
 #: inc/builder/elements/product-upsells.php:26
 #: inc/builder/elements/terms-query.php:28
@@ -3835,7 +4015,7 @@ msgstr "ภาษา (Polylang)"
 msgid "Choose a language"
 msgstr "เลือกภาษา"
 
-#: inc/builder/elements/list.php:26
+#: inc/builder/elements/list.php:26 inc/builder/elements/payment-icons.php:44
 msgid "Icon size"
 msgstr "ขนาดไอคอน"
 
@@ -4097,6 +4277,7 @@ msgid "On phones"
 msgstr "บนโทรศัพท์"
 
 #: inc/builder/elements/navigation.php:27
+#: inc/builder/elements/product-filters.php:44
 #: inc/builder/elements/product-title.php:24
 msgid "Never"
 msgstr "ไม่เปลี่ยน"
@@ -4128,6 +4309,7 @@ msgstr "ไอคอนบนปุ่ม"
 
 #: inc/builder/elements/offcanvas.php:28 inc/builder/elements/popover.php:25
 #: inc/builder/elements/product-buy-now.php:25
+#: inc/builder/elements/product-filters.php:42
 #: inc/builder/elements/product-view.php:22
 msgid "Button text"
 msgstr "ข้อความบนปุ่ม"
@@ -4137,6 +4319,7 @@ msgid "Show the button text"
 msgstr "แสดงข้อความบนปุ่ม"
 
 #: inc/builder/elements/offcanvas.php:30
+#: inc/builder/elements/product-filters.php:43
 msgid "Opens from"
 msgstr "เปิดจาก"
 
@@ -4171,6 +4354,46 @@ msgstr "ใหญ่ขึ้น ใช้เป็นบทนำ"
 #: inc/builder/elements/paragraph.php:23
 msgid "Write a short paragraph here."
 msgstr "เขียนย่อหน้าสั้น ๆ ที่นี่"
+
+#: inc/builder/elements/payment-icons.php:24
+msgid "Credit and debit cards"
+msgstr "บัตรเครดิตและบัตรเดบิต"
+
+#: inc/builder/elements/payment-icons.php:25
+msgid "QR code payment"
+msgstr "ชำระผ่าน QR โค้ด"
+
+#: inc/builder/elements/payment-icons.php:26
+msgid "Bank transfer"
+msgstr "โอนเงินผ่านธนาคาร"
+
+#: inc/builder/elements/payment-icons.php:27
+msgid "Cash on delivery"
+msgstr "เก็บเงินปลายทาง"
+
+#: inc/builder/elements/payment-icons.php:38
+msgid "Payment Icons"
+msgstr "ไอคอนการชำระเงิน"
+
+#: inc/builder/elements/payment-icons.php:43
+msgid "Words before them (empty: only for screen readers)"
+msgstr "ข้อความด้านหน้า (เว้นว่าง: สำหรับโปรแกรมอ่านหน้าจอเท่านั้น)"
+
+#: inc/builder/elements/payment-icons.php:45
+msgid "In a box each"
+msgstr "อยู่ในกล่องแต่ละอัน"
+
+#: inc/builder/elements/payment-icons.php:46
+msgid "Alignment"
+msgstr "การจัดแนว"
+
+#: inc/builder/elements/payment-icons.php:61
+msgid "Choose the ways you take payment."
+msgstr "เลือกช่องทางที่คุณรับชำระเงิน"
+
+#: inc/builder/elements/payment-icons.php:64
+msgid "Ways to pay"
+msgstr "ช่องทางการชำระเงิน"
 
 #: inc/builder/elements/popover.php:20
 msgid "Popover"
@@ -4631,6 +4854,101 @@ msgstr "เฉพาะระดับบนสุด"
 msgid "Show the ones with no products"
 msgstr "แสดงหมวดที่ไม่มีสินค้า"
 
+#: inc/builder/elements/product-deal-price.php:16
+msgid "Product Deal Price"
+msgstr "ราคาส่วนลดตามจำนวน"
+
+#: inc/builder/elements/product-deal-price.php:22
+#: inc/builder/elements/product-deal-tiers.php:22
+msgid "Quantity deals are set on the product: Product data > General > Quantity deals."
+msgstr "ส่วนลดตามจำนวนตั้งค่าที่สินค้า: ข้อมูลสินค้า > ทั่วไป > ส่วนลดตามจำนวน"
+
+#: inc/builder/elements/product-deal-price.php:24
+msgid "Words ({price} and {quantity} are filled in)"
+msgstr "ข้อความ ({price} และ {quantity} จะถูกเติมให้)"
+
+#: inc/builder/elements/product-deal-price.php:24
+#: inc/builder/elements/product-deal-price.php:42
+msgid "As low as {price} each from {quantity}"
+msgstr "ต่ำสุดชิ้นละ {price} เมื่อซื้อ {quantity} ชิ้นขึ้นไป"
+
+#: inc/builder/elements/product-deal-price.php:38
+#: inc/builder/elements/product-deal-tiers.php:39
+msgid "This product has no quantity deals."
+msgstr "สินค้านี้ไม่มีส่วนลดตามจำนวน"
+
+#: inc/builder/elements/product-deal-tiers.php:17
+msgid "Product Deal Tiers"
+msgstr "ตารางส่วนลดตามจำนวน"
+
+#: inc/builder/elements/product-deal-tiers.php:24
+#: inc/builder/elements/product-deals.php:27
+msgid "Buy more, save more"
+msgstr "ซื้อมาก ลดมาก"
+
+#: inc/builder/elements/product-deal-tiers.php:25
+msgid "Show the price of one as the first line"
+msgstr "แสดงราคาต่อชิ้นเป็นบรรทัดแรก"
+
+#: inc/builder/elements/product-deal-tiers.php:52
+#, php-format
+msgid "%1$s–%2$s"
+msgstr "%1$s–%2$s"
+
+#: inc/builder/elements/product-deal-tiers.php:55
+#, php-format
+msgid "%s%% off"
+msgstr "ลด %s%%"
+
+#: inc/builder/elements/product-deal-tiers.php:59
+msgid "Quantity"
+msgstr "จำนวน"
+
+#: inc/builder/elements/product-deal-tiers.php:59
+msgid "Price each"
+msgstr "ราคาต่อชิ้น"
+
+#: inc/builder/elements/product-deal-tiers.php:59
+msgid "You save"
+msgstr "คุณประหยัด"
+
+#: inc/builder/elements/product-deals.php:18
+msgid "Product Deals"
+msgstr "สินค้าที่มีส่วนลดตามจำนวน"
+
+#: inc/builder/elements/product-deals.php:25
+msgid "The products with quantity deals (Product data > General > Quantity deals)."
+msgstr "สินค้าที่มีส่วนลดตามจำนวน (ข้อมูลสินค้า > ทั่วไป > ส่วนลดตามจำนวน)"
+
+#: inc/builder/elements/product-filters.php:20
+msgid "Shop filters"
+msgstr "ตัวกรองร้านค้า"
+
+#: inc/builder/elements/product-filters.php:22
+msgid "Shown in the panel of a Product Filters Toggle element in Zola Builder. Add the shop's filter widgets here."
+msgstr "แสดงในแผงของ element ปุ่มตัวกรองสินค้าใน Zola Builder เพิ่มวิดเจ็ตตัวกรองของร้านค้าที่นี่"
+
+#: inc/builder/elements/product-filters.php:34
+msgid "Product Filters Toggle"
+msgstr "ปุ่มตัวกรองสินค้า"
+
+#: inc/builder/elements/product-filters.php:40
+msgid "What is put inside shows in the panel: by default the Shop filters widget area (Appearance > Widgets)."
+msgstr "สิ่งที่วางไว้ข้างในจะแสดงในแผง ค่าเริ่มต้นคือพื้นที่วิดเจ็ตตัวกรองร้านค้า (รูปแบบ > วิดเจ็ต)"
+
+#: inc/builder/elements/product-filters.php:42
+#: inc/builder/elements/product-filters.php:56
+msgid "Filter"
+msgstr "กรอง"
+
+#: inc/builder/elements/product-filters.php:44
+msgid "Shown in the page instead of a button"
+msgstr "แสดงในหน้าแทนปุ่ม"
+
+#: inc/builder/elements/product-filters.php:44
+msgid "On wide screens"
+msgstr "บนจอกว้าง"
+
 #: inc/builder/elements/product-gallery.php:18
 msgid "Product Gallery"
 msgstr "แกลเลอรีสินค้า"
@@ -4926,6 +5244,36 @@ msgstr "ดูสินค้า"
 #: inc/builder/elements/product-view.php:36
 msgid "View product"
 msgstr "ดูสินค้า"
+
+#: inc/builder/elements/product-wishlist.php:16
+msgid "Add to Wishlist"
+msgstr "เพิ่มในรายการโปรด"
+
+#: inc/builder/elements/product-wishlist.php:23
+msgid "Show the words beside the heart"
+msgstr "แสดงข้อความข้างรูปหัวใจ"
+
+#: inc/builder/elements/product-wishlist.php:24
+msgid "Words to add"
+msgstr "ข้อความเพิ่ม"
+
+#: inc/builder/elements/product-wishlist.php:24
+#: inc/builder/elements/product-wishlist.php:38 inc/woocommerce/wishlist.php:20
+msgid "Add to wishlist"
+msgstr "เพิ่มในรายการโปรด"
+
+#: inc/builder/elements/product-wishlist.php:25
+msgid "Words when kept"
+msgstr "ข้อความเมื่อเก็บไว้แล้ว"
+
+#: inc/builder/elements/product-wishlist.php:25
+#: inc/builder/elements/product-wishlist.php:39 inc/woocommerce/wishlist.php:21
+msgid "Remove from wishlist"
+msgstr "นำออกจากรายการโปรด"
+
+#: inc/builder/elements/product-wishlist.php:26
+msgid "Over the picture's corner (in a list item)"
+msgstr "ซ้อนที่มุมรูปภาพ (ในรายการ)"
 
 #: inc/builder/elements/products-query.php:18
 msgid "Products Query"
@@ -5660,6 +6008,35 @@ msgstr "เพิ่มวิดเจ็ตให้พื้นที่ที
 msgid "Widget area"
 msgstr "พื้นที่วิดเจ็ต"
 
+#: inc/builder/elements/wishlist-nav.php:16
+msgid "Wishlist Nav Item"
+msgstr "เมนูรายการโปรด"
+
+#: inc/builder/elements/wishlist-nav.php:22
+msgid "Needs WooCommerce. The wishlist is kept in the visitor's browser."
+msgstr "ต้องใช้ WooCommerce รายการโปรดเก็บไว้ในเบราว์เซอร์ของผู้เข้าชม"
+
+#: inc/builder/elements/wishlist-nav.php:24
+msgid "Panel title"
+msgstr "หัวข้อแผง"
+
+#: inc/builder/elements/wishlist-nav.php:24
+#: inc/builder/elements/wishlist-nav.php:35
+msgid "Wishlist"
+msgstr "รายการโปรด"
+
+#: inc/builder/elements/wishlist-nav.php:33
+msgid "Wishlist (WooCommerce)"
+msgstr "รายการโปรด (WooCommerce)"
+
+#: inc/builder/elements/wishlist-nav.php:38 inc/woocommerce/wishlist.php:24
+msgid "Your wishlist is empty."
+msgstr "รายการโปรดของคุณยังว่างอยู่"
+
+#: inc/builder/elements/wishlist-nav.php:38
+msgid "Browse the shop"
+msgstr "เลือกชมสินค้าในร้าน"
+
 #: inc/builder/messages.php:22 inc/builder/messages.php:24
 msgid "Messages"
 msgstr "ข้อความติดต่อ"
@@ -6099,6 +6476,31 @@ msgstr "ลิงก์โซเชียล"
 #: inc/structure/header.php:472 inc/structure/header.php:553
 msgid "Site logo"
 msgstr "โลโก้เว็บไซต์"
+
+#: inc/woocommerce/deals.php:98
+msgid "Quantity deals"
+msgstr "ส่วนลดตามจำนวน"
+
+#: inc/woocommerce/deals.php:100
+msgid "One per line: how many, then the percent off each. \"3 = 10\" takes 10 percent off every piece when 3 or more are bought."
+msgstr "บรรทัดละหนึ่งรายการ: จำนวน แล้วตามด้วยเปอร์เซ็นต์ส่วนลดต่อชิ้น \"3 = 10\" ลดร้อยละ 10 ทุกชิ้นเมื่อซื้อตั้งแต่ 3 ชิ้นขึ้นไป"
+
+#: inc/woocommerce/wishlist.php:22
+msgid "Added to your wishlist"
+msgstr "เพิ่มในรายการโปรดแล้ว"
+
+#: inc/woocommerce/wishlist.php:23
+msgid "Removed from your wishlist"
+msgstr "นำออกจากรายการโปรดแล้ว"
+
+#: inc/woocommerce/wishlist.php:25
+msgid "The wishlist could not be loaded."
+msgstr "โหลดรายการโปรดไม่ได้"
+
+#: inc/woocommerce/wishlist.php:65
+#, php-format
+msgid "Remove %s from the wishlist"
+msgstr "นำ %s ออกจากรายการโปรด"
 
 #: inc/woocommerce/woocommerce.php:30
 #, php-format

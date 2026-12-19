@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 12:50+0700\n"
+"POT-Creation-Date: 2026-12-19 13:05+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1498,7 +1498,10 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:2525
 #: inc/admin/customizer/customizer.php:2622 inc/builder/admin.php:286
 #: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
-#: inc/builder/elements/icon-box.php:22 inc/builder/elements/price-table.php:14
+#: inc/builder/elements/icon-box.php:22
+#: inc/builder/elements/payment-icons.php:46
+#: inc/builder/elements/price-table.php:14
+#: inc/builder/elements/product-filters.php:43
 #: inc/builder/elements/product-tabs.php:23
 #: inc/builder/elements/team-member.php:14
 msgid "Left"
@@ -1508,6 +1511,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:2526
 #: inc/admin/customizer/customizer.php:2623 inc/builder/elements.php:20
 #: inc/builder/elements/countdown.php:14
+#: inc/builder/elements/payment-icons.php:46
 #: inc/builder/elements/price-table.php:14
 #: inc/builder/elements/product-tabs.php:23 inc/builder/elements/row.php:21
 #: inc/builder/elements/slider.php:59 inc/builder/elements/team-member.php:14
@@ -1545,6 +1549,8 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:2084
 #: inc/admin/customizer/customizer.php:2624 inc/builder/admin.php:284
 #: inc/builder/elements.php:20 inc/builder/elements/icon-box.php:22
+#: inc/builder/elements/payment-icons.php:46
+#: inc/builder/elements/product-filters.php:43
 msgid "Right"
 msgstr ""
 
@@ -2350,6 +2356,7 @@ msgstr ""
 
 #: inc/builder/admin.php:295 inc/builder/elements/call-to-action.php:18
 #: inc/builder/elements/heading.php:15 inc/builder/elements/heading.php:21
+#: inc/builder/elements/product-deals.php:27
 #: inc/builder/elements/product-related.php:25
 #: inc/builder/elements/product-upsells.php:25
 msgid "Heading"
@@ -2679,6 +2686,7 @@ msgstr ""
 #: inc/builder/elements/hotspot-image.php:41
 #: inc/builder/elements/icon-box.php:26 inc/builder/elements/message-box.php:21
 #: inc/builder/elements/nav-card.php:25
+#: inc/builder/elements/product-deal-tiers.php:24
 #: inc/builder/elements/section-title.php:27 inc/builder/elements/tabs.php:39
 msgid "Title"
 msgstr ""
@@ -3091,6 +3099,70 @@ msgstr ""
 msgid "Where the link goes, for screen readers (the card's heading if empty)"
 msgstr ""
 
+#: inc/builder/elements/cart-deals.php:17
+msgid "Cart Deals"
+msgstr ""
+
+#: inc/builder/elements/cart-deals.php:22
+msgid ""
+"Put it on the cart page, in the mini-cart panel or anywhere: it shows only "
+"when the cart has products with quantity deals."
+msgstr ""
+
+#: inc/builder/elements/cart-deals.php:35
+#: inc/builder/elements/cart-deals.php:68
+#, php-format
+msgid "Add %1$s more %2$s to save %3$s%% on each."
+msgstr ""
+
+#: inc/builder/elements/cart-deals.php:35
+msgid "of a product"
+msgstr ""
+
+#: inc/builder/elements/cart-deals.php:64
+#, php-format
+msgid "You save %1$s%% on each %2$s."
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:16
+msgid "Checkout Breadcrumbs"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:22
+msgid "First step"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:22
+#: inc/builder/elements/checkout-breadcrumbs.php:43
+msgid "Shopping cart"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:23
+msgid "Second step"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:23
+#: inc/builder/elements/checkout-breadcrumbs.php:44
+msgid "Checkout"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:24
+msgid "Last step"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:24
+#: inc/builder/elements/checkout-breadcrumbs.php:45
+msgid "Order complete"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:25
+msgid "Number the steps"
+msgstr ""
+
+#: inc/builder/elements/checkout-breadcrumbs.php:55
+msgid "Checkout steps"
+msgstr ""
+
 #: inc/builder/elements/column.php:15
 msgid "Column"
 msgstr ""
@@ -3249,6 +3321,71 @@ msgstr ""
 #: inc/builder/elements/divider.php:22 inc/builder/elements/form.php:61
 #: inc/builder/elements/header.php:27
 msgid "Width"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:18
+msgid "Estimated Delivery"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:24
+msgid "Fewest days"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:25
+msgid "Most days"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:26
+msgid "Orders after this hour ship the next day (0–23, site time)"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:27
+msgid "Count only working days (Monday to Friday)"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:28
+msgid "Words ({dates} is where the dates go)"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:28
+#: inc/builder/elements/estimated-delivery.php:39
+msgid "Get it {dates}"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:29
+msgid "Say how long is left to order for these dates"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:41
+#, php-format
+msgid "in %d day"
+msgid_plural "in %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/builder/elements/estimated-delivery.php:41
+#, php-format
+msgid "in %1$d–%2$d days"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:44
+#, php-format
+msgid "in %d working day"
+msgid_plural "in %d working days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/builder/elements/estimated-delivery.php:44
+#, php-format
+msgid "in %1$d–%2$d working days"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:49
+msgid "Order within {time}"
+msgstr ""
+
+#: inc/builder/elements/estimated-delivery.php:49
+msgid "{h} h {m} min"
 msgstr ""
 
 #: inc/builder/elements/flex.php:16
@@ -3539,6 +3676,55 @@ msgstr ""
 #: inc/builder/elements/form.php:492
 #, php-format
 msgid "New message from %s"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:18
+msgid "Free Shipping"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:24
+msgid ""
+"The amount is the minimum order of the shop's Free shipping method, for the "
+"visitor's shipping zone."
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:26
+msgid "Amount (empty uses the shop's free shipping method)"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:27
+msgid "Words before it is reached ({amount} is what is left)"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:27
+#: inc/builder/elements/free-shipping.php:86
+msgid "Add {amount} more for free shipping"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:28
+msgid "Words once it is reached"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:28
+#: inc/builder/elements/free-shipping.php:87
+msgid "Your order ships free!"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:29
+msgid "Show the bar"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:30
+msgid "Show it while the cart is empty"
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:83
+msgid ""
+"Set a minimum order on the shop's Free shipping method, or type an amount."
+msgstr ""
+
+#: inc/builder/elements/free-shipping.php:99
+msgid "Towards free shipping"
 msgstr ""
 
 #: inc/builder/elements/gallery.php:15
@@ -3849,6 +4035,7 @@ msgstr ""
 
 #: inc/builder/elements/instagram.php:27
 #: inc/builder/elements/product-categories.php:27
+#: inc/builder/elements/product-deals.php:28
 #: inc/builder/elements/product-related.php:26
 #: inc/builder/elements/product-upsells.php:26
 #: inc/builder/elements/terms-query.php:28
@@ -3935,7 +4122,7 @@ msgstr ""
 msgid "Choose a language"
 msgstr ""
 
-#: inc/builder/elements/list.php:26
+#: inc/builder/elements/list.php:26 inc/builder/elements/payment-icons.php:44
 msgid "Icon size"
 msgstr ""
 
@@ -4199,6 +4386,7 @@ msgid "On phones"
 msgstr ""
 
 #: inc/builder/elements/navigation.php:27
+#: inc/builder/elements/product-filters.php:44
 #: inc/builder/elements/product-title.php:24
 msgid "Never"
 msgstr ""
@@ -4230,6 +4418,7 @@ msgstr ""
 
 #: inc/builder/elements/offcanvas.php:28 inc/builder/elements/popover.php:25
 #: inc/builder/elements/product-buy-now.php:25
+#: inc/builder/elements/product-filters.php:42
 #: inc/builder/elements/product-view.php:22
 msgid "Button text"
 msgstr ""
@@ -4239,6 +4428,7 @@ msgid "Show the button text"
 msgstr ""
 
 #: inc/builder/elements/offcanvas.php:30
+#: inc/builder/elements/product-filters.php:43
 msgid "Opens from"
 msgstr ""
 
@@ -4272,6 +4462,46 @@ msgstr ""
 
 #: inc/builder/elements/paragraph.php:23
 msgid "Write a short paragraph here."
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:24
+msgid "Credit and debit cards"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:25
+msgid "QR code payment"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:26
+msgid "Bank transfer"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:27
+msgid "Cash on delivery"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:38
+msgid "Payment Icons"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:43
+msgid "Words before them (empty: only for screen readers)"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:45
+msgid "In a box each"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:46
+msgid "Alignment"
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:61
+msgid "Choose the ways you take payment."
+msgstr ""
+
+#: inc/builder/elements/payment-icons.php:64
+msgid "Ways to pay"
 msgstr ""
 
 #: inc/builder/elements/popover.php:20
@@ -4739,6 +4969,108 @@ msgstr ""
 msgid "Show the ones with no products"
 msgstr ""
 
+#: inc/builder/elements/product-deal-price.php:16
+msgid "Product Deal Price"
+msgstr ""
+
+#: inc/builder/elements/product-deal-price.php:22
+#: inc/builder/elements/product-deal-tiers.php:22
+msgid ""
+"Quantity deals are set on the product: Product data > General > Quantity "
+"deals."
+msgstr ""
+
+#: inc/builder/elements/product-deal-price.php:24
+msgid "Words ({price} and {quantity} are filled in)"
+msgstr ""
+
+#: inc/builder/elements/product-deal-price.php:24
+#: inc/builder/elements/product-deal-price.php:42
+msgid "As low as {price} each from {quantity}"
+msgstr ""
+
+#: inc/builder/elements/product-deal-price.php:38
+#: inc/builder/elements/product-deal-tiers.php:39
+msgid "This product has no quantity deals."
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:17
+msgid "Product Deal Tiers"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:24
+#: inc/builder/elements/product-deals.php:27
+msgid "Buy more, save more"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:25
+msgid "Show the price of one as the first line"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:52
+#, php-format
+msgid "%1$s–%2$s"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:55
+#, php-format
+msgid "%s%% off"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:59
+msgid "Quantity"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:59
+msgid "Price each"
+msgstr ""
+
+#: inc/builder/elements/product-deal-tiers.php:59
+msgid "You save"
+msgstr ""
+
+#: inc/builder/elements/product-deals.php:18
+msgid "Product Deals"
+msgstr ""
+
+#: inc/builder/elements/product-deals.php:25
+msgid ""
+"The products with quantity deals (Product data > General > Quantity deals)."
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:20
+msgid "Shop filters"
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:22
+msgid ""
+"Shown in the panel of a Product Filters Toggle element in Zola Builder. Add "
+"the shop's filter widgets here."
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:34
+msgid "Product Filters Toggle"
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:40
+msgid ""
+"What is put inside shows in the panel: by default the Shop filters widget "
+"area (Appearance > Widgets)."
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:42
+#: inc/builder/elements/product-filters.php:56
+msgid "Filter"
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:44
+msgid "Shown in the page instead of a button"
+msgstr ""
+
+#: inc/builder/elements/product-filters.php:44
+msgid "On wide screens"
+msgstr ""
+
 #: inc/builder/elements/product-gallery.php:18
 msgid "Product Gallery"
 msgstr ""
@@ -5039,6 +5371,36 @@ msgstr ""
 #: inc/builder/elements/product-view.php:22
 #: inc/builder/elements/product-view.php:36
 msgid "View product"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:16
+msgid "Add to Wishlist"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:23
+msgid "Show the words beside the heart"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:24
+msgid "Words to add"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:24
+#: inc/builder/elements/product-wishlist.php:38 inc/woocommerce/wishlist.php:20
+msgid "Add to wishlist"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:25
+msgid "Words when kept"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:25
+#: inc/builder/elements/product-wishlist.php:39 inc/woocommerce/wishlist.php:21
+msgid "Remove from wishlist"
+msgstr ""
+
+#: inc/builder/elements/product-wishlist.php:26
+msgid "Over the picture's corner (in a list item)"
 msgstr ""
 
 #: inc/builder/elements/products-query.php:18
@@ -5783,6 +6145,35 @@ msgstr ""
 msgid "Widget area"
 msgstr ""
 
+#: inc/builder/elements/wishlist-nav.php:16
+msgid "Wishlist Nav Item"
+msgstr ""
+
+#: inc/builder/elements/wishlist-nav.php:22
+msgid "Needs WooCommerce. The wishlist is kept in the visitor's browser."
+msgstr ""
+
+#: inc/builder/elements/wishlist-nav.php:24
+msgid "Panel title"
+msgstr ""
+
+#: inc/builder/elements/wishlist-nav.php:24
+#: inc/builder/elements/wishlist-nav.php:35
+msgid "Wishlist"
+msgstr ""
+
+#: inc/builder/elements/wishlist-nav.php:33
+msgid "Wishlist (WooCommerce)"
+msgstr ""
+
+#: inc/builder/elements/wishlist-nav.php:38 inc/woocommerce/wishlist.php:24
+msgid "Your wishlist is empty."
+msgstr ""
+
+#: inc/builder/elements/wishlist-nav.php:38
+msgid "Browse the shop"
+msgstr ""
+
 #: inc/builder/messages.php:22 inc/builder/messages.php:24
 msgid "Messages"
 msgstr ""
@@ -6240,6 +6631,33 @@ msgstr ""
 
 #: inc/structure/header.php:472 inc/structure/header.php:553
 msgid "Site logo"
+msgstr ""
+
+#: inc/woocommerce/deals.php:98
+msgid "Quantity deals"
+msgstr ""
+
+#: inc/woocommerce/deals.php:100
+msgid ""
+"One per line: how many, then the percent off each. \"3 = 10\" takes 10 "
+"percent off every piece when 3 or more are bought."
+msgstr ""
+
+#: inc/woocommerce/wishlist.php:22
+msgid "Added to your wishlist"
+msgstr ""
+
+#: inc/woocommerce/wishlist.php:23
+msgid "Removed from your wishlist"
+msgstr ""
+
+#: inc/woocommerce/wishlist.php:25
+msgid "The wishlist could not be loaded."
+msgstr ""
+
+#: inc/woocommerce/wishlist.php:65
+#, php-format
+msgid "Remove %s from the wishlist"
 msgstr ""
 
 #: inc/woocommerce/woocommerce.php:30

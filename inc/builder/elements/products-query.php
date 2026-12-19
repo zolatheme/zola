@@ -72,7 +72,7 @@ function zola_builder_product_card(): array {
  * up-sell products, or the ones the page lists.
  *
  * @param array  $atts  The element's clean options.
- * @param string $kind  query, related or upsells.
+ * @param string $kind  query, related, upsells or deals.
  * @param int    $page  Which page, from 1.
  * @param int    $pages Set to the number of pages.
  * @return WP_Post[]
@@ -80,6 +80,12 @@ function zola_builder_product_card(): array {
 function zola_builder_products_query_items( array $atts, string $kind, int $page, int &$pages ): array {
 	$pages = 1;
 	$count = max( 1, (int) $atts['count'] );
+	if ( 'deals' === $kind ) {
+		$args                  = zola_builder_products_query_args( array( 'count' => $count, 'show' => 'all', 'terms' => '', 'order' => $atts['order'] ?? 'new' ), 1 );
+		$args['meta_query']    = array( array( 'key' => '_zola_deal_tiers', 'compare' => 'EXISTS' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- One indexed key.
+		$args['no_found_rows'] = true;
+		return ( new WP_Query( $args ) )->posts;
+	}
 	if ( 'query' !== $kind ) {
 		$product = zola_builder_product();
 		if ( ! $product ) {
@@ -113,7 +119,7 @@ function zola_builder_render_products_query( array $atts, string $inner, string 
 /**
  * A list of products with its item designed in the builder.
  *
- * @param string $kind query, related or upsells.
+ * @param string $kind query, related, upsells or deals.
  */
 function zola_builder_render_product_list( array $atts, array $node, string $kind ): string {
 	static $seen = 0;
@@ -137,7 +143,7 @@ function zola_builder_render_product_list( array $atts, array $node, string $kin
 		}
 	}
 	if ( ! $products || ! $node['children'] ) {
-		// Related and up-sells say nothing when a product has none.
+		// Related, up-sells and deals say nothing when there are none.
 		return 'query' === $kind ? zola_builder_loop_empty( $class, $atts['empty'] ) : zola_builder_dynamic_placeholder( $class, $atts['empty'] );
 	}
 	$items = zola_builder_render_items( $node, $products, static fn( string $html ): string => zola_builder_loop_item( $html ), zola_builder_loop_columns( $atts ) );

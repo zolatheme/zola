@@ -35,6 +35,8 @@ require_once ZOLA_DIR . '/inc/structure/head.php';
 require_once ZOLA_DIR . '/inc/integrations/seo-plugins/seo-plugins.php';
 if ( class_exists( 'WooCommerce' ) ) {
 	require_once ZOLA_DIR . '/inc/woocommerce/woocommerce.php';
+	require_once ZOLA_DIR . '/inc/woocommerce/deals.php';
+	require_once ZOLA_DIR . '/inc/woocommerce/wishlist.php';
 }
 require_once ZOLA_DIR . '/inc/functions/setup.php';
 require_once ZOLA_DIR . '/inc/functions/fonts.php';

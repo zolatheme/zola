@@ -19,13 +19,18 @@ foreach ( get_posts( array( 'post_type' => array( 'wp_block', 'page' ), 'title' 
 	wp_delete_post( $old, true );
 }
 remove_theme_mod( 'zola_template_product' );
+$plain = wc_get_product( wc_get_products( array( 'name' => 'Plain tee', 'limit' => 1, 'return' => 'ids' ) )[0] ?? 0 );
+if ( $plain ) {
+	$plain->delete_meta_data( '_zola_deal_tiers' );
+	$plain->save();
+}
 if ( 'on' !== ( $argv[1] ?? '' ) ) {
 	echo "off\n";
 	exit;
 }
 
 $block = static fn( string $content ): string => "<!-- wp:shortcode -->\n" . $content . "\n<!-- /wp:shortcode -->";
-$template = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => ZOLA_SHOP_TEST, 'post_content' => $block( '[zola_section][zola_row][zola_col width="50%"][zola_product_gallery][/zola_col][zola_col width="50%"][zola_product_title][zola_product_rating empty="1" count="1"][zola_product_price saving="1"][zola_product_short_description][zola_product_add_to_cart][zola_product_buy_now][zola_product_meta][zola_product_nav][/zola_col][/zola_row][zola_product_tabs][zola_product_related count="4"][zola_product_image][zola_product_title level="3"][zola_product_price][zola_product_add_to_cart][/zola_product_related][/zola_section]' ) ) );
+$template = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => ZOLA_SHOP_TEST, 'post_content' => $block( '[zola_section][zola_row][zola_col width="50%"][zola_product_gallery][/zola_col][zola_col width="50%"][zola_product_title][zola_product_rating empty="1" count="1"][zola_product_price saving="1"][zola_product_deal_tiers][zola_product_short_description][zola_product_add_to_cart][zola_product_buy_now][zola_product_meta][zola_product_nav][/zola_col][/zola_row][zola_product_tabs][zola_product_related count="4"][zola_product_image][zola_product_title level="3"][zola_product_price][zola_product_add_to_cart][/zola_product_related][/zola_section]' ) ) );
 set_theme_mod( 'zola_template_product', $template );
 
 // Pictures for one product's gallery, and a picture for one choice of the product with choices.
@@ -41,7 +46,13 @@ if ( $choice ) {
 }
 
 $page = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => ZOLA_SHOP_TEST, 'post_content' => $block( '[zola_section anchor="shop-lists"][zola_products_query count="3" columns="3" pagination="numbers"][zola_flex direction="column" align="stretch" gap="8px"][zola_product_image badge="1"][zola_product_title level="3"][zola_product_price][zola_product_add_to_cart][zola_product_view][/zola_flex][/zola_products_query][zola_product_categories][zola_post_title level="3"][/zola_product_categories][/zola_section]' ) ) );
+// Quantity deals on one product, and a page with the wishlist, deals, free shipping and the other extras.
+$plain->update_meta_data( '_zola_deal_tiers', array( 3 => 10, 6 => 15 ) );
+$plain->save();
+$extras = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => ZOLA_SHOP_TEST, 'post_content' => $block( '[zola_section anchor="shop-extras"][zola_header][zola_checkout_breadcrumbs][zola_wishlist_nav][/zola_header][zola_free_shipping amount="1500"][zola_cart_deals][zola_estimated_delivery min="2" max="4"][zola_payment_icons paypal="1" label="We accept"][zola_product_filters text="Filter products"][zola_paragraph]Filter widgets go here[/zola_paragraph][/zola_product_filters][zola_product_deals count="2" columns="2"][zola_flex direction="column" align="stretch"][zola_product_title level="3"][zola_product_deal_price][zola_product_wishlist][zola_product_add_to_cart][/zola_flex][/zola_product_deals][/zola_section]' ) ) );
 echo wp_json_encode( array(
+	'extras'   => get_permalink( $extras ),
+	'plain'    => $plain->get_permalink(),
 	'template' => $template,
 	'page'     => get_permalink( $page ),
 	'product'  => $striped->get_permalink(),

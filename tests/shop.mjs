@@ -119,5 +119,73 @@ async function shopElements() {
 	check( 'template: nothing is wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
 	check( 'shop elements: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
+	await shopExtras( made );
+}
+
+// The wishlist, quantity deals, free shipping, delivery dates and the other extras, in a fresh browser.
+async function shopExtras( made ) {
+	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( made.extras );
+	const box = page.locator( '#shop-extras' );
+
+	// Wishlist: a heart keeps the product, the header counts it, its panel lists it.
+	const count = box.locator( '.zola-wishlist-count' );
+	check( 'wishlist: no count while empty', await count.isHidden() );
+	const heart = box.locator( '.zola-el-wishlist__button' ).first();
+	const name = ( await box.locator( '.zola-el-products-deals .zola-el-product-title' ).first().textContent() ).trim();
+	await heart.click();
+	check( 'wishlist: the heart keeps the product and says so', '1' === await count.textContent() && ( await heart.textContent() ).includes( 'Remove from wishlist' ) );
+	await page.reload();
+	check( 'wishlist: kept after a reload', '1' === await box.locator( '.zola-wishlist-count' ).textContent() );
+	await box.locator( '.zola-el-wishlist-nav__open' ).click();
+	const list = box.locator( '.zola-el-wishlist-nav .zola-wishlist__item' );
+	await list.first().waitFor();
+	check( 'wishlist: its panel lists the product, linked', name === ( await list.first().locator( '.zola-wishlist__name' ).textContent() ).trim() && await box.locator( '.zola-wishlist__empty' ).isHidden() );
+	await list.first().locator( '.zola-wishlist__remove' ).click();
+	check( 'wishlist: taken off from the panel', 0 === await list.count() && await box.locator( '.zola-wishlist__empty' ).isVisible() && await box.locator( '.zola-wishlist-count' ).isHidden() );
+	await page.keyboard.press( 'Escape' );
+
+	// Free shipping and cart deals follow the cart without a reload.
+	const free = box.locator( '.zola-el-free-shipping__text' );
+	check( 'free shipping: what is left to reach it', /1,500\.00/.test( await free.textContent() ), await free.textContent() );
+	const deal = box.locator( '.zola-el-products-deals .zola-el-query__item' ).filter( { hasText: 'Plain tee' } );
+	check( 'deal price: the lowest price with the deals', /416\.50/.test( await deal.locator( '.zola-el-deal-price' ).textContent() ) );
+	await deal.locator( '.ajax_add_to_cart' ).click();
+	await deal.locator( 'a.added_to_cart' ).waitFor();
+	await page.waitForFunction( () => /1,010\.00/.test( document.querySelector( '.zola-el-free-shipping__text' ).textContent ), null, { timeout: 8000 } ).catch( () => {} );
+	check( 'free shipping: follows the cart', /1,010\.00/.test( await free.textContent() ), await free.textContent() );
+	check( 'free shipping: the bar fills up', '33' === await box.locator( '.zola-el-free-shipping__bar' ).getAttribute( 'aria-valuenow' ) );
+	await page.waitForFunction( () => /Add 2 more/.test( document.querySelector( '.zola-el-cart-deals' ).textContent ), null, { timeout: 8000 } ).catch( () => {} );
+	check( 'cart deals: how many more for the next deal', /Add 2 more Plain tee to save 10%/.test( await box.locator( '.zola-el-cart-deals' ).textContent() ), await box.locator( '.zola-el-cart-deals' ).textContent() );
+
+	// The deal in the cart: three pieces cost 10% less each.
+	await page.goto( made.plain );
+	await page.locator( '.zola-product-template .zola-el-add-to-cart .qty' ).fill( '2' );
+	await page.locator( '.zola-product-template .single_add_to_cart_button' ).click();
+	await page.waitForLoadState();
+	check( 'deal tiers: the tier the cart reached is marked', ( await page.locator( '.zola-el-deal-tiers tr.is-reached th' ).textContent() ).includes( '3' ) );
+	// The shop's own cart (its Store API, which the cart page uses) charges the deal price.
+	const cart = await ( await page.request.get( made.plain.replace( /product\/.*$/, 'wp-json/wc/store/v1/cart' ) ) ).json();
+	const item = ( cart.items || [] ).find( ( entry ) => 'Plain tee' === entry.name );
+	check( 'deals: the cart charges the deal price for three', item && 3 === item.quantity && 44100 === Number( item.prices.price ) && 132300 === Number( item.totals.line_subtotal ), JSON.stringify( item && { q: item.quantity, p: item.prices, t: item.totals } ) );
+
+	// Delivery dates, filters, checkout steps, payment icons.
+	await page.goto( made.extras );
+	const dates = await box.locator( '.zola-el-delivery__dates' ).textContent();
+	check( 'estimated delivery: dates worked out in the browser', ! /days/.test( dates ) && /\d/.test( dates ), dates );
+	await box.locator( '.zola-el-product-filters__open' ).click();
+	const filters = box.locator( '.zola-el-product-filters .zola-el-panel' );
+	check( 'filters: the button opens the panel with what is in it', await filters.evaluate( ( node ) => node.matches( ':popover-open' ) ) && await filters.getByText( 'Filter widgets go here' ).isVisible() );
+	await page.keyboard.press( 'Escape' );
+	check( 'checkout steps: three, one current', 3 === await box.locator( '.zola-el-checkout-steps__step' ).count() && 1 === await box.locator( '[aria-current="step"]' ).count() );
+	check( 'payment icons: named for screen readers', ( await box.locator( '.zola-el-payment-icons__list' ).textContent() ).includes( 'PayPal' ) );
+	const small = await box.locator( 'a, button' ).evaluateAll( ( nodes ) => nodes.filter( ( node ) => node.checkVisibility() && ( node.getBoundingClientRect().height < 24 || node.getBoundingClientRect().width < 24 ) ).map( ( node ) => node.outerHTML.slice( 0, 100 ) ) );
+	check( 'extras: everything tapped is at least 24 pixels', ! small.length, small );
+	await page.setViewportSize( { width: 390, height: 800 } );
+	check( 'extras: nothing is wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'extras: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await page.close();
 }
 finish();

@@ -59,12 +59,19 @@ export default async function ( ui, check ) {
 	check( 'marquee: its pause button stops it', 'paused' === await moving() );
 
 	// Share Icons: copy the link.
-	await ui.context.grantPermissions( [ 'clipboard-read', 'clipboard-write' ] ).catch( () => {} );
+	// Only Chrome knows these permissions: WebKit refuses them, and keeps the refusal for every page opened after.
+	const chromium = 'chromium' === ui.context.browser().browserType().name();
+	if ( chromium ) {
+		await ui.context.grantPermissions( [ 'clipboard-read', 'clipboard-write' ] );
+	}
 	const copy = box.locator( '.zola-el-social__copy' );
 	check( 'share: the copy button loads its small script, and only that', 1 === await live.locator( 'script#zola-builder-social-js' ).count() );
 	await copy.click();
 	await live.waitForTimeout( 200 );
 	check( 'share: copying says so to screen readers', t( 'Link copied' ) === await box.locator( '.zola-el-social__status' ).textContent() );
+	if ( chromium ) {
+		await ui.context.clearPermissions();
+	}
 
 	await live.setViewportSize( { width: 390, height: 844 } );
 	check( 'blocks: nothing is wider than a phone', await live.evaluate( () => document.documentElement.scrollWidth <= innerWidth ) );
