@@ -59,6 +59,25 @@
 	opacity: 0.75;
 }
 
+/* ---------- Instagram ---------- */
+.zola-el-instagram__item a {
+	display: block;
+}
+
+.zola-el-instagram__image {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1;
+	border-radius: var(--zb-insta-radius, 0);
+	object-fit: cover;
+}
+
+.zola-el-instagram__more {
+	margin: 24px 0 0;
+	text-align: center;
+}
+
 /* ---------- dynamic elements ---------- */
 .zola-el-dyn {
 	--zb-align: initial;
@@ -195,6 +214,11 @@
 @media (max-width: 600px) {
 	.zola-el-query__items {
 		grid-template-columns: repeat(var(--zb-q-cols-m, 1), minmax(0, 1fr));
+	}
+
+	/* Pictures stay three across on a phone unless set otherwise. */
+	.zola-el-instagram__items {
+		grid-template-columns: repeat(var(--zb-q-cols-m, 3), minmax(0, 1fr));
 	}
 
 	.zola-el-dyn {

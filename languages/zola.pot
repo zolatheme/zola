@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 12:00+0700\n"
+"POT-Creation-Date: 2026-12-19 12:15+0700\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -676,6 +676,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:1202
 #: inc/admin/customizer/customizer.php:1872
 #: inc/admin/customizer/customizer.php:1943 inc/builder/admin.php:183
+#: inc/builder/elements/banner-grid.php:30
 #: inc/builder/elements/call-to-action.php:25 inc/builder/elements/list.php:27
 #: inc/builder/elements/posts.php:23
 msgid "Layout"
@@ -812,7 +813,7 @@ msgid "Button style"
 msgstr ""
 
 #: inc/admin/customizer/customizer.php:1083
-#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:280
+#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:285
 #: inc/builder/elements/call-to-action.php:27
 #: inc/builder/elements/section-title.php:22
 #: inc/builder/elements/social-icons.php:42
@@ -932,8 +933,9 @@ msgstr ""
 
 #: inc/admin/customizer/customizer.php:1212
 #: inc/admin/customizer/customizer.php:1874
-#: inc/admin/customizer/customizer.php:1945 inc/builder/elements/map.php:23
-#: inc/builder/elements/spacer.php:19
+#: inc/admin/customizer/customizer.php:1945
+#: inc/builder/elements/banner-grid.php:37 inc/builder/elements/banner.php:31
+#: inc/builder/elements/map.php:23 inc/builder/elements/spacer.php:19
 msgid "Height"
 msgstr ""
 
@@ -1049,7 +1051,7 @@ msgstr ""
 msgid "Type"
 msgstr ""
 
-#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:332
+#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:337
 #: inc/builder/elements/team-member.php:108
 msgid "Links"
 msgstr ""
@@ -1379,6 +1381,7 @@ msgstr ""
 #: inc/admin/customizer/customizer.php:1814 inc/blocks/blocks.php:18
 #: inc/builder/builder.php:36 inc/builder/elements/age-gate.php:32
 #: inc/builder/elements/call-to-action.php:29
+#: inc/builder/elements/cookie-notice.php:26
 #: inc/builder/elements/hotspot-image.php:45
 #: inc/builder/elements/icon-box.php:29 inc/builder/elements/list.php:47
 #: inc/builder/elements/message-box.php:23
@@ -2130,7 +2133,8 @@ msgstr ""
 msgid "Same as on larger screens"
 msgstr ""
 
-#: inc/builder/admin.php:246 inc/builder/elements/post-read-more.php:23
+#: inc/builder/admin.php:246 inc/builder/elements/cookie-notice.php:28
+#: inc/builder/elements/post-read-more.php:23
 #: inc/builder/elements/post-terms.php:23
 msgid "Look"
 msgstr ""
@@ -2412,137 +2416,138 @@ msgstr ""
 msgid "Notch"
 msgstr ""
 
-#: inc/builder/builder.php:256
+#: inc/builder/builder.php:261
 msgid "Space above"
 msgstr ""
 
-#: inc/builder/builder.php:257
+#: inc/builder/builder.php:262
 msgid "Space below"
 msgstr ""
 
-#: inc/builder/builder.php:258
+#: inc/builder/builder.php:263
 msgid "Animation when it scrolls into view"
 msgstr ""
 
-#: inc/builder/builder.php:259
+#: inc/builder/builder.php:264
 msgid "How long it takes (ms)"
 msgstr ""
 
-#: inc/builder/builder.php:260
+#: inc/builder/builder.php:265
 msgid "Wait before it starts (ms)"
 msgstr ""
 
-#: inc/builder/builder.php:261
+#: inc/builder/builder.php:266
 msgid "Hide on desktop"
 msgstr ""
 
-#: inc/builder/builder.php:262
+#: inc/builder/builder.php:267
 msgid "Hide on tablet"
 msgstr ""
 
-#: inc/builder/builder.php:263
+#: inc/builder/builder.php:268
 msgid "Hide on mobile"
 msgstr ""
 
-#: inc/builder/builder.php:264
+#: inc/builder/builder.php:269
 msgid "Anchor for links (#name)"
 msgstr ""
 
-#: inc/builder/builder.php:265
+#: inc/builder/builder.php:270
 msgid "CSS classes"
 msgstr ""
 
-#: inc/builder/builder.php:279 inc/builder/elements/call-to-action.php:26
+#: inc/builder/builder.php:284 inc/builder/elements/call-to-action.php:26
 msgid "Background"
 msgstr ""
 
-#: inc/builder/builder.php:288 inc/builder/builder.php:328
+#: inc/builder/builder.php:293 inc/builder/builder.php:333
 msgid "Background image"
 msgstr ""
 
-#: inc/builder/builder.php:289
+#: inc/builder/builder.php:294 inc/builder/elements/banner.php:29
 msgid "Overlay color"
 msgstr ""
 
-#: inc/builder/builder.php:290
+#: inc/builder/builder.php:295 inc/builder/elements/banner.php:30
 msgid "Overlay opacity (0-100)"
 msgstr ""
 
-#: inc/builder/builder.php:294
+#: inc/builder/builder.php:299 inc/builder/elements/banner.php:34
 msgid "Padding"
 msgstr ""
 
-#: inc/builder/builder.php:295
+#: inc/builder/builder.php:300
 msgid "Minimum height"
 msgstr ""
 
-#: inc/builder/builder.php:299 inc/builder/elements/gallery.php:23
-#: inc/builder/elements/image.php:29 inc/builder/elements/map.php:24
-#: inc/builder/elements/video.php:25
+#: inc/builder/builder.php:304 inc/builder/elements/gallery.php:23
+#: inc/builder/elements/image.php:29 inc/builder/elements/instagram.php:30
+#: inc/builder/elements/map.php:24 inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr ""
 
-#: inc/builder/builder.php:300
+#: inc/builder/builder.php:305
 msgid "Border width"
 msgstr ""
 
-#: inc/builder/builder.php:301
+#: inc/builder/builder.php:306
 msgid "Border color"
 msgstr ""
 
-#: inc/builder/builder.php:305
+#: inc/builder/builder.php:310
 msgid "Shape at the top"
 msgstr ""
 
-#: inc/builder/builder.php:306
+#: inc/builder/builder.php:311
 msgid "Shape at the bottom"
 msgstr ""
 
-#: inc/builder/builder.php:307 inc/builder/elements/icon.php:23
+#: inc/builder/builder.php:312 inc/builder/elements/icon.php:23
 msgid "Shape color"
 msgstr ""
 
-#: inc/builder/builder.php:308
+#: inc/builder/builder.php:313
 msgid "Shape height"
 msgstr ""
 
-#: inc/builder/builder.php:312 inc/builder/elements/button.php:21
+#: inc/builder/builder.php:317 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
 #: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:23
 #: inc/builder/elements/icon.php:24 inc/builder/elements/image.php:28
-#: inc/builder/elements/popover.php:30 inc/builder/elements/price-table.php:14
-#: inc/builder/elements/rating.php:28 inc/builder/elements/social-icons.php:44
+#: inc/builder/elements/lottie.php:30 inc/builder/elements/popover.php:30
+#: inc/builder/elements/price-table.php:14 inc/builder/elements/rating.php:28
+#: inc/builder/elements/social-icons.php:44
 #: inc/builder/elements/team-member.php:14
 #: inc/builder/elements/testimonial.php:22
 #: inc/builder/elements/video-button.php:28 inc/builder/elements/video.php:24
 msgid "Align"
 msgstr ""
 
-#: inc/builder/builder.php:313 inc/builder/elements/section-title.php:21
+#: inc/builder/builder.php:318 inc/builder/elements/section-title.php:21
 msgid "Text size"
 msgstr ""
 
-#: inc/builder/builder.php:329
+#: inc/builder/builder.php:334
 msgid "Shape at the edges"
 msgstr ""
 
-#: inc/builder/builder.php:330
+#: inc/builder/builder.php:335
 msgid "Animation"
 msgstr ""
 
-#: inc/builder/builder.php:331
+#: inc/builder/builder.php:336
 msgid "Border and corners"
 msgstr ""
 
-#: inc/builder/builder.php:333
+#: inc/builder/builder.php:338
 msgid "Networks"
 msgstr ""
 
-#: inc/builder/builder.php:334
+#: inc/builder/builder.php:339
 msgid "Spacing, visibility and more"
 msgstr ""
 
-#: inc/builder/content.php:586
+#: inc/builder/content.php:593
 #, php-format
 msgid "%s: not shown until it is filled in"
 msgstr ""
@@ -2552,13 +2557,14 @@ msgid "More pages of this list"
 msgstr ""
 
 #: inc/builder/dynamic.php:216 inc/builder/elements/gallery.php:20
-#: inc/builder/elements/grid.php:23 inc/builder/elements/posts.php:22
-#: inc/builder/elements/products.php:24
+#: inc/builder/elements/grid.php:23 inc/builder/elements/instagram.php:28
+#: inc/builder/elements/posts.php:22 inc/builder/elements/products.php:24
 msgid "Columns"
 msgstr ""
 
-#: inc/builder/dynamic.php:217 inc/builder/elements/flex.php:26
-#: inc/builder/elements/grid.php:24 inc/builder/elements/list.php:28
+#: inc/builder/dynamic.php:217 inc/builder/elements/banner-grid.php:38
+#: inc/builder/elements/flex.php:26 inc/builder/elements/grid.php:24
+#: inc/builder/elements/instagram.php:29 inc/builder/elements/list.php:28
 #: inc/builder/elements/marquee.php:30
 msgid "Space between"
 msgstr ""
@@ -2684,6 +2690,159 @@ msgstr ""
 msgid "Confirm your age"
 msgstr ""
 
+#: inc/builder/elements/banner-grid.php:22
+msgid "Banner Grid"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:31
+msgid "One large on the left, two small"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:32
+msgid "Two small, one large on the right"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:33
+msgid "One wide on top, three below"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:34
+msgid "Three of a size"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:35
+msgid "Four of a size"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:42
+#: inc/builder/elements/section-title.php:29
+msgid "New arrivals"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:43
+msgid "Best sellers"
+msgstr ""
+
+#: inc/builder/elements/banner-grid.php:44
+msgid "On sale this week"
+msgstr ""
+
+#: inc/builder/elements/banner.php:18
+msgid "Banner"
+msgstr ""
+
+#: inc/builder/elements/banner.php:26 inc/builder/elements/image.php:19
+msgid "Picture"
+msgstr ""
+
+#: inc/builder/elements/banner.php:27
+msgid "What the picture shows (empty if it only decorates)"
+msgstr ""
+
+#: inc/builder/elements/banner.php:28
+msgid "Keep in view when cropped"
+msgstr ""
+
+#: inc/builder/elements/banner.php:28
+msgid "The middle"
+msgstr ""
+
+#: inc/builder/elements/banner.php:28
+msgid "The top"
+msgstr ""
+
+#: inc/builder/elements/banner.php:28
+msgid "The bottom"
+msgstr ""
+
+#: inc/builder/elements/banner.php:28
+msgid "The left"
+msgstr ""
+
+#: inc/builder/elements/banner.php:28
+msgid "The right"
+msgstr ""
+
+#: inc/builder/elements/banner.php:32
+msgid "Where the text sits"
+msgstr ""
+
+#: inc/builder/elements/banner.php:33
+msgid "Width of the text"
+msgstr ""
+
+#: inc/builder/elements/banner.php:35 inc/builder/elements/card.php:33
+msgid "On hover"
+msgstr ""
+
+#: inc/builder/elements/banner.php:35 inc/builder/elements/card.php:33
+msgid "Stay still"
+msgstr ""
+
+#: inc/builder/elements/banner.php:35
+msgid "Zoom the picture"
+msgstr ""
+
+#: inc/builder/elements/banner.php:35
+msgid "Darken the picture"
+msgstr ""
+
+#: inc/builder/elements/banner.php:36
+msgid "Link for the whole banner"
+msgstr ""
+
+#: inc/builder/elements/banner.php:37
+msgid "Where the link goes, for screen readers (the banner's heading if empty)"
+msgstr ""
+
+#: inc/builder/elements/banner.php:42
+msgid "New season, new colours"
+msgstr ""
+
+#: inc/builder/elements/banner.php:43
+msgid "Fresh pieces for every day, in stores and online now."
+msgstr ""
+
+#: inc/builder/elements/banner.php:44
+msgid "See the new collection"
+msgstr ""
+
+#: inc/builder/elements/banner.php:55
+msgid "Top left"
+msgstr ""
+
+#: inc/builder/elements/banner.php:56
+msgid "Top middle"
+msgstr ""
+
+#: inc/builder/elements/banner.php:57
+msgid "Top right"
+msgstr ""
+
+#: inc/builder/elements/banner.php:58
+msgid "Middle left"
+msgstr ""
+
+#: inc/builder/elements/banner.php:59
+msgid "Middle"
+msgstr ""
+
+#: inc/builder/elements/banner.php:60
+msgid "Middle right"
+msgstr ""
+
+#: inc/builder/elements/banner.php:61 inc/builder/elements/cookie-notice.php:29
+msgid "Bottom left"
+msgstr ""
+
+#: inc/builder/elements/banner.php:62
+msgid "Bottom middle"
+msgstr ""
+
+#: inc/builder/elements/banner.php:63 inc/builder/elements/cookie-notice.php:29
+msgid "Bottom right"
+msgstr ""
+
 #: inc/builder/elements/button.php:15 inc/builder/elements/button.php:27
 #: inc/builder/elements/popover.php:27
 #: inc/builder/elements/post-read-more.php:23
@@ -2782,14 +2941,6 @@ msgid "Strong"
 msgstr ""
 
 #: inc/builder/elements/card.php:33
-msgid "On hover"
-msgstr ""
-
-#: inc/builder/elements/card.php:33
-msgid "Stay still"
-msgstr ""
-
-#: inc/builder/elements/card.php:33
 msgid "Lift up"
 msgstr ""
 
@@ -2811,6 +2962,66 @@ msgstr ""
 
 #: inc/builder/elements/column.php:28
 msgid "Outlined"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:20
+msgid "Cookie Notice"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:28
+msgid "A bar along the bottom"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:28
+msgid "A box in a corner"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:28
+msgid "A panel in the page that stays"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:29
+msgid "Corner"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:30
+msgid "Accept button"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:30
+#: inc/builder/elements/cookie-notice.php:65
+#: inc/extensions/cookie-consent/cookie-consent.php:59
+msgid "Accept"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:31
+msgid "Reject button"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:31
+#: inc/builder/elements/cookie-notice.php:65
+#: inc/extensions/cookie-consent/cookie-consent.php:58
+msgid "Reject"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:32
+msgid "Privacy policy link (the site's privacy page if empty)"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:35
+msgid ""
+"Put a bar or box on the pages that need it, or a panel on the privacy page "
+"so visitors can change their choice."
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:63
+#: inc/extensions/cookie-consent/cookie-consent.php:56
+msgid "Privacy policy"
+msgstr ""
+
+#: inc/builder/elements/cookie-notice.php:71
+#: inc/extensions/cookie-consent/cookie-consent.php:46
+msgid "Cookie notice"
 msgstr ""
 
 #: inc/builder/elements/countdown.php:18
@@ -3202,7 +3413,7 @@ msgid "Image shape"
 msgstr ""
 
 #: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
-#: inc/builder/elements/team-member.php:31
+#: inc/builder/elements/lottie.php:28 inc/builder/elements/team-member.php:31
 #: inc/builder/elements/video-button.php:26
 msgid "Square"
 msgstr ""
@@ -3212,6 +3423,7 @@ msgid "Landscape"
 msgstr ""
 
 #: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
+#: inc/builder/elements/lottie.php:28
 msgid "Portrait"
 msgstr ""
 
@@ -3403,10 +3615,6 @@ msgid "Slide to compare the two pictures"
 msgstr ""
 
 #: inc/builder/elements/image.php:19
-msgid "Picture"
-msgstr ""
-
-#: inc/builder/elements/image.php:19
 msgid "The one chosen here"
 msgstr ""
 
@@ -3426,7 +3634,8 @@ msgstr ""
 msgid "Link to the post shown (with the featured image)"
 msgstr ""
 
-#: inc/builder/elements/image.php:25 inc/builder/elements/social-icons.php:41
+#: inc/builder/elements/image.php:25 inc/builder/elements/lottie.php:28
+#: inc/builder/elements/social-icons.php:41
 msgid "Shape"
 msgstr ""
 
@@ -3438,7 +3647,8 @@ msgstr ""
 msgid "Show it larger on click (when there is no link)"
 msgstr ""
 
-#: inc/builder/elements/image.php:27 inc/builder/elements/video.php:23
+#: inc/builder/elements/image.php:27 inc/builder/elements/lottie.php:29
+#: inc/builder/elements/video.php:23
 msgid "Max width"
 msgstr ""
 
@@ -3453,6 +3663,60 @@ msgstr ""
 #: inc/builder/elements/image.php:74
 #, php-format
 msgid "Show larger: %s"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:21 inc/builder/elements/instagram.php:43
+msgid "Instagram"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:25
+msgid ""
+"Shows the account set in Customizer > Instagram; without one, the pictures "
+"chosen below."
+msgstr ""
+
+#: inc/builder/elements/instagram.php:27
+#: inc/builder/elements/terms-query.php:28
+msgid "How many"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:31
+msgid "Pictures to show when there is no account"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:32
+msgid "Link to the profile"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:33
+msgid "Profile button text"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:33
+msgid "Follow us on Instagram"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:44
+msgid ""
+"An access token from the Instagram API (with Instagram Login) of a "
+"professional account. The Instagram element shows its latest posts; the "
+"token is renewed automatically."
+msgstr ""
+
+#: inc/builder/elements/instagram.php:53
+msgid "Access token"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:147
+msgid "An Instagram post"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:156
+msgid "Our Instagram profile"
+msgstr ""
+
+#: inc/builder/elements/instagram.php:160
+msgid "Set an account in Customizer > Instagram, or choose pictures to show."
 msgstr ""
 
 #: inc/builder/elements/list.php:26
@@ -3495,6 +3759,56 @@ msgstr ""
 msgid "A new line"
 msgstr ""
 
+#: inc/builder/elements/lottie.php:17
+msgid "Lottie"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:22
+msgid ""
+"Use a Lottie JSON file from your own site (administrators can upload .json "
+"files to the media library)."
+msgstr ""
+
+#: inc/builder/elements/lottie.php:24
+msgid "Animation file (.json)"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:25
+msgid "Plays"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:25 inc/builder/elements/map.php:25
+msgid "When it scrolls into view"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:25
+msgid "When pointed at"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:26
+msgid "Play again and again"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:27
+msgid "Speed (%)"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:31
+msgid "What it shows, for screen readers (empty if it only decorates)"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:44 inc/builder/elements/lottie.php:72
+msgid "Pause the animation"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:45
+msgid "Play the animation"
+msgstr ""
+
+#: inc/builder/elements/lottie.php:58
+msgid "Choose a Lottie file"
+msgstr ""
+
 #: inc/builder/elements/map.php:17
 msgid "Map"
 msgstr ""
@@ -3513,10 +3827,6 @@ msgstr ""
 
 #: inc/builder/elements/map.php:25
 msgid "When the visitor asks for it"
-msgstr ""
-
-#: inc/builder/elements/map.php:25
-msgid "When it scrolls into view"
 msgstr ""
 
 #: inc/builder/elements/map.php:27
@@ -4205,10 +4515,6 @@ msgstr ""
 msgid "Link text (say where it leads, such as \"See all shoes\")"
 msgstr ""
 
-#: inc/builder/elements/section-title.php:29
-msgid "New arrivals"
-msgstr ""
-
 #: inc/builder/elements/section.php:15
 msgid "Section"
 msgstr ""
@@ -4520,10 +4826,6 @@ msgstr ""
 
 #: inc/builder/elements/terms-query.php:27
 msgid "Only these (slugs, separated by commas)"
-msgstr ""
-
-#: inc/builder/elements/terms-query.php:28
-msgid "How many"
 msgstr ""
 
 #: inc/builder/elements/terms-query.php:29
@@ -4946,22 +5248,6 @@ msgstr ""
 
 #: inc/builder/templates.php:227
 msgid "Only a builder element with a name can be saved."
-msgstr ""
-
-#: inc/extensions/cookie-consent/cookie-consent.php:26
-msgid "Cookie notice"
-msgstr ""
-
-#: inc/extensions/cookie-consent/cookie-consent.php:36
-msgid "Privacy policy"
-msgstr ""
-
-#: inc/extensions/cookie-consent/cookie-consent.php:38
-msgid "Reject"
-msgstr ""
-
-#: inc/extensions/cookie-consent/cookie-consent.php:39
-msgid "Accept"
 msgstr ""
 
 #: inc/extensions/lightbox/lightbox.php:83

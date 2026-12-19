@@ -93,6 +93,7 @@ switch ( $command ) {
 			'view'    => home_url( '/?page_id=' . $page_id ),
 			'home'    => home_url( '/' ),
 			'admin'   => admin_url(),
+			'theme'   => set_url_scheme( get_template_directory_uri(), (string) wp_parse_url( home_url(), PHP_URL_SCHEME ) ),
 			'cookies' => $cookies,
 		) );
 		break;

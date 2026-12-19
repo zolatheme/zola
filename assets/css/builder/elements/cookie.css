@@ -1,0 +1,30 @@
+/* Zola Builder: Cookie Notice. The notice itself is styled in theme.css. */
+.zola-el-cookie--box {
+	inset: auto auto 20px 20px;
+	flex-direction: column;
+	align-items: flex-start;
+	width: min(100% - 40px, 380px);
+	margin: 0;
+}
+
+.zola-el-cookie--box.zola-el-cookie--right {
+	inset: auto 20px 20px auto;
+}
+
+/* A panel in the page, and any notice while it is edited in the builder. */
+.zola-el-cookie--inline,
+.zola-el-cookie--preview {
+	position: static;
+	z-index: auto;
+	width: auto;
+	box-shadow: none;
+}
+
+.zola-el-cookie .zola-cookie-notice__button[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 1px currentColor;
+	font-weight: 700;
+}
+
+.zola-el-cookie .zola-cookie-notice__button[aria-pressed="true"]::after {
+	content: " ✓";
+}

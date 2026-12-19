@@ -5,28 +5,48 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Whether a Cookie Notice element laid over the page was printed, so the site's own notice steps aside. */
+function &zola_cookie_notice_placed(): bool {
+	static $placed = false;
+	return $placed;
+}
+
+/** The version of the notice's wording (a new one asks again) and the browser storage key the choice is kept under. */
+function zola_cookie_notice_storage(): array {
+	$version = sanitize_text_field( (string) get_theme_mod( 'zola_cookie_notice_version', '1' ) );
+	return array(
+		'version' => '' !== $version ? $version : '1',
+		'key'     => 'zola-cookie-consent-' . md5( home_url( '/' ) ),
+	);
+}
+
+/** The privacy policy page in the visitor's language, if there is a published one. */
+function zola_cookie_privacy_url(): string {
+	$page_id = zola_get_translated_post_id( absint( get_theme_mod( 'zola_cookie_privacy_page', get_option( 'wp_page_for_privacy_policy', 0 ) ) ) );
+	return $page_id && 'page' === get_post_type( $page_id ) && 'publish' === get_post_status( $page_id ) ? (string) get_permalink( $page_id ) : '';
+}
+
 /** Render the notice independently of the active footer template. */
 function zola_render_cookie_notice(): void {
-	if ( ! wp_validate_boolean( get_theme_mod( 'zola_cookie_notice_enabled', false ) ) ) {
+	if ( ! wp_validate_boolean( get_theme_mod( 'zola_cookie_notice_enabled', false ) ) || zola_cookie_notice_placed() ) {
 		return;
 	}
 
 	$text       = get_theme_mod( 'zola_cookie_notice_text', zola_cookie_notice_default_text() );
 	$text       = is_string( $text ) ? $text : '';
 	$content    = wp_kses_post( do_shortcode( wp_kses_post( $text ) ) );
-	$page_id    = zola_get_translated_post_id( absint( get_theme_mod( 'zola_cookie_privacy_page', get_option( 'wp_page_for_privacy_policy', 0 ) ) ) );
-	$page_url   = $page_id && 'page' === get_post_type( $page_id ) && 'publish' === get_post_status( $page_id ) ? get_permalink( $page_id ) : false;
+	$page_url   = zola_cookie_privacy_url();
 	$mode       = zola_sanitize_header_text_mode( get_theme_mod( 'zola_cookie_text_color', 'light' ) );
 	$style      = zola_sanitize_cookie_button_style( get_theme_mod( 'zola_cookie_button_style', 'outline' ) );
 	$background = zola_get_theme_mod_color_value( 'zola_cookie_background_color', '#202124' );
-	$version    = sanitize_text_field( (string) get_theme_mod( 'zola_cookie_notice_version', '1' ) );
-	$version    = '' !== $version ? $version : '1';
+	$storage    = zola_cookie_notice_storage();
+	$version    = $storage['version'];
 	?>
 	<section class="zola-cookie-notice zola-cookie-notice--<?php echo esc_attr( $mode ); ?> zola-cookie-notice--<?php echo esc_attr( $style ); ?>"
 		aria-label="<?php esc_attr_e( 'Cookie notice', 'zola' ); ?>"
 		data-zola-cookie-notice
 		data-version="<?php echo esc_attr( $version ); ?>"
-		data-storage-key="<?php echo esc_attr( 'zola-cookie-consent-' . md5( home_url( '/' ) ) ); ?>"
+		data-storage-key="<?php echo esc_attr( $storage['key'] ); ?>"
 		data-preview="<?php echo is_customize_preview() ? '1' : '0'; ?>"
 		style="--zola-cookie-background: <?php echo esc_attr( $background ); ?>;"
 		hidden>

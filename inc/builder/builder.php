@@ -195,6 +195,9 @@ function zola_builder_preset_style( array $atts ): string {
  *                                children. Turn it off for one that shows enough on its own, like a form.
  *     @type bool     $loop       A container that repeats its children (Repeater, Posts Query …): the engine does not
  *                                render them, the renderer does, once per item, with zola_builder_render_items().
+ *     @type callable $share      For a container that lays its children side by side (Banner Grid): gets its clean
+ *                                atts and returns how many children share a row per screen (desktop, tablet,
+ *                                mobile), so pictures inside are fetched for the width of one.
  *     @type array    $presets    Ready-made looks, name => array( label, atts ). The options panel shows one tile
  *                                each, drawn from the options the look sets, and a click applies them in one step.
  *                                Name the same keys in every look of an element, so switching between them leaves
@@ -222,6 +225,7 @@ function zola_builder_register_element( string $tag, array $args ): void {
 		'help'       => '',
 		'drop_hint'  => true,
 		'loop'       => false,
+		'share'      => null,
 	) );
 
 	// A bundle field the element also lists is merged with that list's entry, so an element can change

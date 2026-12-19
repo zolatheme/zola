@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 12:00+0700\n"
+"POT-Creation-Date: 2026-12-19 12:15+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -637,6 +637,7 @@ msgstr "เลือกว่าบทความจะแสดงอย่า
 #: inc/admin/customizer/customizer.php:1202
 #: inc/admin/customizer/customizer.php:1872
 #: inc/admin/customizer/customizer.php:1943 inc/builder/admin.php:183
+#: inc/builder/elements/banner-grid.php:30
 #: inc/builder/elements/call-to-action.php:25 inc/builder/elements/list.php:27
 #: inc/builder/elements/posts.php:23
 msgid "Layout"
@@ -762,7 +763,7 @@ msgid "Button style"
 msgstr "สไตล์ปุ่ม"
 
 #: inc/admin/customizer/customizer.php:1083
-#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:280
+#: inc/admin/customizer/customizer.php:1220 inc/builder/builder.php:285
 #: inc/builder/elements/call-to-action.php:27
 #: inc/builder/elements/section-title.php:22
 #: inc/builder/elements/social-icons.php:42
@@ -880,8 +881,9 @@ msgstr "เต็มความกว้าง"
 
 #: inc/admin/customizer/customizer.php:1212
 #: inc/admin/customizer/customizer.php:1874
-#: inc/admin/customizer/customizer.php:1945 inc/builder/elements/map.php:23
-#: inc/builder/elements/spacer.php:19
+#: inc/admin/customizer/customizer.php:1945
+#: inc/builder/elements/banner-grid.php:37 inc/builder/elements/banner.php:31
+#: inc/builder/elements/map.php:23 inc/builder/elements/spacer.php:19
 msgid "Height"
 msgstr "ความสูง"
 
@@ -995,7 +997,7 @@ msgstr "สีหลักของธีม"
 msgid "Type"
 msgstr "ตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:332
+#: inc/admin/customizer/customizer.php:1355 inc/builder/builder.php:337
 #: inc/builder/elements/team-member.php:108
 msgid "Links"
 msgstr "ลิงก์"
@@ -1320,6 +1322,7 @@ msgstr "ขนาด"
 #: inc/admin/customizer/customizer.php:1814 inc/blocks/blocks.php:18
 #: inc/builder/builder.php:36 inc/builder/elements/age-gate.php:32
 #: inc/builder/elements/call-to-action.php:29
+#: inc/builder/elements/cookie-notice.php:26
 #: inc/builder/elements/hotspot-image.php:45
 #: inc/builder/elements/icon-box.php:29 inc/builder/elements/list.php:47
 #: inc/builder/elements/message-box.php:23
@@ -2055,7 +2058,8 @@ msgstr "ค่านี้ใช้กับ: %s คลิกเพื่อเ�
 msgid "Same as on larger screens"
 msgstr "เหมือนบนจอที่ใหญ่กว่า"
 
-#: inc/builder/admin.php:246 inc/builder/elements/post-read-more.php:23
+#: inc/builder/admin.php:246 inc/builder/elements/cookie-notice.php:28
+#: inc/builder/elements/post-read-more.php:23
 #: inc/builder/elements/post-terms.php:23
 msgid "Look"
 msgstr "สไตล์"
@@ -2329,137 +2333,138 @@ msgstr "สามเหลี่ยม"
 msgid "Notch"
 msgstr "บาก"
 
-#: inc/builder/builder.php:256
+#: inc/builder/builder.php:261
 msgid "Space above"
 msgstr "ระยะห่างด้านบน"
 
-#: inc/builder/builder.php:257
+#: inc/builder/builder.php:262
 msgid "Space below"
 msgstr "ระยะห่างด้านล่าง"
 
-#: inc/builder/builder.php:258
+#: inc/builder/builder.php:263
 msgid "Animation when it scrolls into view"
 msgstr "อนิเมชันตอนเลื่อนมาเห็น"
 
-#: inc/builder/builder.php:259
+#: inc/builder/builder.php:264
 msgid "How long it takes (ms)"
 msgstr "ใช้เวลานานแค่ไหน (มิลลิวินาที)"
 
-#: inc/builder/builder.php:260
+#: inc/builder/builder.php:265
 msgid "Wait before it starts (ms)"
 msgstr "รอก่อนเริ่มนานแค่ไหน (มิลลิวินาที)"
 
-#: inc/builder/builder.php:261
+#: inc/builder/builder.php:266
 msgid "Hide on desktop"
 msgstr "ซ่อนบนเดสก์ท็อป"
 
-#: inc/builder/builder.php:262
+#: inc/builder/builder.php:267
 msgid "Hide on tablet"
 msgstr "ซ่อนบนแท็บเล็ต"
 
-#: inc/builder/builder.php:263
+#: inc/builder/builder.php:268
 msgid "Hide on mobile"
 msgstr "ซ่อนบนมือถือ"
 
-#: inc/builder/builder.php:264
+#: inc/builder/builder.php:269
 msgid "Anchor for links (#name)"
 msgstr "ชื่อจุดยึดสำหรับลิงก์ (#ชื่อ)"
 
-#: inc/builder/builder.php:265
+#: inc/builder/builder.php:270
 msgid "CSS classes"
 msgstr "คลาส CSS"
 
-#: inc/builder/builder.php:279 inc/builder/elements/call-to-action.php:26
+#: inc/builder/builder.php:284 inc/builder/elements/call-to-action.php:26
 msgid "Background"
 msgstr "พื้นหลัง"
 
-#: inc/builder/builder.php:288 inc/builder/builder.php:328
+#: inc/builder/builder.php:293 inc/builder/builder.php:333
 msgid "Background image"
 msgstr "ภาพพื้นหลัง"
 
-#: inc/builder/builder.php:289
+#: inc/builder/builder.php:294 inc/builder/elements/banner.php:29
 msgid "Overlay color"
 msgstr "สีที่ทับภาพ"
 
-#: inc/builder/builder.php:290
+#: inc/builder/builder.php:295 inc/builder/elements/banner.php:30
 msgid "Overlay opacity (0-100)"
 msgstr "ความทึบของสีที่ทับ (0-100)"
 
-#: inc/builder/builder.php:294
+#: inc/builder/builder.php:299 inc/builder/elements/banner.php:34
 msgid "Padding"
 msgstr "ระยะขอบใน"
 
-#: inc/builder/builder.php:295
+#: inc/builder/builder.php:300
 msgid "Minimum height"
 msgstr "ความสูงขั้นต่ำ"
 
-#: inc/builder/builder.php:299 inc/builder/elements/gallery.php:23
-#: inc/builder/elements/image.php:29 inc/builder/elements/map.php:24
-#: inc/builder/elements/video.php:25
+#: inc/builder/builder.php:304 inc/builder/elements/gallery.php:23
+#: inc/builder/elements/image.php:29 inc/builder/elements/instagram.php:30
+#: inc/builder/elements/map.php:24 inc/builder/elements/video.php:25
 msgid "Corner radius"
 msgstr "ความโค้งของมุม"
 
-#: inc/builder/builder.php:300
+#: inc/builder/builder.php:305
 msgid "Border width"
 msgstr "ความหนาเส้นขอบ"
 
-#: inc/builder/builder.php:301
+#: inc/builder/builder.php:306
 msgid "Border color"
 msgstr "สีเส้นขอบ"
 
-#: inc/builder/builder.php:305
+#: inc/builder/builder.php:310
 msgid "Shape at the top"
 msgstr "รูปทรงด้านบน"
 
-#: inc/builder/builder.php:306
+#: inc/builder/builder.php:311
 msgid "Shape at the bottom"
 msgstr "รูปทรงด้านล่าง"
 
-#: inc/builder/builder.php:307 inc/builder/elements/icon.php:23
+#: inc/builder/builder.php:312 inc/builder/elements/icon.php:23
 msgid "Shape color"
 msgstr "สีรูปทรง"
 
-#: inc/builder/builder.php:308
+#: inc/builder/builder.php:313
 msgid "Shape height"
 msgstr "ความสูงรูปทรง"
 
-#: inc/builder/builder.php:312 inc/builder/elements/button.php:21
+#: inc/builder/builder.php:317 inc/builder/elements/button.php:21
 #: inc/builder/elements/countdown.php:14 inc/builder/elements/counter.php:21
 #: inc/builder/elements/divider.php:23 inc/builder/elements/icon-box.php:23
 #: inc/builder/elements/icon.php:24 inc/builder/elements/image.php:28
-#: inc/builder/elements/popover.php:30 inc/builder/elements/price-table.php:14
-#: inc/builder/elements/rating.php:28 inc/builder/elements/social-icons.php:44
+#: inc/builder/elements/lottie.php:30 inc/builder/elements/popover.php:30
+#: inc/builder/elements/price-table.php:14 inc/builder/elements/rating.php:28
+#: inc/builder/elements/social-icons.php:44
 #: inc/builder/elements/team-member.php:14
 #: inc/builder/elements/testimonial.php:22
 #: inc/builder/elements/video-button.php:28 inc/builder/elements/video.php:24
 msgid "Align"
 msgstr "จัดตำแหน่ง"
 
-#: inc/builder/builder.php:313 inc/builder/elements/section-title.php:21
+#: inc/builder/builder.php:318 inc/builder/elements/section-title.php:21
 msgid "Text size"
 msgstr "ขนาดตัวอักษร"
 
-#: inc/builder/builder.php:329
+#: inc/builder/builder.php:334
 msgid "Shape at the edges"
 msgstr "รูปทรงที่ขอบ"
 
-#: inc/builder/builder.php:330
+#: inc/builder/builder.php:335
 msgid "Animation"
 msgstr "อนิเมชัน"
 
-#: inc/builder/builder.php:331
+#: inc/builder/builder.php:336
 msgid "Border and corners"
 msgstr "เส้นขอบและมุม"
 
-#: inc/builder/builder.php:333
+#: inc/builder/builder.php:338
 msgid "Networks"
 msgstr "เครือข่าย"
 
-#: inc/builder/builder.php:334
+#: inc/builder/builder.php:339
 msgid "Spacing, visibility and more"
 msgstr "ระยะห่าง การแสดงผล และอื่น ๆ"
 
-#: inc/builder/content.php:586
+#: inc/builder/content.php:593
 #, php-format
 msgid "%s: not shown until it is filled in"
 msgstr "%s: จะยังไม่แสดงจนกว่าจะใส่ข้อมูล"
@@ -2469,13 +2474,14 @@ msgid "More pages of this list"
 msgstr "หน้าอื่นของรายการนี้"
 
 #: inc/builder/dynamic.php:216 inc/builder/elements/gallery.php:20
-#: inc/builder/elements/grid.php:23 inc/builder/elements/posts.php:22
-#: inc/builder/elements/products.php:24
+#: inc/builder/elements/grid.php:23 inc/builder/elements/instagram.php:28
+#: inc/builder/elements/posts.php:22 inc/builder/elements/products.php:24
 msgid "Columns"
 msgstr "คอลัมน์"
 
-#: inc/builder/dynamic.php:217 inc/builder/elements/flex.php:26
-#: inc/builder/elements/grid.php:24 inc/builder/elements/list.php:28
+#: inc/builder/dynamic.php:217 inc/builder/elements/banner-grid.php:38
+#: inc/builder/elements/flex.php:26 inc/builder/elements/grid.php:24
+#: inc/builder/elements/instagram.php:29 inc/builder/elements/list.php:28
 #: inc/builder/elements/marquee.php:30
 msgid "Space between"
 msgstr "ระยะห่าง"
@@ -2599,6 +2605,159 @@ msgstr "ไม่"
 msgid "Confirm your age"
 msgstr "ยืนยันอายุของคุณ"
 
+#: inc/builder/elements/banner-grid.php:22
+msgid "Banner Grid"
+msgstr "ตารางแบนเนอร์"
+
+#: inc/builder/elements/banner-grid.php:31
+msgid "One large on the left, two small"
+msgstr "ใหญ่หนึ่งทางซ้าย เล็กสอง"
+
+#: inc/builder/elements/banner-grid.php:32
+msgid "Two small, one large on the right"
+msgstr "เล็กสอง ใหญ่หนึ่งทางขวา"
+
+#: inc/builder/elements/banner-grid.php:33
+msgid "One wide on top, three below"
+msgstr "กว้างหนึ่งด้านบน สามด้านล่าง"
+
+#: inc/builder/elements/banner-grid.php:34
+msgid "Three of a size"
+msgstr "สามอันขนาดเท่ากัน"
+
+#: inc/builder/elements/banner-grid.php:35
+msgid "Four of a size"
+msgstr "สี่อันขนาดเท่ากัน"
+
+#: inc/builder/elements/banner-grid.php:42
+#: inc/builder/elements/section-title.php:29
+msgid "New arrivals"
+msgstr "สินค้ามาใหม่"
+
+#: inc/builder/elements/banner-grid.php:43
+msgid "Best sellers"
+msgstr "สินค้าขายดี"
+
+#: inc/builder/elements/banner-grid.php:44
+msgid "On sale this week"
+msgstr "ลดราคาสัปดาห์นี้"
+
+#: inc/builder/elements/banner.php:18
+msgid "Banner"
+msgstr "แบนเนอร์"
+
+#: inc/builder/elements/banner.php:26 inc/builder/elements/image.php:19
+msgid "Picture"
+msgstr "รูปภาพ"
+
+#: inc/builder/elements/banner.php:27
+msgid "What the picture shows (empty if it only decorates)"
+msgstr "รูปนี้แสดงอะไร (เว้นว่างถ้าเป็นแค่ภาพตกแต่ง)"
+
+#: inc/builder/elements/banner.php:28
+msgid "Keep in view when cropped"
+msgstr "ส่วนที่ให้เห็นเสมอเมื่อถูกครอบ"
+
+#: inc/builder/elements/banner.php:28
+msgid "The middle"
+msgstr "ตรงกลาง"
+
+#: inc/builder/elements/banner.php:28
+msgid "The top"
+msgstr "ด้านบน"
+
+#: inc/builder/elements/banner.php:28
+msgid "The bottom"
+msgstr "ด้านล่าง"
+
+#: inc/builder/elements/banner.php:28
+msgid "The left"
+msgstr "ด้านซ้าย"
+
+#: inc/builder/elements/banner.php:28
+msgid "The right"
+msgstr "ด้านขวา"
+
+#: inc/builder/elements/banner.php:32
+msgid "Where the text sits"
+msgstr "ตำแหน่งของข้อความ"
+
+#: inc/builder/elements/banner.php:33
+msgid "Width of the text"
+msgstr "ความกว้างของข้อความ"
+
+#: inc/builder/elements/banner.php:35 inc/builder/elements/card.php:33
+msgid "On hover"
+msgstr "เมื่อชี้เมาส์"
+
+#: inc/builder/elements/banner.php:35 inc/builder/elements/card.php:33
+msgid "Stay still"
+msgstr "อยู่กับที่"
+
+#: inc/builder/elements/banner.php:35
+msgid "Zoom the picture"
+msgstr "ขยายรูป"
+
+#: inc/builder/elements/banner.php:35
+msgid "Darken the picture"
+msgstr "ทำให้รูปมืดลง"
+
+#: inc/builder/elements/banner.php:36
+msgid "Link for the whole banner"
+msgstr "ลิงก์ของทั้งแบนเนอร์"
+
+#: inc/builder/elements/banner.php:37
+msgid "Where the link goes, for screen readers (the banner's heading if empty)"
+msgstr "ลิงก์พาไปที่ใด สำหรับโปรแกรมอ่านหน้าจอ (ใช้หัวข้อของแบนเนอร์ถ้าเว้นว่าง)"
+
+#: inc/builder/elements/banner.php:42
+msgid "New season, new colours"
+msgstr "ฤดูกาลใหม่ สีสันใหม่"
+
+#: inc/builder/elements/banner.php:43
+msgid "Fresh pieces for every day, in stores and online now."
+msgstr "สินค้าใหม่สำหรับทุกวัน มีแล้วทั้งที่ร้านและออนไลน์"
+
+#: inc/builder/elements/banner.php:44
+msgid "See the new collection"
+msgstr "ดูคอลเลกชันใหม่"
+
+#: inc/builder/elements/banner.php:55
+msgid "Top left"
+msgstr "บนซ้าย"
+
+#: inc/builder/elements/banner.php:56
+msgid "Top middle"
+msgstr "บนกลาง"
+
+#: inc/builder/elements/banner.php:57
+msgid "Top right"
+msgstr "บนขวา"
+
+#: inc/builder/elements/banner.php:58
+msgid "Middle left"
+msgstr "กลางซ้าย"
+
+#: inc/builder/elements/banner.php:59
+msgid "Middle"
+msgstr "ตรงกลาง"
+
+#: inc/builder/elements/banner.php:60
+msgid "Middle right"
+msgstr "กลางขวา"
+
+#: inc/builder/elements/banner.php:61 inc/builder/elements/cookie-notice.php:29
+msgid "Bottom left"
+msgstr "ล่างซ้าย"
+
+#: inc/builder/elements/banner.php:62
+msgid "Bottom middle"
+msgstr "ล่างกลาง"
+
+#: inc/builder/elements/banner.php:63 inc/builder/elements/cookie-notice.php:29
+msgid "Bottom right"
+msgstr "ล่างขวา"
+
 #: inc/builder/elements/button.php:15 inc/builder/elements/button.php:27
 #: inc/builder/elements/popover.php:27
 #: inc/builder/elements/post-read-more.php:23
@@ -2697,14 +2856,6 @@ msgid "Strong"
 msgstr "เข้ม"
 
 #: inc/builder/elements/card.php:33
-msgid "On hover"
-msgstr "เมื่อชี้เมาส์"
-
-#: inc/builder/elements/card.php:33
-msgid "Stay still"
-msgstr "อยู่กับที่"
-
-#: inc/builder/elements/card.php:33
 msgid "Lift up"
 msgstr "ยกขึ้น"
 
@@ -2727,6 +2878,64 @@ msgstr "ความกว้าง (1-12)"
 #: inc/builder/elements/column.php:28
 msgid "Outlined"
 msgstr "มีเส้นขอบ"
+
+#: inc/builder/elements/cookie-notice.php:20
+msgid "Cookie Notice"
+msgstr "แจ้งเตือนคุกกี้"
+
+#: inc/builder/elements/cookie-notice.php:28
+msgid "A bar along the bottom"
+msgstr "แถบด้านล่างของหน้าจอ"
+
+#: inc/builder/elements/cookie-notice.php:28
+msgid "A box in a corner"
+msgstr "กล่องที่มุมจอ"
+
+#: inc/builder/elements/cookie-notice.php:28
+msgid "A panel in the page that stays"
+msgstr "แผงในหน้าที่แสดงตลอด"
+
+#: inc/builder/elements/cookie-notice.php:29
+msgid "Corner"
+msgstr "มุม"
+
+#: inc/builder/elements/cookie-notice.php:30
+msgid "Accept button"
+msgstr "ปุ่มยอมรับ"
+
+#: inc/builder/elements/cookie-notice.php:30
+#: inc/builder/elements/cookie-notice.php:65
+#: inc/extensions/cookie-consent/cookie-consent.php:59
+msgid "Accept"
+msgstr "ยอมรับ"
+
+#: inc/builder/elements/cookie-notice.php:31
+msgid "Reject button"
+msgstr "ปุ่มปฏิเสธ"
+
+#: inc/builder/elements/cookie-notice.php:31
+#: inc/builder/elements/cookie-notice.php:65
+#: inc/extensions/cookie-consent/cookie-consent.php:58
+msgid "Reject"
+msgstr "ปฏิเสธ"
+
+#: inc/builder/elements/cookie-notice.php:32
+msgid "Privacy policy link (the site's privacy page if empty)"
+msgstr "ลิงก์นโยบายความเป็นส่วนตัว (ใช้หน้านโยบายของเว็บไซต์ถ้าเว้นว่าง)"
+
+#: inc/builder/elements/cookie-notice.php:35
+msgid "Put a bar or box on the pages that need it, or a panel on the privacy page so visitors can change their choice."
+msgstr "ใส่แถบหรือกล่องในหน้าที่ต้องการ หรือใส่แผงในหน้านโยบายความเป็นส่วนตัวเพื่อให้ผู้เข้าชมเปลี่ยนตัวเลือกได้"
+
+#: inc/builder/elements/cookie-notice.php:63
+#: inc/extensions/cookie-consent/cookie-consent.php:56
+msgid "Privacy policy"
+msgstr "นโยบายความเป็นส่วนตัว"
+
+#: inc/builder/elements/cookie-notice.php:71
+#: inc/extensions/cookie-consent/cookie-consent.php:46
+msgid "Cookie notice"
+msgstr "ประกาศคุกกี้"
 
 #: inc/builder/elements/countdown.php:18
 msgid "Countdown"
@@ -3114,7 +3323,7 @@ msgid "Image shape"
 msgstr "รูปทรงของรูป"
 
 #: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
-#: inc/builder/elements/team-member.php:31
+#: inc/builder/elements/lottie.php:28 inc/builder/elements/team-member.php:31
 #: inc/builder/elements/video-button.php:26
 msgid "Square"
 msgstr "สี่เหลี่ยมจัตุรัส"
@@ -3124,6 +3333,7 @@ msgid "Landscape"
 msgstr "แนวนอน"
 
 #: inc/builder/elements/gallery.php:22 inc/builder/elements/image.php:25
+#: inc/builder/elements/lottie.php:28
 msgid "Portrait"
 msgstr "แนวตั้ง"
 
@@ -3311,10 +3521,6 @@ msgid "Slide to compare the two pictures"
 msgstr "เลื่อนเพื่อเปรียบเทียบภาพทั้งสอง"
 
 #: inc/builder/elements/image.php:19
-msgid "Picture"
-msgstr "รูปภาพ"
-
-#: inc/builder/elements/image.php:19
 msgid "The one chosen here"
 msgstr "รูปที่เลือกไว้ที่นี่"
 
@@ -3334,7 +3540,8 @@ msgstr "ข้อความแทนรูป"
 msgid "Link to the post shown (with the featured image)"
 msgstr "ลิงก์ไปยังเรื่องที่แสดง (เมื่อใช้รูปเด่น)"
 
-#: inc/builder/elements/image.php:25 inc/builder/elements/social-icons.php:41
+#: inc/builder/elements/image.php:25 inc/builder/elements/lottie.php:28
+#: inc/builder/elements/social-icons.php:41
 msgid "Shape"
 msgstr "รูปทรง"
 
@@ -3346,7 +3553,8 @@ msgstr "ตามที่อัปโหลด"
 msgid "Show it larger on click (when there is no link)"
 msgstr "แสดงรูปขนาดใหญ่เมื่อคลิก (เมื่อไม่ได้ใส่ลิงก์)"
 
-#: inc/builder/elements/image.php:27 inc/builder/elements/video.php:23
+#: inc/builder/elements/image.php:27 inc/builder/elements/lottie.php:29
+#: inc/builder/elements/video.php:23
 msgid "Max width"
 msgstr "ความกว้างสูงสุด"
 
@@ -3362,6 +3570,55 @@ msgstr "ดูรูปขนาดใหญ่"
 #, php-format
 msgid "Show larger: %s"
 msgstr "ดูขนาดใหญ่: %s"
+
+#: inc/builder/elements/instagram.php:21 inc/builder/elements/instagram.php:43
+msgid "Instagram"
+msgstr "Instagram"
+
+#: inc/builder/elements/instagram.php:25
+msgid "Shows the account set in Customizer > Instagram; without one, the pictures chosen below."
+msgstr "แสดงบัญชีที่ตั้งไว้ใน ปรับแต่ง > Instagram ถ้าไม่มีจะแสดงรูปที่เลือกด้านล่าง"
+
+#: inc/builder/elements/instagram.php:27
+#: inc/builder/elements/terms-query.php:28
+msgid "How many"
+msgstr "จำนวน"
+
+#: inc/builder/elements/instagram.php:31
+msgid "Pictures to show when there is no account"
+msgstr "รูปที่แสดงเมื่อไม่มีบัญชี"
+
+#: inc/builder/elements/instagram.php:32
+msgid "Link to the profile"
+msgstr "ลิงก์ไปยังโปรไฟล์"
+
+#: inc/builder/elements/instagram.php:33
+msgid "Profile button text"
+msgstr "ข้อความปุ่มโปรไฟล์"
+
+#: inc/builder/elements/instagram.php:33
+msgid "Follow us on Instagram"
+msgstr "ติดตามเราบน Instagram"
+
+#: inc/builder/elements/instagram.php:44
+msgid "An access token from the Instagram API (with Instagram Login) of a professional account. The Instagram element shows its latest posts; the token is renewed automatically."
+msgstr "access token จาก Instagram API (แบบ Instagram Login) ของบัญชีมืออาชีพ element Instagram จะแสดงโพสต์ล่าสุดของบัญชีนั้น และต่ออายุ token ให้อัตโนมัติ"
+
+#: inc/builder/elements/instagram.php:53
+msgid "Access token"
+msgstr "Access token"
+
+#: inc/builder/elements/instagram.php:147
+msgid "An Instagram post"
+msgstr "โพสต์ Instagram"
+
+#: inc/builder/elements/instagram.php:156
+msgid "Our Instagram profile"
+msgstr "โปรไฟล์ Instagram ของเรา"
+
+#: inc/builder/elements/instagram.php:160
+msgid "Set an account in Customizer > Instagram, or choose pictures to show."
+msgstr "ตั้งบัญชีใน ปรับแต่ง > Instagram หรือเลือกรูปที่จะแสดง"
 
 #: inc/builder/elements/list.php:26
 msgid "Icon size"
@@ -3403,6 +3660,54 @@ msgstr "ไอคอนเฉพาะ (ใช้ของรายการห�
 msgid "A new line"
 msgstr "รายการใหม่"
 
+#: inc/builder/elements/lottie.php:17
+msgid "Lottie"
+msgstr "Lottie"
+
+#: inc/builder/elements/lottie.php:22
+msgid "Use a Lottie JSON file from your own site (administrators can upload .json files to the media library)."
+msgstr "ใช้ไฟล์ Lottie JSON จากเว็บไซต์ของคุณเอง (ผู้ดูแลระบบอัปโหลดไฟล์ .json เข้าคลังสื่อได้)"
+
+#: inc/builder/elements/lottie.php:24
+msgid "Animation file (.json)"
+msgstr "ไฟล์แอนิเมชัน (.json)"
+
+#: inc/builder/elements/lottie.php:25
+msgid "Plays"
+msgstr "เล่นเมื่อใด"
+
+#: inc/builder/elements/lottie.php:25 inc/builder/elements/map.php:25
+msgid "When it scrolls into view"
+msgstr "เมื่อเลื่อนมาถึง"
+
+#: inc/builder/elements/lottie.php:25
+msgid "When pointed at"
+msgstr "เมื่อชี้เมาส์"
+
+#: inc/builder/elements/lottie.php:26
+msgid "Play again and again"
+msgstr "เล่นวนซ้ำ"
+
+#: inc/builder/elements/lottie.php:27
+msgid "Speed (%)"
+msgstr "ความเร็ว (%)"
+
+#: inc/builder/elements/lottie.php:31
+msgid "What it shows, for screen readers (empty if it only decorates)"
+msgstr "แสดงอะไร สำหรับโปรแกรมอ่านหน้าจอ (เว้นว่างถ้าเป็นแค่ภาพตกแต่ง)"
+
+#: inc/builder/elements/lottie.php:44 inc/builder/elements/lottie.php:72
+msgid "Pause the animation"
+msgstr "หยุดแอนิเมชัน"
+
+#: inc/builder/elements/lottie.php:45
+msgid "Play the animation"
+msgstr "เล่นแอนิเมชัน"
+
+#: inc/builder/elements/lottie.php:58
+msgid "Choose a Lottie file"
+msgstr "เลือกไฟล์ Lottie"
+
 #: inc/builder/elements/map.php:17
 msgid "Map"
 msgstr "แผนที่"
@@ -3422,10 +3727,6 @@ msgstr "โหลดแผนที่"
 #: inc/builder/elements/map.php:25
 msgid "When the visitor asks for it"
 msgstr "เมื่อผู้เข้าชมกดดู"
-
-#: inc/builder/elements/map.php:25
-msgid "When it scrolls into view"
-msgstr "เมื่อเลื่อนมาถึง"
 
 #: inc/builder/elements/map.php:27
 msgid "Bangkok, Thailand"
@@ -4107,10 +4408,6 @@ msgstr "ลิงก์ท้ายหัวข้อ"
 msgid "Link text (say where it leads, such as \"See all shoes\")"
 msgstr "ข้อความลิงก์ (บอกว่าพาไปที่ใด เช่น \"ดูรองเท้าทั้งหมด\")"
 
-#: inc/builder/elements/section-title.php:29
-msgid "New arrivals"
-msgstr "สินค้ามาใหม่"
-
 #: inc/builder/elements/section.php:15
 msgid "Section"
 msgstr "Section"
@@ -4420,10 +4717,6 @@ msgstr "ออกแบบรายการแรก: ชื่อเรื่�
 #: inc/builder/elements/terms-query.php:27
 msgid "Only these (slugs, separated by commas)"
 msgstr "เฉพาะรายการเหล่านี้ (slug คั่นด้วยจุลภาค)"
-
-#: inc/builder/elements/terms-query.php:28
-msgid "How many"
-msgstr "จำนวน"
 
 #: inc/builder/elements/terms-query.php:29
 msgid "By name"
@@ -4838,22 +5131,6 @@ msgstr "เทมเพลตของ Builder"
 #: inc/builder/templates.php:227
 msgid "Only a builder element with a name can be saved."
 msgstr "บันทึกได้เฉพาะองค์ประกอบของ Builder ที่มีชื่อ"
-
-#: inc/extensions/cookie-consent/cookie-consent.php:26
-msgid "Cookie notice"
-msgstr "ประกาศคุกกี้"
-
-#: inc/extensions/cookie-consent/cookie-consent.php:36
-msgid "Privacy policy"
-msgstr "นโยบายความเป็นส่วนตัว"
-
-#: inc/extensions/cookie-consent/cookie-consent.php:38
-msgid "Reject"
-msgstr "ปฏิเสธ"
-
-#: inc/extensions/cookie-consent/cookie-consent.php:39
-msgid "Accept"
-msgstr "ยอมรับ"
 
 #: inc/extensions/lightbox/lightbox.php:83
 msgid "Larger view"

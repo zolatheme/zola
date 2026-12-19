@@ -191,21 +191,27 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
       | --- | --- | --- |
       | Layout (9) | 9 | ✅ Section, Row, Flex, Grid, Card, Gap, Divider, Widget Area, Repeater |
       | Content (14) | 14 | ✅ Heading, Paragraph, Rich Text, List, Button, Icon, Icon Box, Section Title, Message Box, Testimonial, Rating, Progress Bar, Form, HTML |
-      | Media (12) | 8 | ✅ Image, Gallery, Slider, Video, Video Button, Image Comparer, Marquee, Map · ⏳ Lottie, Instagram (E) · ❓ Banner, Banner Grid (รอเจ้าของยืนยัน เพราะเคยสั่งลบ Banner) |
-      | Interactive (9) | 8 | ✅ Tabs, Accordion, Popover, State Switcher, Countdown, Share Icons, Follow Icons, Age Gate · 🟡 Cookie Notice (มีเป็นส่วนขยายของธีม ยังไม่เป็น element — E) |
+      | Media (12) | 12 | ✅ Image, Banner, Banner Grid, Gallery, Slider, Video, Video Button, Image Comparer, Marquee, Lottie, Instagram, Map |
+      | Interactive (9) | 9 | ✅ Tabs, Accordion, Popover, State Switcher, Countdown, Share Icons, Follow Icons, Age Gate, Cookie Notice |
       | Header and navigation (17) | 0 | 🟡 Header, Site Logo, Navigation, Off-Canvas Menu, Breadcrumbs, Search, Language Switcher, Account Menu, Mini-Cart (มีใน Header Builder / ธีม ยังไม่เป็น element) · ⏳ Logo, Navigation Card, Menu, Accordion Navigation, Page List, Search Form, Account Nav Item, Wishlist Nav Item (C) |
       | Dynamic content (9) | 9 | ✅ Posts Query, Terms Query, Post Title, Post Excerpt, Post Date, Post Date Badge, Post Author, Post Terms, Post Read More (+ Post Content นอกรายการ) |
       | WooCommerce (30) | 0 | 🟡 Products Query (element Products ใช้การ์ดของร้าน) · ⏳ อีก 29 ตัว: product template และส่วนของหน้าสินค้า (D), wishlist, deals, free shipping, estimated delivery, payment icons (E) |
-      | **รวม** | **48** | นอกจากนี้ยังมี element ที่ไม่อยู่ในรายการ: Column, Counter, Call to Action, Price Table, Team Member, Hotspot Image |
+      | **รวม** | **53** | นอกจากนี้ยังมี element ที่ไม่อยู่ในรายการ: Column, Counter, Call to Action, Price Table, Team Member, Hotspot Image |
     - [x] **เฟส B** ✅ — ออกแบบรายการเดียวแล้วทำซ้ำ (`inc/builder/dynamic.php`, element ลงทะเบียนด้วย `'loop' => true`)
       - **Repeater** (พิมพ์รายการทีละบรรทัด คั่นช่องด้วย `|` แล้วใส่ `{1}` `{2}` ในข้อความของแบบ) · **Posts Query** (เรื่องตามประเภท/หมวด/ลำดับ/ข้าม หรือ "เรื่องที่หน้านั้นกำลังแสดง" สำหรับแม่แบบหน้ารวม, ไม่รวมเรื่องที่กำลังดู, เลขหน้าหรือลิงก์ใหม่กว่า/เก่ากว่าด้วยพารามิเตอร์ของตัวเอง `zb-query-N` ซึ่ง canonical เก็บไว้) · **Terms Query** (หมวด/แท็ก/taxonomy สาธารณะใดก็ได้ ซ่อนที่ว่าง เฉพาะระดับบนสุด)
       - element ข้อมูล: **Post Title**, **Post Excerpt**, **Post Date** (`<time>`), **Post Date Badge** (วาง/ทับมุมรูป), **Post Author** (รูป+ลิงก์), **Post Terms** (ป้ายหรือข้อความ), **Post Read More** (ข้อความที่เห็น + ชื่อเรื่องสำหรับ screen reader จึงผ่าน Lighthouse), **Post Content** (ไม่พิมพ์ตัวเองซ้อน) และ **Image** เลือก "รูปเด่นของเรื่องที่แสดง" + สัดส่วนรูป + ลิงก์ไปยังเรื่อง
       - ใน loop element พวกนี้แสดงเรื่อง/หมวดของรายการนั้น นอก loop แสดงหน้าที่กำลังดู (ใช้ทำแม่แบบหน้าเรื่องในเฟส C) · ใน Terms Query ชื่อเรื่อง = ชื่อหมวด, สรุป = คำอธิบาย, รูปเด่น = รูปของหมวด (เช่นหมวดสินค้า)
       - ในตัวแก้ไข: แก้ได้เฉพาะรายการแรก ที่เหลือเป็นสำเนา; Repeater แสดง `{1}` ในรายการแรกเพื่อให้แก้บนหน้าแล้วไม่หาย · ช่องตัวเลือกแบบหลายบรรทัด (`textarea`) · ขึ้นบรรทัดใหม่ใน attribute เก็บเป็น `&#10;`
       - ทดสอบ: `tests/content-dynamic.php` (สร้างเรื่อง/หมวด/ผู้เขียนของตัวเองแล้วลบ), `tests/e2e/11-dynamic.mjs` · แก้เทสต์ Rank Math หมวดหลักให้ไม่พึ่งหมวด id 1
+    - [x] **สื่อและโต้ตอบ** ✅ (เจ้าของสั่ง "ทำให้เสร็จทำหมด" 2026-12-19 จึงทำ Banner ด้วย)
+      - **Banner** (รูป + สีทับ + ข้อความ 9 ตำแหน่งแยกจอ ความสูงแยกจอ ซูม/มืดลงเมื่อชี้ ลิงก์ทั้งแบนเนอร์ที่ปุ่มข้างในยังกดได้) · **Banner Grid** (ใหญ่หนึ่ง+เล็กสอง ซ้าย/ขวา, กว้างหนึ่ง+สาม, 3 หรือ 4 เท่ากัน; มือถือเรียงลง; รับเฉพาะ Banner; รูปขนาดตามช่องด้วยค่าใหม่ `'share'` ของ element)
+      - **Lottie** (lottie-web 5.13.0 light build, MIT, ใน `assets/js/vendor/lottie/` พร้อม LICENSE; โหลดเฉพาะเมื่อเลื่อนมาใกล้ เล่นเมื่อเห็นหรือเมื่อชี้ มีปุ่มหยุดเมื่อวน ยืนนิ่งเมื่อขอลดการเคลื่อนไหว; ผู้ดูแลระบบอัปโหลด .json ที่เป็น Lottie จริงเข้าคลังสื่อได้)
+      - **Instagram** (token อยู่ใน ปรับแต่ง > Instagram ไม่อยู่ในเนื้อหา; ดึงฝั่งเซิร์ฟเวอร์ เก็บ 1 ชั่วโมง ต่ออายุ token สัปดาห์ละครั้ง; รูปเฉพาะจากโฮสต์ของ Instagram ลิงก์เฉพาะ instagram.com; ไม่มีบัญชีใช้รูปที่เลือกไว้)
+      - **Cookie Notice** (แถบ/กล่องมุมจอ/แผงในหน้า เก็บคำตอบที่เดียวกับแจ้งเตือนคุกกี้ของธีม และแจ้งเตือนของธีมหลบเมื่อหน้ามี element นี้; แผงในหน้าแสดงตัวเลือกที่เลือกแล้วและเปลี่ยนได้ — `theme.js` รองรับหลายกล่อง)
+      - ทดสอบ: `tests/content-media.php` (Instagram ใช้คำตอบปลอม ไม่เรียกจริง), `tests/e2e/12-media.mjs`
     - [ ] **เฟส C** — site template สร้างใน builder (header, footer, single, archive พร้อมเงื่อนไขว่าใช้ที่ไหน) + element ส่วนหัวและการนำทาง
     - [ ] **เฟส D** — element ของ product template (ชื่อ ราคา แกลเลอรี รูป คะแนน คำอธิบายสั้น meta จำนวน แท็บ ปุ่มซื้อ สินค้าที่เกี่ยวข้อง up-sells …)
-    - [ ] **เฟส E** — wishlist, deals/ราคาตามจำนวน, Lottie, Instagram, element Cookie Notice · Banner/Banner Grid เมื่อเจ้าของยืนยัน
+    - [ ] **เฟส E** — wishlist, deals/ราคาตามจำนวน, free shipping, estimated delivery, payment icons, checkout breadcrumbs, product filters toggle
 
 ## ❌ ยังไม่ได้ทำ / ช่องว่างที่รู้
 

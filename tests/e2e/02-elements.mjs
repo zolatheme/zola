@@ -11,6 +11,11 @@ export default async function ( ui, check ) {
 		await ui.add( tag );
 		const id = await page.evaluate( () => document.querySelector( '.zb-layer__row.is-active' ) && 1 );
 		check( `${ tag } is added and selected`, 1 === id && await page.locator( '.zb-inspector__head strong' ).isVisible() );
+		// A click adds inside the selected container. Loops repeat what they hold in narrow columns, and a banner
+		// holds text, so step out of them: the elements after go on the page, where they can be seen and clicked.
+		if ( [ 'zola_repeater', 'zola_query', 'zola_terms_query', 'zola_banner', 'zola_banner_grid' ].includes( tag ) ) {
+			await page.keyboard.press( 'Escape' );
+		}
 	}
 	check( 'every element shows on the page', ( await frame.locator( '[data-zb-id]' ).count() ) > tags.length );
 	await ui.shot( 'all-elements' );

@@ -49,7 +49,7 @@ function zola_builder_rich( string $inner ): string {
  * inline in the head, so it costs no request of its own.
  */
 function zola_builder_register_element_styles(): void {
-	foreach ( array( 'icon-box', 'testimonial', 'counter', 'cta', 'list', 'icon', 'section-title', 'message-box', 'rating', 'progress', 'video-button', 'compare', 'marquee', 'popover', 'switcher', 'age-gate', 'loop' ) as $name ) {
+	foreach ( array( 'icon-box', 'testimonial', 'counter', 'cta', 'list', 'icon', 'section-title', 'message-box', 'rating', 'progress', 'video-button', 'compare', 'marquee', 'popover', 'switcher', 'age-gate', 'loop', 'banner', 'cookie' ) as $name ) {
 		$file = '/assets/css/builder/elements/' . $name . '.css';
 		wp_register_style( 'zola-builder-' . $name, ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
 		wp_style_add_data( 'zola-builder-' . $name, 'path', ZOLA_DIR . $file );
@@ -105,12 +105,16 @@ foreach ( array(
 	'call-to-action',
 	'html',
 	'image',
+	'banner',
+	'banner-grid',
 	'gallery',
 	'slider',
 	'video',
 	'video-button',
 	'image-comparer',
 	'marquee',
+	'lottie',
+	'instagram',
 	'posts',
 	'products',
 	'repeater',
@@ -131,6 +135,7 @@ foreach ( array(
 	'state-switcher',
 	'social-icons',
 	'age-gate',
+	'cookie-notice',
 	'map',
 	'hotspot-image',
 	'form',

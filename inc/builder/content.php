@@ -507,6 +507,13 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 			$share['tablet']  *= (int) $tablet / 12;
 			$share['mobile']  *= '' === $atts['span_m'] ? 1 : (int) $atts['span_m'] / 12;
 		}
+		if ( is_callable( $element['share'] ) ) {
+			foreach ( (array) call_user_func( $element['share'], $atts ) as $device => $count ) {
+				if ( isset( $share[ $device ] ) ) {
+					$share[ $device ] /= max( 1.0, (float) $count );
+				}
+			}
+		}
 		$inner = '';
 		if ( ! $element['loop'] ) {
 			foreach ( $node['children'] as $child ) {
