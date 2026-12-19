@@ -1520,3 +1520,35 @@ button.zb-layer__toggle:hover {
 		animation: none;
 	}
 }
+
+/* ---------- site styles (the side panel, from the document menu) ---------- */
+.zb-style-color__row {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.zb-style-color__row input[type="text"] {
+	flex: 1;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	text-transform: lowercase;
+}
+
+.zb-style-color__row input[aria-invalid="true"] {
+	border-color: #cc1818;
+}
+
+.zb-styles__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.zb-styles__more {
+	display: inline-block;
+	margin-top: 12px;
+	color: var(--zb-accent);
+	font-size: 13px;
+}

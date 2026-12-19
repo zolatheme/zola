@@ -125,6 +125,12 @@ switch ( $command ) {
 		wp_update_post( array( 'ID' => $page, 'post_status' => 'publish', 'post_name' => 'zola-builder-test' ) );
 		echo get_permalink( $page );
 		break;
+	case 'styles':
+		// The site styles panel as an administrator gets it, for a browser test that never saves them.
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+		echo wp_json_encode( zola_builder_styles_for_ui() );
+		break;
 	case 'translate':
 		// Interface text in the site's language, so the browser checks pass on a translated site.
 		echo __( $argv[2] ?? '', 'zola' ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText

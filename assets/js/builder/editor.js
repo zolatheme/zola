@@ -333,6 +333,9 @@
 		}
 		state.selected = id;
 		state.browse = false;
+		if ( id ) {
+			state.view = '';
+		}
 		// Choosing an element by hand ends "Add to …": new ones go beside it again.
 		state.addTarget = null;
 		refresh();
@@ -733,6 +736,7 @@
 		} );
 		markSelected();
 		checkHeadings( doc );
+		applyStyles();
 		var added = previewElement( scrollTo );
 		scrollTo = null;
 		if ( added ) {
@@ -1623,11 +1627,13 @@
 		input.select();
 	}
 
-	/** The side panel shows the selected element's options, or the layers list. */
+	/** The side panel shows the site styles, the selected element's options, or the layers list. */
 	function drawView() {
-		var options = !! state.selected && ! state.browse && !! find( state.selected );
-		refs.layersView.hidden = options;
+		var styling = 'styles' === state.view;
+		var options = ! styling && !! state.selected && ! state.browse && !! find( state.selected );
+		refs.layersView.hidden = options || styling;
 		refs.optionsView.hidden = ! options;
+		refs.stylesView.hidden = ! styling;
 	}
 
 	/* ---------- options panel ---------- */
@@ -2476,6 +2482,13 @@
 				open( part );
 			} }, [ icon( 'chevron-right' ) ] ) );
 		} );
+		if ( data.styles && data.styles.fields ) {
+			home.appendChild( el( 'p', { class: 'zb-menu__heading', text: t.siteStyles } ) );
+			home.appendChild( menuItem( 'palette', t.siteStyles, { class: 'zb-styles-open', click: function () {
+				closeMenus();
+				openStyles();
+			} } ) );
+		}
 		var panel = menu( 'zb-docs', button, [ home, list ] );
 		panel.classList.add( 'zb-menu--docs' );
 		panel.addEventListener( 'toggle', function ( event ) {
@@ -2485,6 +2498,180 @@
 			}
 		} );
 		return panel;
+	}
+
+	/* ---------- site styles ---------- */
+
+	/**
+	 * The site styles: as saved, as the page in the frame was loaded with, and as changed
+	 * in the panel. The page shows the changed ones through the CSS variables they stand for.
+	 */
+	var styles = ( function () {
+		var saved = {};
+		( ( data.styles && data.styles.fields ) || [] ).forEach( function ( field ) {
+			saved[ field.key ] = field.value;
+		} );
+		return { saved: saved, loaded: Object.assign( {}, saved ), draft: Object.assign( {}, saved ), saving: false };
+	}() );
+
+	function stylesDirty() {
+		return Object.keys( styles.draft ).some( function ( key ) {
+			return styles.draft[ key ] !== styles.saved[ key ];
+		} );
+	}
+
+	/** Set the CSS variables of every style that differs from what the page was loaded with. */
+	function applyStyles() {
+		var doc = previewDocument();
+		if ( ! doc || ! doc.documentElement || ! data.styles || ! data.styles.fields ) {
+			return;
+		}
+		data.styles.fields.forEach( function ( field ) {
+			var changed = styles.draft[ field.key ] !== styles.loaded[ field.key ];
+			( field.vars || [] ).forEach( function ( name ) {
+				if ( changed ) {
+					doc.documentElement.style.setProperty( name, styles.draft[ field.key ] + ( field.unit || '' ) );
+				} else {
+					doc.documentElement.style.removeProperty( name );
+				}
+			} );
+		} );
+	}
+
+	function openStyles() {
+		finishInline();
+		state.view = 'styles';
+		drawStyles();
+		drawView();
+		refs.stylesView.querySelector( '.zb-back' ).focus();
+	}
+
+	function drawStyles() {
+		var box = refs.stylesView;
+		box.textContent = '';
+		box.appendChild( el( 'button', { type: 'button', class: 'zb-back', click: function () {
+			state.view = '';
+			state.browse = true;
+			drawView();
+		} }, [ icon( 'arrow-left' ), el( 'span', { text: t.layers } ) ] ) );
+		box.appendChild( el( 'div', { class: 'zb-inspector__head' }, [ icon( 'palette' ), el( 'strong', { text: t.siteStyles } ) ] ) );
+		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.stylesHint } ) );
+		Object.keys( data.styles.groups ).forEach( function ( name ) {
+			var fields = data.styles.fields.filter( function ( field ) {
+				return name === field.group;
+			} );
+			if ( fields.length ) {
+				box.appendChild( el( 'details', { class: 'zb-advanced', open: true }, [ el( 'summary', { text: data.styles.groups[ name ] } ) ].concat( fields.map( styleField ) ) ) );
+			}
+		} );
+		refs.stylesSave = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: t.stylesSave, click: saveStyles } );
+		refs.stylesReset = el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.stylesReset, click: function () {
+			styles.draft = Object.assign( {}, styles.saved );
+			applyStyles();
+			drawStyles();
+		} } );
+		box.appendChild( el( 'div', { class: 'zb-styles__actions' }, [ refs.stylesSave, refs.stylesReset ] ) );
+		box.appendChild( el( 'a', { class: 'zb-styles__more', href: data.styles.customizer, target: '_blank', rel: 'noopener', text: t.stylesMore } ) );
+		markStyles();
+	}
+
+	function markStyles() {
+		var dirty = stylesDirty();
+		refs.stylesSave.disabled = ! dirty || styles.saving;
+		refs.stylesReset.disabled = ! dirty || styles.saving;
+	}
+
+	/** One setting: a color (picker and hex), a font (a list) or a number. */
+	function styleField( field ) {
+		var value = styles.draft[ field.key ];
+		var input;
+		function put( next ) {
+			styles.draft[ field.key ] = String( next );
+			applyStyles();
+			markStyles();
+		}
+		function long( hex ) {
+			return 4 === hex.length ? hex.replace( /[0-9a-f]/gi, '$&$&' ) : hex;
+		}
+		var note = field.reload ? el( 'span', { class: 'zb-muted zb-small', text: t.stylesReload } ) : null;
+		if ( 'color' === field.type ) {
+			var picker = el( 'input', { type: 'color', 'aria-label': field.label, value: long( value ), input: function () {
+				text.value = picker.value;
+				text.setAttribute( 'aria-invalid', 'false' );
+				put( picker.value );
+			} } );
+			var text = el( 'input', { type: 'text', 'aria-label': field.label, value: value, spellcheck: 'false', input: function () {
+				var entered = text.value.trim();
+				var valid = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test( entered );
+				text.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
+				if ( valid ) {
+					picker.value = long( entered );
+					put( entered );
+				}
+			} } );
+			return el( 'div', { class: 'zb-field zb-style-color', role: 'group', 'aria-label': field.label, 'data-style': field.key }, [
+				el( 'span', { class: 'zb-field__label', text: field.label } ),
+				el( 'span', { class: 'zb-style-color__row' }, [ picker, text ] ),
+			] );
+		}
+		if ( 'select' === field.type ) {
+			input = el( 'select', { change: function () {
+				put( input.value );
+			} }, field.choices.map( function ( choice ) {
+				return el( 'option', { value: choice.value, text: choice.label } );
+			} ) );
+			input.value = value;
+		} else {
+			input = el( 'input', { type: 'number', min: field.min, max: field.max, step: field.step, value: value, input: function () {
+				if ( '' !== input.value && input.checkValidity() ) {
+					put( input.value );
+				}
+			} } );
+		}
+		var wrap = labelled( field.label, input, note );
+		wrap.setAttribute( 'data-style', field.key );
+		return wrap;
+	}
+
+	function saveStyles() {
+		var values = {};
+		var reload = false;
+		data.styles.fields.forEach( function ( field ) {
+			if ( styles.draft[ field.key ] !== styles.saved[ field.key ] ) {
+				values[ field.key ] = styles.draft[ field.key ];
+				reload = reload || field.reload;
+			}
+		} );
+		styles.saving = true;
+		markStyles();
+		post( data.stylesUrl, { values: values } ).then( function ( result ) {
+			styles.saving = false;
+			Object.keys( result.values || {} ).forEach( function ( key ) {
+				styles.saved[ key ] = String( result.values[ key ] );
+				styles.draft[ key ] = styles.saved[ key ];
+			} );
+			// The theme colors offered by every color option follow.
+			data.styles.fields.forEach( function ( field ) {
+				( data.colors || [] ).forEach( function ( color ) {
+					if ( field.color && color.name === field.color ) {
+						color.value = styles.saved[ field.key ];
+					}
+				} );
+			} );
+			state.message = t.stylesSaved;
+			state.isError = false;
+			drawStatus();
+			drawStyles();
+			if ( reload ) {
+				refs.iframe.contentWindow.location.reload();
+			} else {
+				applyStyles();
+			}
+		} ).catch( function () {
+			styles.saving = false;
+			markStyles();
+			showError( t.stylesError );
+		} );
 	}
 
 	/** Page settings: the page template, reloading the preview, the live page and the way back. */
@@ -2616,7 +2803,8 @@
 			el( 'h2', { class: 'screen-reader-text', text: t.layers } ),
 			refs.layers,
 		] );
-		return el( 'aside', { class: 'zb-sidebar', id: 'zb-sidebar', 'aria-label': t.layers }, [ refs.layersView, refs.optionsView ] );
+		refs.stylesView = el( 'div', { class: 'zb-inspector zb-styles', hidden: true } );
+		return el( 'aside', { class: 'zb-sidebar', id: 'zb-sidebar', 'aria-label': t.layers }, [ refs.layersView, refs.optionsView, refs.stylesView ] );
 	}
 
 	/** Copy the selected element, to paste here or on another page. */
@@ -2707,6 +2895,10 @@
 
 		// With src set from the start, the frame does not fire a load event for a blank page first.
 		refs.iframe = el( 'iframe', { class: 'zb-preview', title: data.title, src: data.previewUrl, load: bindPreview } );
+		refs.iframe.addEventListener( 'load', function () {
+			// A page loaded now has the saved styles in its own CSS.
+			styles.loaded = Object.assign( {}, styles.saved );
+		} );
 		refs.device = el( 'div', { class: 'zb-device zb-device--desktop' }, [ refs.iframe ] );
 		refs.headings = el( 'p', { class: 'zb-headings', role: 'status' } );
 		refs.headings.hidden = true;
@@ -2726,7 +2918,7 @@
 		document.addEventListener( 'mousedown', finishInline );
 		window.addEventListener( 'beforeunload', function ( event ) {
 			finishInline();
-			if ( isDirty() ) {
+			if ( isDirty() || stylesDirty() ) {
 				event.preventDefault();
 			}
 		} );

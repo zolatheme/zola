@@ -691,5 +691,6 @@ require_once ZOLA_DIR . '/inc/builder/shop.php';
 require_once ZOLA_DIR . '/inc/builder/elements.php';
 require_once ZOLA_DIR . '/inc/builder/messages.php';
 require_once ZOLA_DIR . '/inc/builder/templates.php';
+require_once ZOLA_DIR . '/inc/builder/styles.php';
 require_once ZOLA_DIR . '/inc/builder/admin.php';
 require_once ZOLA_DIR . '/inc/builder/rest.php';
