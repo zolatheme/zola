@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_testimonial_element(): void {
 	zola_builder_register_element( 'zola_testimonial', array(
 		'title'   => __( 'Testimonial', 'zola' ),
-		'icon'    => 'format-quote',
+		'icon'    => 'quote',
 		'options' => array(
 			'name'   => array( 'type' => 'text', 'label' => __( 'Name', 'zola' ) ),
 			'role'   => array( 'type' => 'text', 'label' => __( 'Role or company', 'zola' ) ),

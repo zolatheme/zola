@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_gallery_element(): void {
 	zola_builder_register_element( 'zola_gallery', array(
 		'title'   => __( 'Gallery', 'zola' ),
-		'icon'    => 'format-gallery',
+		'icon'    => 'library-photo',
 		'group'   => 'media',
 		'options' => array(
 			'ids'      => array( 'type' => 'images', 'label' => __( 'Images', 'zola' ) ),

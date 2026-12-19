@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_section_element(): void {
 	zola_builder_register_element( 'zola_section', array(
 		'title'     => __( 'Section', 'zola' ),
-		'icon'      => 'align-wide',
+		'icon'      => 'section',
 		'group'     => 'layout',
 		'container' => true,
 		'bundles'   => array( 'background', 'spacing', 'shapes' ),

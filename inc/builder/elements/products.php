@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_products_element(): void {
 	zola_builder_register_element( 'zola_products', array(
 		'title'   => __( 'Products', 'zola' ),
-		'icon'    => 'cart',
+		'icon'    => 'shopping-bag',
+		'group'   => 'shop',
 		// Content keeps the element either way; the editor only offers it where there is a shop.
 		'listed'  => class_exists( 'WooCommerce' ),
 		'options' => array(

@@ -16,7 +16,8 @@ function zola_builder_register_countdown_element(): void {
 
 	zola_builder_register_element( 'zola_countdown', array(
 		'title'   => __( 'Countdown', 'zola' ),
-		'icon'    => 'clock',
+		'icon'    => 'hourglass',
+		'group'   => 'interactive',
 		'options' => array(
 			'date'    => array( 'type' => 'datetime', 'label' => __( 'Counts down to', 'zola' ) ),
 			'seconds' => array( 'type' => 'toggle', 'label' => __( 'Show seconds', 'zola' ), 'default' => '1' ),

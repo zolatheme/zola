@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_icon_box_element(): void {
 	zola_builder_register_element( 'zola_icon_box', array(
 		'title'   => __( 'Icon Box', 'zola' ),
-		'icon'    => 'star-empty',
+		'icon'    => 'icons',
 		'options' => array(
 			'icon'         => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ) ),
 			'icon_color'   => array( 'type' => 'color', 'label' => __( 'Icon color', 'zola' ) ),

@@ -1,0 +1,81 @@
+/* Zola Builder: Age Gate. Printed inline, and only on pages that use it. */
+.zola-el-age-gate {
+	width: min(460px, calc(100vw - 32px));
+	padding: 0;
+	border: 0;
+	border-radius: 16px;
+	background: #fff;
+	color: #1f2937;
+	box-shadow: 0 24px 60px rgba(17, 24, 39, .3);
+}
+
+.zola-el-age-gate::backdrop {
+	background: rgba(17, 24, 39, .85);
+}
+
+.zola-el-age-gate__box {
+	padding: 32px;
+	text-align: center;
+}
+
+.zola-el-age-gate__title {
+	margin: 0 0 12px;
+	font-size: 1.5rem;
+}
+
+.zola-el-age-gate__text > :last-child {
+	margin-bottom: 0;
+}
+
+.zola-el-age-gate__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 24px;
+}
+
+/* display: flex above would otherwise win over the hidden attribute the script sets. */
+.zola-el-age-gate__actions[hidden] {
+	display: none;
+}
+
+.zola-el-age-gate__yes,
+.zola-el-age-gate__no {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 10px 22px;
+	border: 2px solid var(--zola-accent, #2563eb);
+	border-radius: var(--zola-radius, 8px);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.zola-el-age-gate__yes {
+	background: var(--zola-accent, #2563eb);
+	color: #fff;
+}
+
+.zola-el-age-gate__no {
+	background: transparent;
+	color: var(--zola-accent, #2563eb);
+}
+
+.zola-el-age-gate__sorry {
+	margin: 20px 0 0;
+	font-weight: 600;
+}
+
+/* In the editor it is shown where it stands, framed, so it can be edited. */
+.zola-el-age-gate--preview {
+	display: block;
+	width: auto;
+	max-width: 520px;
+	margin-inline: auto;
+	border: 2px dashed #9ca3af;
+	box-shadow: none;
+}

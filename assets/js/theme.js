@@ -352,8 +352,8 @@
 
 	const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	if (!reduceMotion && 'IntersectionObserver' in window) {
-		// The theme's own reveal, and any builder element given an animation of its own.
-		const revealItems = document.querySelectorAll('[data-reveal], .zola-anim');
+		// The theme's own reveal, any builder element given an animation of its own, and progress bars that fill up.
+		const revealItems = document.querySelectorAll('[data-reveal], .zola-anim, .zola-el-progress--animate');
 		if (revealItems.length) {
 			const viewportHeight = window.innerHeight || root.clientHeight;
 			const deferredRevealItems = [];

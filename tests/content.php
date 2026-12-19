@@ -53,6 +53,8 @@ foreach ( get_posts( array( 'post_type' => array( 'page', 'post', 'wp_block' ), 
 }
 $mixed = "<!-- wp:paragraph -->\n<p>Before</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->\n$nested\n<!-- /wp:shortcode -->\n\n<!-- wp:group {\"layout\":{\"type\":\"constrained\"}} -->\n<div class=\"wp-block-group\"><!-- wp:shortcode -->[zola_button link=\"#\"]In group[/zola_button]<!-- /wp:shortcode --></div>\n<!-- /wp:group -->";
 zola_check( 'other blocks stay whole', "raw,$parsed,raw" === $shape( $tree( $mixed ) ), $shape( $tree( $mixed ) ) );
+$settings = "<!-- wp:x/list {\"query\":{\"tax\":{},\"ids\":[]},\"a\":\"\\u003cb\\u003e\"} -->\n<div>In</div>\n<!-- /wp:x/list -->\n\n<!-- wp:x/void {\"o\":{}} /-->";
+zola_check( 'other blocks keep their settings exactly as written', $store( $settings ) === $settings, $store( $settings ) );
 zola_check( 'mixed content round-trips', $store( $mixed ) === $mixed, $store( $mixed ) );
 zola_check( 'a button inside a group block renders', str_contains( $html( $mixed ), '>In group</a>' ) );
 $split = "<!-- wp:shortcode -->[zola_section]<!-- /wp:shortcode -->\n\n<!-- wp:paragraph -->\n<p>Mid</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->[/zola_section]<!-- /wp:shortcode -->";

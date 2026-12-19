@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_counter_element(): void {
 	zola_builder_register_element( 'zola_counter', array(
 		'title'   => __( 'Counter', 'zola' ),
-		'icon'    => 'chart-bar',
+		'icon'    => '123',
 		'options' => array(
 			'number' => array( 'type' => 'text', 'label' => __( 'Number', 'zola' ) ),
 			'prefix' => array( 'type' => 'text', 'label' => __( 'Before the number', 'zola' ) ),

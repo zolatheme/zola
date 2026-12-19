@@ -88,6 +88,26 @@
 		return el( 'span', { class: 'dashicons dashicons-' + name, 'aria-hidden': 'true' } );
 	}
 
+	/** An icon from the theme's set as SVG markup, drawn as zola_icon() draws it. Its shapes come from the theme's own set, checked when it was built. */
+	function iconSvg( name ) {
+		var shapes = data.icons && data.icons.svg[ name ];
+		if ( ! shapes ) {
+			return '';
+		}
+		var look = /-filled$/.test( name ) ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+		return '<svg viewBox="0 0 24 24" width="24" height="24" ' + look + ' aria-hidden="true" focusable="false">' + shapes + '</svg>';
+	}
+
+	/** An element's icon: one from the theme's set when it names one, otherwise a Dashicon. */
+	function elementIcon( def ) {
+		if ( def && def.svg ) {
+			var holder = el( 'span', { class: 'zb-element-icon', 'aria-hidden': 'true' } );
+			holder.innerHTML = iconSvg( def.svg );
+			return holder;
+		}
+		return icon( def ? def.icon : 'wordpress-alt' );
+	}
+
 	function iconButton( name, label, onClick, disabled ) {
 		return el( 'button', { type: 'button', class: 'zb-icon-btn', title: label, 'aria-label': label, disabled: !! disabled, click: onClick }, [ icon( name ) ] );
 	}
@@ -1013,12 +1033,14 @@
 		return el( 'div', {}, [
 			el( 'p', { class: 'zb-muted', text: t.elementsHint } ),
 		].concat( data.groups.map( function ( group ) {
-			return el( 'section', {}, [
+			var items = data.elements.filter( function ( element ) {
+				return element.listed && element.group === group.name;
+			} );
+			// A heading with nothing under it yet is left out.
+			return items.length ? el( 'section', {}, [
 				el( 'h2', { class: 'zb-group', text: group.label } ),
-				el( 'div', { class: 'zb-elements' }, data.elements.filter( function ( element ) {
-					return element.listed && element.group === group.name;
-				} ).map( paletteItem ) ),
-			] );
+				el( 'div', { class: 'zb-elements' }, items.map( paletteItem ) ),
+			] ) : null;
 		} ) ) );
 	}
 
@@ -1043,7 +1065,7 @@
 				startDrag( event, { tag: element.tag } );
 			},
 			dragend: endDrag,
-		}, [ icon( element.icon ), el( 'span', { text: element.title } ) ] );
+		}, [ elementIcon( element ), el( 'span', { text: element.title } ) ] );
 	}
 
 	function addFromPalette( tag ) {
@@ -1224,7 +1246,7 @@
 		var node = place.node;
 		var def = defs[ node.tag ];
 		body.appendChild( el( 'div', { class: 'zb-inspector__head' }, [
-			icon( def ? def.icon : 'wordpress-alt' ),
+			elementIcon( def ),
 			el( 'strong', { text: titleOf( node ) } ),
 		] ) );
 		body.appendChild( el( 'div', { class: 'zb-actions' }, [
@@ -1259,8 +1281,12 @@
 			body.appendChild( presetsField( node, def.presets ) );
 		}
 		if ( def.content ) {
-			body.appendChild( 'rich' === def.content.type ? richField( node, def.content.label ) : plainField( node, def.content.label ) );
-			body.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.inlineHint } ) );
+			if ( 'html' === def.content.type ) {
+				body.appendChild( codeField( node, def.content.label ) );
+			} else {
+				body.appendChild( 'rich' === def.content.type ? richField( node, def.content.label ) : plainField( node, def.content.label ) );
+				body.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.inlineHint } ) );
+			}
 		}
 		if ( 1 === def.children.length ) {
 			body.appendChild( el( 'button', { type: 'button', class: 'zb-btn zb-btn--light zb-add-child', text: t.addChild.replace( '%s', defs[ def.children[ 0 ] ].title ), click: function () {
@@ -1344,6 +1370,15 @@
 
 	function plainField( node, label ) {
 		var input = el( 'input', { type: 'text', input: function () {
+			setContent( node, input.value );
+		} } );
+		input.value = node.content;
+		return labelled( label, input );
+	}
+
+	/** Markup typed as it is: a wide box in a fixed-width font, with no spelling marks. */
+	function codeField( node, label ) {
+		var input = el( 'textarea', { class: 'zb-code', rows: '10', spellcheck: 'false', autocapitalize: 'off', input: function () {
 			setContent( node, input.value );
 		} } );
 		input.value = node.content;
@@ -1684,16 +1719,8 @@
 		function label( icon ) {
 			return icon ? icon.replace( /-/g, ' ' ) : t.noIcon;
 		}
-		/** An icon drawn as zola_icon() draws it. Its shapes come from the theme's own set, checked when it was built. */
-		function svg( icon ) {
-			if ( ! icons.svg[ icon ] ) {
-				return '';
-			}
-			var look = /-filled$/.test( icon ) ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-			return '<svg viewBox="0 0 24 24" width="24" height="24" ' + look + ' aria-hidden="true" focusable="false">' + icons.svg[ icon ] + '</svg>';
-		}
 		function paint() {
-			preview.innerHTML = svg( value );
+			preview.innerHTML = iconSvg( value );
 			name.textContent = label( value );
 			toggle.setAttribute( 'aria-label', field.label + ': ' + label( value ) + '. ' + t.chooseIcon );
 			clear.hidden = ! value;
@@ -1736,7 +1763,7 @@
 					var button = el( 'button', { type: 'button', class: 'zb-icon-picker__icon', title: label( icon ), 'aria-label': label( icon ), 'data-icon': icon, click: function () {
 						choose( icon );
 					} } );
-					button.innerHTML = svg( icon );
+					button.innerHTML = iconSvg( icon );
 					buttons.push( button );
 					return button;
 				} ) );

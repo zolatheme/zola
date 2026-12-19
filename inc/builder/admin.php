@@ -132,6 +132,8 @@ function zola_builder_registry_for_ui(): array {
 			'tag'       => $tag,
 			'title'     => $element['title'],
 			'icon'      => $element['icon'],
+			// An icon from the theme's set is drawn by the editor; any other name is a Dashicon.
+			'svg'       => zola_icon_exists( $element['icon'] ) ? $element['icon'] : '',
 			'group'     => $element['group'],
 			'listed'    => (bool) $element['listed'],
 			'container' => (bool) $element['container'],
@@ -181,6 +183,10 @@ function zola_builder_groups_for_ui(): array {
 		array( 'name' => 'layout', 'label' => __( 'Layout', 'zola' ) ),
 		array( 'name' => 'content', 'label' => __( 'Content', 'zola' ) ),
 		array( 'name' => 'media', 'label' => __( 'Media', 'zola' ) ),
+		array( 'name' => 'interactive', 'label' => __( 'Interactive', 'zola' ) ),
+		array( 'name' => 'navigation', 'label' => __( 'Header and navigation', 'zola' ) ),
+		array( 'name' => 'dynamic', 'label' => __( 'Dynamic content', 'zola' ) ),
+		array( 'name' => 'shop', 'label' => __( 'Shop', 'zola' ) ),
 	);
 }
 

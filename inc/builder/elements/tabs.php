@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_tabs_element(): void {
 	zola_builder_register_element( 'zola_tabs', array(
 		'title'     => __( 'Tabs', 'zola' ),
-		'icon'      => 'index-card',
+		'icon'      => 'tabs',
+		'group'     => 'interactive',
 		'container' => true,
 		'options'   => array(
 			'align' => array( 'type' => 'select', 'label' => __( 'Align the tabs', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
@@ -30,7 +31,8 @@ function zola_builder_register_tabs_element(): void {
 
 	zola_builder_register_element( 'zola_tab', array(
 		'title'     => __( 'Tab', 'zola' ),
-		'icon'      => 'media-default',
+		'icon'      => 'app-window',
+		'group'     => 'interactive',
 		'listed'    => false,
 		'container' => true,
 		'options'   => array(

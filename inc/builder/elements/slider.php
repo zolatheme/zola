@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_slider_element(): void {
 	zola_builder_register_element( 'zola_slider', array(
 		'title'     => __( 'Slider', 'zola' ),
-		'icon'      => 'images-alt2',
+		'icon'      => 'slideshow',
 		'group'     => 'media',
 		'container' => true,
 		'options'   => array(
@@ -49,7 +49,7 @@ function zola_builder_register_slider_element(): void {
 
 	zola_builder_register_element( 'zola_slide', array(
 		'title'      => __( 'Slide', 'zola' ),
-		'icon'       => 'format-image',
+		'icon'       => 'photo',
 		'group'      => 'media',
 		'listed'     => false,
 		'container'  => true,

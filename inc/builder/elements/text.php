@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Register the Text element. */
 function zola_builder_register_text_element(): void {
 	zola_builder_register_element( 'zola_text', array(
-		'title'   => __( 'Text', 'zola' ),
-		'icon'    => 'editor-paragraph',
+		'title'   => __( 'Rich Text', 'zola' ),
+		'icon'    => 'align-left',
 		'bundles' => array( 'typography' ),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ) ),
 		'preset'  => array( 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ),

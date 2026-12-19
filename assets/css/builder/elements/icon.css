@@ -1,0 +1,59 @@
+/* Zola Builder: Icon. Printed inline, and only on pages that use it. */
+.zola-el-icon {
+	--zb-icon-size: initial;
+	--zb-icon-size-t: initial;
+	--zb-icon-size-m: initial;
+	display: flex;
+	line-height: 0;
+}
+
+.zola-el-icon--center {
+	justify-content: center;
+}
+
+.zola-el-icon--right {
+	justify-content: flex-end;
+}
+
+.zola-el-icon__shape {
+	display: inline-flex;
+	color: var(--zb-icon-color, var(--zola-accent, #2563eb));
+}
+
+.zola-el-icon .zola-icon {
+	width: var(--zb-icon-size, 48px);
+	height: var(--zb-icon-size, 48px);
+}
+
+/* On a shape the icon keeps a margin of a third of its size all round. */
+.zola-el-icon__shape--circle,
+.zola-el-icon__shape--square {
+	padding: calc(var(--zb-icon-size, 48px) / 3);
+	background: var(--zb-icon-bg, #f3f4f6);
+}
+
+.zola-el-icon__shape--circle {
+	border-radius: 50%;
+}
+
+.zola-el-icon__shape--square {
+	border-radius: calc(var(--zb-icon-size, 48px) / 3);
+}
+
+a.zola-el-icon__shape:is(:hover, :focus-visible) {
+	opacity: .85;
+}
+
+@media (max-width: 782px) {
+	.zola-el-icon .zola-icon {
+		width: var(--zb-icon-size-t, var(--zb-icon-size, 48px));
+		height: var(--zb-icon-size-t, var(--zb-icon-size, 48px));
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-icon .zola-icon {
+		width: var(--zb-icon-size-m, var(--zb-icon-size-t, var(--zb-icon-size, 48px)));
+		height: var(--zb-icon-size-m, var(--zb-icon-size-t, var(--zb-icon-size, 48px)));
+	}
+}

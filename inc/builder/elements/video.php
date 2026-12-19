@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_video_element(): void {
 	zola_builder_register_element( 'zola_video', array(
 		'title'   => __( 'Video', 'zola' ),
-		'icon'    => 'format-video',
+		'icon'    => 'movie',
 		'group'   => 'media',
 		'options' => array(
 			'url'      => array( 'type' => 'url', 'label' => __( 'YouTube or Vimeo address, or a link to a video file', 'zola' ), 'library' => 'video' ),

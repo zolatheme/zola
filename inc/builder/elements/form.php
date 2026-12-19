@@ -24,8 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Register the Form element. */
 function zola_builder_register_form_element(): void {
 	zola_builder_register_element( 'zola_form', array(
-		'title'     => __( 'Contact Form', 'zola' ),
-		'icon'      => 'email-alt',
+		'title'     => __( 'Form', 'zola' ),
+		'icon'      => 'forms',
 		'container' => true,
 		'children'  => array( 'zola_form_field' ),
 		'drop_hint' => false,
@@ -49,7 +49,7 @@ function zola_builder_register_form_element(): void {
 
 	zola_builder_register_element( 'zola_form_field', array(
 		'title'   => __( 'Form Field', 'zola' ),
-		'icon'    => 'feedback',
+		'icon'    => 'text-caption',
 		'listed'  => false,
 		'parents' => array( 'zola_form' ),
 		'options' => array(

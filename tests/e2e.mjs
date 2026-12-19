@@ -10,6 +10,13 @@ const browser = await launch();
 try {
 	const context = await browser.newContext( { ignoreHTTPSErrors: true, viewport: { width: 1600, height: 1000 } } );
 	await context.addCookies( site.cookies.map( ( cookie ) => ( { ...cookie, secure: true } ) ) );
+	// The page that gets every element has an Age Gate: answered once, as a visitor would, so it stays out of the way.
+	// 10-blocks.mjs checks the gate itself in a browser that has not answered.
+	await context.addInitScript( () => {
+		try {
+			window.localStorage.setItem( 'zola-age-ok', String( Date.now() + 86400000 ) );
+		} catch ( error ) {}
+	} );
 	const page = await context.newPage();
 	const errors = [];
 	page.on( 'pageerror', ( error ) => {

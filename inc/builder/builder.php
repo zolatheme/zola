@@ -154,8 +154,9 @@ function zola_builder_preset_style( array $atts ): string {
  * @param string $tag  Shortcode tag, e.g. "zola_section".
  * @param array  $args {
  *     @type string   $title      Name shown in the editor.
- *     @type string   $icon       Dashicon name without its prefix.
- *     @type string   $group      Heading it is listed under in the editor: layout, content or media.
+ *     @type string   $icon       An icon from the theme's set (inc/icons), or a Dashicon name without its prefix.
+ *     @type string   $group      Heading it is listed under in the editor: layout, content, media, interactive,
+ *                                navigation, dynamic or shop.
  *     @type bool     $listed     Whether the editor lists it. Off for parts such as a single tab.
  *     @type bool     $container  Whether it holds other elements.
  *     @type callable $render     Receives ( array $atts, string $inner, string $tag, array $node ) and escapes its
@@ -179,7 +180,8 @@ function zola_builder_preset_style( array $atts ): string {
  *                                key in $options overrides parts of the bundle's field, such as its default.
  *     @type string   $var_prefix Goes in front of the CSS variables those bundles emit, so a nested element does
  *                                not read an ancestor's value: "slide" gives --zb-slide-pad. Empty for bare names.
- *     @type array    $content    For leaf elements with inner content: type ("rich" or "text"), label, and target,
+ *     @type array    $content    For leaf elements with inner content: type ("rich", "text", or "html" for markup
+ *                                kept as typed by people who may post unfiltered HTML), label, and target,
  *                                the class of the tag that holds it when that is not the root tag.
  *     @type array    $styles     Extra stylesheet handles the element needs.
  *     @type array    $scripts    Script handles the element needs on the page. Loaded only where it is used.
@@ -325,6 +327,7 @@ function zola_builder_option_groups(): array {
 		'motion'     => __( 'Animation', 'zola' ),
 		'border'     => __( 'Border and corners', 'zola' ),
 		'links'      => __( 'Links', 'zola' ),
+		'networks'   => __( 'Networks', 'zola' ),
 		'advanced'   => __( 'Spacing, visibility and more', 'zola' ),
 	);
 }

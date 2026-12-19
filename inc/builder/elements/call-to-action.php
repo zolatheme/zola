@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_call_to_action_element(): void {
 	zola_builder_register_element( 'zola_cta', array(
 		'title'   => __( 'Call to Action', 'zola' ),
-		'icon'    => 'megaphone',
+		'icon'    => 'speakerphone',
 		'options' => array(
 			'heading'        => array( 'type' => 'text', 'label' => __( 'Heading', 'zola' ) ),
 			'level'          => array( 'type' => 'select', 'label' => __( 'Heading level', 'zola' ), 'default' => '2', 'choices' => zola_builder_choices( 'level' ) ),

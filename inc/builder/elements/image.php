@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_image_element(): void {
 	zola_builder_register_element( 'zola_image', array(
 		'title'   => __( 'Image', 'zola' ),
-		'icon'    => 'format-image',
+		'icon'    => 'photo',
 		'group'   => 'media',
 		'options' => array(
 			'id'       => array( 'type' => 'image', 'label' => __( 'Image', 'zola' ) ),

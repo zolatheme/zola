@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_column_element(): void {
 	zola_builder_register_element( 'zola_col', array(
 		'title'      => __( 'Column', 'zola' ),
-		'icon'       => 'table-col-after',
+		'icon'       => 'columns-1',
 		'group'      => 'layout',
 		'container'  => true,
 		'bundles'    => array( 'colors', 'spacing', 'box' ),

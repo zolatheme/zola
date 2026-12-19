@@ -12,8 +12,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Register the Spacer element. */
 function zola_builder_register_spacer_element(): void {
 	zola_builder_register_element( 'zola_spacer', array(
-		'title'   => __( 'Spacer', 'zola' ),
-		'icon'    => 'image-flip-vertical',
+		'title'   => __( 'Gap', 'zola' ),
+		'icon'    => 'spacing-vertical',
 		'group'   => 'layout',
 		'options' => array(
 			'height' => array( 'type' => 'length', 'label' => __( 'Height', 'zola' ), 'default' => '40px', 'responsive' => true ),

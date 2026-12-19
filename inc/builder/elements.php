@@ -43,16 +43,20 @@ function zola_builder_rich( string $inner ): string {
 }
 
 /**
- * The stylesheets of the Icon Box, Testimonial, Counter and Call to Action.
+ * The stylesheets of the elements that have one of their own (Icon Box, List,
+ * Rating …).
  * Each is small, loads only on pages that use its element, and is printed
  * inline in the head, so it costs no request of its own.
  */
 function zola_builder_register_element_styles(): void {
-	foreach ( array( 'icon-box', 'testimonial', 'counter', 'cta' ) as $name ) {
+	foreach ( array( 'icon-box', 'testimonial', 'counter', 'cta', 'list', 'icon', 'section-title', 'message-box', 'rating', 'progress', 'video-button', 'compare', 'marquee', 'popover', 'switcher', 'age-gate' ) as $name ) {
 		$file = '/assets/css/builder/elements/' . $name . '.css';
 		wp_register_style( 'zola-builder-' . $name, ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
 		wp_style_add_data( 'zola-builder-' . $name, 'path', ZOLA_DIR . $file );
 	}
+	// The few lines the Image Comparer and the Age Gate need.
+	$script = '/assets/js/builder/interactive.js';
+	wp_register_script( 'zola-builder-interactive', ZOLA_URI . $script, array(), (string) filemtime( ZOLA_DIR . $script ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 }
 add_action( 'wp_enqueue_scripts', 'zola_builder_register_element_styles', 5 );
 
@@ -77,26 +81,45 @@ foreach ( array(
 	'section',
 	'row',
 	'column',
+	'flex',
+	'grid',
+	'card',
 	'spacer',
 	'divider',
+	'widget-area',
 	'heading',
+	'paragraph',
 	'text',
+	'list',
 	'button',
+	'icon',
 	'icon-box',
+	'section-title',
+	'message-box',
 	'accordion',
 	'tabs',
 	'testimonial',
+	'rating',
+	'progress-bar',
 	'counter',
 	'call-to-action',
+	'html',
 	'image',
 	'gallery',
 	'slider',
 	'video',
+	'video-button',
+	'image-comparer',
+	'marquee',
 	'posts',
 	'products',
 	'price-table',
 	'team-member',
 	'countdown',
+	'popover',
+	'state-switcher',
+	'social-icons',
+	'age-gate',
 	'map',
 	'hotspot-image',
 	'form',

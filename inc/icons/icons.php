@@ -36,6 +36,7 @@ function zola_icon_groups(): array {
 	return array(
 		'general'  => __( 'General', 'zola' ),
 		'arrows'   => __( 'Arrows', 'zola' ),
+		'ui'       => __( 'Layout and interface', 'zola' ),
 		'contact'  => __( 'Contact', 'zola' ),
 		'shop'     => __( 'Shopping', 'zola' ),
 		'business' => __( 'Business', 'zola' ),

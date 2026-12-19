@@ -1,0 +1,54 @@
+/* Zola Builder: Message Box. Printed inline, and only on pages that use it. */
+.zola-el-message {
+	--zb-msg: #2563eb;
+	--zb-msg-bg: #eff6ff;
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 16px 18px;
+	border: 1px solid color-mix(in srgb, var(--zb-msg) 28%, transparent);
+	border-inline-start-width: 4px;
+	border-radius: 8px;
+	background: var(--zb-msg-bg);
+	color: #1f2937;
+}
+
+.zola-el-message--success {
+	--zb-msg: #15803d;
+	--zb-msg-bg: #f0fdf4;
+}
+
+.zola-el-message--warning {
+	--zb-msg: #b45309;
+	--zb-msg-bg: #fffbeb;
+}
+
+.zola-el-message--error {
+	--zb-msg: #b91c1c;
+	--zb-msg-bg: #fef2f2;
+}
+
+.zola-el-message__icon {
+	width: 1.4em;
+	height: 1.4em;
+	margin-block-start: 0.05em;
+	color: var(--zb-msg);
+}
+
+.zola-el-message__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.zola-el-message__title {
+	margin: 0 0 0.25em;
+	font-weight: 700;
+}
+
+.zola-el-message__text > :first-child {
+	margin-block-start: 0;
+}
+
+.zola-el-message__text > :last-child {
+	margin-block-end: 0;
+}

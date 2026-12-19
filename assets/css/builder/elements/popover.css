@@ -1,0 +1,115 @@
+/* Zola Builder: Popover. Printed inline, and only on pages that use it. */
+.zola-el-popover--center {
+	text-align: center;
+}
+
+.zola-el-popover--right {
+	text-align: end;
+}
+
+.zola-el-popover__open {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 24px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.zola-el-popover--link .zola-el-popover__open span {
+	text-decoration: underline;
+	text-underline-offset: .2em;
+}
+
+.zola-el-popover--button .zola-el-popover__open,
+.zola-el-popover--outline .zola-el-popover__open {
+	min-height: 44px;
+	padding: 10px 20px;
+	border: 2px solid var(--zola-accent, #2563eb);
+	border-radius: var(--zola-radius, 8px);
+	font-weight: 600;
+}
+
+.zola-el-popover--button .zola-el-popover__open {
+	background: var(--zola-accent, #2563eb);
+	color: #fff;
+}
+
+.zola-el-popover--outline .zola-el-popover__open {
+	color: var(--zola-accent, #2563eb);
+}
+
+.zola-el-popover__panel {
+	width: min(var(--zb-popover-width, 480px), calc(100vw - 32px));
+	max-height: calc(100vh - 64px);
+	padding: 20px 24px 24px;
+	overflow: auto;
+	border: 1px solid #e3e6eb;
+	border-radius: 12px;
+	background: #fff;
+	color: #1f2937;
+	box-shadow: 0 20px 50px rgba(17, 24, 39, .2);
+	text-align: start;
+}
+
+.zola-el-popover__panel::backdrop {
+	background: rgba(17, 24, 39, .35);
+}
+
+.zola-el-popover__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.zola-el-popover__title {
+	margin: 0 0 12px;
+	font-size: 1.125rem;
+	font-weight: 700;
+}
+
+.zola-el-popover__close {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	margin: -6px -10px 0 auto;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	color: inherit;
+	font-size: 1.25rem;
+	cursor: pointer;
+}
+
+.zola-el-popover__close:is(:hover, :focus-visible) {
+	background: #f3f4f6;
+}
+
+.zola-el-popover__body > :last-child {
+	margin-bottom: 0;
+}
+
+/* A browser without popovers shows the panel under its button; so does the editor. */
+@supports not selector(:popover-open) {
+	.zola-el-popover__panel {
+		margin-top: 12px;
+	}
+
+	.zola-el-popover__close {
+		display: none;
+	}
+}
+
+.zola-el-popover--open .zola-el-popover__panel {
+	display: block;
+	margin-top: 12px;
+}

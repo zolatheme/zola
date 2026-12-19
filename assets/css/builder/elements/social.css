@@ -1,0 +1,84 @@
+/* Zola Builder: Share Icons and Follow Icons. Printed inline, and only on pages that use them. */
+.zola-el-social {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 14px;
+}
+
+.zola-el-social--center {
+	justify-content: center;
+}
+
+.zola-el-social--right {
+	justify-content: flex-end;
+}
+
+.zola-el-social__label {
+	font-weight: 600;
+}
+
+.zola-el-social__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-el-social__link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-width: var(--zb-social-size, 40px);
+	min-height: var(--zb-social-size, 40px);
+	padding: 0;
+	border: 1px solid currentColor;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-decoration: none;
+	cursor: pointer;
+	transition: opacity .2s ease;
+}
+
+.zola-el-social--named .zola-el-social__link {
+	padding-inline: calc(var(--zb-social-size, 40px) / 3.2);
+}
+
+.zola-el-social--circle .zola-el-social__link {
+	border-radius: 999px;
+}
+
+.zola-el-social--square .zola-el-social__link {
+	border-radius: calc(var(--zb-social-size, 40px) / 4);
+}
+
+.zola-el-social--plain .zola-el-social__link {
+	border-color: transparent;
+}
+
+.zola-el-social--brand:not(.zola-el-social--plain) .zola-el-social__link {
+	border-color: var(--zb-brand);
+	background: var(--zb-brand);
+	color: #fff;
+}
+
+.zola-el-social--brand.zola-el-social--plain .zola-el-social__link {
+	color: var(--zb-brand);
+}
+
+.zola-el-social__link:is(:hover, :focus-visible) {
+	opacity: .8;
+}
+
+.zola-el-social__icon {
+	width: calc(var(--zb-social-size, 40px) / 2);
+	height: calc(var(--zb-social-size, 40px) / 2);
+}
+
+.zola-el-social__copy.is-copied {
+	opacity: .6;
+}

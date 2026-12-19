@@ -15,7 +15,7 @@ function zola_builder_register_hotspot_image_element(): void {
 
 	zola_builder_register_element( 'zola_hotspot', array(
 		'title'     => __( 'Hotspot Image', 'zola' ),
-		'icon'      => 'location',
+		'icon'      => 'focus-2',
 		'group'     => 'media',
 		'container' => true,
 		'options'   => array(
@@ -35,7 +35,7 @@ function zola_builder_register_hotspot_image_element(): void {
 
 	zola_builder_register_element( 'zola_hotspot_point', array(
 		'title'   => __( 'Point', 'zola' ),
-		'icon'    => 'marker',
+		'icon'    => 'map-pin',
 		'listed'  => false,
 		'options' => array(
 			'title' => array( 'type' => 'text', 'label' => __( 'Title', 'zola' ) ),

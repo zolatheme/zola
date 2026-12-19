@@ -251,6 +251,20 @@
 	border-color: var(--zb-accent);
 }
 
+/* An element's icon from the theme's set, in the accent colour like a line drawing. */
+.zb-element-icon {
+	display: inline-flex;
+	width: 22px;
+	height: 22px;
+	color: var(--zb-accent);
+}
+
+.zb-element-icon svg {
+	width: 100%;
+	height: 100%;
+	stroke-width: 1.75;
+}
+
 .zb-group {
 	margin: 16px 0 8px;
 	color: var(--zb-muted);
@@ -786,6 +800,13 @@
 
 .zb-field [aria-invalid="true"] {
 	border-color: var(--zb-error);
+}
+
+.zb-field textarea.zb-code {
+	min-height: 180px;
+	font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+	white-space: pre;
+	tab-size: 2;
 }
 
 .zb-field input[type="color"] {

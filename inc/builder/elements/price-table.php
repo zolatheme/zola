@@ -17,7 +17,7 @@ function zola_builder_register_price_table_element(): void {
 
 	zola_builder_register_element( 'zola_price_table', array(
 		'title'      => __( 'Price Table', 'zola' ),
-		'icon'       => 'money-alt',
+		'icon'       => 'receipt',
 		'bundles'    => array( 'colors', 'box' ),
 		'var_prefix' => 'price',
 		'options'    => array(

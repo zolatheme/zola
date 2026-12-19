@@ -1,0 +1,93 @@
+/* Zola Builder: Section Title. Printed inline, and only on pages that use it. */
+.zola-el-section-title {
+	--zb-size: initial;
+	--zb-size-t: initial;
+	--zb-size-m: initial;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	column-gap: 20px;
+	row-gap: 8px;
+}
+
+.zola-el-section-title__heading {
+	display: flex;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 16px;
+	min-width: 0;
+	margin: 0;
+}
+
+.zola-el-section-title.zola-size .zola-el-section-title__heading {
+	font-size: var(--zb-size);
+}
+
+/* The lines are drawn beside the words, in the line colour or a soft version of the text's. */
+.zola-el-section-title--line .zola-el-section-title__heading::after,
+.zola-el-section-title--center .zola-el-section-title__heading::before,
+.zola-el-section-title--center .zola-el-section-title__heading::after {
+	content: "";
+	flex: 1 1 24px;
+	height: 2px;
+	background: var(--zb-st-line, var(--zola-line, rgba(32, 33, 36, .14)));
+}
+
+.zola-el-section-title--center {
+	justify-content: center;
+	text-align: center;
+}
+
+.zola-el-section-title--underline .zola-el-section-title__heading {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 10px;
+}
+
+.zola-el-section-title--underline .zola-el-section-title__heading::after {
+	content: "";
+	width: 48px;
+	height: 3px;
+	border-radius: 3px;
+	background: var(--zb-st-line, var(--zola-accent, #2563eb));
+}
+
+.zola-el-section-title__link {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 6px;
+	min-height: 24px;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.zola-el-section-title__arrow {
+	transition: transform .2s ease;
+}
+
+.zola-el-section-title__link:is(:hover, :focus-visible) .zola-el-section-title__arrow {
+	transform: translateX(3px);
+}
+
+[dir="rtl"] .zola-el-section-title__arrow {
+	transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zola-el-section-title__arrow {
+		transition: none;
+	}
+}
+
+@media (max-width: 782px) {
+	.zola-el-section-title.zola-size-t .zola-el-section-title__heading {
+		font-size: var(--zb-size-t);
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-section-title.zola-size-m .zola-el-section-title__heading {
+		font-size: var(--zb-size-m);
+	}
+}

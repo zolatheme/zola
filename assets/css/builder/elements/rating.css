@@ -1,0 +1,57 @@
+/* Zola Builder: Rating. Printed inline, and only on pages that use it. */
+.zola-el-rating {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.zola-el-rating--center {
+	justify-content: center;
+}
+
+.zola-el-rating--right {
+	justify-content: flex-end;
+}
+
+.zola-el-rating__stars {
+	position: relative;
+	display: inline-flex;
+	line-height: 0;
+}
+
+.zola-el-rating__empty,
+.zola-el-rating__full {
+	display: inline-flex;
+	gap: 2px;
+}
+
+.zola-el-rating__empty {
+	color: var(--zb-rating-empty, #e5e7eb);
+}
+
+/* The coloured stars on top, cut to the score from the start of the line. */
+.zola-el-rating__full {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	color: var(--zb-rating-color, #f59e0b);
+	clip-path: inset(0 calc(100% - var(--zb-rating, 100%)) 0 0);
+}
+
+[dir="rtl"] .zola-el-rating__full {
+	clip-path: inset(0 0 0 calc(100% - var(--zb-rating, 100%)));
+}
+
+.zola-el-rating .zola-icon {
+	width: var(--zb-rating-size, 20px);
+	height: var(--zb-rating-size, 20px);
+}
+
+.zola-el-rating__score {
+	font-weight: 700;
+}
+
+.zola-el-rating__text {
+	color: var(--zola-muted, #5b6270);
+}

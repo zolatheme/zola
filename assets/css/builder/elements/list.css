@@ -1,0 +1,41 @@
+/* Zola Builder: List. Printed inline, and only on pages that use it. */
+.zola-el-list {
+	--zb-list-icon: initial;
+	display: flex;
+	flex-direction: column;
+	gap: var(--zb-list-gap, 10px);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.zola-el-list--inline {
+	flex-flow: row wrap;
+	column-gap: calc(var(--zb-list-gap, 10px) * 2.4);
+}
+
+.zola-el-list__item {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.6em;
+}
+
+.zola-el-list--divided:not(.zola-el-list--inline) > .zola-el-list__item + .zola-el-list__item {
+	padding-block-start: var(--zb-list-gap, 10px);
+	border-block-start: 1px solid var(--zola-line, rgba(32, 33, 36, .14));
+}
+
+/* The icon is the list's own, or the item's, painted in the icon colour through its shape. */
+.zola-el-list__icon {
+	flex: none;
+	width: var(--zb-list-size, 1.15em);
+	height: var(--zb-list-size, 1.15em);
+	margin-block-start: calc((1lh - var(--zb-list-size, 1.15em)) / 2);
+	background: var(--zb-list-color, var(--zola-accent, #2563eb));
+	-webkit-mask: var(--zb-list-icon) center / contain no-repeat;
+	mask: var(--zb-list-icon) center / contain no-repeat;
+}
+
+.zola-el-list__link {
+	color: inherit;
+}

@@ -62,7 +62,10 @@ export default async function ( ui, check ) {
 	await page.locator( '[data-template="pricing"]' ).click();
 	await ui.settled();
 	check( 'a ready-made section is added', plans + 3 === await frame.getByText( t( 'Choose this plan' ) ).count() );
-	await ui.drag( page.locator( '[data-template="hero"]' ), frame.locator( '.zola-el-section' ).first(), 0.1 );
+	// Near its top edge, whatever its height: the section holds every element by now and can be taller than the screen.
+	const firstSection = frame.locator( '.zola-el-section' ).first();
+	await firstSection.evaluate( ( node ) => node.ownerDocument.defaultView.scrollTo( 0, 0 ) );
+	await ui.drag( page.locator( '[data-template="hero"]' ), firstSection, Math.min( 0.1, 24 / ( await firstSection.boundingBox() ).height ) );
 	check( 'a ready-made section is dropped at the top', 'H1' === await frame.locator( '.zola-el-section' ).first().locator( 'h1' ).evaluate( ( node ) => node.tagName ) );
 
 	// Saving an element for reuse.

@@ -1,0 +1,46 @@
+/* Zola Builder: Progress Bar. Printed inline, and only on pages that use it. */
+.zola-el-progress__head {
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	margin-block-end: 6px;
+	font-weight: 600;
+}
+
+.zola-el-progress__track {
+	display: block;
+	overflow: hidden;
+	height: var(--zb-progress-height, 10px);
+	border-radius: 999px;
+	background: var(--zb-progress-track, #e5e7eb);
+}
+
+.zola-el-progress__fill {
+	display: block;
+	width: var(--zb-progress, 0%);
+	height: 100%;
+	border-radius: inherit;
+	background: var(--zb-progress-color, var(--zola-accent, #2563eb));
+	transform-origin: left center;
+}
+
+[dir="rtl"] .zola-el-progress__fill {
+	transform-origin: right center;
+}
+
+/* Empty until theme.js sees it in view, then it fills; without the script it is simply full. */
+.has-motion .zola-el-progress--animate .zola-el-progress__fill {
+	transform: scaleX(0);
+	transition: transform 1s var(--zola-ease, ease) .1s;
+}
+
+.has-motion .zola-el-progress--animate.is-visible .zola-el-progress__fill {
+	transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.has-motion .zola-el-progress--animate .zola-el-progress__fill {
+		transform: none;
+		transition: none;
+	}
+}

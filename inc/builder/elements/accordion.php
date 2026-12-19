@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_accordion_element(): void {
 	zola_builder_register_element( 'zola_accordion', array(
 		'title'     => __( 'Accordion', 'zola' ),
-		'icon'      => 'list-view',
+		'icon'      => 'layout-list',
+		'group'     => 'interactive',
 		'container' => true,
 		'options'   => array(
 			'single' => array( 'type' => 'toggle', 'label' => __( 'Only one open at a time', 'zola' ) ),
@@ -30,7 +31,8 @@ function zola_builder_register_accordion_element(): void {
 
 	zola_builder_register_element( 'zola_accordion_item', array(
 		'title'     => __( 'Accordion Item', 'zola' ),
-		'icon'      => 'arrow-down-alt2',
+		'icon'      => 'list-details',
+		'group'     => 'interactive',
 		'listed'    => false,
 		'container' => true,
 		'options'   => array(

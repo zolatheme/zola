@@ -1,0 +1,74 @@
+/* Zola Builder: Video Button. Printed inline, and only on pages that use it. */
+.zola-el-video-button {
+	display: flex;
+}
+
+.zola-el-video-button--center {
+	justify-content: center;
+}
+
+.zola-el-video-button--right {
+	justify-content: flex-end;
+}
+
+.zola-el-video-button__link {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+	color: inherit;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.zola-el-video-button__play {
+	position: relative;
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--zb-vb-size, 72px);
+	height: var(--zb-vb-size, 72px);
+	border-radius: 50%;
+	background: var(--zb-vb-color, var(--zola-accent, #2563eb));
+	color: #fff;
+	transition: transform .2s ease;
+}
+
+.zola-el-video-button__play .zola-icon {
+	width: 38%;
+	height: 38%;
+	margin-inline-start: 6%;
+}
+
+.zola-el-video-button__link:is(:hover, :focus-visible) .zola-el-video-button__play {
+	transform: scale(1.06);
+}
+
+/* A ring that grows and fades: transform and opacity only, and not for visitors who ask for less motion. */
+.zola-el-video-button__play::after {
+	position: absolute;
+	inset: 0;
+	border: 2px solid var(--zb-vb-color, var(--zola-accent, #2563eb));
+	border-radius: 50%;
+	opacity: 0;
+	content: "";
+	pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zola-el-video-button--pulse .zola-el-video-button__play::after {
+		animation: zola-vb-pulse 2s ease-out infinite;
+	}
+}
+
+@keyframes zola-vb-pulse {
+	from {
+		opacity: .7;
+		transform: scale(1);
+	}
+
+	to {
+		opacity: 0;
+		transform: scale(1.6);
+	}
+}

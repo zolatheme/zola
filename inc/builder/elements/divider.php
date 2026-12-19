@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_divider_element(): void {
 	zola_builder_register_element( 'zola_divider', array(
 		'title'   => __( 'Divider', 'zola' ),
-		'icon'    => 'minus',
+		'icon'    => 'separator-horizontal',
 		'group'   => 'layout',
 		'options' => array(
 			'style'     => array( 'type' => 'select', 'label' => __( 'Style', 'zola' ), 'default' => 'solid', 'choices' => array( 'solid' => __( 'Solid', 'zola' ), 'dashed' => __( 'Dashed', 'zola' ), 'dotted' => __( 'Dotted', 'zola' ) ) ),

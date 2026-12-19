@@ -117,13 +117,129 @@
 }
 
 /* Space between stacked elements. Zero specificity: any other margin wins. */
-:where(.zola-el-col, .zola-el-section__inner, .zola-el-accordion__body, .zola-el-tab, .zola-el-slide__inner) > :where(* + *) {
+:where(.zola-el-col, .zola-el-section__inner, .zola-el-accordion__body, .zola-el-tab, .zola-el-slide__inner, .zola-el-card) > :where(* + *) {
 	margin-block-start: 20px;
 }
 
 :where(.zola-el-col) > :where(.zola-el-button + .zola-el-button) {
 	margin-block-start: 0;
 	margin-inline-start: 12px;
+}
+
+/* ---------- flex, grid, card, widget area ---------- */
+.zola-el-flex {
+	--zb-flex-dir: initial;
+	--zb-flex-dir-t: initial;
+	--zb-flex-dir-m: initial;
+	--zb-flex-justify: initial;
+	--zb-flex-justify-t: initial;
+	--zb-flex-justify-m: initial;
+	--zb-flex-align: initial;
+	--zb-flex-align-t: initial;
+	--zb-flex-align-m: initial;
+	--zb-flex-gap: initial;
+	--zb-flex-gap-t: initial;
+	--zb-flex-gap-m: initial;
+	--zb-flex-pad: initial;
+	--zb-flex-pad-t: initial;
+	--zb-flex-pad-m: initial;
+	--zb-flex-min: initial;
+	--zb-flex-min-t: initial;
+	--zb-flex-min-m: initial;
+	display: flex;
+	flex-direction: var(--zb-flex-dir, row);
+	justify-content: var(--zb-flex-justify, flex-start);
+	align-items: var(--zb-flex-align, center);
+	gap: var(--zb-flex-gap, 16px);
+	min-height: var(--zb-flex-min, 0);
+	padding: var(--zb-flex-pad, 0);
+}
+
+.zola-el-flex--wrap {
+	flex-wrap: wrap;
+}
+
+.zola-el-flex > *,
+.zola-el-grid > * {
+	min-width: 0;
+	margin-block: 0;
+}
+
+.zola-el-grid {
+	--zb-grid-cols: initial;
+	--zb-grid-cols-t: initial;
+	--zb-grid-cols-m: initial;
+	--zb-grid-gap: initial;
+	--zb-grid-gap-t: initial;
+	--zb-grid-gap-m: initial;
+	--zb-grid-align: initial;
+	--zb-grid-pad: initial;
+	--zb-grid-pad-t: initial;
+	--zb-grid-pad-m: initial;
+	--zb-grid-min: initial;
+	--zb-grid-min-t: initial;
+	--zb-grid-min-m: initial;
+	display: grid;
+	grid-template-columns: repeat(var(--zb-grid-cols, 3), minmax(0, 1fr));
+	align-items: var(--zb-grid-align, stretch);
+	gap: var(--zb-grid-gap, 24px);
+	min-height: var(--zb-grid-min, 0);
+	padding: var(--zb-grid-pad, 0);
+}
+
+.zola-el-card {
+	--zb-card-pad: initial;
+	--zb-card-pad-t: initial;
+	--zb-card-pad-m: initial;
+	--zb-card-min: initial;
+	--zb-card-min-t: initial;
+	--zb-card-min-m: initial;
+	position: relative;
+	min-width: 0;
+	min-height: var(--zb-card-min, 0);
+	padding: var(--zb-card-pad, 0);
+}
+
+.zola-el-card--shadow-soft {
+	box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 12px rgba(16, 24, 40, .06);
+}
+
+.zola-el-card--shadow-strong {
+	box-shadow: 0 12px 32px rgba(16, 24, 40, .16);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.zola-el-card--lift {
+		transition: transform .2s ease, box-shadow .2s ease;
+	}
+
+	.zola-el-card--lift:hover,
+	.zola-el-card--lift:focus-within {
+		transform: translateY(-4px);
+		box-shadow: 0 16px 36px rgba(16, 24, 40, .16);
+	}
+}
+
+/* One link over the whole card; the card's own links and buttons sit above it. */
+.zola-el-card__link {
+	position: absolute;
+	z-index: 1;
+	inset: 0;
+	border-radius: inherit;
+}
+
+.zola-el-card__link:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+.zola-el-card--linked :is(a, button, input, select, textarea, summary, label):not(.zola-el-card__link) {
+	position: relative;
+	z-index: 2;
+}
+
+.zola-el-widgets > .widget + .widget {
+	margin-block-start: 24px;
 }
 
 /* ---------- text and headings ---------- */
@@ -734,6 +850,27 @@
 		column-gap: min(var(--zb-gap-t, var(--zb-gap, 24px)), 8%);
 	}
 
+	.zola-el-flex {
+		flex-direction: var(--zb-flex-dir-t, var(--zb-flex-dir, row));
+		justify-content: var(--zb-flex-justify-t, var(--zb-flex-justify, flex-start));
+		align-items: var(--zb-flex-align-t, var(--zb-flex-align, center));
+		gap: var(--zb-flex-gap-t, var(--zb-flex-gap, 16px));
+		min-height: var(--zb-flex-min-t, var(--zb-flex-min, 0));
+		padding: var(--zb-flex-pad-t, var(--zb-flex-pad, 0));
+	}
+
+	.zola-el-grid {
+		grid-template-columns: repeat(var(--zb-grid-cols-t, var(--zb-grid-cols, 3)), minmax(0, 1fr));
+		gap: var(--zb-grid-gap-t, var(--zb-grid-gap, 24px));
+		min-height: var(--zb-grid-min-t, var(--zb-grid-min, 0));
+		padding: var(--zb-grid-pad-t, var(--zb-grid-pad, 0));
+	}
+
+	.zola-el-card {
+		min-height: var(--zb-card-min-t, var(--zb-card-min, 0));
+		padding: var(--zb-card-pad-t, var(--zb-card-pad, 0));
+	}
+
 	.zola-el-col {
 		grid-column: span var(--zb-span-t, var(--zb-span, 12));
 		min-height: var(--zb-col-min-t, var(--zb-col-min, 0));
@@ -801,6 +938,28 @@
 	.zola-el-row {
 		gap: var(--zb-gap-m, var(--zb-gap-t, var(--zb-gap, 24px)));
 		column-gap: min(var(--zb-gap-m, var(--zb-gap-t, var(--zb-gap, 24px))), 8%);
+	}
+
+	.zola-el-flex {
+		flex-direction: var(--zb-flex-dir-m, var(--zb-flex-dir-t, var(--zb-flex-dir, row)));
+		justify-content: var(--zb-flex-justify-m, var(--zb-flex-justify-t, var(--zb-flex-justify, flex-start)));
+		align-items: var(--zb-flex-align-m, var(--zb-flex-align-t, var(--zb-flex-align, center)));
+		gap: var(--zb-flex-gap-m, var(--zb-flex-gap-t, var(--zb-flex-gap, 16px)));
+		min-height: var(--zb-flex-min-m, var(--zb-flex-min-t, var(--zb-flex-min, 0)));
+		padding: var(--zb-flex-pad-m, var(--zb-flex-pad-t, var(--zb-flex-pad, 0)));
+	}
+
+	/* One column on phones unless a number was chosen for them. */
+	.zola-el-grid {
+		grid-template-columns: repeat(var(--zb-grid-cols-m, 1), minmax(0, 1fr));
+		gap: var(--zb-grid-gap-m, var(--zb-grid-gap-t, var(--zb-grid-gap, 24px)));
+		min-height: var(--zb-grid-min-m, var(--zb-grid-min-t, var(--zb-grid-min, 0)));
+		padding: var(--zb-grid-pad-m, var(--zb-grid-pad-t, var(--zb-grid-pad, 0)));
+	}
+
+	.zola-el-card {
+		min-height: var(--zb-card-min-m, var(--zb-card-min-t, var(--zb-card-min, 0)));
+		padding: var(--zb-card-pad-m, var(--zb-card-pad-t, var(--zb-card-pad, 0)));
 	}
 
 	/* Columns stack unless a width was chosen for phones. */

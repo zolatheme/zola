@@ -13,7 +13,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_posts_element(): void {
 	zola_builder_register_element( 'zola_posts', array(
 		'title'   => __( 'Posts', 'zola' ),
-		'icon'    => 'grid-view',
+		'icon'    => 'news',
+		'group'   => 'dynamic',
 		'options' => array(
 			'type'       => array( 'type' => 'select', 'label' => __( 'What to show', 'zola' ), 'default' => 'post', 'choices' => zola_builder_post_type_choices() ),
 			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these categories or tags (slugs, separated by commas)', 'zola' ) ),

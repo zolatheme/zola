@@ -85,7 +85,7 @@ function zola_builder_decode_content( string $tag, string $content ): string {
 	if ( 'text' === $type ) {
 		return trim( html_entity_decode( wp_strip_all_tags( $content ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
-	return 'rich' === $type ? trim( $content ) : '';
+	return in_array( $type, array( 'rich', 'html' ), true ) ? trim( $content ) : '';
 }
 
 /**
@@ -191,22 +191,84 @@ function zola_builder_parse_content( string $content ): array {
 
 	$nodes = array();
 	$stray = false;
-	$parts = has_blocks( $content ) ? parse_blocks( $content ) : array( array( 'blockName' => null, 'innerHTML' => $content ) );
+	$parts = has_blocks( $content ) ? zola_builder_top_level_blocks( $content ) : array( array( 'name' => null, 'raw' => $content, 'inner' => $content ) );
 
 	foreach ( $parts as $block ) {
-		$is_shortcode = 'core/shortcode' === $block['blockName'];
-		if ( null !== $block['blockName'] && ! $is_shortcode ) {
-			$nodes[] = zola_builder_node( '', array(), serialize_block( $block ) );
+		$is_shortcode = 'core/shortcode' === $block['name'];
+		if ( null !== $block['name'] && ! $is_shortcode ) {
+			$nodes[] = zola_builder_node( '', array(), $block['raw'] );
 			continue;
 		}
-		$parsed = zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $block['innerHTML'], $stray ) );
+		$parsed = zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $block['inner'], $stray ) );
 		if ( $is_shortcode && in_array( '', array_column( $parsed, 'tag' ), true ) ) {
-			$parsed = array( zola_builder_node( '', array(), serialize_block( $block ) ) );
+			$parsed = array( zola_builder_node( '', array(), $block['raw'] ) );
 		}
 		$nodes = array_merge( $nodes, $parsed );
 	}
 
 	return $stray ? array( zola_builder_node( '', array(), $content ) ) : $nodes;
+}
+
+/**
+ * Split content into its top-level blocks and the HTML between them, each
+ * exactly as written.
+ *
+ * parse_blocks() then serialize_block() would write every block's settings
+ * out again, and not always the same way (an empty {} comes back as []), so
+ * a block made elsewhere is cut out of the content as it is instead. The
+ * tokens come from WordPress' own block parser.
+ *
+ * @return array<int, array{name: ?string, raw: string, inner: string}> name is null for HTML between blocks.
+ */
+function zola_builder_top_level_blocks( string $content ): array {
+	$parser           = new WP_Block_Parser();
+	$parser->document = $content;
+	$parser->offset   = 0;
+	$parts            = array();
+	$depth            = 0;
+	$cursor           = 0;
+	$open             = array( 'name' => null, 'at' => 0, 'inner' => 0 );
+	$html             = static function ( int $from, int $to ) use ( $content, &$parts ): void {
+		if ( $to > $from ) {
+			$text    = substr( $content, $from, $to - $from );
+			$parts[] = array( 'name' => null, 'raw' => $text, 'inner' => $text );
+		}
+	};
+
+	while ( true ) {
+		list( $type, $name, , $at, $length ) = $parser->next_token();
+		if ( 'no-more-tokens' === $type ) {
+			break;
+		}
+		$parser->offset = $at + $length;
+		$end            = $at + $length;
+		if ( 'void-block' === $type && 0 === $depth ) {
+			$html( $cursor, $at );
+			$parts[] = array( 'name' => $name, 'raw' => substr( $content, $at, $length ), 'inner' => '' );
+			$cursor  = $end;
+		} elseif ( 'block-opener' === $type ) {
+			if ( 0 === $depth ) {
+				$html( $cursor, $at );
+				$open = array( 'name' => $name, 'at' => $at, 'inner' => $end );
+			}
+			++$depth;
+		} elseif ( 'block-closer' === $type && $depth > 0 && 0 === --$depth ) {
+			$parts[] = array(
+				'name'  => $open['name'],
+				'raw'   => substr( $content, $open['at'], $end - $open['at'] ),
+				'inner' => substr( $content, $open['inner'], $at - $open['inner'] ),
+			);
+			$cursor  = $end;
+		}
+	}
+
+	if ( $depth > 0 ) {
+		// A block left open runs to the end, as parse_blocks() reads it.
+		$parts[] = array( 'name' => $open['name'], 'raw' => substr( $content, $open['at'] ), 'inner' => substr( $content, $open['inner'] ) );
+	} else {
+		$html( $cursor, strlen( $content ) );
+	}
+	return $parts;
 }
 
 /* ---------- sanitizing and serializing ---------- */
@@ -271,6 +333,12 @@ function zola_builder_sanitize_content( string $tag, array $element, $content ):
 	$type    = $element['content']['type'] ?? '';
 	if ( 'text' === $type ) {
 		return trim( (string) preg_replace( '/\s+/u', ' ', $content ) );
+	}
+	if ( 'html' === $type ) {
+		// Markup of one's own, as WordPress allows it: kept for those who may post unfiltered HTML, cleaned for others.
+		$content = (string) preg_replace( '/<!--.*?(?:-->|$)/s', '', $content );
+		$content = trim( current_user_can( 'unfiltered_html' ) ? $content : wp_kses_post( $content ) );
+		return (string) preg_replace( '/\[(?=\/?' . preg_quote( $tag, '/' ) . '(?![\w-]))/', '&#91;', $content );
 	}
 	if ( 'rich' !== $type ) {
 		return '';
@@ -523,7 +591,8 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 	}
 	$type   = $element['content']['type'] ?? '';
 	$target = $element['content']['target'] ?? '';
-	if ( '' !== $type && ! $tags->has_class( 'zb-placeholder' ) && ! str_contains( $node['content'], '[' ) ) {
+	// Markup of one's own is edited in the options panel, never on the page.
+	if ( '' !== $type && 'html' !== $type && ! $tags->has_class( 'zb-placeholder' ) && ! str_contains( $node['content'], '[' ) ) {
 		if ( '' === $target || $tags->has_class( $target ) || $tags->next_tag( array( 'class_name' => $target ) ) ) {
 			$tags->set_attribute( 'data-zb-inline', $type );
 		}

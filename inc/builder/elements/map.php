@@ -15,7 +15,7 @@ function zola_builder_register_map_element(): void {
 
 	zola_builder_register_element( 'zola_map', array(
 		'title'   => __( 'Map', 'zola' ),
-		'icon'    => 'location-alt',
+		'icon'    => 'map',
 		'group'   => 'media',
 		'options' => array(
 			'address' => array( 'type' => 'text', 'label' => __( 'Address or place', 'zola' ) ),

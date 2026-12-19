@@ -1,0 +1,82 @@
+/* Zola Builder: State Switcher. Printed inline, and only on pages that use it. */
+.zola-el-switcher__choices {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 4px;
+	margin-bottom: 24px;
+}
+
+.zola-el-switcher__choices--left {
+	justify-content: flex-start;
+}
+
+.zola-el-switcher__choices--right {
+	justify-content: flex-end;
+}
+
+.zola-el-switcher__choice {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: 40px;
+	padding: 8px 20px;
+	border-radius: 999px;
+	background: #f1f3f6;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color .2s ease, color .2s ease;
+}
+
+.zola-el-switcher__choice input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.zola-el-switcher__choice:has(:checked) {
+	background: var(--zb-switcher-color, var(--zola-accent, #2563eb));
+	color: #fff;
+}
+
+.zola-el-switcher__choice:has(:focus-visible) {
+	outline: 3px solid var(--zb-switcher-color, var(--zola-accent, #2563eb));
+	outline-offset: 2px;
+}
+
+.zola-el-state > :last-child {
+	margin-bottom: 0;
+}
+
+.zola-el-state__title {
+	margin: 0 0 8px;
+	font-size: .8125rem;
+	font-weight: 600;
+	letter-spacing: .04em;
+	opacity: .7;
+	text-transform: uppercase;
+}
+
+.zola-el-switcher--all > .zola-el-state + .zola-el-state {
+	margin-top: 24px;
+	padding-top: 24px;
+	border-top: 1px dashed #d1d5db;
+}
+
+/* Only the chosen state shows. A browser that cannot tell shows them all. */
+@supports selector(:has(*)) {
+	.zola-el-switcher:not(.zola-el-switcher--all) > .zola-el-state {
+		display: none;
+	}
+
+	.zola-el-switcher:not(.zola-el-switcher--all):has(> .zola-el-switcher__choices > :nth-child(1) :checked) > .zola-el-state:nth-child(2),
+	.zola-el-switcher:not(.zola-el-switcher--all):has(> .zola-el-switcher__choices > :nth-child(2) :checked) > .zola-el-state:nth-child(3),
+	.zola-el-switcher:not(.zola-el-switcher--all):has(> .zola-el-switcher__choices > :nth-child(3) :checked) > .zola-el-state:nth-child(4),
+	.zola-el-switcher:not(.zola-el-switcher--all):has(> .zola-el-switcher__choices > :nth-child(4) :checked) > .zola-el-state:nth-child(5),
+	.zola-el-switcher:not(.zola-el-switcher--all):has(> .zola-el-switcher__choices > :nth-child(5) :checked) > .zola-el-state:nth-child(6),
+	.zola-el-switcher:not(.zola-el-switcher--all):has(> .zola-el-switcher__choices > :nth-child(6) :checked) > .zola-el-state:nth-child(7) {
+		display: block;
+	}
+}

@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_register_button_element(): void {
 	zola_builder_register_element( 'zola_button', array(
 		'title'   => __( 'Button', 'zola' ),
-		'icon'    => 'button',
+		'icon'    => 'hand-click',
 		'options' => array(
 			'link'    => array( 'type' => 'url', 'label' => __( 'Link', 'zola' ) ),
 			'style'   => array( 'type' => 'select', 'label' => __( 'Style', 'zola' ), 'default' => 'primary', 'choices' => array( 'primary' => __( 'Primary', 'zola' ), 'secondary' => __( 'Secondary', 'zola' ) ) ),
