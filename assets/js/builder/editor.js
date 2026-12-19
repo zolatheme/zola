@@ -1399,16 +1399,16 @@
 		refs.search.focus();
 	}
 
-	/** Say where the Add panel puts new elements, when it is not beside the selection. */
+	/** Say which container the Add panel puts new elements in. The end of the page needs no note. */
 	function drawAdding() {
 		var goal = state.addTarget;
 		var place = goal && goal.parent ? find( goal.parent ) : null;
 		refs.adding.textContent = '';
-		refs.adding.hidden = ! goal;
-		if ( ! goal ) {
+		refs.adding.hidden = ! place;
+		if ( ! place ) {
 			return;
 		}
-		refs.adding.appendChild( el( 'span', { text: t.addingTo.replace( '%s', place ? nameOf( place.node ) : data.title ) } ) );
+		refs.adding.appendChild( el( 'span', { text: t.addingTo.replace( '%s', nameOf( place.node ) ) } ) );
 		refs.adding.appendChild( iconButton( 'no-alt', t.addAnywhere, function () {
 			state.addTarget = null;
 			drawAdding();

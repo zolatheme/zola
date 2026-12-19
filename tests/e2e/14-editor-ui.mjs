@@ -12,7 +12,7 @@ export default async function ( ui, check ) {
 	// "Add block" adds at the end of the page, and says so.
 	await page.locator( '.zb-add-block' ).click();
 	check( 'Add block opens the Add panel at the search box', await page.locator( '.zb-inserter' ).isVisible() && await page.locator( '.zb-search' ).evaluate( ( node ) => node === document.activeElement ) );
-	check( 'it says where new elements go', await page.locator( '.zb-adding' ).isVisible() );
+	check( 'adding at the end of the page needs no note', ! await page.locator( '.zb-adding' ).isVisible() );
 	await ui.tab( 1 );
 	// Other tests may have left a Hero on the page already: the new one is the last.
 	const heroes = page.locator( '.zb-layer__row', { hasText: t( 'Hero' ) } );
@@ -36,6 +36,7 @@ export default async function ( ui, check ) {
 	const addTo = page.locator( '.zb-layer__add', { hasText: t( 'Add to %s' ).replace( '%s', t( 'Hero' ) ) } );
 	check( 'an open container offers Add to …', await addTo.isVisible() );
 	await addTo.click();
+	check( 'it says which container new elements go in', ( await page.locator( '.zb-adding' ).textContent() ).includes( t( 'Hero' ) ) );
 	await ui.tab( 0 );
 	await page.locator( '.zb-search' ).fill( t( 'Divider' ) );
 	check( 'the search leaves only the matching elements', 1 === await page.locator( '.zb-element:visible' ).count() && await ui.palette( 'zola_divider' ).isVisible() );
