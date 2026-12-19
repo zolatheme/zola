@@ -63,9 +63,17 @@ add_filter( 'walker_nav_menu_start_el', 'zola_mega_item_output', 10, 4 );
 
 /** Load the styles of the elements in the mega menus of the menus a page prints, so they are in the head. */
 function zola_mega_assets(): void {
-	foreach ( get_nav_menu_locations() as $menu ) {
-		foreach ( (array) wp_get_nav_menu_items( $menu ) as $item ) {
-			if ( ! $item->menu_item_parent && ( $block = zola_mega_block( (int) $item->ID ) ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.Found
+	foreach ( array_unique( array_filter( array_map( 'intval', get_nav_menu_locations() ), static fn( int $id ): bool => $id > 0 ) ) as $menu ) {
+		// A place can still name a menu that was deleted: WordPress then gives false, not a list.
+		$items = wp_get_nav_menu_items( $menu );
+		if ( ! is_array( $items ) ) {
+			continue;
+		}
+		foreach ( $items as $item ) {
+			if ( ! $item instanceof WP_Post || $item->menu_item_parent ) {
+				continue;
+			}
+			if ( $block = zola_mega_block( (int) $item->ID ) ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.Found
 				zola_builder_enqueue_used( (string) get_post_field( 'post_content', $block ) );
 			}
 		}

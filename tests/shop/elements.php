@@ -259,6 +259,17 @@ update_post_meta( $mega_item, '_zola_mega_block', $plain );
 zola_shop_check( 'mega menu: a post that is not a Block is not shown', 0 === zola_mega_block( $mega_item ) );
 wp_delete_nav_menu( $mega_menu );
 wp_delete_post( $mega_block, true );
+$mega_places = static fn(): array => array( 'primary' => 999999, 'footer' => $mega_menu, 'secondary' => -3 );
+add_filter( 'theme_mod_nav_menu_locations', $mega_places );
+$mega_warnings = array();
+set_error_handler( static function ( int $level, string $message ) use ( &$mega_warnings ): bool { // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler
+	$mega_warnings[] = $message;
+	return true;
+} );
+zola_mega_assets();
+restore_error_handler();
+remove_filter( 'theme_mod_nav_menu_locations', $mega_places );
+zola_shop_check( 'mega menu: a menu place naming a deleted or unsaved menu gives no warning', ! $mega_warnings, implode( ' | ', $mega_warnings ) );
 
 // Starter sites: an import adds published pages, a menu and, when asked, the home page and header menu; removing puts it all back.
 $starter_user = get_current_user_id();
