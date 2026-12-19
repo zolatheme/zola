@@ -65,6 +65,11 @@ export default async function ( ui, check ) {
 	await live.screenshot( { path: path.join( output, 'message.png' ), fullPage: true } );
 	await live.goto( site.admin + 'edit.php?post_type=zola_message' );
 	check( 'once read it is no longer new', ! /\bzola-unread\b/.test( await row.getAttribute( 'class' ) ) && 0 === await row.locator( '.post-state' ).count() );
+	const csvLink = live.locator( 'a.zola-messages-csv' );
+	check( 'the list offers the messages as a CSV file', 1 === await csvLink.count() );
+	const csv = await live.request.get( await csvLink.getAttribute( 'href' ) );
+	const csvText = await csv.text();
+	check( 'the CSV file holds the message, with a column for each field', /^text\/csv/.test( csv.headers()[ 'content-type' ] || '' ) && /attachment/.test( csv.headers()[ 'content-disposition' ] || '' ) && csvText.includes( 'zola-test@example.invalid' ) && csvText.split( '\n' )[ 0 ].includes( 'Size' ), csv.headers()[ 'content-type' ] );
 	check( 'no script errors on these pages', 0 === errors.length, errors.join( '\n' ) );
 	await live.close();
 

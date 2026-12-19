@@ -303,6 +303,102 @@ function zola_messages_admin_style( string $hook ): void {
 }
 add_action( 'admin_enqueue_scripts', 'zola_messages_admin_style' );
 
+/* ---------- download as a spreadsheet (CSV) ---------- */
+
+/** Whether the person signed in may download the messages: whoever may read them. */
+function zola_messages_csv_allowed(): bool {
+	$type = get_post_type_object( ZOLA_MESSAGE_TYPE );
+	return $type && current_user_can( $type->cap->edit_posts );
+}
+
+/**
+ * One cell, safe to open in a spreadsheet: text that a spreadsheet would run as a formula
+ * (starting with = + - @, a tab or a return) gets a ' in front, so it stays text.
+ */
+function zola_messages_csv_cell( string $text ): string {
+	return '' !== $text && str_contains( "=+-@\t\r", $text[0] ) ? "'" . $text : $text;
+}
+
+/**
+ * The cells of the file: a heading row, then one row per message in the order given. The
+ * fields of every form get a column each, named by their label, in the order first met.
+ *
+ * @param int[] $ids Message ids.
+ */
+function zola_messages_csv_table( array $ids ): array {
+	$fields   = array();
+	$messages = array();
+	foreach ( $ids as $id ) {
+		$data   = zola_messages_data( (int) $id );
+		$values = array();
+		foreach ( (array) $data['fields'] as $field ) {
+			if ( is_array( $field ) && isset( $field['label'], $field['value'] ) ) {
+				$label            = (string) $field['label'];
+				$fields[ $label ] = true;
+				$values[ $label ] = (string) $field['value'];
+			}
+		}
+		$messages[] = array( (int) $id, $data, $values );
+	}
+	$table = array(
+		array_merge(
+			array( __( 'Received', 'zola' ), __( 'Name', 'zola' ), __( 'Email', 'zola' ), __( 'Phone', 'zola' ), __( 'Subject', 'zola' ) ),
+			array_keys( $fields ),
+			array( __( 'Message', 'zola' ), __( 'Page', 'zola' ) )
+		),
+	);
+	foreach ( $messages as list( $id, $data, $values ) ) {
+		$row = array( (string) get_post_time( 'Y-m-d H:i', false, $id ), $data['name'], $data['email'], $data['phone'], $data['topic'] );
+		foreach ( array_keys( $fields ) as $label ) {
+			$row[] = $values[ $label ] ?? '';
+		}
+		$row[]   = $data['message'];
+		$row[]   = $data['page'];
+		$table[] = $row;
+	}
+	return array_map( static fn( array $row ): array => array_map( static fn( $cell ): string => zola_messages_csv_cell( (string) $cell ), $row ), $table );
+}
+
+/** The Download CSV button above the list. */
+function zola_messages_csv_button( string $which ): void {
+	$screen = get_current_screen();
+	if ( 'top' !== $which || ! $screen || ZOLA_MESSAGE_TYPE !== $screen->post_type || ! zola_messages_csv_allowed() ) {
+		return;
+	}
+	$url = wp_nonce_url( admin_url( 'admin-post.php?action=zola_messages_csv' ), 'zola_messages_csv' );
+	printf( '<div class="alignleft actions"><a class="button zola-messages-csv" href="%s">%s</a></div>', esc_url( $url ), esc_html__( 'Download CSV', 'zola' ) );
+}
+add_action( 'manage_posts_extra_tablenav', 'zola_messages_csv_button' );
+
+/** Send every message (not those in the trash) as a CSV file, newest first. */
+function zola_messages_csv_download(): void {
+	if ( ! zola_messages_csv_allowed() ) {
+		wp_die( esc_html__( 'Sorry, you are not allowed to download the messages.', 'zola' ), '', array( 'response' => 403 ) );
+	}
+	check_admin_referer( 'zola_messages_csv' );
+	$ids = get_posts( array(
+		'post_type'      => ZOLA_MESSAGE_TYPE,
+		'post_status'    => 'private',
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'orderby'        => 'date',
+		'order'          => 'DESC',
+		'no_found_rows'  => true,
+	) );
+	nocache_headers();
+	header( 'Content-Type: text/csv; charset=utf-8' );
+	header( 'Content-Disposition: attachment; filename="messages-' . wp_date( 'Y-m-d' ) . '.csv"' );
+	header( 'X-Content-Type-Options: nosniff' );
+	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Writing the answer, not a file.
+	fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- So spreadsheets read the file as UTF-8 (Thai and other scripts).
+	foreach ( zola_messages_csv_table( $ids ) as $row ) {
+		fputcsv( $out, $row, ',', '"', '' );
+	}
+	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+	exit;
+}
+add_action( 'admin_post_zola_messages_csv', 'zola_messages_csv_download' );
+
 /* ---------- privacy ---------- */
 
 /** Messages sent from one email address, a page at a time. */

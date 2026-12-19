@@ -140,13 +140,22 @@ foreach ( array( 'author', 'editor' ) as $role ) {
 zola_check( 'messages: an editor can read and delete one, an author cannot', user_can( $people['editor'], 'edit_post', $kept[0] ) && user_can( $people['editor'], 'delete_post', $kept[0] ) && ! user_can( $people['author'], 'edit_post', $kept[0] ) && ! user_can( $people['author'], $type->cap->edit_posts ) );
 wp_set_current_user( $people['editor'] );
 zola_check( 'messages: new ones are counted', zola_messages_unread_count() >= 1 );
+$editor_csv = zola_messages_csv_allowed();
+wp_set_current_user( $people['author'] );
+zola_check( 'messages csv: an editor may download them, an author may not', $editor_csv && ! zola_messages_csv_allowed() );
 wp_set_current_user( 0 );
+zola_check( 'messages csv: nor anyone signed out', ! zola_messages_csv_allowed() );
 require_once ABSPATH . 'wp-admin/includes/user.php';
 foreach ( $people as $id ) {
 	wp_delete_user( $id );
 }
 $rows = zola_messages_rows( $kept[0] );
 zola_check( 'messages: every detail shows, with the fields', 'Ann' === ( $rows[ __( 'Name', 'zola' ) ] ?? '' ) && 'Gift wrap, Card' === ( $rows['Extras'] ?? '' ) && 'Hello' === ( $rows[ __( 'Message', 'zola' ) ] ?? '' ) );
+$csv    = zola_messages_csv_table( array( $kept[0] ) );
+$column = static fn( string $label ): int => (int) array_search( $label, $csv[0], true );
+zola_check( 'messages csv: a heading row with a column per field, then the message', 2 === count( $csv ) && $column( 'Size' ) && $column( 'Extras' ) && 'Ann' === $csv[1][ $column( __( 'Name', 'zola' ) ) ] && 'Gift wrap, Card' === $csv[1][ $column( 'Extras' ) ] && 'Hello' === $csv[1][ $column( __( 'Message', 'zola' ) ) ] && count( $csv[0] ) === count( $csv[1] ), wp_json_encode( $csv ) );
+zola_check( 'messages csv: text a spreadsheet would run as a formula stays text', "'=HYPERLINK(1)" === zola_messages_csv_cell( '=HYPERLINK(1)' ) && "'@SUM(1)" === zola_messages_csv_cell( '@SUM(1)' ) && "'+66 81" === zola_messages_csv_cell( '+66 81' ) && "'-1" === zola_messages_csv_cell( '-1' ) && 'ภาษาไทย = ok' === zola_messages_csv_cell( 'ภาษาไทย = ok' ) && '' === zola_messages_csv_cell( '' ) );
+zola_check( 'messages csv: the button is offered on the Messages list only', false !== has_action( 'manage_posts_extra_tablenav', 'zola_messages_csv_button' ) && false !== has_action( 'admin_post_zola_messages_csv', 'zola_messages_csv_download' ) && false === has_action( 'admin_post_nopriv_zola_messages_csv' ) );
 
 // Privacy tools.
 $export = zola_messages_export( 'zola-test-form@example.invalid' );
