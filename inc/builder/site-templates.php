@@ -165,21 +165,35 @@ function zola_site_template_assets(): void {
 }
 add_action( 'wp_enqueue_scripts', 'zola_site_template_assets', 11 );
 
-/**
- * What a template shows while it is edited in the builder: the latest post
- * for a single post template (the shop adds a product for its own). Null when
- * the Block is not such a template.
- */
-function zola_site_template_sample( WP_Post $block ): ?WP_Post {
+/** The post type a template shows while it is edited ('post', 'product'), or '' when the Block is not such a template. */
+function zola_site_template_sample_type( WP_Post $block ): string {
 	if ( 'wp_block' !== $block->post_type ) {
-		return null;
+		return '';
 	}
 	$types = (array) apply_filters( 'zola_site_template_sample_types', array( 'single' => 'post' ) );
 	$slot  = zola_site_template_slot_of( $block->ID );
-	if ( ! isset( $types[ $slot ] ) ) {
+	return isset( $types[ $slot ] ) ? (string) $types[ $slot ] : '';
+}
+
+/**
+ * What a template shows while it is edited in the builder: the one chosen in
+ * the editor when it is of the right kind, else the latest post for a single
+ * post template (the shop adds a product for its own). Null when the Block is
+ * not such a template.
+ *
+ * @param WP_Post $block  The Block being edited.
+ * @param int     $chosen The post the editor asked to show, or 0.
+ */
+function zola_site_template_sample( WP_Post $block, int $chosen = 0 ): ?WP_Post {
+	$type = zola_site_template_sample_type( $block );
+	if ( '' === $type ) {
 		return null;
 	}
-	$latest = get_posts( array( 'post_type' => $types[ $slot ], 'post_status' => 'publish', 'numberposts' => 1, 'has_password' => false ) );
+	$post = $chosen ? get_post( $chosen ) : null;
+	if ( $post && $type === $post->post_type && 'publish' === $post->post_status && ! post_password_required( $post ) ) {
+		return $post;
+	}
+	$latest = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 1, 'has_password' => false ) );
 	return $latest ? $latest[0] : null;
 }
 

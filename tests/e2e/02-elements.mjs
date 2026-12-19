@@ -31,7 +31,7 @@ export default async function ( ui, check ) {
 	const columnId = await page.evaluate( () => document.querySelector( '.zb-layer__row.is-active' ) && document.querySelector( '.zb-preview' ).contentDocument.querySelector( '.zb-selected' ).dataset.zbId );
 	const span = ui.field( 'span' ).locator( 'input' );
 	const desktop = await span.inputValue();
-	await page.locator( '.zb-topbar .zb-icon-btn' ).nth( 1 ).click();
+	await ui.device( 'tablet' ).click();
 	check( 'the tablet field shows the desktop value as a hint', desktop === await span.getAttribute( 'placeholder' ) && '' === await span.inputValue() );
 	await span.fill( '6' );
 	// Padding has one box per side; the same value on all four is stored once.
@@ -41,7 +41,7 @@ export default async function ( ui, check ) {
 	await ui.settled();
 	const style = await frame.locator( `[data-zb-id="${ columnId }"]` ).getAttribute( 'style' );
 	check( 'a tablet value is stored apart', /--zb-span-t:\s*6/.test( style ) && /--zb-col-pad-t:\s*10px/.test( style ) && ! /--zb-col-pad:/.test( style ), style );
-	await page.locator( '.zb-topbar .zb-icon-btn' ).nth( 0 ).click();
+	await ui.device( 'desktop' ).click();
 	check( 'desktop keeps its own value', desktop === await span.inputValue() );
 
 	// Shared options.
@@ -52,12 +52,12 @@ export default async function ( ui, check ) {
 	const column = frame.locator( `[data-zb-id="${ columnId }"]` );
 	check( 'hidden and anchor options reach the page', 'my-place' === await column.getAttribute( 'id' ) && /zb-hide-mobile/.test( await column.getAttribute( 'class' ) ) );
 
-	await page.locator( '.zb-topbar .zb-icon-btn' ).nth( 2 ).click();
+	await ui.device( 'mobile' ).click();
 	await ui.tab( 1 );
 	await page.locator( '[data-template="features"]' ).click();
 	await ui.settled();
 	await ui.shot( 'editor-mobile' );
-	await page.locator( '.zb-topbar .zb-icon-btn' ).nth( 0 ).click();
+	await ui.device( 'desktop' ).click();
 
 	// Ready-made sections.
 	await ui.tab( 1 );
@@ -92,6 +92,7 @@ export default async function ( ui, check ) {
 	check( 'a saved element is deleted', true );
 
 	// Page template.
+	await page.locator( '.zb-settings-toggle' ).click();
 	const select = page.locator( '.zb-page-template' );
 	check( 'page templates are offered', ( await select.locator( 'option' ).count() ) >= 3 );
 	await select.selectOption( 'template-canvas.php' );

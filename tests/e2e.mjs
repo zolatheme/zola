@@ -45,9 +45,14 @@ try {
 			await page.waitForTimeout( 260 );
 			await page.waitForFunction( () => ! document.querySelector( '.zb-canvas.is-loading' ) );
 		},
+		/** Open the Add panel, then its Elements (0) or Sections (1) tab. */
 		async tab( index ) {
+			if ( 'true' !== await page.locator( '.zb-add-toggle' ).getAttribute( 'aria-expanded' ) ) {
+				await page.locator( '.zb-add-toggle' ).click();
+			}
 			await page.locator( '.zb-tab' ).nth( index ).click();
 		},
+		device: ( name ) => page.locator( `.zb-device-btn[data-device="${ name }"]` ),
 		palette: ( tag ) => page.locator( `.zb-element[data-tag="${ tag }"]` ),
 		async add( tag ) {
 			await ui.tab( 0 );

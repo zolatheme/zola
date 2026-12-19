@@ -18,7 +18,7 @@ export default async function ( ui, check ) {
 	await frame.locator( '.zola-el-text p' ).dblclick();
 	await page.keyboard.press( 'ControlOrMeta+a' );
 	await page.keyboard.type( 'Typed on the page' );
-	await page.locator( '.zb-topbar' ).click( { position: { x: 5, y: 5 } } );
+	await page.locator( '.zb-status' ).click();
 	await ui.settled();
 	check( 'text is edited on the page', await frame.getByText( 'Typed on the page' ).isVisible() );
 	await ui.undo();

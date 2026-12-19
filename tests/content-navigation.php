@@ -142,6 +142,26 @@ remove_filter( 'theme_mod_zola_template_header', $use );
 $sample = zola_site_template_sample( get_post( $nav_block ) );
 zola_check( 'templates: edited in the builder, a single template shows the latest post', $sample instanceof WP_Post && 'post' === $sample->post_type );
 zola_check( 'templates: a Block that is no template shows itself', null === zola_site_template_sample( get_post( $nav_parent ) ) );
+$chosen = zola_site_template_sample( get_post( $nav_block ), $nav_post );
+zola_check( 'templates: the editor can show the template with a post of its choosing', $chosen instanceof WP_Post && $nav_post === $chosen->ID );
+$wrong = zola_site_template_sample( get_post( $nav_block ), $nav_parent );
+zola_check( 'templates: a choice of the wrong kind is ignored', $wrong instanceof WP_Post && 'post' === $wrong->post_type );
+$samples = zola_builder_samples_for_ui( get_post( $nav_block ) );
+zola_check( 'editor: a single template offers posts to be shown with', in_array( $nav_post, wp_list_pluck( $samples['items'], 'id' ), true ) && $samples['chosen'] > 0 );
+zola_check( 'editor: a page offers none', array() === zola_builder_samples_for_ui( get_post( $nav_parent ) )['items'] );
+// The document menu lists what the user can open, so it is read as an administrator, without storing anything.
+$nav_admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+if ( $nav_admins ) {
+	wp_set_current_user( (int) $nav_admins[0] );
+	$documents = zola_builder_documents_for_ui( get_post( $nav_block ) );
+	$names     = wp_list_pluck( $documents, 'name' );
+	$parts     = array_values( array_filter( $documents, static fn( $list ) => 'parts' === $list['name'] ) );
+	zola_check( 'editor: the document menu lists pages, Blocks and template parts', in_array( 'pages', $names, true ) && in_array( 'blocks', $names, true ) && $parts );
+	zola_check( 'editor: the template being edited is marked in it', $parts && in_array( true, wp_list_pluck( $parts[0]['items'], 'current' ), true ) );
+	$pages = array_values( array_filter( $documents, static fn( $list ) => 'pages' === $list['name'] ) );
+	zola_check( 'editor: pages open in the builder', $pages && str_contains( $pages[0]['items'][0]['url'], 'zola_builder=' ) );
+	wp_set_current_user( 0 );
+}
 remove_filter( 'theme_mod_zola_template_single', $use );
 zola_check( 'templates: filters removed, the theme\'s own again', null === zola_site_template_sample( get_post( $nav_block ) ) || 0 < absint( get_theme_mod( 'zola_template_single', 0 ) ) );
 

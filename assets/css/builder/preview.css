@@ -4,12 +4,12 @@
 }
 
 [data-zb-id].zb-hover {
-	outline: 1px dashed #2563eb;
+	outline: 1px solid rgb(56 88 233 / 55%);
 	outline-offset: -1px;
 }
 
 [data-zb-id].zb-selected {
-	outline: 2px solid #2563eb;
+	outline: 2px solid #3858e9;
 	outline-offset: -2px;
 }
 
@@ -17,6 +17,56 @@
 	cursor: text;
 	outline: 2px solid #16a34a;
 	outline-offset: 2px;
+}
+
+/*
+ * The element's name over its top edge: plain for the one under the pointer,
+ * a filled tag with its icon for the selected one. Never caught by the pointer.
+ */
+.zb-tag {
+	position: absolute;
+	z-index: 2147483646;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	max-width: 280px;
+	height: 20px;
+	padding: 0 4px;
+	overflow: hidden;
+	color: #3858e9;
+	font: 500 11px/20px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Noto Sans Thai", sans-serif;
+	letter-spacing: 0;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.zb-tag[hidden] {
+	display: none;
+}
+
+.zb-tag--hover {
+	background: rgb(255 255 255 / 85%);
+}
+
+.zb-tag--selected {
+	height: 22px;
+	padding: 0 8px 0 6px;
+	border-radius: 6px 6px 0 0;
+	background: #3858e9;
+	color: #fff;
+	line-height: 22px;
+}
+
+.zb-tag.is-inside {
+	border-radius: 0 0 6px;
+}
+
+.zb-tag svg {
+	flex: none;
+	width: 13px;
+	height: 13px;
+	stroke-width: 2;
 }
 
 /* Empty containers need room to drop into. */
@@ -55,13 +105,13 @@
 	position: fixed;
 	z-index: 2147483647;
 	border-radius: 2px;
-	background: #2563eb;
+	background: #3858e9;
 	pointer-events: none;
 }
 
 .zb-drop-line.is-inside {
 	background: rgb(37 99 235 / 18%);
-	box-shadow: inset 0 0 0 2px #2563eb;
+	box-shadow: inset 0 0 0 2px #3858e9;
 }
 
 /* Every tab shows while editing, under its own title. */
@@ -146,12 +196,12 @@
 }
 
 .zola-el-hotspot__point.zb-hover > .zola-el-hotspot__dot {
-	outline: 2px dashed #2563eb;
+	outline: 2px dashed #3858e9;
 	outline-offset: 2px;
 }
 
 .zola-el-hotspot__point.zb-selected > .zola-el-hotspot__dot {
-	outline: 2px solid #2563eb;
+	outline: 2px solid #3858e9;
 	outline-offset: 2px;
 }
 

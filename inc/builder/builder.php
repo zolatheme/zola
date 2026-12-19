@@ -268,6 +268,8 @@ function zola_builder_common_options(): array {
 		'hide_mobile'  => array( 'type' => 'toggle', 'label' => __( 'Hide on mobile', 'zola' ) ),
 		'anchor'       => array( 'type' => 'anchor', 'label' => __( 'Anchor for links (#name)', 'zola' ) ),
 		'class'        => array( 'type' => 'class', 'label' => __( 'CSS classes', 'zola' ) ),
+		// Only the editor reads it: the element's name in the layers list.
+		'layer'        => array( 'type' => 'text', 'label' => __( 'Name in the layers list', 'zola' ) ),
 	);
 	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common );
 }

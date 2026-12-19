@@ -137,7 +137,11 @@ function zola_builder_register_routes(): void {
 
 	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/preview', array(
 		'callback' => 'zola_builder_rest_preview',
-		'args'     => array( 'tree' => $tree ),
+		'args'     => array(
+			'tree'   => $tree,
+			// The post a single post or product template shows; anything else is ignored.
+			'sample' => array( 'type' => 'integer', 'default' => 0, 'minimum' => 0 ),
+		),
 	) + $shared );
 
 	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/save', array(
@@ -216,7 +220,7 @@ function zola_builder_rest_preview( WP_REST_Request $request ): WP_REST_Response
 	global $post;
 	$post = get_post( (int) $request['id'] ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Shortcodes and blocks read the current post.
 	// A single post template shows the latest post while it is edited, so its post elements have something to show.
-	$post = zola_site_template_sample( $post ) ?? $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+	$post = zola_site_template_sample( $post, (int) $request['sample'] ) ?? $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	setup_postdata( $post );
 	$html = zola_builder_render_preview( zola_builder_sanitize_tree( $request['tree'] ) );
 	wp_reset_postdata();

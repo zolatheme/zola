@@ -53,7 +53,17 @@
 		saving: false,
 		message: '',
 		isError: false,
+		// Containers opened or closed by hand in the layers list; the others follow the selection.
+		expanded: {},
+		// The layers list shows even with an element selected, after "Back to the layers".
+		browse: false,
+		// Where the Add panel puts new elements: { parent: id or null } from "Add block" / "Add to …", else beside the selection.
+		addTarget: null,
+		inserter: false,
+		panelHidden: false,
+		sample: data.samples ? data.samples.chosen : 0,
 	};
+	var CLIPBOARD = 'zola-builder-clipboard';
 	var drag = null;
 	var inline = null;
 	// A Hotspot point being dragged on its picture.
@@ -84,7 +94,32 @@
 		return node;
 	}
 
+	// The interface's icons, drawn with the theme's own set; a name outside it is a Dashicon.
+	var UI_ICONS = {
+		'editor-break': 'corner-left-up',
+		'arrow-up-alt2': 'arrow-up',
+		'arrow-down-alt2': 'arrow-down',
+		'arrow-left-alt2': 'chevron-left',
+		'arrow-right-alt2': 'chevron-right',
+		'admin-page': 'copy',
+		'star-empty': 'star',
+		'editor-code': 'code',
+		'no-alt': 'x',
+		undo: 'arrow-back-up',
+		redo: 'arrow-forward-up',
+		update: 'refresh',
+		desktop: 'device-desktop',
+		tablet: 'device-tablet',
+		smartphone: 'device-mobile',
+	};
+
 	function icon( name ) {
+		var svg = iconSvg( UI_ICONS[ name ] || name );
+		if ( svg ) {
+			var holder = el( 'span', { class: 'zb-ui-icon', 'aria-hidden': 'true' } );
+			holder.innerHTML = svg;
+			return holder;
+		}
 		return el( 'span', { class: 'dashicons dashicons-' + name, 'aria-hidden': 'true' } );
 	}
 
@@ -215,6 +250,11 @@
 		return defs[ node.tag ] ? defs[ node.tag ].title : t.existing;
 	}
 
+	/** The name shown in the layers list and on the page: the one given, or the element's. */
+	function nameOf( node ) {
+		return ( node.atts && node.atts.layer ) || titleOf( node );
+	}
+
 	function snippet( node ) {
 		var words = node.content || node.atts.title || node.atts.heading || node.atts.name || '';
 		var text = new DOMParser().parseFromString( words.replace( /<!--[\s\S]*?-->/g, '' ), 'text/html' ).body.textContent;
@@ -240,7 +280,11 @@
 		}
 		state.future = [];
 		state.lastKey = key || null;
+		var before = state.selected;
 		change();
+		if ( state.selected !== before ) {
+			state.browse = false;
+		}
 		state.message = '';
 		refresh( !! key );
 		queuePreview();
@@ -276,6 +320,9 @@
 		if ( ! keepInspector ) {
 			drawInspector();
 		}
+		drawView();
+		drawDeviceMarks();
+		drawAdding();
 		markSelected();
 	}
 
@@ -285,6 +332,9 @@
 			state.lastKey = null;
 		}
 		state.selected = id;
+		state.browse = false;
+		// Choosing an element by hand ends "Add to …": new ones go beside it again.
+		state.addTarget = null;
 		refresh();
 		if ( id && options.scroll ) {
 			var target = previewElement( id );
@@ -314,7 +364,12 @@
 
 	/** Where a clicked element goes: inside the selection, or after the nearest parent that fits. */
 	function targetFromSelection( tag ) {
-		var place = state.selected ? find( state.selected ) : null;
+		return targetNear( state.selected, tag );
+	}
+
+	/** Inside an element when it takes the new one, else after the nearest parent that fits. */
+	function targetNear( id, tag ) {
+		var place = id ? find( id ) : null;
 		if ( place && accepts( place.node, tag ) ) {
 			return { parent: place.node.id, index: place.node.children.length };
 		}
@@ -623,7 +678,7 @@
 		previewRequest = request;
 		refs.canvas.classList.add( 'is-loading' );
 
-		post( 'preview', { tree: state.tree }, request.signal ).then( function ( result ) {
+		post( 'preview', { tree: state.tree, sample: state.sample || 0 }, request.signal ).then( function ( result ) {
 			if ( request !== previewRequest ) {
 				return;
 			}
@@ -706,6 +761,61 @@
 				node.classList.add( 'zb-selected' );
 			} );
 		}
+		placeTag( 'selected', inline ? null : previewElement( state.selected ) );
+	}
+
+	/* ---------- name tags on the page ---------- */
+
+	/**
+	 * A small tag with the element's name over its top edge: one for the element
+	 * the pointer is on, one for the selected element. They sit outside the
+	 * rendered content, so a new render leaves them alone.
+	 */
+	function placeTag( kind, element ) {
+		var doc = previewDocument();
+		if ( ! doc || ! doc.body ) {
+			return;
+		}
+		var tag = doc.querySelector( '.zb-tag--' + kind );
+		var place = element ? find( element.getAttribute( 'data-zb-id' ) ) : null;
+		if ( ! place || ( 'hover' === kind && element.classList.contains( 'zb-selected' ) ) ) {
+			if ( tag ) {
+				tag.hidden = true;
+			}
+			return;
+		}
+		if ( ! tag ) {
+			tag = doc.createElement( 'div' );
+			tag.className = 'zb-tag zb-tag--' + kind;
+			tag.setAttribute( 'aria-hidden', 'true' );
+			doc.body.appendChild( tag );
+		}
+		var def = defs[ place.node.tag ];
+		tag.innerHTML = 'selected' === kind && def && def.svg ? iconSvg( def.svg ) : '';
+		tag.appendChild( doc.createTextNode( nameOf( place.node ) ) );
+		tag.hidden = false;
+		var box = element.getBoundingClientRect();
+		var view = doc.defaultView;
+		var height = tag.offsetHeight || 20;
+		var top = box.top + view.scrollY;
+		// Above the element, or just inside its top when there is no room above.
+		var inside = top < height;
+		tag.classList.toggle( 'is-inside', inside );
+		tag.style.top = ( inside ? Math.max( top, 0 ) : top - height ) + 'px';
+		tag.style.left = Math.max( box.left + view.scrollX, 0 ) + 'px';
+	}
+
+	var tagFrame = 0;
+
+	/** Put the tags back over their elements once the page has moved under them. */
+	function queueTags() {
+		window.cancelAnimationFrame( tagFrame );
+		tagFrame = window.requestAnimationFrame( function () {
+			markSelected();
+			var doc = previewDocument();
+			var hovered = doc ? doc.querySelector( '.zb-hover' ) : null;
+			placeTag( 'hover', hovered );
+		} );
 	}
 
 	function closestNode( target ) {
@@ -723,6 +833,7 @@
 		}
 
 		doc.addEventListener( 'click', function ( event ) {
+			closeMenus();
 			if ( inline && inline.element.contains( event.target ) ) {
 				if ( event.target.closest( 'a' ) ) {
 					event.preventDefault();
@@ -765,7 +876,16 @@
 			if ( node && ! inline ) {
 				node.classList.add( 'zb-hover' );
 			}
+			placeTag( 'hover', node && ! inline ? node : null );
 		} );
+		doc.documentElement.addEventListener( 'mouseleave', function () {
+			placeTag( 'hover', null );
+		} );
+		doc.defaultView.addEventListener( 'resize', queueTags );
+		if ( window.ResizeObserver ) {
+			// Pictures that load, and fonts, move the elements after they are drawn.
+			new window.ResizeObserver( queueTags ).observe( doc.body );
+		}
 
 		doc.addEventListener( 'keydown', onKeydown );
 
@@ -847,6 +967,8 @@
 			node.setAttribute( 'draggable', 'false' );
 		} );
 		element.classList.remove( 'zb-hover' );
+		placeTag( 'hover', null );
+		placeTag( 'selected', null );
 		element.contentEditable = 'true';
 		element.focus();
 		element.addEventListener( 'blur', finishInline );
@@ -887,7 +1009,7 @@
 		event.stopPropagation();
 		event.dataTransfer.effectAllowed = payload.move ? 'move' : 'copy';
 		event.dataTransfer.setData( 'text/plain', '' );
-		drag = { move: payload.move || null, tag: payload.move ? find( payload.move ).node.tag : payload.tag, tree: payload.tree || null, target: null };
+		drag = { move: payload.move || null, tag: payload.move ? find( payload.move ).node.tag : payload.tag, tree: payload.tree || null, name: payload.name || '', target: null };
 		document.body.classList.add( 'zb-dragging' );
 	}
 
@@ -911,7 +1033,7 @@
 		if ( dropped.move ) {
 			move( dropped.move, dropped.target );
 		} else {
-			insert( dropped.tree ? makeNode( dropped.tree ) : newElement( dropped.tag ), dropped.target );
+			insert( dropped.tree ? namedCopy( dropped.tree, dropped.name ) : newElement( dropped.tag ), dropped.target );
 		}
 	}
 
@@ -1027,9 +1149,10 @@
 		} );
 	}
 
-	/* ---------- elements tab ---------- */
+	/* ---------- the Add panel ---------- */
 
 	function buildElements() {
+		refs.noElements = el( 'p', { class: 'zb-muted', text: t.noElements, hidden: true } );
 		return el( 'div', {}, [
 			el( 'p', { class: 'zb-muted', text: t.elementsHint } ),
 		].concat( data.groups.map( function ( group ) {
@@ -1037,11 +1160,28 @@
 				return element.listed && element.group === group.name;
 			} );
 			// A heading with nothing under it yet is left out.
-			return items.length ? el( 'section', {}, [
+			return items.length ? el( 'section', { class: 'zb-element-group' }, [
 				el( 'h2', { class: 'zb-group', text: group.label } ),
 				el( 'div', { class: 'zb-elements' }, items.map( paletteItem ) ),
 			] ) : null;
-		} ) ) );
+		} ) ).concat( [ refs.noElements ] ) );
+	}
+
+	/** Show only the elements whose name holds the words typed. */
+	function filterElements( words ) {
+		var query = words.trim().toLowerCase();
+		var shown = 0;
+		refs.elements.querySelectorAll( '.zb-element-group' ).forEach( function ( part ) {
+			var inGroup = 0;
+			part.querySelectorAll( '.zb-element' ).forEach( function ( item ) {
+				var match = ! query || -1 !== item.textContent.toLowerCase().indexOf( query );
+				item.hidden = ! match;
+				inGroup += match ? 1 : 0;
+			} );
+			part.hidden = ! inGroup;
+			shown += inGroup;
+		} );
+		refs.noElements.hidden = shown > 0;
 	}
 
 	function paletteItem( element ) {
@@ -1069,17 +1209,44 @@
 	}
 
 	function addFromPalette( tag ) {
-		insert( newElement( tag ) );
+		insert( newElement( tag ), addTargetFor( tag ) );
 		scrollTo = state.selected;
 	}
 
-	/* ---------- templates tab ---------- */
+	/**
+	 * Where the Add panel puts an element: at the end of the place chosen with
+	 * "Add block" or "Add to …", else (undefined) beside the selection.
+	 */
+	function addTargetFor( tag ) {
+		var goal = state.addTarget;
+		if ( ! goal ) {
+			return undefined;
+		}
+		if ( ! goal.parent ) {
+			return { parent: null, index: state.tree.length };
+		}
+		var place = find( goal.parent );
+		if ( ! place ) {
+			state.addTarget = null;
+			return undefined;
+		}
+		return accepts( place.node, tag ) ? { parent: place.node.id, index: place.node.children.length } : targetNear( place.node.id, tag );
+	}
+
+	/** A ready-made section or saved item keeps its name in the layers list. */
+	function namedCopy( tree, name ) {
+		var copy = makeNode( tree );
+		if ( name && defs[ copy.tag ] && ! copy.atts.layer ) {
+			copy.atts.layer = name;
+		}
+		return copy;
+	}
 
 	/** One entry that adds a copy of a stored tree. */
 	function templateItem( item, iconName, extra ) {
 		function add() {
 			finishInline();
-			insert( makeNode( item.tree ) );
+			insert( namedCopy( item.tree, item.title ), addTargetFor( item.tree.tag ) );
 			scrollTo = state.selected;
 		}
 		return el( 'div', { class: 'zb-template' }, [
@@ -1097,7 +1264,7 @@
 					}
 				},
 				dragstart: function ( event ) {
-					startDrag( event, { tag: item.tree.tag, tree: item.tree } );
+					startDrag( event, { tag: item.tree.tag, tree: item.tree, name: item.title } );
 				},
 				dragend: endDrag,
 			}, [ icon( iconName ), el( 'span', { text: item.title } ) ] ),
@@ -1118,7 +1285,7 @@
 			el( 'div', {}, data.saved.filter( function ( item ) {
 				return defs[ item.tree.tag ];
 			} ).map( function ( item ) {
-				return templateItem( item, defs[ item.tree.tag ].icon, item.canDelete ? iconButton( 'trash', t.remove, function () {
+				return templateItem( item, defs[ item.tree.tag ].svg || defs[ item.tree.tag ].icon, item.canDelete ? iconButton( 'trash', t.remove, function () {
 					deleteTemplate( item );
 				} ) : null );
 			} ) ),
@@ -1130,7 +1297,7 @@
 	}
 
 	function saveTemplate( node ) {
-		var name = ( window.prompt( t.namePrompt, titleOf( node ) ) || '' ).trim();
+		var name = ( window.prompt( t.namePrompt, nameOf( node ) ) || '' ).trim();
 		if ( ! name ) {
 			return;
 		}
@@ -1157,18 +1324,110 @@
 		} );
 	}
 
-	/* ---------- layers tab ---------- */
+	/** The Add panel, beside the side panel: elements, with a search, and sections. */
+	function buildInserter() {
+		refs.templates = el( 'div', {} );
+		drawTemplates();
+		refs.elements = buildElements();
+		var panes = { elements: refs.elements, sections: refs.templates };
+		var tabs = {};
+
+		function show( key ) {
+			Object.keys( panes ).forEach( function ( name ) {
+				panes[ name ].hidden = name !== key;
+				tabs[ name ].setAttribute( 'aria-selected', name === key ? 'true' : 'false' );
+			} );
+		}
+		Object.keys( panes ).forEach( function ( name ) {
+			panes[ name ].id = 'zb-pane-' + name;
+			panes[ name ].setAttribute( 'role', 'tabpanel' );
+			panes[ name ].setAttribute( 'aria-labelledby', 'zb-tab-' + name );
+			tabs[ name ] = el( 'button', { type: 'button', class: 'zb-tab', role: 'tab', id: 'zb-tab-' + name, 'aria-controls': 'zb-pane-' + name, text: t[ name ], click: function () {
+				show( name );
+			} } );
+		} );
+		show( 'elements' );
+
+		refs.search = el( 'input', {
+			type: 'search',
+			class: 'zb-search',
+			placeholder: t.searchElements,
+			'aria-label': t.searchElements,
+			input: function () {
+				show( 'elements' );
+				filterElements( refs.search.value );
+			},
+			keydown: function ( event ) {
+				if ( 'Escape' === event.key ) {
+					event.preventDefault();
+					setInserter( false );
+				}
+			},
+		} );
+		refs.adding = el( 'div', { class: 'zb-adding', hidden: true } );
+		refs.inserter = el( 'section', { class: 'zb-inserter', id: 'zb-inserter', 'aria-label': t.add, hidden: true }, [
+			el( 'div', { class: 'zb-panel-head' }, [
+				el( 'h2', { class: 'zb-panel-title', text: t.add } ),
+				iconButton( 'no-alt', t.close, function () {
+					setInserter( false );
+					refs.addToggle.focus();
+				} ),
+			] ),
+			refs.adding,
+			el( 'div', { class: 'zb-inserter__search' }, [ icon( 'search' ), refs.search ] ),
+			el( 'div', { class: 'zb-tabs', role: 'tablist' }, [ tabs.elements, tabs.sections ] ),
+			el( 'div', { class: 'zb-panes' }, [ panes.elements, panes.sections ] ),
+		] );
+		return refs.inserter;
+	}
+
+	function setInserter( open ) {
+		state.inserter = open;
+		refs.inserter.hidden = ! open;
+		refs.addToggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		if ( ! open ) {
+			state.addTarget = null;
+		}
+		drawAdding();
+	}
+
+	/** Open the Add panel for the end of a container, or of the page (null). */
+	function openAdd( parentId ) {
+		finishInline();
+		state.addTarget = { parent: parentId || null };
+		setInserter( true );
+		refs.search.focus();
+	}
+
+	/** Say where the Add panel puts new elements, when it is not beside the selection. */
+	function drawAdding() {
+		var goal = state.addTarget;
+		var place = goal && goal.parent ? find( goal.parent ) : null;
+		refs.adding.textContent = '';
+		refs.adding.hidden = ! goal;
+		if ( ! goal ) {
+			return;
+		}
+		refs.adding.appendChild( el( 'span', { text: t.addingTo.replace( '%s', place ? nameOf( place.node ) : data.title ) } ) );
+		refs.adding.appendChild( iconButton( 'no-alt', t.addAnywhere, function () {
+			state.addTarget = null;
+			drawAdding();
+			refs.search.focus();
+		} ) );
+	}
+
+	/* ---------- layers ---------- */
 
 	function drawLayers() {
-		var focused = refs.layers.contains( document.activeElement ) ? state.selected : null;
+		var focused = refs.layers.contains( document.activeElement ) && ! document.activeElement.matches( 'input' ) ? state.selected : null;
 		refs.layers.textContent = '';
 		if ( ! state.tree.length ) {
 			refs.layers.appendChild( el( 'p', { class: 'zb-muted', text: t.layersEmpty } ) );
-			return;
 		}
 		state.tree.forEach( function ( node ) {
 			refs.layers.appendChild( layer( node ) );
 		} );
+		refs.layers.appendChild( addRow( null, t.addBlock ) );
 		if ( focused ) {
 			var row = refs.layers.querySelector( '.is-active' );
 			if ( row ) {
@@ -1177,22 +1436,57 @@
 		}
 	}
 
+	/** "Add block" under the list, or "Add to …" at the end of an open container. */
+	function addRow( parent, label ) {
+		return el( 'button', { type: 'button', class: 'zb-layer__add' + ( parent ? '' : ' zb-add-block' ), click: function () {
+			openAdd( parent ? parent.id : null );
+		} }, [ icon( 'plus' ), el( 'span', { text: label } ) ] );
+	}
+
+	/** Open by hand, or because the selection is inside it. */
+	function isOpen( node ) {
+		if ( undefined !== state.expanded[ node.id ] ) {
+			return state.expanded[ node.id ];
+		}
+		return !! state.selected && node.id !== state.selected && contains( node, state.selected );
+	}
+
+	/** The words for "hidden on the screen size being previewed", or ''. */
+	function hiddenHere( node ) {
+		var name = state.device.name;
+		if ( '1' !== String( node.atts[ 'hide_' + name ] || '' ) ) {
+			return '';
+		}
+		return t[ 'hidden' + name.charAt( 0 ).toUpperCase() + name.slice( 1 ) ];
+	}
+
 	function layer( node ) {
-		var isOpen = ! state.collapsed[ node.id ];
+		var def = defs[ node.tag ];
+		var open = isOpen( node );
+		var holds = !! ( def && def.container );
+		var name = nameOf( node );
+		var hidden = hiddenHere( node );
 		var row = el( 'div', {
-			class: 'zb-layer__row' + ( node.id === state.selected ? ' is-active' : '' ),
+			class: 'zb-layer__row' + ( node.id === state.selected ? ' is-active' : '' ) + ( hidden ? ' is-hidden' : '' ),
 			role: 'button',
 			tabindex: '0',
 			draggable: 'true',
 			'aria-pressed': node.id === state.selected ? 'true' : 'false',
+			title: name !== titleOf( node ) ? titleOf( node ) : null,
 			click: function () {
 				finishInline();
 				select( node.id, { scroll: true } );
 			},
 			keydown: function ( event ) {
+				if ( event.target !== row ) {
+					return;
+				}
 				if ( 'Enter' === event.key || ' ' === event.key ) {
 					event.preventDefault();
 					select( node.id, { scroll: true } );
+				} else if ( 'F2' === event.key ) {
+					event.preventDefault();
+					rename( node, row );
 				}
 			},
 			dragstart: function ( event ) {
@@ -1212,24 +1506,76 @@
 			drop: onDrop,
 			dragend: endDrag,
 		}, [
-			node.children.length ? el( 'span', {
-				class: 'zb-layer__toggle dashicons dashicons-arrow-' + ( isOpen ? 'down' : 'right' ) + '-alt2',
-				'aria-hidden': 'true',
-				click: function ( event ) {
-					event.stopPropagation();
-					state.collapsed[ node.id ] = isOpen;
-					drawLayers();
-				},
-			} ) : el( 'span', { class: 'zb-layer__toggle' } ),
-			icon( node.tag ? defs[ node.tag ].icon : 'wordpress-alt' ),
-			el( 'span', { class: 'zb-layer__title', text: titleOf( node ) } ),
-			el( 'span', { class: 'zb-layer__text', text: snippet( node ) } ),
+			def ? elementIcon( def ) : icon( 'file-text' ),
+			el( 'span', { class: 'zb-layer__title', text: name } ),
+			el( 'span', { class: 'zb-layer__text', text: node.atts.layer ? '' : snippet( node ) } ),
+			hidden ? el( 'span', { class: 'zb-layer__hidden', title: hidden }, [ icon( 'eye-off' ), el( 'span', { class: 'screen-reader-text', text: hidden } ) ] ) : null,
 		] );
+		var toggle = holds || node.children.length ? el( 'button', {
+			type: 'button',
+			class: 'zb-layer__toggle',
+			'aria-expanded': open ? 'true' : 'false',
+			'aria-label': name,
+			click: function () {
+				state.expanded[ node.id ] = ! open;
+				drawLayers();
+			},
+		}, [ icon( 'chevron-right' ) ] ) : el( 'span', { class: 'zb-layer__toggle' } );
 
-		return el( 'div', {}, [
-			row,
-			node.children.length && isOpen ? el( 'div', { class: 'zb-layer__children' }, node.children.map( layer ) ) : null,
+		return el( 'div', { class: 'zb-layer' }, [
+			el( 'div', { class: 'zb-layer__line' }, [ toggle, row ] ),
+			open ? el( 'div', { class: 'zb-layer__children' }, node.children.map( layer ).concat( holds ? [ addRow( node, t.addTo.replace( '%s', name ) ) ] : [] ) ) : null,
 		] );
+	}
+
+	/** Type a name for an element in the layers list; an empty one gives it back its own. */
+	function rename( node, row ) {
+		var title = row.querySelector( '.zb-layer__title' );
+		if ( ! defs[ node.tag ] || ! title ) {
+			return;
+		}
+		var input = el( 'input', { type: 'text', class: 'zb-layer__rename', 'aria-label': t.layerName, placeholder: titleOf( node ) } );
+		input.value = node.atts.layer || '';
+		var done = false;
+		function finish( keep ) {
+			if ( done ) {
+				return;
+			}
+			done = true;
+			var value = input.value.replace( /\s+/g, ' ' ).trim();
+			if ( keep && value !== ( node.atts.layer || '' ) ) {
+				setOption( node, { key: 'layer', default: '' }, value );
+				drawInspector();
+			} else {
+				drawLayers();
+			}
+		}
+		[ 'click', 'dblclick', 'mousedown' ].forEach( function ( type ) {
+			input.addEventListener( type, function ( event ) {
+				event.stopPropagation();
+			} );
+		} );
+		input.addEventListener( 'keydown', function ( event ) {
+			event.stopPropagation();
+			if ( 'Enter' === event.key || 'Escape' === event.key ) {
+				event.preventDefault();
+				finish( 'Enter' === event.key );
+			}
+		} );
+		input.addEventListener( 'blur', function () {
+			finish( true );
+		} );
+		row.draggable = false;
+		title.replaceWith( input );
+		input.focus();
+		input.select();
+	}
+
+	/** The side panel shows the selected element's options, or the layers list. */
+	function drawView() {
+		var options = !! state.selected && ! state.browse && !! find( state.selected );
+		refs.layersView.hidden = options;
+		refs.optionsView.hidden = ! options;
 	}
 
 	/* ---------- options panel ---------- */
@@ -1245,6 +1591,14 @@
 
 		var node = place.node;
 		var def = defs[ node.tag ];
+		body.appendChild( el( 'button', { type: 'button', class: 'zb-back', click: function () {
+			state.browse = true;
+			drawView();
+			var row = refs.layers.querySelector( '.is-active' );
+			if ( row ) {
+				row.focus();
+			}
+		} }, [ icon( 'arrow-left' ), el( 'span', { text: t.layers } ) ] ) );
 		body.appendChild( el( 'div', { class: 'zb-inspector__head' }, [
 			elementIcon( def ),
 			el( 'strong', { text: titleOf( node ) } ),
@@ -1265,6 +1619,15 @@
 			iconButton( 'trash', t.remove, function () {
 				remove( node.id );
 			} ),
+			def ? iconButton( 'pencil', t.rename, function () {
+				// Back to the layers list, with the name ready to type.
+				state.browse = true;
+				drawView();
+				var row = refs.layers.querySelector( '.zb-layer__row.is-active' );
+				if ( row ) {
+					rename( node, row );
+				}
+			} ) : null,
 			def && data.canSave ? iconButton( 'star-empty', t.saveTemplate, function () {
 				saveTemplate( node );
 			} ) : null,
@@ -1943,10 +2306,27 @@
 	function setDevice( device ) {
 		state.device = device;
 		refs.device.className = 'zb-device zb-device--' + device.name;
-		refs.devices.forEach( function ( button, index ) {
-			button.setAttribute( 'aria-pressed', DEVICES[ index ] === device ? 'true' : 'false' );
+		refs.devices.forEach( function ( button ) {
+			button.setAttribute( 'aria-pressed', button.getAttribute( 'data-device' ) === device.name ? 'true' : 'false' );
 		} );
 		drawInspector();
+		drawLayers();
+		drawDeviceMarks();
+		queueTags();
+	}
+
+	/** A dot on a screen size where the selected element has values of its own. */
+	function drawDeviceMarks() {
+		var place = state.selected ? find( state.selected ) : null;
+		var fields = place && defs[ place.node.tag ] ? defs[ place.node.tag ].options : [];
+		refs.devices.forEach( function ( button ) {
+			var device = DEVICES[ Number( button.getAttribute( 'data-index' ) ) ];
+			var own = !! device.suffix && fields.some( function ( field ) {
+				return field.responsive && '' !== String( place.node.atts[ field.key + device.suffix ] || '' );
+			} );
+			button.classList.toggle( 'has-values', own );
+			button.title = own ? t.ownValues.replace( '%s', t[ device.name ] ) : t[ device.name ];
+		} );
 	}
 
 	/** Choose the page template; the preview page is loaded again with it. */
@@ -1954,7 +2334,7 @@
 		if ( ! data.templates.length ) {
 			return null;
 		}
-		var select = el( 'select', { class: 'zb-page-template', 'aria-label': t.pageTemplate, title: t.pageTemplate, change: function () {
+		var select = el( 'select', { class: 'zb-page-template', 'aria-label': t.pageTemplate, change: function () {
 			finishInline();
 			state.template = select.value;
 			refs.iframe.src = data.previewUrl + '&zola_builder_template=' + encodeURIComponent( select.value );
@@ -1966,71 +2346,255 @@
 		return select;
 	}
 
+	/** A menu under its button: the browser's popover, so it closes with Escape or a click elsewhere. */
+	function menu( id, button, children ) {
+		var panel = el( 'div', { class: 'zb-menu', id: id, popover: 'auto' }, children );
+		button.setAttribute( 'popovertarget', id );
+		panel.addEventListener( 'beforetoggle', function ( event ) {
+			if ( 'open' === event.newState ) {
+				var box = button.getBoundingClientRect();
+				panel.style.top = ( box.bottom + 6 ) + 'px';
+				panel.style.left = Math.max( 8, Math.min( box.left, window.innerWidth - 340 ) ) + 'px';
+			}
+		} );
+		return panel;
+	}
+
+	/** Clicks inside the preview frame do not reach this page, so they close open menus here. */
+	function closeMenus() {
+		document.querySelectorAll( '.zb-menu' ).forEach( function ( panel ) {
+			try {
+				if ( panel.matches( ':popover-open' ) ) {
+					panel.hidePopover();
+				}
+			} catch ( error ) {}
+		} );
+	}
+
+	function menuItem( iconName, label, attrs, extra ) {
+		return el( attrs.href ? 'a' : 'button', Object.assign( attrs.href ? {} : { type: 'button' }, attrs, { class: 'zb-menu__item ' + ( attrs.class || '' ) } ), [
+			iconName ? icon( iconName ) : null,
+			el( 'span', { class: 'zb-menu__label', text: label } ),
+		].concat( extra || [] ) );
+	}
+
+	/** The document menu: pages, posts, saved Blocks and template parts, each a list of its own. */
+	function buildDocuments( button ) {
+		var home = el( 'div', { class: 'zb-menu__home' } );
+		var list = el( 'div', { class: 'zb-menu__sub', hidden: true } );
+
+		function back() {
+			list.hidden = true;
+			home.hidden = false;
+			var first = home.querySelector( 'button' );
+			if ( first ) {
+				first.focus();
+			}
+		}
+
+		function open( part ) {
+			list.textContent = '';
+			list.appendChild( el( 'div', { class: 'zb-menu__bar' }, [
+				iconButton( 'arrow-left-alt2', t.back, back ),
+				el( 'strong', { text: part.label } ),
+			] ) );
+			list.appendChild( el( 'div', { class: 'zb-menu__list' }, part.items.map( function ( item ) {
+				var note = item.part || ( item.draft ? t.draft : '' );
+				return menuItem( null, item.title, { href: item.url, class: 'zb-menu__link' + ( item.empty ? ' is-empty' : '' ), 'aria-current': item.current ? 'page' : null }, [
+					note ? el( 'span', { class: 'zb-menu__note', text: note } ) : null,
+					item.current ? icon( 'check' ) : null,
+				] );
+			} ) ) );
+			home.hidden = true;
+			list.hidden = false;
+			var first = list.querySelector( 'a' );
+			if ( first ) {
+				first.focus();
+			}
+		}
+
+		data.documents.forEach( function ( part ) {
+			if ( part.heading ) {
+				home.appendChild( el( 'p', { class: 'zb-menu__heading', text: part.heading } ) );
+			}
+			home.appendChild( menuItem( part.icon, part.label, { click: function () {
+				open( part );
+			} }, [ icon( 'chevron-right' ) ] ) );
+		} );
+		var panel = menu( 'zb-docs', button, [ home, list ] );
+		panel.classList.add( 'zb-menu--docs' );
+		panel.addEventListener( 'toggle', function ( event ) {
+			if ( 'closed' === event.newState ) {
+				list.hidden = true;
+				home.hidden = false;
+			}
+		} );
+		return panel;
+	}
+
+	/** Page settings: the page template, reloading the preview, the live page and the way back. */
+	function buildSettings( button ) {
+		var select = templateSelect();
+		return menu( 'zb-settings', button, [
+			select ? el( 'div', { class: 'zb-menu__field' }, [ el( 'span', { class: 'zb-menu__heading', text: t.pageTemplate } ), select ] ) : null,
+			menuItem( 'update', t.reload, { click: function () {
+				finishInline();
+				refs.iframe.contentWindow.location.reload();
+			} } ),
+			data.viewUrl ? menuItem( 'external-link', t.view, { href: data.viewUrl, target: '_blank', rel: 'noopener' } ) : null,
+			menuItem( 'logout', t.exit, { href: data.editUrl } ),
+		] );
+	}
+
+	/** What is being edited, as an icon: a page, a post, a saved Block or a part of the site. */
+	function kindIcon() {
+		var isPart = ( data.documents || [] ).some( function ( part ) {
+			return 'parts' === part.name && part.items.some( function ( item ) {
+				return item.current;
+			} );
+		} );
+		return isPart ? 'template' : { page: 'file-text', post: 'news', block: 'components' }[ data.kind ] || 'file-text';
+	}
+
+	var LOGO = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10.5 10.5h11l-11 11h11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 	function buildTopbar() {
 		refs.status = el( 'span', { class: 'zb-status', role: 'status' } );
 		refs.undo = iconButton( 'undo', t.undo, undo );
 		refs.redo = iconButton( 'redo', t.redo, redo );
-		refs.save = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: t.save, click: function () {
+		refs.save = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: data.published ? t.update : t.save, click: function () {
 			save();
 		} } );
 
-		refs.devices = DEVICES.map( function ( device ) {
-			var button = iconButton( device.icon, t[ device.name ], function () {
-				setDevice( device );
-			} );
-			button.setAttribute( 'aria-pressed', device === state.device ? 'true' : 'false' );
-			return button;
+		// Small to large, left to right.
+		refs.devices = DEVICES.slice().reverse().map( function ( device ) {
+			return el( 'button', {
+				type: 'button',
+				class: 'zb-device-btn',
+				'data-device': device.name,
+				'data-index': String( DEVICES.indexOf( device ) ),
+				'aria-label': t[ device.name ],
+				title: t[ device.name ],
+				'aria-pressed': device === state.device ? 'true' : 'false',
+				click: function () {
+					setDevice( device );
+				},
+			}, [ icon( device.icon ) ] );
 		} );
 
+		refs.panelToggle = el( 'button', { type: 'button', class: 'zb-icon-btn zb-panel-toggle', 'aria-label': t.panel, title: t.panel, 'aria-expanded': 'true', 'aria-controls': 'zb-sidebar', click: function () {
+			setPanel( state.panelHidden );
+		} }, [ icon( 'layout-sidebar-left-collapse' ) ] );
+		refs.addToggle = el( 'button', { type: 'button', class: 'zb-add-toggle', 'aria-expanded': 'false', 'aria-controls': 'zb-inserter', click: function () {
+			if ( state.inserter ) {
+				setInserter( false );
+			} else {
+				state.addTarget = null;
+				setInserter( true );
+			}
+		} }, [ icon( 'plus' ), el( 'span', { text: t.add } ) ] );
+
+		var logo = el( 'a', { class: 'zb-logo', href: data.editUrl, title: t.exit, 'aria-label': t.exit } );
+		logo.innerHTML = LOGO;
+		var hasDocuments = data.documents && data.documents.length;
+		var docButton = el( 'button', { type: 'button', class: 'zb-doc', title: t.documents, disabled: ! hasDocuments }, [
+			icon( kindIcon() ),
+			el( 'span', { class: 'zb-doc__title', text: data.title } ),
+			hasDocuments ? icon( 'chevron-down' ) : null,
+		] );
+		var settings = el( 'button', { type: 'button', class: 'zb-icon-btn zb-settings-toggle', 'aria-label': t.settings, title: t.settings }, [ icon( 'settings' ) ] );
+
 		return el( 'header', { class: 'zb-topbar' }, [
-			el( 'div', { class: 'zb-topbar__group zb-topbar__title' }, [
-				icon( 'layout' ),
-				el( 'strong', { text: 'Zola Builder' } ),
-				el( 'span', { class: 'zb-doc-title', text: data.title } ),
+			el( 'div', { class: 'zb-topbar__start' }, [
+				logo,
+				docButton,
+				settings,
+				hasDocuments ? buildDocuments( docButton ) : null,
+				buildSettings( settings ),
 			] ),
-			el( 'div', { class: 'zb-topbar__group' }, refs.devices.concat( templateSelect() ) ),
-			el( 'div', { class: 'zb-topbar__group zb-topbar__end' }, [
-				refs.status,
-				refs.undo,
-				refs.redo,
-				iconButton( 'update', t.reload, function () {
-					finishInline();
-					refs.iframe.contentWindow.location.reload();
-				} ),
-				data.viewUrl ? el( 'a', { class: 'zb-btn', href: data.viewUrl, target: '_blank', rel: 'noopener', text: t.view } ) : null,
-				el( 'a', { class: 'zb-btn', href: data.editUrl, text: t.exit } ),
-				refs.save,
+			el( 'div', { class: 'zb-topbar__main' }, [
+				el( 'div', { class: 'zb-topbar__group' }, [ refs.panelToggle, refs.addToggle ] ),
+				el( 'div', { class: 'zb-devices', role: 'group', 'aria-label': t.screenSize }, refs.devices ),
+				el( 'div', { class: 'zb-topbar__group zb-topbar__end' }, [
+					refs.status,
+					refs.undo,
+					refs.redo,
+					refs.save,
+					data.viewUrl ? el( 'a', { class: 'zb-icon-btn zb-preview-link', href: data.viewUrl, target: '_blank', rel: 'noopener', 'aria-label': t.preview, title: t.preview }, [ icon( 'player-play' ) ] ) : null,
+				] ),
 			] ),
 		] );
 	}
 
+	function setPanel( show ) {
+		state.panelHidden = ! show;
+		refs.app.classList.toggle( 'is-panel-hidden', ! show );
+		refs.panelToggle.setAttribute( 'aria-expanded', show ? 'true' : 'false' );
+		queueTags();
+	}
+
 	/* ---------- layout ---------- */
 
+	/** A single post or product template shows one of them: this picks which. */
+	function sampleChooser() {
+		var samples = data.samples && data.samples.items;
+		if ( ! samples || ! samples.length ) {
+			return null;
+		}
+		var select = el( 'select', { class: 'zb-sample__select', 'aria-label': t.previewPick, change: function () {
+			state.sample = Number( select.value );
+			renderPreview();
+		} }, samples.map( function ( item ) {
+			return el( 'option', { value: String( item.id ), text: t.previewWith.replace( '%s', item.title ) } );
+		} ) );
+		select.value = String( state.sample );
+		return el( 'div', { class: 'zb-sample' }, [ icon( 'eye' ), select, icon( 'chevron-down' ) ] );
+	}
+
+	/** The side panel: the layers list, or the options of the selected element. */
 	function buildSidebar() {
 		refs.layers = el( 'div', { class: 'zb-layers' } );
-		refs.templates = el( 'div', {} );
-		drawTemplates();
-		var panes = { elements: buildElements(), templates: refs.templates, layers: refs.layers };
-		var tabs = {};
-
-		function show( key ) {
-			Object.keys( panes ).forEach( function ( name ) {
-				panes[ name ].hidden = name !== key;
-				tabs[ name ].setAttribute( 'aria-selected', name === key ? 'true' : 'false' );
-			} );
-		}
-		Object.keys( panes ).forEach( function ( name ) {
-			panes[ name ].setAttribute( 'role', 'tabpanel' );
-			tabs[ name ] = el( 'button', { type: 'button', class: 'zb-tab', role: 'tab', text: t[ name ], click: function () {
-				show( name );
-			} } );
-		} );
-		show( 'elements' );
-
-		return el( 'aside', { class: 'zb-sidebar' }, [
-			el( 'div', { class: 'zb-tabs', role: 'tablist' }, [ tabs.elements, tabs.templates, tabs.layers ] ),
-			el( 'div', { class: 'zb-panes' }, [ panes.elements, panes.templates, panes.layers ] ),
+		refs.inspector = el( 'div', { class: 'zb-inspector__body' } );
+		refs.optionsView = el( 'div', { class: 'zb-inspector', hidden: true }, [ refs.inspector ] );
+		refs.layersView = el( 'div', { class: 'zb-layers-view' }, [
+			sampleChooser(),
+			el( 'h2', { class: 'screen-reader-text', text: t.layers } ),
+			refs.layers,
 		] );
+		return el( 'aside', { class: 'zb-sidebar', id: 'zb-sidebar', 'aria-label': t.layers }, [ refs.layersView, refs.optionsView ] );
+	}
+
+	/** Copy the selected element, to paste here or on another page. */
+	function copyNode( id ) {
+		var place = find( id );
+		if ( ! place || ! defs[ place.node.tag ] ) {
+			return;
+		}
+		try {
+			window.localStorage.setItem( CLIPBOARD, JSON.stringify( place.node ) );
+		} catch ( error ) {
+			return;
+		}
+		state.message = t.copied;
+		state.isError = false;
+		drawStatus();
+	}
+
+	/** Paste what was copied beside the selection. False when there is nothing to paste. */
+	function pasteNode() {
+		var stored = null;
+		try {
+			stored = JSON.parse( window.localStorage.getItem( CLIPBOARD ) || 'null' );
+		} catch ( error ) {
+			stored = null;
+		}
+		if ( ! stored || 'object' !== typeof stored || ! defs[ stored.tag ] || ! Array.isArray( stored.children ) ) {
+			return false;
+		}
+		finishInline();
+		insert( makeNode( stored ) );
+		scrollTo = state.selected;
+		return true;
 	}
 
 	function onKeydown( event ) {
@@ -2054,6 +2618,21 @@
 		} else if ( modifier && 'y' === key ) {
 			event.preventDefault();
 			redo();
+		} else if ( modifier && 'c' === key && state.selected ) {
+			var chosen = ( event.target.ownerDocument || document ).getSelection();
+			// Text picked on the page is copied as text.
+			if ( chosen && ! chosen.isCollapsed ) {
+				return;
+			}
+			event.preventDefault();
+			copyNode( state.selected );
+		} else if ( modifier && 'v' === key ) {
+			if ( pasteNode() ) {
+				event.preventDefault();
+			}
+		} else if ( modifier && 'd' === key && state.selected ) {
+			event.preventDefault();
+			duplicate( state.selected );
 		} else if ( state.selected && 0 === event.key.indexOf( 'Arrow' ) && nudge( state.selected, event ) ) {
 			event.preventDefault();
 		} else if ( state.selected && ( 'Delete' === event.key || 'Backspace' === event.key ) ) {
@@ -2061,6 +2640,9 @@
 			remove( state.selected );
 		} else if ( 'Escape' === event.key && state.selected ) {
 			select( null );
+		} else if ( 'Escape' === event.key && state.inserter ) {
+			setInserter( false );
+			refs.addToggle.focus();
 		}
 	}
 
@@ -2074,16 +2656,16 @@
 		refs.headings = el( 'p', { class: 'zb-headings', role: 'status' } );
 		refs.headings.hidden = true;
 		refs.canvas = el( 'main', { class: 'zb-canvas' }, [ refs.device, refs.headings ] );
-		refs.inspector = el( 'div', { class: 'zb-inspector__body' } );
 
-		document.body.appendChild( el( 'div', { class: 'zb-app' }, [
+		refs.app = el( 'div', { class: 'zb-app' }, [
 			buildTopbar(),
 			el( 'div', { class: 'zb-body' }, [
 				buildSidebar(),
+				buildInserter(),
 				refs.canvas,
-				el( 'aside', { class: 'zb-inspector' }, [ el( 'h2', { class: 'zb-inspector__title', text: t.inspector } ), refs.inspector ] ),
 			] ),
-		] ) );
+		] );
+		document.body.appendChild( refs.app );
 
 		document.addEventListener( 'keydown', onKeydown );
 		document.addEventListener( 'mousedown', finishInline );

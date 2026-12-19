@@ -251,7 +251,7 @@ function zola_builder_ui_strings(): array {
 		'earlier'      => __( 'Move earlier', 'zola' ),
 		'later'        => __( 'Move later', 'zola' ),
 		'elementsHint' => __( 'Click an element to add it, or drag it onto the page.', 'zola' ),
-		'layersEmpty'  => __( 'This page is empty. Add a Section from the Elements tab to start.', 'zola' ),
+		'layersEmpty'  => __( 'This page is empty. Press Add block to start.', 'zola' ),
 		'canvasEmpty'  => __( 'Drag an element here to start', 'zola' ),
 		'selectHint'   => __( 'Select an element on the page to edit its options.', 'zola' ),
 		'inlineHint'   => __( 'You can also double-click the element on the page to edit it there.', 'zola' ),
@@ -264,6 +264,38 @@ function zola_builder_ui_strings(): array {
 		'view'         => __( 'View page', 'zola' ),
 		'exit'         => __( 'Exit to WordPress', 'zola' ),
 		'save'         => __( 'Save', 'zola' ),
+		'update'       => __( 'Update', 'zola' ),
+		'screenSize'   => __( 'Screen size', 'zola' ),
+		'copied'       => __( 'Copied. Paste it with Ctrl+V or ⌘V, on this page or another.', 'zola' ),
+		'preview'      => __( 'Preview in a new tab', 'zola' ),
+		'documents'    => __( 'Open another page, post or template', 'zola' ),
+		'back'         => __( 'Back', 'zola' ),
+		'backLayers'   => __( 'Back to the layers', 'zola' ),
+		'settings'     => __( 'Page settings', 'zola' ),
+		'panel'        => __( 'Show or hide the side panel', 'zola' ),
+		'add'          => __( 'Add', 'zola' ),
+		'addBlock'     => __( 'Add block', 'zola' ),
+		/* translators: %s: the name of a container in the layers list, such as Hero. */
+		'addTo'        => __( 'Add to %s', 'zola' ),
+		/* translators: %s: the name of the element new ones go into. */
+		'addingTo'     => __( 'Adding to: %s', 'zola' ),
+		'addAnywhere'  => __( 'Add beside the selection instead', 'zola' ),
+		'close'        => __( 'Close', 'zola' ),
+		'sections'     => __( 'Sections', 'zola' ),
+		'searchElements' => __( 'Search elements', 'zola' ),
+		'noElements'   => __( 'No element has that name.', 'zola' ),
+		/* translators: %s: the title of the post or product a template is shown with. */
+		'previewWith'  => __( 'Preview: %s', 'zola' ),
+		'previewPick'  => __( 'Show the template with', 'zola' ),
+		'rename'       => __( 'Rename', 'zola' ),
+		'layerName'    => __( 'Name in the layers list', 'zola' ),
+		'draft'        => __( 'Draft', 'zola' ),
+		'notChosen'    => __( 'Not chosen', 'zola' ),
+		'hiddenDesktop' => __( 'Hidden on desktop', 'zola' ),
+		'hiddenTablet' => __( 'Hidden on tablet', 'zola' ),
+		'hiddenMobile' => __( 'Hidden on mobile', 'zola' ),
+		/* translators: %s: device name, e.g. "Tablet". */
+		'ownValues'    => __( '%s: the selected element has values of its own', 'zola' ),
 		'saving'       => __( 'Saving…', 'zola' ),
 		'saved'        => __( 'Saved', 'zola' ),
 		'unsaved'      => __( 'Unsaved changes', 'zola' ),
@@ -307,6 +339,106 @@ function zola_builder_ui_strings(): array {
 	);
 }
 
+/* ---------- what the document menu lists ---------- */
+
+/**
+ * The newest items of one kind the user can open in the builder, for the
+ * document menu at the top of the editor.
+ *
+ * @param string  $type    Post type.
+ * @param WP_Post $current The item being edited, marked as such.
+ * @return array<int, array{title: string, url: string, current: bool, draft: bool}>
+ */
+function zola_builder_document_items( string $type, WP_Post $current ): array {
+	if ( ! post_type_exists( $type ) ) {
+		return array();
+	}
+	$posts = get_posts( array(
+		'post_type'        => $type,
+		'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
+		'numberposts'      => 30,
+		'orderby'          => 'modified',
+		'order'            => 'DESC',
+		'suppress_filters' => false,
+	) );
+	$items = array();
+	foreach ( $posts as $post ) {
+		if ( ! zola_builder_user_can_edit( $post->ID ) ) {
+			continue;
+		}
+		$title   = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$items[] = array(
+			'title'   => '' === trim( $title ) ? __( '(no title)', 'zola' ) : $title,
+			'url'     => zola_builder_launch_url( $post->ID ),
+			'current' => $post->ID === $current->ID,
+			'draft'   => 'publish' !== $post->post_status,
+		);
+	}
+	return $items;
+}
+
+/**
+ * The parts of the site a saved Block stands in for (header, footer, single
+ * post …): the Block chosen for each, opened in the builder, or the place in
+ * the Customizer to choose one.
+ *
+ * @return array<int, array{title: string, part: string, url: string, current: bool, empty: bool}>
+ */
+function zola_builder_template_parts( WP_Post $current ): array {
+	$parts = array();
+	$slots = function_exists( 'zola_site_template_slots' ) ? zola_site_template_slots() : array();
+	$found = array();
+	foreach ( $slots as $slot => $info ) {
+		$found[ $slot ] = array( $info['label'], absint( get_theme_mod( 'zola_template_' . $slot, 0 ) ), 'zola_template_' . $slot );
+	}
+	if ( function_exists( 'zola_footer_block_id' ) ) {
+		$found['footer'] = array( __( 'Footer', 'zola' ), absint( get_theme_mod( 'zola_footer_block', 0 ) ), 'zola_footer_block' );
+	}
+	foreach ( $found as $slot => list( $label, $id, $setting ) ) {
+		$id    = $id ? zola_get_translated_post_id( $id ) : 0;
+		$block = $id ? get_post( $id ) : null;
+		$ready = $block && 'wp_block' === $block->post_type && zola_builder_user_can_edit( $block->ID );
+		if ( ! $ready && ! current_user_can( 'customize' ) ) {
+			continue;
+		}
+		$parts[] = array(
+			'title'   => $label,
+			'part'    => $ready ? html_entity_decode( get_the_title( $block ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : __( 'Not chosen', 'zola' ),
+			'url'     => $ready ? zola_builder_launch_url( $block->ID ) : admin_url( 'customize.php?autofocus[control]=' . $setting ),
+			'current' => $ready && $block->ID === $current->ID,
+			'empty'   => ! $ready,
+		);
+	}
+	return $parts;
+}
+
+/** The document menu: pages, posts, saved Blocks and the site's template parts. */
+function zola_builder_documents_for_ui( WP_Post $current ): array {
+	$lists = array(
+		array( 'name' => 'pages', 'label' => __( 'Pages', 'zola' ), 'icon' => 'file-text', 'items' => zola_builder_document_items( 'page', $current ) ),
+		array( 'name' => 'posts', 'label' => __( 'Posts', 'zola' ), 'icon' => 'news', 'items' => zola_builder_document_items( 'post', $current ) ),
+		array( 'name' => 'blocks', 'label' => __( 'Blocks', 'zola' ), 'heading' => __( 'Reusable', 'zola' ), 'icon' => 'components', 'items' => zola_builder_document_items( 'wp_block', $current ) ),
+		array( 'name' => 'parts', 'label' => __( 'Site templates', 'zola' ), 'heading' => __( 'Layout', 'zola' ), 'icon' => 'template', 'items' => zola_builder_template_parts( $current ) ),
+	);
+	return array_values( array_filter( $lists, static fn( array $list ): bool => (bool) $list['items'] ) );
+}
+
+/**
+ * The posts a single post or product template can be shown with while it is
+ * edited, newest first, and the one shown at first. Empty for anything else.
+ */
+function zola_builder_samples_for_ui( WP_Post $post ): array {
+	$type = function_exists( 'zola_site_template_sample_type' ) ? zola_site_template_sample_type( $post ) : '';
+	if ( '' === $type ) {
+		return array( 'items' => array(), 'chosen' => 0 );
+	}
+	$items = array();
+	foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) ) as $item ) {
+		$items[] = array( 'id' => $item->ID, 'title' => html_entity_decode( get_the_title( $item ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
+	}
+	return array( 'items' => $items, 'chosen' => $items ? $items[0]['id'] : 0 );
+}
+
 /* ---------- shell renderer ---------- */
 
 /** Output the full-screen builder shell for a post, then the caller exits. */
@@ -344,6 +476,10 @@ function zola_builder_render_shell( int $post_id ): void {
 		'templates'    => zola_builder_page_templates( $post ),
 		'template'     => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
 		'tree'         => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
+		'published'    => 'publish' === $post->post_status,
+		'kind'         => 'wp_block' === $post->post_type ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ),
+		'documents'    => zola_builder_documents_for_ui( $post ),
+		'samples'      => zola_builder_samples_for_ui( $post ),
 		'i18n'         => zola_builder_ui_strings(),
 	);
 
