@@ -39,6 +39,14 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
   - ฟังก์ชัน, hook, ทะเบียน element (รวมลำดับ) และ HTML ของ ready-made section กับ preset ทุกตัวเหมือนเดิม (ต่างแค่ค่าที่ขึ้นกับเวลา)
   - หน้าแรก, ค้นหา, หมวดหมู่, หน้า, โพสต์ ได้ HTML เหมือนเดิม (ต่างแค่ path ของไฟล์)
   - ข้อความแปลไทย 936/936 เหมือนเดิม
+- **template แยกเป็นชิ้น** (2026-12-19): ไฟล์ template หลักเหลือแค่เปิด `<main>` แล้วเรียก `get_template_part()` ธีมลูกจึงแทนทีละชิ้นได้โดยก๊อปไฟล์เดียว:
+  - `template-parts/pages/`: `page-title.php` (แถบหัวเรื่องของหน้าและรายการ ใช้ร่วมกัน 4 ที่), `page.php` และ `not-found.php`
+  - `template-parts/posts/`: `archive.php` (รายการการ์ด ใช้ร่วมกันใน blog, archive และ search), `content-card.php`, `single.php`, `share.php` และ `related.php`
+  - `template-parts/footer/footer.php`
+  - `sidebar.php`
+  - header ยังวาดจาก `inc/structure/header.php` เพราะ Header Builder สร้างจากค่าใน Customizer
+  - ชื่อไฟล์ page template (`template-full-width.php`, `template-canvas.php`) คงเดิม เพราะหน้าเก็บชื่อไฟล์ไว้ใน `_wp_page_template`
+  - ตรวจแล้ว: เรนเดอร์ 25 แบบ (blog, แบ่งหน้า, sidebar, footer block, โพสต์ที่มีแท็ก/คอมเมนต์/โพสต์ที่เกี่ยวข้อง/แบ่งหน้า/ปิดแชร์, หน้า, ซ่อนหัวเรื่อง, Full Width, Canvas, หมวดหมู่, คำอธิบาย, แท็ก, ผู้เขียน, วันที่, ค้นหาเจอ/ไม่เจอ, 404) ได้ HTML เหมือนเดิมทุกหน้า (ต่างแค่ช่องว่างระหว่างแท็ก)
 
 ### โครงสร้าง & Templates
 - **Header Builder** — header เดียวทั้งไซต์ แยก desktop/mobile พร้อม sticky header, store header, search, mobile menu/overlay
@@ -48,7 +56,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - เมนูหลักรองรับ 3 ชั้น (ชั้นที่ 3 กางออกด้านข้าง และพลิกกลับเมื่อชนขอบจอ)
 - ตัวเลือก "แสดงโลโก้เป็นสีดำบน header สีอ่อน" สำหรับโลโก้สีขาว (Site Identity)
 - Page templates: **Zola Full Width**, **Zola Canvas** (ไม่มี header/footer)
-- `template-parts/content-card.php` (การ์ดโพสต์)
+- template แยกเป็นชิ้นใน `template-parts/` (ดูหัวข้อโครงสร้างไฟล์ด้านบน) · `template-parts/posts/content-card.php` (การ์ดโพสต์)
 
 ### Customizer
 - หมวด: Header (+ Main / Bottom / Mobile Menu / Sticky / Store / Search / Dropdown), Style, Blog, Layout, Footer, Pages, Portfolio, Share, WooCommerce, Cookie Consent

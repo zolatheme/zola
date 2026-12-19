@@ -123,7 +123,7 @@ function zola_builder_posts_cards( array $atts, int $page, int &$pages ): string
 		$query->the_post();
 		ob_start();
 		// The first card of the first page holds the image the visitor sees first.
-		get_template_part( 'template-parts/content', 'card', array(
+		get_template_part( 'template-parts/posts/content', 'card', array(
 			'prioritize_image' => 1 === $page && '' === $html,
 			'sizes'            => zola_builder_image_sizes( $columns ),
 		) );

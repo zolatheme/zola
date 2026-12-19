@@ -57,7 +57,7 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - Text read from builder content (meta description, excerpts) goes through `zola_builder_plain_text()`, never `strip_shortcodes()`, which would drop every element's words.
 - Link and button text in ready-made sections and presets says where it leads: never "Read more", "Learn more", "Click here" or "Start" alone (Lighthouse fails them).
 - Anything tapped is at least 24×24px; a looping animation moves only `transform` and `opacity`, and stops under `prefers-reduced-motion`.
-- An `<img>` gets `sizes` for the width it really shows at, so the browser does not fetch a bigger file. Post cards take `'sizes'` and `'heading'` (h2/h3/h4) through `get_template_part( 'template-parts/content', 'card', $args )`; lists default to `zola_post_card_sizes()`.
+- An `<img>` gets `sizes` for the width it really shows at, so the browser does not fetch a bigger file. Post cards take `'sizes'` and `'heading'` (h2/h3/h4) through `get_template_part( 'template-parts/posts/content', 'card', $args )`; lists default to `zola_post_card_sizes()`.
 - Every page a search engine indexes has a meta description and one main heading: a template that hides the title (or a page set to) prints the content with `zola_the_content_with_title()`; lists are described and given a canonical address in `inc/structure/head.php` (`zola_listing_summary()`, `zola_listing_url()`), which step aside for SEO plugins.
 - A small stylesheet gets `wp_style_add_data( $handle, 'path', $file )` so WordPress inlines it; keep `theme.css` the only render-blocking file.
 - SEO plugins: the theme's description, canonical and share tags print only while `zola_has_seo_plugin()` is false (Rank Math counts once its front end runs, i.e. after its setup wizard). SEO plugins read stored content, where builder elements are shortcodes, so `inc/integrations/seo-plugins/seo-plugins.php` hands Rank Math the rendered page through its hooks (`rank_math/replacements` — its post arrives as a copy with shortcodes stripped, so read the post again —, `opengraph/*/add_additional_images`, `sitemap/urlimages`, `links/content`, `frontend/canonical`, `frontend/description`, and the `rank_math_content` JS filter in the editor). A new element with a picture or link option needs nothing more: `zola_builder_image_ids()` and `zola_builder_render_html()` find them.
@@ -82,6 +82,14 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - `inc/extensions/<name>/<name>.php` — an optional front-end feature (cookie notice; a future live search, popup, etc.).
 - `inc/integrations/<name>/` — support for another plugin (multi-language, SEO plugins).
 - `inc/woocommerce/` — shop support, loaded only when WooCommerce is active.
+- **Templates are thin**: a root template (`index.php`, `archive.php`, `search.php`, `single.php`, `page.php`, `404.php`, `footer.php`) only opens `<main>` and calls `get_template_part()`; the markup lives in `template-parts/`, so a child theme can replace one piece by copying one file:
+  - `template-parts/pages/` — `page-title.php` (the title band of pages and lists: `tag`, `class`, `eyebrow`, `title`, `description` in `$args`), `page.php`, `not-found.php`.
+  - `template-parts/posts/` — `archive.php` (the card list of the blog, archives and search: `grid_class`, `pagination`, `empty`, `search_form`), `content-card.php`, `single.php`, `share.php`, `related.php`.
+  - `template-parts/footer/footer.php` — the theme's own footer (a saved Block can replace it).
+  - `sidebar.php` — the blog sidebar, loaded by `zola_render_blog_sidebar()`.
+  - The header stays in `inc/structure/header.php`: the Header Builder draws it from Customizer settings.
+  - Keep the page template file names `template-full-width.php` and `template-canvas.php`: pages store them in `_wp_page_template`, so renaming one drops every page that uses it back to the default template.
+  - Variables in a template part start with `zola_` (WordPress puts query variables such as `$title` and `$page` in the same scope).
 - `assets/{css,js}/` keep the always-loaded files at the top (`theme.css`, `theme.js`, `woocommerce.css`, `blocks.css`, `editor.css`, `rtl.css`) and group the rest in `builder/`, `admin/`, `extensions/`; pictures in `assets/img/`. Keep asset **handles** unchanged when moving files: child themes and tests refer to them.
 
 ## Conventions — follow these

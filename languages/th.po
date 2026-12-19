@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 06:51+0700\n"
+"POT-Creation-Date: 2026-12-19 07:02+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -13,42 +13,26 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: 404.php:8 inc/structure/breadcrumbs.php:89
-msgid "Page not found"
-msgstr "ไม่พบหน้านี้"
-
-#: 404.php:8
-msgid "Let’s find a better direction."
-msgstr "มาหาทางไปต่อกันดีกว่า"
-
-#: 404.php:8
-msgid "The page may have moved or the link may be out of date."
-msgstr "หน้านี้อาจถูกย้ายไปแล้ว หรือลิงก์อาจเก่าเกินไป"
-
-#: 404.php:8
-msgid "Back to home"
-msgstr "กลับหน้าแรก"
-
-#: archive.php:9 inc/admin/customizer/customizer.php:840
+#: archive.php:18 inc/admin/customizer/customizer.php:840
 #: inc/admin/customizer/customizer.php:2314
 msgid "Portfolio"
 msgstr "ผลงาน"
 
-#: archive.php:9
+#: archive.php:18
 msgid "Archive"
 msgstr "คลังเนื้อหา"
 
-#: archive.php:17 inc/builder/elements/posts.php:211
+#: archive.php:24 inc/builder/elements/posts.php:211
 #: inc/builder/elements/posts.php:215 index.php:21
 msgid "Newer"
 msgstr "ใหม่กว่า"
 
-#: archive.php:17 inc/builder/elements/posts.php:212
+#: archive.php:24 inc/builder/elements/posts.php:212
 #: inc/builder/elements/posts.php:216 index.php:21
 msgid "Older"
 msgstr "เก่ากว่า"
 
-#: archive.php:18
+#: archive.php:25
 msgid "Nothing published here yet."
 msgstr "ยังไม่มีเนื้อหาที่เผยแพร่ที่นี่"
 
@@ -61,14 +45,6 @@ msgstr[0] "%s ความคิดเห็น"
 #: comments.php:36
 msgid "Comments are closed."
 msgstr "ปิดการแสดงความคิดเห็นแล้ว"
-
-#: footer.php:19 inc/functions/setup.php:71
-msgid "Footer navigation"
-msgstr "เมนูส่วนท้าย"
-
-#: footer.php:36
-msgid "Back to top"
-msgstr "กลับขึ้นด้านบน"
 
 #: header.php:15
 msgid "Skip to content"
@@ -621,7 +597,7 @@ msgid "Buttons"
 msgstr "ปุ่ม"
 
 #: inc/admin/customizer/customizer.php:790
-#: inc/admin/customizer/customizer.php:2635 search.php:8
+#: inc/admin/customizer/customizer.php:2635 search.php:16
 msgid "Search"
 msgstr "ค้นหา"
 
@@ -642,7 +618,7 @@ msgstr "ตัวอักษร"
 msgid "Custom CSS"
 msgstr "CSS เพิ่มเติม"
 
-#: inc/admin/customizer/customizer.php:820 index.php:11
+#: inc/admin/customizer/customizer.php:820 index.php:17
 msgid "Blog"
 msgstr "บล็อก"
 
@@ -687,7 +663,7 @@ msgid "Cookie Consent"
 msgstr "การยินยอมคุกกี้"
 
 #: inc/admin/customizer/customizer.php:849
-#: inc/admin/customizer/customizer.php:2345 single.php:22
+#: inc/admin/customizer/customizer.php:2345 template-parts/posts/share.php:19
 msgid "Share"
 msgstr "แชร์"
 
@@ -1597,7 +1573,7 @@ msgstr "ป้ายเล็กเหนือชื่อหน้า"
 
 #: inc/admin/customizer/customizer.php:2284 inc/builder/elements/form.php:509
 #: inc/builder/messages.php:110 inc/builder/messages.php:159
-#: inc/builder/messages.php:255 page.php:12
+#: inc/builder/messages.php:255 template-parts/pages/page.php:20
 msgid "Page"
 msgstr "หน้า"
 
@@ -3831,6 +3807,10 @@ msgstr "เมนูรอง"
 msgid "Top Bar navigation"
 msgstr "เมนูแถบบนสุด"
 
+#: inc/functions/setup.php:71 template-parts/footer/footer.php:27
+msgid "Footer navigation"
+msgstr "เมนูส่วนท้าย"
+
 #: inc/functions/setup.php:85
 msgid "Zola Full Width"
 msgstr "Zola เต็มความกว้าง"
@@ -3839,7 +3819,7 @@ msgstr "Zola เต็มความกว้าง"
 msgid "Zola Canvas (no header/footer)"
 msgstr "Zola Canvas (ไม่มีส่วนหัว/ส่วนท้าย)"
 
-#: inc/functions/setup.php:100 inc/structure/posts.php:57
+#: inc/functions/setup.php:100 sidebar.php:13
 msgid "Blog sidebar"
 msgstr "แถบข้างบล็อก"
 
@@ -3847,14 +3827,18 @@ msgstr "แถบข้างบล็อก"
 msgid "Widgets shown beside blog archives and single posts when enabled in the Blog Customizer section."
 msgstr "วิดเจ็ตที่แสดงข้างหน้ารวมบทความและหน้าบทความเดี่ยว เมื่อเปิดใช้ในส่วนบล็อกของ Customizer"
 
-#: inc/structure/breadcrumbs.php:78 index.php:12
+#: inc/structure/breadcrumbs.php:78 index.php:18
 msgid "Latest posts"
 msgstr "บทความล่าสุด"
 
-#: inc/structure/breadcrumbs.php:83 search.php:8
+#: inc/structure/breadcrumbs.php:83 search.php:18
 #, php-format
 msgid "Results for “%s”"
 msgstr "ผลการค้นหา “%s”"
+
+#: inc/structure/breadcrumbs.php:89 template-parts/pages/not-found.php:12
+msgid "Page not found"
+msgstr "ไม่พบหน้านี้"
 
 #: inc/structure/header.php:174
 msgid "Close menu"
@@ -3931,34 +3915,50 @@ msgstr "ดูรายละเอียดทั้งหมด"
 msgid "Choose options"
 msgstr "เลือกตัวเลือก"
 
-#: index.php:23
+#: index.php:22
 msgid "Nothing published here yet. Add a post to get started."
 msgstr "ยังไม่มีเนื้อหาที่เผยแพร่ เพิ่มบทความเพื่อเริ่มต้น"
 
-#: page.php:19
-msgid "Pages:"
-msgstr "หน้า:"
-
-#: search.php:16
+#: search.php:21
 msgid "No results yet. Try another search term."
 msgstr "ยังไม่พบผลลัพธ์ ลองใช้คำค้นอื่น"
 
-#: single.php:18
-msgid "Topics:"
-msgstr "หัวข้อ:"
+#: template-parts/footer/footer.php:36
+msgid "Back to top"
+msgstr "กลับขึ้นด้านบน"
 
-#: single.php:21
-msgid "Share this post"
-msgstr "แชร์บทความนี้"
+#: template-parts/pages/not-found.php:12
+msgid "Let’s find a better direction."
+msgstr "มาหาทางไปต่อกันดีกว่า"
 
-#: single.php:26
-msgid "Copy link"
-msgstr "คัดลอกลิงก์"
+#: template-parts/pages/not-found.php:12
+msgid "The page may have moved or the link may be out of date."
+msgstr "หน้านี้อาจถูกย้ายไปแล้ว หรือลิงก์อาจเก่าเกินไป"
 
-#: single.php:45
+#: template-parts/pages/not-found.php:12
+msgid "Back to home"
+msgstr "กลับหน้าแรก"
+
+#: template-parts/pages/page.php:30
+msgid "Pages:"
+msgstr "หน้า:"
+
+#: template-parts/posts/related.php:25
 msgid "Keep exploring"
 msgstr "อ่านต่อ"
 
-#: single.php:46
+#: template-parts/posts/related.php:26
 msgid "Related notes."
 msgstr "บันทึกที่เกี่ยวข้อง"
+
+#: template-parts/posts/share.php:18
+msgid "Share this post"
+msgstr "แชร์บทความนี้"
+
+#: template-parts/posts/share.php:23
+msgid "Copy link"
+msgstr "คัดลอกลิงก์"
+
+#: template-parts/posts/single.php:22
+msgid "Topics:"
+msgstr "หัวข้อ:"

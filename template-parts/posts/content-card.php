@@ -1,4 +1,17 @@
 <?php
+/**
+ * A post as a card in a list: picture, date, category, title and excerpt.
+ * Used by the blog, archives, search, related posts and the builder's Posts
+ * element.
+ *
+ * $args:
+ * - prioritize_image  True for the first card on screen: its picture is fetched first.
+ * - sizes             The width the picture shows at (default zola_post_card_sizes()).
+ * - heading           'h2' (default), 'h3' or 'h4' for the title.
+ *
+ * @package Zola
+ */
+
 if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }

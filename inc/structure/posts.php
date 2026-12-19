@@ -49,15 +49,11 @@ function zola_blog_sidebar_visible(): bool {
 		&& is_active_sidebar( 'zola-blog-sidebar' ) );
 }
 
+/** Print the blog sidebar (sidebar.php) when it is switched on and has widgets. */
 function zola_render_blog_sidebar(): void {
-	if ( ! zola_blog_sidebar_visible() ) {
-		return;
+	if ( zola_blog_sidebar_visible() ) {
+		get_sidebar();
 	}
-	?>
-	<aside class="zola-sidebar" aria-label="<?php esc_attr_e( 'Blog sidebar', 'zola' ); ?>">
-		<?php dynamic_sidebar( 'zola-blog-sidebar' ); ?>
-	</aside>
-	<?php
 }
 
 function zola_share_links_visible(): bool {

@@ -133,6 +133,13 @@ Code is grouped by job. `functions.php` defines the theme constants and loads `i
 - `js/admin/` — the Customizer Header Builder and the Rank Math content analysis; `js/extensions/quick-view.js` — the product quick view
 - `img/` — pictures used by Customizer controls
 
+**Templates**
+- The root templates (`index.php`, `archive.php`, `search.php`, `single.php`, `page.php`, `404.php`, `header.php`, `footer.php`, `sidebar.php`, `comments.php`, `woocommerce.php`) stay short; the markup lives in `template-parts/`, so a child theme can change one piece by copying one file:
+  - `template-parts/pages/` — `page-title.php` (the title band of pages and lists), `page.php`, `not-found.php`
+  - `template-parts/posts/` — `archive.php` (the card list of the blog, archives and search), `content-card.php`, `single.php`, `share.php`, `related.php`
+  - `template-parts/footer/footer.php` — the theme's footer when no saved Block is chosen
+- Page templates: `template-full-width.php` (Zola Full Width) and `template-canvas.php` (Zola Canvas, no header or footer)
+
 **Elsewhere**
 - `languages/` — translation template and the Thai translation
 - `tests/` — content, browser and speed tests (see `tests/README.md`; not part of the theme zip)

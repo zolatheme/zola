@@ -168,7 +168,7 @@ $card = static function ( int $id, array $args = array() ): string {
 	$post = get_post( $id ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- A loop of one.
 	setup_postdata( $post );
 	ob_start();
-	get_template_part( 'template-parts/content', 'card', $args );
+	get_template_part( 'template-parts/posts/content', 'card', $args );
 	wp_reset_postdata();
 	return (string) ob_get_clean();
 };
