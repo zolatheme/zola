@@ -42,6 +42,14 @@ Yes. The shop elements show greyed out in the builder until WooCommerce is turne
 
 PHP 8.2 or later. Zola > System Status shows the versions your site runs.
 
+= How do I update Zola? =
+
+Download the new zip, then go to Appearance > Themes > Add New Theme > Upload Theme, choose it and click "Replace active with uploaded". Your settings, menus and pages stay as they are, because they live in the database. Changes made to the theme's own files are replaced, so make them in a child theme instead.
+
+= The block editor stops with "Allowed memory size exhausted" =
+
+With WooCommerce on, the block editor needs more than 128 MB of PHP memory. Ask your host to raise memory_limit to 256M, or add define( 'WP_MAX_MEMORY_LIMIT', '256M' ); to wp-config.php if your host allows it.
+
 = Can I translate Zola? =
 
 Yes. Thai is included. Translate languages/zola.pot with a tool such as Poedit or Loco Translate.

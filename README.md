@@ -183,6 +183,15 @@ Code is grouped by job. `functions.php` defines the theme constants and loads `i
 - `languages/` — translation template and the Thai translation
 - `tests/` — content, browser and speed tests (see `tests/README.md`; not part of the theme zip)
 
+## Releasing a version
+
+Zola is sold directly, as a zip file; this version has no license key or automatic update system, so customers update by uploading the new zip (see readme.txt > FAQ).
+
+1. Raise the version in three places: `Version:` in `style.css`, `ZOLA_VERSION` in `functions.php` and `Stable tag:` in `readme.txt`.
+2. Add the changes to `== Changelog ==` in `readme.txt`, newest first.
+3. Commit, merge into `main`, then run `php tests/theme-check.php` (it must end with ALL OK).
+4. Build the zip from `main`: `git archive main --prefix=zola/ -o zola-1.0.1.zip` (with the version). The folder inside must be `zola`, so customers' settings carry over; `.gitattributes` keeps the tests and developer notes out.
+
 ## Credits
 
 - Icons: [Tabler Icons](https://tabler.io/icons) by Paweł Kuna, MIT License (`inc/icons/LICENSE.txt`). Brand marks belong to their owners; use them only to link to those services.
