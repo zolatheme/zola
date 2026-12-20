@@ -153,6 +153,8 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
 - PHP lint: `find . -name '*.php' -not -path './.git/*' -exec php -l {} \;`
 - **Tests** (`tests/README.md`): `cd tests && npm install`, then `npm test` (builder content + the builder in a real browser). Add checks there with every new element or editor feature.
 - JS syntax: `node --check assets/js/<file>.js`
+- The lowest PHP is **8.2** (`style.css`, System Status): use nothing newer, and lint with PHP 8.2 too. ServBay has it at `/Applications/ServBay/package/php/8.2/current/bin/php`; the store tests take `PHP=` (see `tests/README.md`).
+- Theme Check: commit, then `php tests/theme-check.php` (runs on `git archive HEAD` in the throwaway store). Only the plugin territory listed in it may be left; `readme.txt` keeps its changelog and resources up to date, and `.gitattributes` keeps developer files out of the zip.
 - Speed target (owner): **95–100 in every Lighthouse category, mobile and desktop.** After touching templates, CSS or front-end JS, run `npm run speed` in `tests/` (add page addresses after `--`).
 - If a local WordPress is running, confirm the site returns HTTP 200, and render-test dynamic output through a `wp-load.php` bootstrap (register check + `do_blocks` / `do_shortcode`, including XSS/edge inputs).
 

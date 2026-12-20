@@ -29,6 +29,7 @@ The store lives outside the web root, in `$SHOP_DIR` (default `zola-shop` in the
 
 The browser tests make a temporary user, page and image, and delete them again when they finish. Screenshots of failures go to `.output/`.
 
+- Theme Check: `php theme-check.php` builds the zip from the last commit (`git archive HEAD`, so what `.gitattributes` leaves out stays out), unpacks it in the throwaway store as `zola-check`, downloads the Theme Check plugin into the store the first time, prints every note and fails on a REQUIRED one beyond the plugin territory the theme keeps on purpose (listed at its top). Nothing is installed on the local site.
 - Another browser: `npx playwright-core install webkit`, then `BROWSER=webkit npm run e2e` (or `firefox`).
 - Watch it work: `HEADED=1 npm run e2e`.
 - PHP and WordPress come from the local site this theme is installed in. Set `PHP=/path/to/php` to use another PHP. The theme's lowest PHP is 8.2: run the store on it with `PHP=/path/to/php8.2 node shop/server.mjs`, then `PHP=/path/to/php8.2 node shop.mjs` and `/path/to/php8.2 shop/elements.php` (and `/path/to/php8.2 content.php` for the site). `shop/server.mjs` sends every address that is not a file to WordPress through `shop/router.php`, as a real server does (PHP 8.2's own server would answer `robots.txt` and the sitemaps with its own 404).
