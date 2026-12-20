@@ -111,7 +111,7 @@ function zola_render_status_page(): void {
 	$checks = array(
 		array( 'label' => __( 'Theme version', 'zola' ), 'value' => $theme->get( 'Version' ), 'status' => true ),
 		array( 'label' => __( 'WordPress', 'zola' ), 'value' => $wordpress_version, 'status' => version_compare( $wordpress_version, '6.8', '>=' ) ),
-		array( 'label' => __( 'PHP', 'zola' ), 'value' => PHP_VERSION, 'status' => version_compare( PHP_VERSION, '8.4', '>=' ) ),
+		array( 'label' => __( 'PHP', 'zola' ), 'value' => PHP_VERSION, 'status' => version_compare( PHP_VERSION, '8.2', '>=' ) ),
 		array( 'label' => __( 'WooCommerce', 'zola' ), 'value' => defined( 'WC_VERSION' ) ? WC_VERSION : __( 'Not active', 'zola' ), 'status' => true ),
 	);
 	?>

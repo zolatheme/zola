@@ -6,7 +6,7 @@ A multipurpose WordPress theme with a Header Builder for managing a single main 
 
 - Theme version: **1.0.0** (in development)
 - WordPress: **6.8 or later**
-- PHP: **8.4 or later**; compatible with PHP 8.5 along the current WordPress line
+- PHP: **8.2 or later** (tested on PHP 8.2 and 8.4)
 - No page builder plugin required
 
 The code uses PHP 8 type declarations, validates data types before building CSS/HTML, sanitizes values on input, and escapes on output. Dashboard save actions check capability and nonce before changing any value.

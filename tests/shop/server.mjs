@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const root = process.env.SHOP_DIR || path.join( os.tmpdir(), 'zola-shop' );
-const php = spawn( process.env.PHP || 'php', [ '-S', '127.0.0.1:8897', '-t', root ], { cwd: root, stdio: 'ignore', env: { ...process.env, PHP_CLI_SERVER_WORKERS: '4' } } );
+const php = spawn( process.env.PHP || 'php', [ '-S', '127.0.0.1:8897', '-t', root, path.join( import.meta.dirname, 'router.php' ) ], { cwd: root, stdio: 'ignore', env: { ...process.env, PHP_CLI_SERVER_WORKERS: '4' } } );
 process.on( 'exit', () => php.kill() );
 process.on( 'SIGINT', () => process.exit() );
 console.log( 'http://127.0.0.1:8899/shop/' );
