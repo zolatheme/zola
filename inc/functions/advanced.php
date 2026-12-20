@@ -1,6 +1,6 @@
 <?php
 /**
- * Customizer > Advanced: code added to every page, a maintenance or
+ * Theme mods (no Customizer section): code added to every page, a maintenance or
  * coming-soon page for visitors, and switches for WordPress scripts a site may
  * not need.
  *
@@ -130,7 +130,7 @@ function zola_maintenance_toolbar( WP_Admin_Bar $bar ): void {
 	$bar->add_node( array(
 		'id'    => 'zola-maintenance',
 		'title' => 'maintenance' === zola_maintenance_mode() ? esc_html__( 'Maintenance mode is on', 'zola' ) : esc_html__( 'Coming soon mode is on', 'zola' ),
-		'href'  => current_user_can( 'edit_theme_options' ) ? admin_url( 'customize.php?autofocus[section]=zola_advanced' ) : false,
+		'href'  => false,
 	) );
 }
 add_action( 'admin_bar_menu', 'zola_maintenance_toolbar', 100 );
@@ -157,67 +157,3 @@ function zola_trim_wordpress_extras(): void {
 	}
 }
 add_action( 'init', 'zola_trim_wordpress_extras' );
-
-/* ---------- the settings ---------- */
-
-/**
- * Customizer > Advanced.
- *
- * @param WP_Customize_Manager $wp_customize The Customizer.
- */
-function zola_advanced_customize( WP_Customize_Manager $wp_customize ): void {
-	$wp_customize->add_section( 'zola_advanced', array(
-		'title'       => esc_html__( 'Advanced', 'zola' ),
-		'description' => esc_html__( 'Code for every page, a page for visitors while the site is closed, and WordPress scripts you may not need.', 'zola' ),
-		'priority'    => 150,
-	) );
-	$code = array(
-		'zola_code_head'   => array( esc_html__( 'Code at the top of every page', 'zola' ), esc_html__( 'Printed in the <head>, such as an analytics tag. Only people who may post any HTML can change it.', 'zola' ) ),
-		'zola_code_footer' => array( esc_html__( 'Code at the end of every page', 'zola' ), esc_html__( 'Printed before </body>, such as a chat widget.', 'zola' ) ),
-	);
-	foreach ( $code as $setting => $words ) {
-		zola_add_customizer_control( $wp_customize, 'zola_advanced', $setting, array(
-			'label'       => $words[0],
-			'description' => $words[1],
-			'type'        => 'textarea',
-			'default'     => '',
-			'sanitize'    => 'zola_sanitize_page_code',
-			'capability'  => 'unfiltered_html',
-		) );
-	}
-	zola_add_customizer_control( $wp_customize, 'zola_advanced', 'zola_maintenance', array(
-		'label'       => esc_html__( 'Close the site to visitors', 'zola' ),
-		'description' => esc_html__( 'Visitors see one page; people who can edit posts see the site as usual. Under maintenance, search engines are told to come back later.', 'zola' ),
-		'type'        => 'select',
-		'default'     => 'off',
-		'sanitize'    => static fn( $value ): string => in_array( $value, array( 'coming', 'maintenance' ), true ) ? $value : 'off',
-		'choices'     => array(
-			'off'         => esc_html__( 'Open', 'zola' ),
-			'coming'      => esc_html__( 'Coming soon', 'zola' ),
-			'maintenance' => esc_html__( 'Under maintenance', 'zola' ),
-		),
-	) );
-	$blocks    = zola_footer_block_choices();
-	$blocks[0] = esc_html__( 'A short message', 'zola' );
-	zola_add_customizer_control( $wp_customize, 'zola_advanced', 'zola_maintenance_block', array(
-		'label'       => esc_html__( 'What visitors see', 'zola' ),
-		'description' => esc_html__( 'A saved Block, made in Zola Builder, or a short message with the site name.', 'zola' ),
-		'type'        => 'select',
-		'default'     => 0,
-		'sanitize'    => 'absint',
-		'choices'     => $blocks,
-	) );
-	$extras = array(
-		'zola_disable_emoji'  => esc_html__( 'Leave out the WordPress emoji script (browsers draw emoji themselves)', 'zola' ),
-		'zola_disable_embeds' => esc_html__( 'Leave out the links that let other sites embed your posts', 'zola' ),
-	);
-	foreach ( $extras as $setting => $label ) {
-		zola_add_customizer_control( $wp_customize, 'zola_advanced', $setting, array(
-			'label'    => $label,
-			'type'     => 'checkbox',
-			'default'  => false,
-			'sanitize' => 'wp_validate_boolean',
-		) );
-	}
-}
-add_action( 'customize_register', 'zola_advanced_customize', 25 );

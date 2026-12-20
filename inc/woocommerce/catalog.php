@@ -7,7 +7,7 @@
  * contact page). It can apply only to visitors who are not signed in, so
  * customers with an account still buy and see prices.
  *
- * Customizer > WooCommerce: zola_catalog_mode (off, buy, price),
+ * Theme mods: zola_catalog_mode (off, buy, price),
  * zola_catalog_guests_only, zola_catalog_button_text, zola_catalog_button_url.
  *
  * @package Zola
@@ -102,44 +102,3 @@ function zola_catalog_redirect(): void {
 }
 add_action( 'template_redirect', 'zola_catalog_redirect' );
 
-/**
- * Customizer > WooCommerce.
- *
- * @param WP_Customize_Manager $wp_customize The Customizer.
- */
-function zola_catalog_customize( WP_Customize_Manager $wp_customize ): void {
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_catalog_mode', array(
-		'label'       => esc_html__( 'Catalog mode', 'zola' ),
-		'description' => esc_html__( 'Show the products without taking orders: no buy buttons, no cart.', 'zola' ),
-		'type'        => 'select',
-		'default'     => 'off',
-		'sanitize'    => static fn( $value ): string => in_array( $value, array( 'buy', 'price' ), true ) ? $value : 'off',
-		'choices'     => array(
-			'off'   => esc_html__( 'Off: a shop', 'zola' ),
-			'buy'   => esc_html__( 'Prices shown, nothing to buy', 'zola' ),
-			'price' => esc_html__( 'No prices and nothing to buy', 'zola' ),
-		),
-	) );
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_catalog_guests_only', array(
-		'label'       => esc_html__( 'Only for visitors who are not signed in', 'zola' ),
-		'description' => esc_html__( 'Customers with an account still see prices and buy.', 'zola' ),
-		'type'        => 'checkbox',
-		'default'     => false,
-		'sanitize'    => 'wp_validate_boolean',
-	) );
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_catalog_button_text', array(
-		'label'    => esc_html__( 'Button on the product page instead', 'zola' ),
-		'type'     => 'text',
-		'default'  => '',
-		'sanitize' => 'sanitize_text_field',
-		'input_attrs' => array( 'placeholder' => __( 'Ask about this product', 'zola' ) ),
-	) );
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_catalog_button_url', array(
-		'label'       => esc_html__( 'The button’s address', 'zola' ),
-		'description' => esc_html__( 'Such as your contact page. {product} becomes the product’s name. Leave empty for no button.', 'zola' ),
-		'type'        => 'text',
-		'default'     => '',
-		'sanitize'    => static fn( $value ): string => esc_url_raw( str_replace( '{product}', 'ZOLAPRODUCT', (string) $value ) ) ? str_replace( 'ZOLAPRODUCT', '{product}', esc_url_raw( str_replace( '{product}', 'ZOLAPRODUCT', (string) $value ) ) ) : '',
-	) );
-}
-add_action( 'customize_register', 'zola_catalog_customize', 25 );

@@ -83,7 +83,7 @@ function zola_the_content_with_title(): void {
 }
 
 /**
- * Whether a part of a single post is shown, from Customizer > Single posts.
+ * Whether a part of a single post is shown, from the theme mods zola_single_*.
  *
  * @param string $part "image" (the featured image), "meta" (date, author, categories),
  *                     "author" (the author box) or "nav" (previous and next posts).

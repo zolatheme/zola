@@ -5,7 +5,7 @@
  * picture, the name, the price and a button. A product without choices is
  * added from the bar's own form (it works without the script, which only
  * shows and hides the bar); a product with choices takes the visitor back to
- * them. Customizer > WooCommerce > zola_sticky_add_to_cart.
+ * them. Theme mod zola_sticky_add_to_cart.
  *
  * @package Zola
  */
@@ -67,18 +67,3 @@ function zola_sticky_cart(): void {
 }
 add_action( 'wp_footer', 'zola_sticky_cart', 4 );
 
-/**
- * Customizer > WooCommerce.
- *
- * @param WP_Customize_Manager $wp_customize The Customizer.
- */
-function zola_sticky_cart_customize( WP_Customize_Manager $wp_customize ): void {
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_sticky_add_to_cart', array(
-		'label'       => esc_html__( 'Sticky Add to cart bar on product pages', 'zola' ),
-		'description' => esc_html__( 'A bar at the bottom of the screen once the product’s own button has scrolled away.', 'zola' ),
-		'type'        => 'checkbox',
-		'default'     => false,
-		'sanitize'    => 'wp_validate_boolean',
-	) );
-}
-add_action( 'customize_register', 'zola_sticky_cart_customize', 25 );

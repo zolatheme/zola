@@ -9,7 +9,7 @@
  * for a link to the next page that fetches it and adds its cards to the list.
  * Nothing loads on a list with a single page.
  *
- * Settings: Customizer > Blog and Customizer > WooCommerce.
+ * Settings: Customizer > Blog, and the theme mod zola_shop_pagination.
  *
  * @package Zola
  */
@@ -110,7 +110,7 @@ function zola_load_more_shop_list( $html ): string {
 add_filter( 'woocommerce_product_loop_start', 'zola_load_more_shop_list', 20 );
 
 /**
- * Settings in Customizer > Blog and > WooCommerce.
+ * The setting in Customizer > Blog.
  *
  * @param WP_Customize_Manager $wp_customize The Customizer.
  */
@@ -119,16 +119,6 @@ function zola_load_more_customize( WP_Customize_Manager $wp_customize ): void {
 	if ( $wp_customize->get_section( 'zola_blog' ) ) {
 		zola_add_customizer_control( $wp_customize, 'zola_blog', 'zola_blog_pagination', array(
 			'label'       => esc_html__( 'How visitors reach older posts', 'zola' ),
-			'description' => $description,
-			'type'        => 'select',
-			'default'     => 'numbers',
-			'sanitize'    => 'zola_sanitize_load_more',
-			'choices'     => zola_load_more_choices(),
-		) );
-	}
-	if ( $wp_customize->get_section( 'zola_shop' ) ) {
-		zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_shop_pagination', array(
-			'label'       => esc_html__( 'How visitors reach more products', 'zola' ),
 			'description' => $description,
 			'type'        => 'select',
 			'default'     => 'numbers',

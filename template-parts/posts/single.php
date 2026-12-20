@@ -1,7 +1,7 @@
 <?php
 /**
  * One post: its header, content, topics, share links, the author box and the
- * links to the previous and next posts (Customizer > Single posts), comments
+ * links to the previous and next posts (theme mods zola_single_*), comments
  * and the blog sidebar, then related posts. Used inside the loop.
  *
  * @package Zola

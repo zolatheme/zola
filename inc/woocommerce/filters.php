@@ -9,7 +9,7 @@
  * address follows, so Back, a new tab and a shared link still work, and every
  * filter is a plain link or form without the script.
  *
- * Customizer > WooCommerce: zola_shop_filters (off, sidebar, panel) and
+ * Theme mods: zola_shop_filters (off, sidebar, panel) and
  * zola_shop_ajax_filters.
  *
  * @package Zola
@@ -144,30 +144,3 @@ function zola_shop_filters_use(): void {
 	}
 }
 
-/**
- * Customizer > WooCommerce.
- *
- * @param WP_Customize_Manager $wp_customize The Customizer.
- */
-function zola_shop_filters_customize( WP_Customize_Manager $wp_customize ): void {
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_shop_filters', array(
-		'label'       => esc_html__( 'Filters on the shop’s lists', 'zola' ),
-		'description' => esc_html__( 'Shows the Shop filters widget area (Appearance > Widgets), or the shop’s own filters while it is empty.', 'zola' ),
-		'type'        => 'select',
-		'default'     => 'off',
-		'sanitize'    => static fn( $value ): string => in_array( $value, array( 'sidebar', 'panel' ), true ) ? $value : 'off',
-		'choices'     => array(
-			'off'     => esc_html__( 'None', 'zola' ),
-			'sidebar' => esc_html__( 'A sidebar beside the products', 'zola' ),
-			'panel'   => esc_html__( 'A Filter button that opens a panel', 'zola' ),
-		),
-	) );
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_shop_ajax_filters', array(
-		'label'       => esc_html__( 'Change the list without reloading the page', 'zola' ),
-		'description' => esc_html__( 'Filters, the sort order and page numbers update the products in place.', 'zola' ),
-		'type'        => 'checkbox',
-		'default'     => true,
-		'sanitize'    => 'wp_validate_boolean',
-	) );
-}
-add_action( 'customize_register', 'zola_shop_filters_customize', 25 );

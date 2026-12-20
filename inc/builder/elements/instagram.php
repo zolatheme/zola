@@ -4,7 +4,7 @@
  * account, each linked to its post, or pictures chosen from the media library
  * when there is no account to read.
  *
- * The account's access token is a site setting (Customizer > Instagram), never
+ * The account's access token is a site setting (theme mod zola_instagram_token), never
  * part of the content. Posts are fetched on the server, kept for an hour, and
  * the token is renewed before it runs out.
  *
@@ -22,7 +22,7 @@ function zola_builder_register_instagram_element(): void {
 		'icon'    => 'brand-instagram',
 		'group'   => 'media',
 		'styles'  => array( 'zola-builder-loop' ),
-		'help'    => __( 'Shows the account set in Customizer > Instagram; without one, the pictures chosen below.', 'zola' ),
+		'help'    => __( 'Shows the pictures chosen below.', 'zola' ),
 		'options' => array(
 			'count'    => array( 'type' => 'number', 'label' => __( 'How many', 'zola' ), 'default' => '6', 'min' => 1, 'max' => 12, 'control' => 'range' ),
 			'columns'  => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '6', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '3' ),
@@ -36,27 +36,6 @@ function zola_builder_register_instagram_element(): void {
 	) );
 }
 add_action( 'init', 'zola_builder_register_instagram_element', 9 );
-
-/** Customizer > Instagram: the access token the element reads posts with. */
-function zola_instagram_customize_register( WP_Customize_Manager $wp_customize ): void {
-	$wp_customize->add_section( 'zola_instagram', array(
-		'title'       => esc_html__( 'Instagram', 'zola' ),
-		'description' => esc_html__( 'An access token from the Instagram API (with Instagram Login) of a professional account. The Instagram element shows its latest posts; the token is renewed automatically.', 'zola' ),
-		'priority'    => 135,
-	) );
-	$wp_customize->add_setting( 'zola_instagram_token', array(
-		'default'           => '',
-		'sanitize_callback' => 'zola_instagram_sanitize_token',
-		'transport'         => 'refresh',
-	) );
-	$wp_customize->add_control( 'zola_instagram_token', array(
-		'label'       => esc_html__( 'Access token', 'zola' ),
-		'section'     => 'zola_instagram',
-		'type'        => 'password',
-		'input_attrs' => array( 'autocomplete' => 'off' ),
-	) );
-}
-add_action( 'customize_register', 'zola_instagram_customize_register' );
 
 /** A token is letters, digits and a few signs; anything else is dropped. */
 function zola_instagram_sanitize_token( $value ): string {
@@ -157,7 +136,7 @@ function zola_builder_render_instagram( array $atts ): string {
 		}
 	}
 	if ( '' === $items ) {
-		return zola_builder_is_preview() ? '<div class="zola-el-instagram zola-el-dyn-empty">' . esc_html__( 'Set an account in Customizer > Instagram, or choose pictures to show.', 'zola' ) . '</div>' : '';
+		return zola_builder_is_preview() ? '<div class="zola-el-instagram zola-el-dyn-empty">' . esc_html__( 'Choose pictures to show.', 'zola' ) . '</div>' : '';
 	}
 	$button = '';
 	if ( '' !== $atts['profile'] && '' !== $atts['button'] ) {

@@ -177,7 +177,7 @@ function zola_builder_product_tabs( WC_Product $product ): array {
 /**
  * Ready-made product page layouts, offered under "Product page" in the editor's Sections
  * while the shop is on. Each is a whole product page: put one in a Block chosen in
- * Customizer > Site templates > Product page.
+ * the theme mod zola_template_product.
  *
  * @param array $sections The other ready-made sections.
  */
