@@ -1,4 +1,4 @@
-# Zola
+# Zola theme for wordpress
 
 A fast multipurpose WordPress theme with its own live drag-and-drop page builder, built for WooCommerce.
 
