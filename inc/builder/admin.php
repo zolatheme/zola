@@ -425,7 +425,8 @@ function zola_builder_template_parts( WP_Post $current ): array {
 		$id    = $id ? zola_get_translated_post_id( $id ) : 0;
 		$block = $id ? get_post( $id ) : null;
 		$ready = $block && 'wp_block' === $block->post_type && zola_builder_user_can_edit( $block->ID );
-		if ( ! $ready && ! current_user_can( 'customize' ) ) {
+		// Only the footer is still chosen in the Customizer; other parts show once a Block is set.
+		if ( ! $ready && ( 'footer' !== $slot || ! current_user_can( 'customize' ) ) ) {
 			continue;
 		}
 		$parts[] = array(

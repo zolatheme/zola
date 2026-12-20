@@ -3,7 +3,7 @@
  * Zola Builder: site templates. A saved Block (Appearance > Blocks, edited in
  * the builder) can stand in for a part of the site: the header, single posts,
  * the blog and its archives, search results or the page-not-found page. Each
- * is chosen in Customizer > Site templates; the footer is chosen in
+ * is chosen in the theme mod zola_template_<slot>; the footer is chosen in
  * Customizer > Footer, as before.
  *
  * Inside a template the dynamic elements show what the page is about: Post
@@ -196,28 +196,3 @@ function zola_site_template_sample( WP_Post $block, int $chosen = 0 ): ?WP_Post 
 	$latest = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 1, 'has_password' => false ) );
 	return $latest ? $latest[0] : null;
 }
-
-/** Customizer > Site templates: a Block for each part. */
-function zola_site_templates_customize_register( WP_Customize_Manager $wp_customize ): void {
-	$wp_customize->add_section( 'zola_site_templates', array(
-		'title'       => esc_html__( 'Site templates', 'zola' ),
-		'description' => esc_html__( 'Design a part of the site as a Block (Appearance > Blocks, then Edit with Zola Builder) and choose it here. The footer is chosen under Footer.', 'zola' ),
-		'priority'    => 65,
-	) );
-	$choices = zola_footer_block_choices();
-	$choices[0] = esc_html__( 'Use the theme\'s own', 'zola' );
-	foreach ( zola_site_template_slots() as $slot => $info ) {
-		$wp_customize->add_setting( 'zola_template_' . $slot, array(
-			'default'           => 0,
-			'sanitize_callback' => 'absint',
-		) );
-		$wp_customize->add_control( 'zola_template_' . $slot, array(
-			'label'       => $info['label'],
-			'description' => $info['where'],
-			'section'     => 'zola_site_templates',
-			'type'        => 'select',
-			'choices'     => $choices,
-		) );
-	}
-}
-add_action( 'customize_register', 'zola_site_templates_customize_register' );

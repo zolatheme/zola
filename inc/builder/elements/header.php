@@ -21,7 +21,6 @@ function zola_builder_register_header_element(): void {
 		'bundles'    => array( 'colors', 'spacing' ),
 		'var_prefix' => 'header',
 		'styles'     => array( 'zola-builder-nav' ),
-		'help'       => __( 'Build the header in a Block and choose it in Customizer > Site templates.', 'zola' ),
 		'options'    => array(
 			'sticky'  => array( 'type' => 'toggle', 'label' => __( 'Stay at the top while scrolling', 'zola' ) ),
 			'width'   => array( 'type' => 'select', 'label' => __( 'Width', 'zola' ), 'default' => 'wrap', 'choices' => array( 'wrap' => __( 'The site\'s width', 'zola' ), 'full' => __( 'The whole screen', 'zola' ) ), 'control' => 'buttons' ),

@@ -1535,7 +1535,7 @@ body.zola-header-overlay .page-main .page-intro {
 	color: var(--zola-accent);
 }
 
-/* Author box and previous / next post links (Customizer > Single posts) */
+/* Author box and previous / next post links (theme mods zola_single_*) */
 .author-box {
 	display: flex;
 	width: min(100%, var(--zola-content-width));
@@ -2106,7 +2106,7 @@ body.zola-boxed {
 	margin-inline: auto;
 }
 
-/* Maintenance and coming-soon page (Customizer > Advanced) */
+/* Maintenance and coming-soon page (theme mod zola_maintenance) */
 .zola-maintenance__main {
 	display: grid;
 	min-height: 100vh;

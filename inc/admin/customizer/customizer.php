@@ -822,11 +822,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'description' => esc_html__( 'Choose how posts appear in blog, search and category listings.', 'zola' ),
 			'priority'    => 50,
 		),
-		'zola_single' => array(
-			'title'       => esc_html__( 'Single posts', 'zola' ),
-			'description' => esc_html__( 'Choose what a blog post shows around its text.', 'zola' ),
-			'priority'    => 55,
-		),
 		'zola_layout' => array(
 			'title'       => esc_html__( 'Layout', 'zola' ),
 			'description' => esc_html__( 'Set the shared site and reading widths used by theme templates.', 'zola' ),
@@ -1760,21 +1755,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		zola_add_customizer_control( $wp_customize, 'zola_blog', $setting_id, $control );
 	}
 
-	$single_controls = array(
-		'zola_single_image'  => array( esc_html__( 'Show the featured image', 'zola' ), true ),
-		'zola_single_meta'   => array( esc_html__( 'Show the date and author above the title', 'zola' ), true ),
-		'zola_single_author' => array( esc_html__( 'Show an author box after the post', 'zola' ), false ),
-		'zola_single_nav'    => array( esc_html__( 'Show links to the previous and next post', 'zola' ), false ),
-	);
-	foreach ( $single_controls as $setting_id => $control ) {
-		zola_add_customizer_control( $wp_customize, 'zola_single', $setting_id, array(
-			'label'    => $control[0],
-			'type'     => 'checkbox',
-			'default'  => $control[1],
-			'sanitize' => 'wp_validate_boolean',
-		) );
-	}
-
 	$button_instances = array(
 		1 => array(
 			'label_id' => 'zola_header_cta_label',
@@ -2417,66 +2397,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	);
 	foreach ( $share_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_share', $setting_id, $control );
-	}
-
-	if ( class_exists( 'WooCommerce' ) ) {
-		$wp_customize->add_section( 'zola_shop', array(
-			'title'       => esc_html__( 'WooCommerce', 'zola' ),
-			'description' => esc_html__( 'Set the product grid and number of products per shop page.', 'zola' ),
-			'priority'    => 140,
-		) );
-		$shop_controls = array(
-			'zola_shop_columns' => array(
-				'label'   => esc_html__( 'Product columns', 'zola' ),
-				'type'    => 'select',
-				'default' => 3,
-				'sanitize' => 'zola_sanitize_columns',
-				'choices' => array( 2 => 2, 3 => 3, 4 => 4 ),
-			),
-			'zola_shop_per_page' => array(
-				'label'   => esc_html__( 'Products per shop page', 'zola' ),
-				'type'    => 'select',
-				'default' => 12,
-				'sanitize' => 'absint',
-				'choices' => array( 6 => 6, 9 => 9, 12 => 12, 18 => 18, 24 => 24 ),
-			),
-			'zola_shop_mini_cart' => array(
-				'label'    => esc_html__( 'Show the cart contents when pointing at the header cart', 'zola' ),
-				'type'     => 'checkbox',
-				'default'  => true,
-				'sanitize' => 'wp_validate_boolean',
-			),
-			'zola_shop_quick_view' => array(
-				'label'    => esc_html__( 'Quick view button on products', 'zola' ),
-				'type'     => 'checkbox',
-				'default'  => true,
-				'sanitize' => 'wp_validate_boolean',
-			),
-			'zola_product_layout' => array(
-				'label'       => esc_html__( 'Product page layout', 'zola' ),
-				'description' => esc_html__( 'For the shop’s own product page. A product page template from Site templates replaces it.', 'zola' ),
-				'type'        => 'select',
-				'default'     => 'left',
-				'sanitize'    => 'zola_sanitize_product_layout',
-				'choices'     => zola_product_layout_choices(),
-			),
-			'zola_product_sticky' => array(
-				'label'    => esc_html__( 'Keep the product details in view beside a long gallery', 'zola' ),
-				'type'     => 'checkbox',
-				'default'  => false,
-				'sanitize' => 'wp_validate_boolean',
-			),
-			'zola_shop_sale_badge' => array(
-				'label'    => esc_html__( 'Sale badge', 'zola' ),
-				'type'     => 'select',
-				'default'  => 'percent',
-				'sanitize' => 'zola_sanitize_sale_badge',
-				'choices'  => array( 'percent' => esc_html__( 'Discount, such as -20%', 'zola' ), 'text' => esc_html__( 'The word “Sale!”', 'zola' ) ),
-			),
-		);
-		foreach ( $shop_controls as $setting_id => $control ) {
-			zola_add_customizer_control( $wp_customize, 'zola_shop', $setting_id, $control );
-		}
 	}
 }
 add_action( 'customize_register', 'zola_customize_register', 20 );

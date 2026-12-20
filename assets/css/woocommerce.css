@@ -527,7 +527,7 @@ body.zola-nonsticky-header .woocommerce-main {
 	border-color: var(--zola-border);
 }
 
-/* The layouts of the shop's own product page (Customizer > WooCommerce). Phones keep one column. */
+/* The layouts of the shop's own product page (theme mod zola_product_layout). Phones keep one column. */
 @media (min-width: 769px) {
 	.zola-product-layout--right.woocommerce div.product div.images {
 		float: right;
@@ -713,7 +713,7 @@ body.zola-nonsticky-header .woocommerce-main {
 }
 
 
-/* Sticky Add to cart bar (Customizer > WooCommerce) */
+/* Sticky Add to cart bar (theme mod zola_sticky_add_to_cart) */
 .zola-sticky-cart {
 	position: fixed;
 	inset-inline: 0;
@@ -797,7 +797,7 @@ body.zola-nonsticky-header .woocommerce-main {
 	}
 }
 
-/* Filters on the shop's lists (Customizer > WooCommerce) */
+/* Filters on the shop's lists (theme mod zola_shop_filters) */
 .zola-shop-layout--sidebar {
 	display: grid;
 	grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Classes for the layout of the shop's own product page, chosen in Customizer > WooCommerce.
+ * Classes for the layout of the shop's own product page, from the theme mod zola_product_layout.
  * Left out when a product page template from Site templates draws the page.
  *
  * @param array $classes The body classes.

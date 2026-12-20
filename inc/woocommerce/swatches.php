@@ -7,7 +7,7 @@
  * stays in the page, hidden, so its variation script keeps working, and the
  * page still works without the theme's script.
  *
- * Customizer > WooCommerce > zola_swatches: "off", "colors" (only attributes
+ * Theme mod zola_swatches: "off", "colors" (only attributes
  * whose values have a colour or picture; the default) or "all" (every other
  * choice as text buttons).
  *
@@ -280,29 +280,3 @@ function zola_swatch_save_fields( int $term_id ): void {
 
 /* ---------- settings ---------- */
 
-/**
- * Customizer > WooCommerce.
- *
- * @param WP_Customize_Manager $wp_customize The Customizer.
- */
-function zola_swatches_customize( WP_Customize_Manager $wp_customize ): void {
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_swatches', array(
-		'label'       => esc_html__( 'Product choices as swatches', 'zola' ),
-		'description' => esc_html__( 'Give a value of an attribute a colour or a picture in Products > Attributes.', 'zola' ),
-		'type'        => 'select',
-		'default'     => 'colors',
-		'sanitize'    => static fn( $value ): string => in_array( $value, array( 'off', 'all' ), true ) ? $value : 'colors',
-		'choices'     => array(
-			'colors' => esc_html__( 'Colours and pictures as swatches, the rest as lists', 'zola' ),
-			'all'    => esc_html__( 'Every choice as swatches or buttons', 'zola' ),
-			'off'    => esc_html__( 'Drop-down lists only', 'zola' ),
-		),
-	) );
-	zola_add_customizer_control( $wp_customize, 'zola_shop', 'zola_swatches_in_lists', array(
-		'label'    => esc_html__( 'Show the colours under products in lists', 'zola' ),
-		'type'     => 'checkbox',
-		'default'  => true,
-		'sanitize' => 'wp_validate_boolean',
-	) );
-}
-add_action( 'customize_register', 'zola_swatches_customize', 25 );
