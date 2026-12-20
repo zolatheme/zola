@@ -47,6 +47,10 @@
 	--zola-section-icon: "\f237";
 }
 
+#customize-theme-controls #accordion-panel-woocommerce {
+	--zola-section-icon: "\f174";
+}
+
 #customize-theme-controls #accordion-section-custom_css {
 	--zola-section-icon: "\f475";
 }
@@ -64,6 +68,7 @@
 	#accordion-section-static_front_page,
 	#accordion-section-zola_cookie_consent,
 	#accordion-section-zola_share,
+	#accordion-panel-woocommerce,
 	#accordion-section-custom_css
 ) > h3 > button::before {
 	content: var(--zola-section-icon);
@@ -90,6 +95,7 @@
 	#accordion-section-static_front_page,
 	#accordion-section-zola_cookie_consent,
 	#accordion-section-zola_share,
+	#accordion-panel-woocommerce,
 	#accordion-section-custom_css
 ) > h3 > button {
 	padding-left: 14px;
@@ -109,6 +115,7 @@
 		#accordion-section-static_front_page,
 		#accordion-section-zola_cookie_consent,
 		#accordion-section-zola_share,
+		#accordion-panel-woocommerce,
 		#accordion-section-custom_css
 	) > h3 > button::before {
 		font-size: 18px;
