@@ -155,6 +155,14 @@ zola_check( 'messages: every detail shows, with the fields', 'Ann' === ( $rows[ 
 $csv    = zola_messages_csv_table( array( $kept[0] ) );
 $column = static fn( string $label ): int => (int) array_search( $label, $csv[0], true );
 zola_check( 'messages csv: a heading row with a column per field, then the message', 2 === count( $csv ) && $column( 'Size' ) && $column( 'Extras' ) && 'Ann' === $csv[1][ $column( __( 'Name', 'zola' ) ) ] && 'Gift wrap, Card' === $csv[1][ $column( 'Extras' ) ] && 'Hello' === $csv[1][ $column( __( 'Message', 'zola' ) ) ] && count( $csv[0] ) === count( $csv[1] ), wp_json_encode( $csv ) );
+$csv_rows = array( array( 'plain', 'a, b', 'say "hi"', "two\nlines", 'ภาษาไทย', '', "'=1+1", 'tab	in' ), $csv[0] );
+$csv_temp = fopen( 'php://temp', 'w+' );
+foreach ( $csv_rows as $csv_row ) {
+	fputcsv( $csv_temp, $csv_row, ',', '"', '' );
+}
+rewind( $csv_temp );
+zola_check( 'messages csv: each row is written as PHP’s own CSV writer would', stream_get_contents( $csv_temp ) === implode( '', array_map( 'zola_messages_csv_line', $csv_rows ) ) );
+fclose( $csv_temp );
 zola_check( 'messages csv: text a spreadsheet would run as a formula stays text', "'=HYPERLINK(1)" === zola_messages_csv_cell( '=HYPERLINK(1)' ) && "'@SUM(1)" === zola_messages_csv_cell( '@SUM(1)' ) && "'+66 81" === zola_messages_csv_cell( '+66 81' ) && "'-1" === zola_messages_csv_cell( '-1' ) && 'ภาษาไทย = ok' === zola_messages_csv_cell( 'ภาษาไทย = ok' ) && '' === zola_messages_csv_cell( '' ) );
 zola_check( 'messages csv: the button is offered on the Messages list only', false !== has_action( 'manage_posts_extra_tablenav', 'zola_messages_csv_button' ) && false !== has_action( 'admin_post_zola_messages_csv', 'zola_messages_csv_download' ) && false === has_action( 'admin_post_nopriv_zola_messages_csv' ) );
 

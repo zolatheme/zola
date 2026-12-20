@@ -311,6 +311,16 @@ function zola_messages_csv_allowed(): bool {
 	return $type && current_user_can( $type->cap->edit_posts );
 }
 
+/** One row of a CSV file: a cell is quoted when it holds a comma, a quote, a space or a line break, and its quotes doubled. */
+function zola_messages_csv_line( array $row ): string {
+	$cells = array();
+	foreach ( $row as $cell ) {
+		$cell    = (string) $cell;
+		$cells[] = preg_match( '/[",\s]/', $cell ) ? '"' . str_replace( '"', '""', $cell ) . '"' : $cell;
+	}
+	return implode( ',', $cells ) . "\n";
+}
+
 /** Whether any message is kept (the trash left out): with none, there is nothing to download. */
 function zola_messages_exist(): bool {
 	return (bool) get_posts( array(
@@ -400,12 +410,11 @@ function zola_messages_csv_download(): void {
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename="messages-' . wp_date( 'Y-m-d' ) . '.csv"' );
 	header( 'X-Content-Type-Options: nosniff' );
-	$out = fopen( 'php://output', 'w' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Writing the answer, not a file.
-	fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- So spreadsheets read the file as UTF-8 (Thai and other scripts).
+	// The mark first, so spreadsheets read the file as UTF-8 (Thai and other scripts).
+	echo "\xEF\xBB\xBF"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A CSV file, not HTML.
 	foreach ( zola_messages_csv_table( $ids ) as $row ) {
-		fputcsv( $out, $row, ',', '"', '' );
+		echo zola_messages_csv_line( $row ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- A CSV file, not HTML; cells are made safe by zola_messages_csv_cell().
 	}
-	fclose( $out ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 	exit;
 }
 add_action( 'admin_post_zola_messages_csv', 'zola_messages_csv_download' );
