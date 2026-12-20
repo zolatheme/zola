@@ -45,7 +45,7 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
   - `template-parts/footer/footer.php`
   - `sidebar.php`
   - header ยังวาดจาก `inc/structure/header.php` เพราะ Header Builder สร้างจากค่าใน Customizer
-  - ชื่อไฟล์ page template (`template-full-width.php`, `template-canvas.php`) คงเดิม เพราะหน้าเก็บชื่อไฟล์ไว้ใน `_wp_page_template`
+  - page template ย้ายไปไว้ใน `templates/` แล้ว (2026-12-20): `templates/template-full-width.php`, `templates/template-canvas.php` · หน้าที่บันทึกไว้ก่อนย้ายยังเก็บชื่อเดิมใน `_wp_page_template` — `zola_moved_page_template()` อ่านชื่อเดิมเป็นที่อยู่ใหม่ หน้าจึงยังใช้ template เดิม
   - ตรวจแล้ว: เรนเดอร์ 25 แบบ (blog, แบ่งหน้า, sidebar, footer block, โพสต์ที่มีแท็ก/คอมเมนต์/โพสต์ที่เกี่ยวข้อง/แบ่งหน้า/ปิดแชร์, หน้า, ซ่อนหัวเรื่อง, Full Width, Canvas, หมวดหมู่, คำอธิบาย, แท็ก, ผู้เขียน, วันที่, ค้นหาเจอ/ไม่เจอ, 404) ได้ HTML เหมือนเดิมทุกหน้า (ต่างแค่ช่องว่างระหว่างแท็ก)
 
 ### โครงสร้าง & Templates

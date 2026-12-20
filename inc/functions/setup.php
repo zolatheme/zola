@@ -82,8 +82,8 @@ add_action( 'after_setup_theme', 'zola_setup' );
  */
 function zola_page_template_names( array $templates ): array {
 	$names = array(
-		'template-full-width.php' => __( 'Zola Full Width', 'zola' ),
-		'template-canvas.php'     => __( 'Zola Canvas (no header/footer)', 'zola' ),
+		'templates/template-full-width.php' => __( 'Zola Full Width', 'zola' ),
+		'templates/template-canvas.php'     => __( 'Zola Canvas (no header/footer)', 'zola' ),
 	);
 	foreach ( $names as $file => $name ) {
 		if ( isset( $templates[ $file ] ) ) {
@@ -93,6 +93,30 @@ function zola_page_template_names( array $templates ): array {
 	return $templates;
 }
 add_filter( 'theme_page_templates', 'zola_page_template_names' );
+
+/**
+ * The page templates moved into templates/. Pages saved before still name the old
+ * files in `_wp_page_template`: read those as the new ones, so they keep their template.
+ *
+ * @param mixed  $value     Null, or a value another filter gave.
+ * @param int    $object_id The post.
+ * @param string $meta_key  The meta key read.
+ */
+function zola_moved_page_template( $value, $object_id, $meta_key ) {
+	static $reading = false;
+	if ( '_wp_page_template' !== $meta_key || null !== $value || $reading ) {
+		return $value;
+	}
+	$moved = array(
+		'template-full-width.php' => 'templates/template-full-width.php',
+		'template-canvas.php'     => 'templates/template-canvas.php',
+	);
+	$reading = true;
+	$stored  = get_post_meta( (int) $object_id, '_wp_page_template', true );
+	$reading = false;
+	return isset( $moved[ $stored ] ) ? array( $moved[ $stored ] ) : $value;
+}
+add_filter( 'get_post_metadata', 'zola_moved_page_template', 10, 3 );
 
 /** Register the optional blog sidebar displayed by the theme layouts. */
 function zola_register_sidebars(): void {

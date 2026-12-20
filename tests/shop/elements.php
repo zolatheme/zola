@@ -279,7 +279,7 @@ $starter = zola_starter_import( 'shop', array( 'front' => true, 'menu' => true )
 zola_shop_check( 'starter sites: the shop site imports', is_array( $starter ) && 4 === count( $starter['pages'] ), is_wp_error( $starter ) ? $starter->get_error_message() : '' );
 if ( is_array( $starter ) ) {
 	$starter_home = (int) $starter['pages'][0];
-	zola_shop_check( 'starter sites: its pages are published, marked and full width', ! array_filter( $starter['pages'], static fn( int $id ): bool => 'publish' !== get_post_status( $id ) || 'shop' !== get_post_meta( $id, '_zola_starter', true ) || 'template-full-width.php' !== get_post_meta( $id, '_wp_page_template', true ) ) );
+	zola_shop_check( 'starter sites: its pages are published, marked and full width', ! array_filter( $starter['pages'], static fn( int $id ): bool => 'publish' !== get_post_status( $id ) || 'shop' !== get_post_meta( $id, '_zola_starter', true ) || 'templates/template-full-width.php' !== get_post_meta( $id, '_wp_page_template', true ) ) );
 	zola_shop_check( 'starter sites: its Home page is the home page and its menu is in the header', 'page' === get_option( 'show_on_front' ) && $starter_home === (int) get_option( 'page_on_front' ) && $starter['menu'] === (int) get_theme_mod( 'nav_menu_locations' )['primary'] );
 	$starter_items = array_map( static fn( $item ): int => (int) $item->object_id, wp_get_nav_menu_items( $starter['menu'] ) );
 	zola_shop_check( 'starter sites: the menu has its pages, the shop’s page after Home', array_merge( array( $starter_home, (int) wc_get_page_id( 'shop' ) ), array_slice( $starter['pages'], 1 ) ) === $starter_items, wp_json_encode( $starter_items ) );

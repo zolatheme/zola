@@ -207,7 +207,7 @@ function zola_starter_import( string $key, array $choices = array() ) {
 			'menu_order'   => count( $ids ),
 			'meta_input'   => array(
 				'_zola_starter'     => $key,
-				'_wp_page_template' => $page['posts'] ? 'default' : 'template-full-width.php',
+				'_wp_page_template' => $page['posts'] ? 'default' : 'templates/template-full-width.php',
 			),
 		), true );
 		if ( is_wp_error( $id ) ) {

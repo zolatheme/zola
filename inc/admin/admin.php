@@ -237,7 +237,8 @@ function zola_find_created_homepage(): ?WP_Post {
 			'order'       => 'ASC',
 			'title'       => __( 'Home', 'zola' ),
 			'meta_key'    => '_wp_page_template', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key
-			'meta_value'  => 'template-full-width.php', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value
+			'meta_value'  => array( 'templates/template-full-width.php', 'template-full-width.php' ), // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- The old name too: pages made before the move.
+			'meta_compare' => 'IN',
 		) );
 	}
 	if ( ! $found ) {
@@ -265,7 +266,7 @@ function zola_create_homepage(): void {
 		'post_content' => '',
 		'post_author' => get_current_user_id(),
 		'meta_input'  => array(
-			'_wp_page_template' => 'template-full-width.php',
+			'_wp_page_template' => 'templates/template-full-width.php',
 			'_zola_homepage'    => 1,
 		),
 	), true );

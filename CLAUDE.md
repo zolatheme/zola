@@ -129,7 +129,7 @@ Content model: **nested shortcodes** in `post_content`, rendered via `do_shortco
   - `template-parts/footer/footer.php` — the theme's own footer (a saved Block can replace it).
   - `sidebar.php` — the blog sidebar, loaded by `zola_render_blog_sidebar()`.
   - The header stays in `inc/structure/header.php`: the Header Builder draws it from Customizer settings.
-  - Keep the page template file names `template-full-width.php` and `template-canvas.php`: pages store them in `_wp_page_template`, so renaming one drops every page that uses it back to the default template.
+  - The page templates live in `templates/` (`templates/template-full-width.php`, `templates/template-canvas.php`). Pages store the file in `_wp_page_template`, so do not rename or move them again: pages saved before the move still store `template-full-width.php` / `template-canvas.php`, and `zola_moved_page_template()` (`inc/functions/setup.php`) reads those as the new paths. Keep it.
   - Variables in a template part start with `zola_` (WordPress puts query variables such as `$title` and `$page` in the same scope).
 - `assets/{css,js}/` keep the always-loaded files at the top (`theme.css`, `theme.js`, `woocommerce.css`, `blocks.css`, `editor.css`, `rtl.css`) and group the rest in `builder/`, `admin/`, `extensions/`; pictures in `assets/img/`. Keep asset **handles** unchanged when moving files: child themes refer to them.
 

@@ -45,7 +45,7 @@ update_option( 'zola_test_checkout_saved', array(
 $layout   = $argv[2] ?? 'checkout-two';
 $sections = zola_builder_ready_sections();
 wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $sections[ $layout ]['tree'] ) ) ) ) ) );
-update_post_meta( $page, '_wp_page_template', 'template-full-width.php' );
+update_post_meta( $page, '_wp_page_template', 'templates/template-full-width.php' );
 update_option( 'woocommerce_cod_settings', array_merge( (array) get_option( 'woocommerce_cod_settings', array() ), array( 'enabled' => 'yes', 'title' => 'Cash on delivery' ) ) );
 // The order the test places must not mail anyone, not even the local mail catcher.
 wp_mkdir_p( dirname( $no_mail ) );

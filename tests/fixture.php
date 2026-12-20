@@ -167,7 +167,7 @@ switch ( $command ) {
 		echo (int) $menu;
 		break;
 	case 'template':
-		// The page template, such as template-full-width.php; empty for the default.
+		// The page template, such as templates/template-full-width.php; empty for the default.
 		update_post_meta( $page, '_wp_page_template', sanitize_file_name( $argv[3] ?? '' ) ?: 'default' );
 		break;
 	case 'images':
