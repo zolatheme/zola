@@ -143,7 +143,7 @@ function zola_builder_render_checkout( array $atts, string $inner, string $tag =
 		do_action( 'woocommerce_before_checkout_form', $checkout );
 	}
 	if ( ! $checkout->is_registration_enabled() && $checkout->is_registration_required() && ! is_user_logged_in() ) {
-		echo '<p>' . esc_html( apply_filters( 'woocommerce_checkout_must_be_logged_in_message', __( 'You must be logged in to checkout.', 'woocommerce' ) ) ) . '</p>'; // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- The shop's own words.
+		echo '<p>' . esc_html( apply_filters( 'woocommerce_checkout_must_be_logged_in_message', __( 'You must be logged in to checkout.', 'zola' ) ) ) . '</p>';
 		return '<div class="woocommerce zola-el-checkout">' . ob_get_clean() . '</div>';
 	}
 	printf( '<form name="checkout" method="post" class="checkout woocommerce-checkout" action="%s" enctype="multipart/form-data" aria-label="%s">', esc_url( wc_get_checkout_url() ), esc_attr__( 'Checkout', 'zola' ) );
@@ -209,7 +209,7 @@ function zola_builder_render_checkout_payment(): string {
 		wc_get_template( 'checkout/payment.php', array(
 			'checkout'           => WC()->checkout(),
 			'available_gateways' => $methods,
-			'order_button_text'  => apply_filters( 'woocommerce_order_button_text', __( 'Place order', 'woocommerce' ) ), // phpcs:ignore WordPress.WP.I18n.TextDomainMismatch -- The shop's own words.
+			'order_button_text'  => apply_filters( 'woocommerce_order_button_text', __( 'Place order', 'zola' ) ),
 		) );
 		remove_filter( 'woocommerce_cart_needs_payment', '__return_true', 99 );
 	} else {
@@ -316,15 +316,15 @@ function zola_builder_render_order_overview( array $atts ): string {
 	}
 	// phpcs:disable WordPress.WP.I18n.TextDomainMismatch -- The shop's own words.
 	$items = array(
-		'order' => array( __( 'Order number:', 'woocommerce' ), esc_html( (string) $order->get_order_number() ) ),
-		'date'  => array( __( 'Date:', 'woocommerce' ), esc_html( wc_format_datetime( $order->get_date_created() ) ) ),
+		'order' => array( __( 'Order number:', 'zola' ), esc_html( (string) $order->get_order_number() ) ),
+		'date'  => array( __( 'Date:', 'zola' ), esc_html( wc_format_datetime( $order->get_date_created() ) ) ),
 	);
 	if ( is_user_logged_in() && $order->get_user_id() === get_current_user_id() && $order->get_billing_email() ) {
-		$items['email'] = array( __( 'Email:', 'woocommerce' ), esc_html( $order->get_billing_email() ) );
+		$items['email'] = array( __( 'Email:', 'zola' ), esc_html( $order->get_billing_email() ) );
 	}
-	$items['total'] = array( __( 'Total:', 'woocommerce' ), wp_kses_post( $order->get_formatted_order_total() ) );
+	$items['total'] = array( __( 'Total:', 'zola' ), wp_kses_post( $order->get_formatted_order_total() ) );
 	if ( $order->get_payment_method_title() ) {
-		$items['method'] = array( __( 'Payment method:', 'woocommerce' ), wp_kses_post( $order->get_payment_method_title() ) );
+		$items['method'] = array( __( 'Payment method:', 'zola' ), wp_kses_post( $order->get_payment_method_title() ) );
 	}
 	// phpcs:enable WordPress.WP.I18n.TextDomainMismatch
 	$html = '';

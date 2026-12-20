@@ -1302,6 +1302,48 @@ body.zola-nonsticky-header .site-main {
 	padding-block-start: var(--zola-header-height);
 }
 
+/* WordPress' own classes in written content: aligned pictures, captions, galleries, sticky posts and the post author's comments. */
+.alignleft {
+	float: left;
+	margin: 0.4em 1.5em 1em 0;
+}
+
+.alignright {
+	float: right;
+	margin: 0.4em 0 1em 1.5em;
+}
+
+.aligncenter {
+	display: block;
+	margin-inline: auto;
+}
+
+.wp-caption {
+	max-width: 100%;
+	margin-block-end: 1.5em;
+}
+
+.wp-caption img {
+	display: block;
+}
+
+.wp-caption-text,
+.gallery-caption {
+	margin-block-start: 0.5em;
+	color: var(--zola-muted);
+	font-size: 0.875em;
+}
+
+.sticky :is(.entry-title, .post-card__title)::before {
+	content: "★ " / "";
+	color: var(--zola-accent, #2563eb);
+}
+
+.bypostauthor > .comment-body .fn::after {
+	content: " ✓" / "";
+	color: var(--zola-accent, #2563eb);
+}
+
 /* A header that lies over the page: the content starts at the top, under it. */
 body.zola-header-overlay .site-main--full-width,
 body.zola-header-overlay .page-main {

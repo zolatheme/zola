@@ -652,15 +652,12 @@ function zola_header_builder_has_module( string $module, string $device = 'deskt
 
 /** Add a setting and its matching Customizer control from a small definition. */
 function zola_add_customizer_control( WP_Customize_Manager $wp_customize, string $section_id, string $setting_id, array $control ): void {
-	$setting_args = array(
+	$wp_customize->add_setting( $setting_id, array(
 		'default'           => $control['default'],
 		'sanitize_callback' => $control['sanitize'],
 		'transport'         => 'refresh',
-	);
-	if ( isset( $control['capability'] ) ) {
-		$setting_args['capability'] = $control['capability'];
-	}
-	$wp_customize->add_setting( $setting_id, $setting_args );
+		'capability'        => $control['capability'] ?? 'edit_theme_options',
+	) );
 
 	$control_args = array(
 		'label'       => $control['label'],

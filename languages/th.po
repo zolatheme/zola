@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-19 23:37+0700\n"
+"POT-Creation-Date: 2026-12-20 15:18+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -13,8 +13,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: archive.php:19 inc/admin/customizer/customizer.php:849
-#: inc/admin/customizer/customizer.php:2362
+#: archive.php:19 inc/admin/customizer/customizer.php:846
+#: inc/admin/customizer/customizer.php:2359
 msgid "Portfolio"
 msgstr "ผลงาน"
 
@@ -61,7 +61,7 @@ msgid "Theme Options"
 msgstr "ตัวเลือกธีม"
 
 #: inc/admin/admin.php:19 inc/admin/admin.php:180
-#: inc/admin/customizer/customizer.php:2725
+#: inc/admin/customizer/customizer.php:2722
 msgid "Header Builder"
 msgstr "ตัวสร้างส่วนหัว"
 
@@ -181,7 +181,7 @@ msgstr "WordPress"
 msgid "PHP"
 msgstr "PHP"
 
-#: inc/admin/admin.php:115 inc/admin/customizer/customizer.php:2427
+#: inc/admin/admin.php:115 inc/admin/customizer/customizer.php:2424
 msgid "WooCommerce"
 msgstr "WooCommerce"
 
@@ -307,10 +307,10 @@ msgstr "เหมือนฟอนต์ข้อความหลัก"
 
 #: inc/admin/customizer/customizer.php:62
 #: inc/admin/customizer/customizer.php:144
-#: inc/admin/customizer/customizer.php:1270
-#: inc/admin/customizer/customizer.php:1829
-#: inc/admin/customizer/customizer.php:1846
-#: inc/admin/customizer/customizer.php:2021 inc/builder/elements.php:22
+#: inc/admin/customizer/customizer.php:1267
+#: inc/admin/customizer/customizer.php:1826
+#: inc/admin/customizer/customizer.php:1843
+#: inc/admin/customizer/customizer.php:2018 inc/builder/elements.php:22
 #: inc/builder/elements/button.php:20
 msgid "Default"
 msgstr "ค่าเริ่มต้น"
@@ -321,7 +321,7 @@ msgstr "ปกติ"
 
 #: inc/admin/customizer/customizer.php:145
 #: inc/admin/customizer/customizer.php:183
-#: inc/admin/customizer/customizer.php:1830
+#: inc/admin/customizer/customizer.php:1827
 #: inc/builder/elements/product-buy-now.php:27
 #: inc/builder/elements/product-view.php:24
 msgid "Outline"
@@ -329,29 +329,29 @@ msgstr "เส้นขอบ"
 
 #: inc/admin/customizer/customizer.php:146
 #: inc/admin/customizer/customizer.php:178
-#: inc/admin/customizer/customizer.php:1831
+#: inc/admin/customizer/customizer.php:1828
 #: inc/builder/elements/navigation.php:25
 msgid "Underline"
 msgstr "ขีดเส้นใต้"
 
 #: inc/admin/customizer/customizer.php:147
-#: inc/admin/customizer/customizer.php:1832
+#: inc/admin/customizer/customizer.php:1829
 msgid "Shade"
 msgstr "เงา"
 
 #: inc/admin/customizer/customizer.php:148
-#: inc/admin/customizer/customizer.php:1833
+#: inc/admin/customizer/customizer.php:1830
 msgid "Bevel"
 msgstr "นูน"
 
 #: inc/admin/customizer/customizer.php:149
-#: inc/admin/customizer/customizer.php:1834
+#: inc/admin/customizer/customizer.php:1831
 msgid "Gloss"
 msgstr "เงามัน"
 
 #: inc/admin/customizer/customizer.php:150
-#: inc/admin/customizer/customizer.php:1835
-#: inc/admin/customizer/customizer.php:1859 inc/builder/admin.php:359
+#: inc/admin/customizer/customizer.php:1832
+#: inc/admin/customizer/customizer.php:1856 inc/builder/admin.php:359
 #: inc/builder/elements/button.php:18 inc/builder/elements/icon.php:25
 #: inc/builder/elements/image.php:23 inc/builder/elements/list.php:45
 #: inc/builder/elements/logo.php:23 inc/builder/elements/nav-card.php:27
@@ -365,15 +365,15 @@ msgid "We use cookies to improve your experience. Please choose whether to accep
 msgstr "เราใช้คุกกี้เพื่อให้คุณใช้งานได้ดีขึ้น กรุณาเลือกว่าจะยอมรับหรือปฏิเสธคุกกี้ที่ไม่จำเป็น"
 
 #: inc/admin/customizer/customizer.php:174
-#: inc/admin/customizer/customizer.php:1816
-#: inc/admin/customizer/customizer.php:2104 inc/builder/elements/card.php:39
+#: inc/admin/customizer/customizer.php:1813
+#: inc/admin/customizer/customizer.php:2101 inc/builder/elements/card.php:39
 #: inc/builder/elements/column.php:28 inc/builder/elements/navigation.php:25
 #: inc/builder/elements/section.php:27 inc/builder/elements/slider.php:63
 msgid "Plain"
 msgstr "เรียบ"
 
 #: inc/admin/customizer/customizer.php:175
-#: inc/admin/customizer/customizer.php:1185 inc/builder/builder.php:40
+#: inc/admin/customizer/customizer.php:1182 inc/builder/builder.php:40
 #: inc/builder/elements/divider.php:15
 msgid "Divider"
 msgstr "เส้นคั่น"
@@ -387,7 +387,7 @@ msgid "Overline"
 msgstr "เส้นด้านบน"
 
 #: inc/admin/customizer/customizer.php:179
-#: inc/admin/customizer/customizer.php:1184
+#: inc/admin/customizer/customizer.php:1181
 msgid "Highlight"
 msgstr "ไฮไลต์"
 
@@ -440,17 +440,17 @@ msgid "Languages"
 msgstr "ภาษา"
 
 #: inc/admin/customizer/customizer.php:309
-#: inc/admin/customizer/customizer.php:789
-#: inc/admin/customizer/customizer.php:2720 inc/builder/elements/cart.php:30
+#: inc/admin/customizer/customizer.php:786
+#: inc/admin/customizer/customizer.php:2717 inc/builder/elements/cart.php:30
 #: inc/builder/elements/mini-cart.php:23 inc/builder/elements/mini-cart.php:43
 #: inc/builder/elements/mini-cart.php:47 inc/builder/elements/mini-cart.php:51
-#: inc/woocommerce/woocommerce.php:73
+#: inc/woocommerce/woocommerce.php:83
 msgid "Cart"
 msgstr "ตะกร้า"
 
 #: inc/admin/customizer/customizer.php:310
-#: inc/admin/customizer/customizer.php:784
-#: inc/admin/customizer/customizer.php:2719 inc/builder/elements/account.php:30
+#: inc/admin/customizer/customizer.php:781
+#: inc/admin/customizer/customizer.php:2716 inc/builder/elements/account.php:30
 #: inc/structure/header.php:411
 msgid "Account"
 msgstr "บัญชี"
@@ -548,123 +548,123 @@ msgstr "มินิมอล"
 msgid "A clean single row with only logo and navigation."
 msgstr "แถวเดียวเรียบ ๆ มีเพียงโลโก้และเมนู"
 
-#: inc/admin/customizer/customizer.php:729 inc/admin/site-builder.php:16
+#: inc/admin/customizer/customizer.php:726 inc/admin/site-builder.php:16
 #: inc/builder/admin.php:265 inc/builder/elements/header.php:17
 #: inc/builder/site-templates.php:28 inc/structure/page-header.php:201
 msgid "Header"
 msgstr "ส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:733
-#: inc/admin/customizer/customizer.php:1824 inc/builder/elements/button.php:19
+#: inc/admin/customizer/customizer.php:730
+#: inc/admin/customizer/customizer.php:1821 inc/builder/elements/button.php:19
 #: inc/builder/elements/divider.php:19
 #: inc/builder/elements/section-title.php:19
 msgid "Style"
 msgstr "สไตล์"
 
-#: inc/admin/customizer/customizer.php:734
+#: inc/admin/customizer/customizer.php:731
 msgid "Set the shared colors, typography and button shape used across the theme."
 msgstr "ตั้งสี ตัวอักษร และรูปทรงปุ่มที่ใช้ร่วมกันทั้งธีม"
 
-#: inc/admin/customizer/customizer.php:740
-#: inc/admin/customizer/customizer.php:2728
+#: inc/admin/customizer/customizer.php:737
+#: inc/admin/customizer/customizer.php:2725
 msgid "Presets"
 msgstr "แบบสำเร็จรูป"
 
-#: inc/admin/customizer/customizer.php:741
+#: inc/admin/customizer/customizer.php:738
 msgid "Choose a layout for desktop or mobile, then arrange its elements in Header Builder."
 msgstr "เลือกเลย์เอาต์สำหรับเดสก์ท็อปหรือมือถือ แล้วจัดองค์ประกอบในตัวสร้างส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:746
-#: inc/admin/customizer/customizer.php:2695
+#: inc/admin/customizer/customizer.php:743
+#: inc/admin/customizer/customizer.php:2692
 msgid "Header Main"
 msgstr "ส่วนหัวหลัก"
 
-#: inc/admin/customizer/customizer.php:747
+#: inc/admin/customizer/customizer.php:744
 msgid "Arrange the main header layout with Header Builder. The builder opens in the preview area."
 msgstr "จัดเลย์เอาต์ส่วนหัวหลักด้วยตัวสร้างส่วนหัว ซึ่งจะเปิดในพื้นที่แสดงตัวอย่าง"
 
-#: inc/admin/customizer/customizer.php:752
-#: inc/admin/customizer/customizer.php:2694
+#: inc/admin/customizer/customizer.php:749
+#: inc/admin/customizer/customizer.php:2691
 msgid "Top Bar"
 msgstr "แถบบนสุด"
 
-#: inc/admin/customizer/customizer.php:753
+#: inc/admin/customizer/customizer.php:750
 msgid "Set the Top Bar layout, colors and navigation. Top Bar navigation settings are independent from Header Main."
 msgstr "ตั้งเลย์เอาต์ สี และเมนูของแถบบนสุด การตั้งค่าเมนูแถบบนสุดแยกจากส่วนหัวหลัก"
 
-#: inc/admin/customizer/customizer.php:758
-#: inc/admin/customizer/customizer.php:2696
+#: inc/admin/customizer/customizer.php:755
+#: inc/admin/customizer/customizer.php:2693
 msgid "Header Bottom"
 msgstr "ส่วนหัวด้านล่าง"
 
-#: inc/admin/customizer/customizer.php:759
+#: inc/admin/customizer/customizer.php:756
 msgid "Set the bottom row layout and navigation style. Arrange its elements in Header Builder."
 msgstr "ตั้งเลย์เอาต์และสไตล์เมนูของแถวล่าง แล้วจัดองค์ประกอบในตัวสร้างส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:764
+#: inc/admin/customizer/customizer.php:761
 msgid "Header Mobile Menu / Overlay"
 msgstr "เมนูมือถือ / เมนูแบบซ้อนทับ"
 
-#: inc/admin/customizer/customizer.php:769
+#: inc/admin/customizer/customizer.php:766
 msgid "Sticky Header"
 msgstr "ส่วนหัวติดด้านบน"
 
-#: inc/admin/customizer/customizer.php:774
+#: inc/admin/customizer/customizer.php:771
 msgid "Dropdown Style"
 msgstr "สไตล์เมนูดรอปดาวน์"
 
-#: inc/admin/customizer/customizer.php:779
-#: inc/admin/customizer/customizer.php:814
-#: inc/admin/customizer/customizer.php:1648
+#: inc/admin/customizer/customizer.php:776
+#: inc/admin/customizer/customizer.php:811
+#: inc/admin/customizer/customizer.php:1645
 msgid "Buttons"
 msgstr "ปุ่ม"
 
-#: inc/admin/customizer/customizer.php:794
-#: inc/admin/customizer/customizer.php:2712 inc/builder/elements/search.php:16
+#: inc/admin/customizer/customizer.php:791
+#: inc/admin/customizer/customizer.php:2709 inc/builder/elements/search.php:16
 #: inc/builder/elements/search.php:32 inc/builder/elements/search.php:37
 #: inc/builder/navigation.php:197 search.php:17
 msgid "Search"
 msgstr "ค้นหา"
 
-#: inc/admin/customizer/customizer.php:799 inc/builder/elements/html.php:20
+#: inc/admin/customizer/customizer.php:796 inc/builder/elements/html.php:20
 msgid "HTML"
 msgstr "HTML"
 
-#: inc/admin/customizer/customizer.php:804
+#: inc/admin/customizer/customizer.php:801
 #: inc/builder/elements/social-icons.php:72
 msgid "Follow Icons"
 msgstr "ไอคอนติดตาม"
 
-#: inc/admin/customizer/customizer.php:809
+#: inc/admin/customizer/customizer.php:806
 msgid "Typography"
 msgstr "ตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:819
-#: inc/admin/customizer/customizer.php:869
+#: inc/admin/customizer/customizer.php:816
+#: inc/admin/customizer/customizer.php:866
 msgid "Custom CSS"
 msgstr "CSS เพิ่มเติม"
 
-#: inc/admin/customizer/customizer.php:824 inc/admin/starter-sites.php:69
+#: inc/admin/customizer/customizer.php:821 inc/admin/starter-sites.php:69
 #: index.php:18
 msgid "Blog"
 msgstr "บล็อก"
 
-#: inc/admin/customizer/customizer.php:825
+#: inc/admin/customizer/customizer.php:822
 msgid "Choose how posts appear in blog, search and category listings."
 msgstr "เลือกว่าบทความจะแสดงอย่างไรในหน้าบล็อก หน้าค้นหา และหน้าหมวดหมู่"
 
-#: inc/admin/customizer/customizer.php:829
+#: inc/admin/customizer/customizer.php:826
 msgid "Single posts"
 msgstr "โพสต์เดี่ยว"
 
-#: inc/admin/customizer/customizer.php:830
+#: inc/admin/customizer/customizer.php:827
 msgid "Choose what a blog post shows around its text."
 msgstr "เลือกสิ่งที่แสดงรอบเนื้อหาของโพสต์บล็อก"
 
-#: inc/admin/customizer/customizer.php:834
-#: inc/admin/customizer/customizer.php:1211
-#: inc/admin/customizer/customizer.php:1913
-#: inc/admin/customizer/customizer.php:1984 inc/builder/admin.php:192
+#: inc/admin/customizer/customizer.php:831
+#: inc/admin/customizer/customizer.php:1208
+#: inc/admin/customizer/customizer.php:1910
+#: inc/admin/customizer/customizer.php:1981 inc/builder/admin.php:192
 #: inc/builder/admin.php:449 inc/builder/elements/account.php:46
 #: inc/builder/elements/banner-grid.php:30
 #: inc/builder/elements/call-to-action.php:25
@@ -673,725 +673,725 @@ msgstr "เลือกสิ่งที่แสดงรอบเนื้อ
 msgid "Layout"
 msgstr "เลย์เอาต์"
 
-#: inc/admin/customizer/customizer.php:835
+#: inc/admin/customizer/customizer.php:832
 msgid "Set the shared site and reading widths used by theme templates."
 msgstr "ตั้งความกว้างของเว็บและความกว้างสำหรับอ่านที่เทมเพลตของธีมใช้ร่วมกัน"
 
-#: inc/admin/customizer/customizer.php:839 inc/admin/site-builder.php:23
+#: inc/admin/customizer/customizer.php:836 inc/admin/site-builder.php:23
 #: inc/builder/admin.php:422
 msgid "Footer"
 msgstr "ส่วนท้าย"
 
-#: inc/admin/customizer/customizer.php:840 inc/admin/site-builder.php:24
+#: inc/admin/customizer/customizer.php:837 inc/admin/site-builder.php:24
 msgid "Set the footer menu, copyright text and back to top link."
 msgstr "ตั้งเมนูส่วนท้าย ข้อความลิขสิทธิ์ และลิงก์กลับขึ้นด้านบน"
 
-#: inc/admin/customizer/customizer.php:844 inc/builder/admin.php:445
+#: inc/admin/customizer/customizer.php:841 inc/builder/admin.php:445
 msgid "Pages"
 msgstr "หน้า"
 
-#: inc/admin/customizer/customizer.php:845
+#: inc/admin/customizer/customizer.php:842
 msgid "Control the title block shown on standard WordPress pages."
 msgstr "กำหนดส่วนหัวเรื่องที่แสดงบนหน้าทั่วไปของ WordPress"
 
-#: inc/admin/customizer/customizer.php:850
+#: inc/admin/customizer/customizer.php:847
 msgid "These archive settings apply to portfolio or project post types registered by your portfolio plugin."
 msgstr "การตั้งค่าหน้ารวมนี้ใช้กับประเภทเนื้อหาผลงานหรือโปรเจกต์ที่ปลั๊กอินผลงานของคุณลงทะเบียนไว้"
 
-#: inc/admin/customizer/customizer.php:854
+#: inc/admin/customizer/customizer.php:851
 msgid "Cookie Consent"
 msgstr "การยินยอมคุกกี้"
 
-#: inc/admin/customizer/customizer.php:858
-#: inc/admin/customizer/customizer.php:2393
+#: inc/admin/customizer/customizer.php:855
+#: inc/admin/customizer/customizer.php:2390
 #: inc/builder/elements/product-hook.php:24 template-parts/posts/share.php:19
 msgid "Share"
 msgstr "แชร์"
 
-#: inc/admin/customizer/customizer.php:859
+#: inc/admin/customizer/customizer.php:856
 msgid "Choose which sharing links appear on standard blog posts."
 msgstr "เลือกลิงก์แชร์ที่จะแสดงบนบทความบล็อก"
 
-#: inc/admin/customizer/customizer.php:870
+#: inc/admin/customizer/customizer.php:867
 msgid "Custom Tablet CSS"
 msgstr "CSS เพิ่มเติมสำหรับแท็บเล็ต"
 
-#: inc/admin/customizer/customizer.php:871
+#: inc/admin/customizer/customizer.php:868
 msgid "Custom Mobile CSS"
 msgstr "CSS เพิ่มเติมสำหรับมือถือ"
 
-#: inc/admin/customizer/customizer.php:946
+#: inc/admin/customizer/customizer.php:943
 msgid "Clear typography cache"
 msgstr "ล้างแคชตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1031
-#: inc/admin/customizer/customizer.php:2749
+#: inc/admin/customizer/customizer.php:1028
+#: inc/admin/customizer/customizer.php:2746
 #, php-format
 msgid "Hide %s"
 msgstr "ซ่อน %s"
 
-#: inc/admin/customizer/customizer.php:1031
-#: inc/admin/customizer/customizer.php:2748
+#: inc/admin/customizer/customizer.php:1028
+#: inc/admin/customizer/customizer.php:2745
 #, php-format
 msgid "Show %s"
 msgstr "แสดง %s"
 
-#: inc/admin/customizer/customizer.php:1031
-#: inc/admin/customizer/customizer.php:2746
+#: inc/admin/customizer/customizer.php:1028
+#: inc/admin/customizer/customizer.php:2743
 msgid "Shown"
 msgstr "แสดงอยู่"
 
-#: inc/admin/customizer/customizer.php:1031
-#: inc/admin/customizer/customizer.php:2747
+#: inc/admin/customizer/customizer.php:1028
+#: inc/admin/customizer/customizer.php:2744
 msgid "Hidden"
 msgstr "ซ่อนอยู่"
 
-#: inc/admin/customizer/customizer.php:1043
+#: inc/admin/customizer/customizer.php:1040
 msgid "Use the Header Builder in the preview area to add, remove and position header elements."
 msgstr "ใช้ตัวสร้างส่วนหัวในพื้นที่แสดงตัวอย่างเพื่อเพิ่ม ลบ และจัดตำแหน่งองค์ประกอบของส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:1044
+#: inc/admin/customizer/customizer.php:1041
 msgid "Use Header Builder in the preview area to arrange elements in the bottom row."
 msgstr "ใช้ตัวสร้างส่วนหัวในพื้นที่แสดงตัวอย่างเพื่อจัดองค์ประกอบในแถวล่าง"
 
-#: inc/admin/customizer/customizer.php:1045
+#: inc/admin/customizer/customizer.php:1042
 msgid "Choose Mobile / Tablet in Header Builder to arrange the mobile menu and header elements."
 msgstr "เลือก มือถือ / แท็บเล็ต ในตัวสร้างส่วนหัวเพื่อจัดเมนูมือถือและองค์ประกอบของส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:1046
+#: inc/admin/customizer/customizer.php:1043
 msgid "Add or remove the Account element and choose its position in Header Builder."
 msgstr "เพิ่มหรือนำองค์ประกอบบัญชีออก และเลือกตำแหน่งในตัวสร้างส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:1047
+#: inc/admin/customizer/customizer.php:1044
 msgid "Add or remove the Cart element and choose its position in Header Builder. Cart requires WooCommerce."
 msgstr "เพิ่มหรือนำองค์ประกอบตะกร้าออก และเลือกตำแหน่งในตัวสร้างส่วนหัว ตะกร้าต้องใช้ WooCommerce"
 
-#: inc/admin/customizer/customizer.php:1048
+#: inc/admin/customizer/customizer.php:1045
 msgid "Add or remove the Search element and choose its position in Header Builder."
 msgstr "เพิ่มหรือนำองค์ประกอบค้นหาออก และเลือกตำแหน่งในตัวสร้างส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:1060
+#: inc/admin/customizer/customizer.php:1057
 msgid "Enable cookie notice"
 msgstr "เปิดประกาศคุกกี้"
 
-#: inc/admin/customizer/customizer.php:1067
+#: inc/admin/customizer/customizer.php:1064
 msgid "Custom cookie text"
 msgstr "ข้อความคุกกี้ที่กำหนดเอง"
 
-#: inc/admin/customizer/customizer.php:1068
+#: inc/admin/customizer/customizer.php:1065
 msgid "Add HTML or a shortcode here."
 msgstr "ใส่ HTML หรือ shortcode ที่นี่"
 
-#: inc/admin/customizer/customizer.php:1076
+#: inc/admin/customizer/customizer.php:1073
 msgid "Privacy policy page"
 msgstr "หน้านโยบายความเป็นส่วนตัว"
 
-#: inc/admin/customizer/customizer.php:1077
+#: inc/admin/customizer/customizer.php:1074
 msgid "Show a button linked to the privacy policy page."
 msgstr "แสดงปุ่มลิงก์ไปยังหน้านโยบายความเป็นส่วนตัว"
 
-#: inc/admin/customizer/customizer.php:1084
+#: inc/admin/customizer/customizer.php:1081
 msgid "Button style"
 msgstr "สไตล์ปุ่ม"
 
-#: inc/admin/customizer/customizer.php:1092
-#: inc/admin/customizer/customizer.php:1229 inc/builder/builder.php:380
+#: inc/admin/customizer/customizer.php:1089
+#: inc/admin/customizer/customizer.php:1226 inc/builder/builder.php:380
 #: inc/builder/elements/call-to-action.php:27
 #: inc/builder/elements/section-title.php:22
 #: inc/builder/elements/social-icons.php:42
 msgid "Text color"
 msgstr "สีตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1096
-#: inc/admin/customizer/customizer.php:1196
-#: inc/admin/customizer/customizer.php:1233
-#: inc/admin/customizer/customizer.php:1927
-#: inc/admin/customizer/customizer.php:2063
-#: inc/admin/customizer/customizer.php:2163 inc/builder/elements/section.php:28
+#: inc/admin/customizer/customizer.php:1093
+#: inc/admin/customizer/customizer.php:1193
+#: inc/admin/customizer/customizer.php:1230
+#: inc/admin/customizer/customizer.php:1924
+#: inc/admin/customizer/customizer.php:2060
+#: inc/admin/customizer/customizer.php:2160 inc/builder/elements/section.php:28
 #: inc/builder/elements/slider.php:64 inc/structure/page-header.php:31
 msgid "Light"
 msgstr "สว่าง"
 
-#: inc/admin/customizer/customizer.php:1096
-#: inc/admin/customizer/customizer.php:1196
-#: inc/admin/customizer/customizer.php:1233
-#: inc/admin/customizer/customizer.php:1927
-#: inc/admin/customizer/customizer.php:2063
-#: inc/admin/customizer/customizer.php:2163 inc/builder/elements/card.php:42
+#: inc/admin/customizer/customizer.php:1093
+#: inc/admin/customizer/customizer.php:1193
+#: inc/admin/customizer/customizer.php:1230
+#: inc/admin/customizer/customizer.php:1924
+#: inc/admin/customizer/customizer.php:2060
+#: inc/admin/customizer/customizer.php:2160 inc/builder/elements/card.php:42
 #: inc/builder/elements/column.php:31 inc/builder/elements/section.php:29
 #: inc/builder/elements/slider.php:65 inc/structure/page-header.php:32
 msgid "Dark"
 msgstr "เข้ม"
 
-#: inc/admin/customizer/customizer.php:1101
-#: inc/admin/customizer/customizer.php:1120
-#: inc/admin/customizer/customizer.php:1994
+#: inc/admin/customizer/customizer.php:1098
+#: inc/admin/customizer/customizer.php:1117
+#: inc/admin/customizer/customizer.php:1991
 msgid "Background color"
 msgstr "สีพื้นหลัง"
 
-#: inc/admin/customizer/customizer.php:1108
+#: inc/admin/customizer/customizer.php:1105
 msgid "Version"
 msgstr "เวอร์ชัน"
 
-#: inc/admin/customizer/customizer.php:1109
+#: inc/admin/customizer/customizer.php:1106
 msgid "Change the version to show the notice again to visitors who have already made a choice."
 msgstr "เปลี่ยนเวอร์ชันเพื่อแสดงประกาศอีกครั้งกับผู้เข้าชมที่เคยเลือกไปแล้ว"
 
-#: inc/admin/customizer/customizer.php:1117
+#: inc/admin/customizer/customizer.php:1114
 msgid "All Dropdowns"
 msgstr "ดรอปดาวน์ทั้งหมด"
 
-#: inc/admin/customizer/customizer.php:1127
+#: inc/admin/customizer/customizer.php:1124
 msgid "Add border"
 msgstr "เพิ่มเส้นขอบ"
 
-#: inc/admin/customizer/customizer.php:1134
+#: inc/admin/customizer/customizer.php:1131
 msgid "Border Color"
 msgstr "สีเส้นขอบ"
 
-#: inc/admin/customizer/customizer.php:1141
+#: inc/admin/customizer/customizer.php:1138
 msgid "Add shadow"
 msgstr "เพิ่มเงา"
 
-#: inc/admin/customizer/customizer.php:1148
+#: inc/admin/customizer/customizer.php:1145
 msgid "Dropdown Content Size (%)"
 msgstr "ขนาดเนื้อหาดรอปดาวน์ (%)"
 
-#: inc/admin/customizer/customizer.php:1160
+#: inc/admin/customizer/customizer.php:1157
 msgid "Dropdown radius"
 msgstr "ความโค้งของดรอปดาวน์"
 
-#: inc/admin/customizer/customizer.php:1169
+#: inc/admin/customizer/customizer.php:1166
 msgid "Default Dropdowns"
 msgstr "ดรอปดาวน์ทั่วไป"
 
-#: inc/admin/customizer/customizer.php:1171
+#: inc/admin/customizer/customizer.php:1168
 msgid "Add arrow"
 msgstr "เพิ่มลูกศร"
 
-#: inc/admin/customizer/customizer.php:1172
+#: inc/admin/customizer/customizer.php:1169
 msgid "Shows a pointer from the dropdown toward its parent menu item."
 msgstr "แสดงลูกศรชี้จากดรอปดาวน์ไปยังเมนูหลักของมัน"
 
-#: inc/admin/customizer/customizer.php:1179
+#: inc/admin/customizer/customizer.php:1176
 msgid "Link Style"
 msgstr "สไตล์ลิงก์"
 
-#: inc/admin/customizer/customizer.php:1186
+#: inc/admin/customizer/customizer.php:1183
 msgid "Pill"
 msgstr "แคปซูล"
 
-#: inc/admin/customizer/customizer.php:1192
-#: inc/admin/customizer/customizer.php:1923
+#: inc/admin/customizer/customizer.php:1189
+#: inc/admin/customizer/customizer.php:1920
 msgid "Text Color"
 msgstr "สีตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1201
+#: inc/admin/customizer/customizer.php:1198
 msgid "Text Style"
 msgstr "สไตล์ตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1205
+#: inc/admin/customizer/customizer.php:1202
 msgid "Simple"
 msgstr "เรียบง่าย"
 
-#: inc/admin/customizer/customizer.php:1205
-#: inc/admin/customizer/customizer.php:1659
+#: inc/admin/customizer/customizer.php:1202
+#: inc/admin/customizer/customizer.php:1656
 msgid "UPPERCASE"
 msgstr "ตัวพิมพ์ใหญ่"
 
-#: inc/admin/customizer/customizer.php:1213
+#: inc/admin/customizer/customizer.php:1210
 msgid "Header Width"
 msgstr "ความกว้างส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:1217
+#: inc/admin/customizer/customizer.php:1214
 msgid "Contained"
 msgstr "ในกรอบ"
 
-#: inc/admin/customizer/customizer.php:1217
+#: inc/admin/customizer/customizer.php:1214
 msgid "Full Width"
 msgstr "เต็มความกว้าง"
 
-#: inc/admin/customizer/customizer.php:1221
-#: inc/admin/customizer/customizer.php:1915
-#: inc/admin/customizer/customizer.php:1986
+#: inc/admin/customizer/customizer.php:1218
+#: inc/admin/customizer/customizer.php:1912
+#: inc/admin/customizer/customizer.php:1983
 #: inc/builder/elements/banner-grid.php:37 inc/builder/elements/banner.php:31
 #: inc/builder/elements/map.php:23 inc/builder/elements/spacer.php:19
 msgid "Height"
 msgstr "ความสูง"
 
-#: inc/admin/customizer/customizer.php:1237
-#: inc/admin/customizer/customizer.php:1932
-#: inc/admin/customizer/customizer.php:2168
+#: inc/admin/customizer/customizer.php:1234
+#: inc/admin/customizer/customizer.php:1929
+#: inc/admin/customizer/customizer.php:2165
 msgid "Background Color"
 msgstr "สีพื้นหลัง"
 
-#: inc/admin/customizer/customizer.php:1244
+#: inc/admin/customizer/customizer.php:1241
 msgid "Add Shadow"
 msgstr "เพิ่มเงา"
 
-#: inc/admin/customizer/customizer.php:1251
+#: inc/admin/customizer/customizer.php:1248
 msgid "Add Divider"
 msgstr "เพิ่มเส้นคั่น"
 
-#: inc/admin/customizer/customizer.php:1258
-#: inc/admin/customizer/customizer.php:1528
-#: inc/admin/customizer/customizer.php:1938
-#: inc/admin/customizer/customizer.php:2000
+#: inc/admin/customizer/customizer.php:1255
+#: inc/admin/customizer/customizer.php:1525
+#: inc/admin/customizer/customizer.php:1935
+#: inc/admin/customizer/customizer.php:1997
 #: inc/builder/elements/navigation.php:16
 msgid "Navigation"
 msgstr "เมนูนำทาง"
 
-#: inc/admin/customizer/customizer.php:1260
-#: inc/admin/customizer/customizer.php:1940
+#: inc/admin/customizer/customizer.php:1257
+#: inc/admin/customizer/customizer.php:1937
 msgid "Navigation Style"
 msgstr "สไตล์เมนูนำทาง"
 
-#: inc/admin/customizer/customizer.php:1276
-#: inc/admin/customizer/customizer.php:2027
+#: inc/admin/customizer/customizer.php:1273
+#: inc/admin/customizer/customizer.php:2024
 msgid "Nav Size"
 msgstr "ขนาดเมนู"
 
-#: inc/admin/customizer/customizer.php:1284
-#: inc/admin/customizer/customizer.php:2036
+#: inc/admin/customizer/customizer.php:1281
+#: inc/admin/customizer/customizer.php:2033
 msgid "Nav Spacing"
 msgstr "ระยะห่างเมนู"
 
-#: inc/admin/customizer/customizer.php:1292
-#: inc/admin/customizer/customizer.php:1949
-#: inc/admin/customizer/customizer.php:2045
+#: inc/admin/customizer/customizer.php:1289
+#: inc/admin/customizer/customizer.php:1946
+#: inc/admin/customizer/customizer.php:2042
 msgid "Uppercase"
 msgstr "ตัวพิมพ์ใหญ่"
 
-#: inc/admin/customizer/customizer.php:1299
-#: inc/admin/customizer/customizer.php:1956
-#: inc/admin/customizer/customizer.php:2052
+#: inc/admin/customizer/customizer.php:1296
+#: inc/admin/customizer/customizer.php:1953
+#: inc/admin/customizer/customizer.php:2049
 msgid "Add overlay on hover"
 msgstr "เพิ่มพื้นหลังเมื่อชี้"
 
-#: inc/admin/customizer/customizer.php:1300
+#: inc/admin/customizer/customizer.php:1297
 msgid "Show a subtle background when a Header Main navigation item is hovered or focused."
 msgstr "แสดงพื้นหลังจาง ๆ เมื่อชี้หรือโฟกัสรายการเมนูของส่วนหัวหลัก"
 
-#: inc/admin/customizer/customizer.php:1307
-#: inc/admin/customizer/customizer.php:1963
-#: inc/admin/customizer/customizer.php:2011
+#: inc/admin/customizer/customizer.php:1304
+#: inc/admin/customizer/customizer.php:1960
+#: inc/admin/customizer/customizer.php:2008
 msgid "Nav Height"
 msgstr "ความสูงเมนู"
 
-#: inc/admin/customizer/customizer.php:1315
+#: inc/admin/customizer/customizer.php:1312
 msgid "Nav Push"
 msgstr "ระยะดันเมนู"
 
-#: inc/admin/customizer/customizer.php:1323
-#: inc/admin/customizer/customizer.php:1971
-#: inc/admin/customizer/customizer.php:2068
+#: inc/admin/customizer/customizer.php:1320
+#: inc/admin/customizer/customizer.php:1968
+#: inc/admin/customizer/customizer.php:2065
 msgid "Nav Color"
 msgstr "สีเมนู"
 
-#: inc/admin/customizer/customizer.php:1324
-#: inc/admin/customizer/customizer.php:1972
-#: inc/admin/customizer/customizer.php:2069
+#: inc/admin/customizer/customizer.php:1321
+#: inc/admin/customizer/customizer.php:1969
+#: inc/admin/customizer/customizer.php:2066
 msgid "Nav Color :hover"
 msgstr "สีเมนูเมื่อชี้"
 
-#: inc/admin/customizer/customizer.php:1325
+#: inc/admin/customizer/customizer.php:1322
 msgid "Icons Color"
 msgstr "สีไอคอน"
 
-#: inc/admin/customizer/customizer.php:1326
+#: inc/admin/customizer/customizer.php:1323
 msgid "Icons Color :hover"
 msgstr "สีไอคอนเมื่อชี้"
 
-#: inc/admin/customizer/customizer.php:1337
+#: inc/admin/customizer/customizer.php:1334
 msgid "Transparent Header"
 msgstr "ส่วนหัวแบบโปร่งใส"
 
-#: inc/admin/customizer/customizer.php:1339
+#: inc/admin/customizer/customizer.php:1336
 msgid "Use a transparent header on the static homepage"
 msgstr "ใช้ส่วนหัวแบบโปร่งใสบนหน้าแรกแบบคงที่"
 
-#: inc/admin/customizer/customizer.php:1340
+#: inc/admin/customizer/customizer.php:1337
 msgid "Use this when the first section has a dark or photographic background."
 msgstr "ใช้เมื่อส่วนแรกของหน้ามีพื้นหลังสีเข้มหรือเป็นภาพถ่าย"
 
-#: inc/admin/customizer/customizer.php:1347
+#: inc/admin/customizer/customizer.php:1344
 msgid "Height - Transparent Header"
 msgstr "ความสูง - ส่วนหัวแบบโปร่งใส"
 
-#: inc/admin/customizer/customizer.php:1355
+#: inc/admin/customizer/customizer.php:1352
 msgid "Transparent Header Background Color"
 msgstr "สีพื้นหลังส่วนหัวแบบโปร่งใส"
 
-#: inc/admin/customizer/customizer.php:1362
+#: inc/admin/customizer/customizer.php:1359
 msgid "Main Colors"
 msgstr "สีหลักของธีม"
 
-#: inc/admin/customizer/customizer.php:1363
+#: inc/admin/customizer/customizer.php:1360
 msgid "Type"
 msgstr "ตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1364 inc/builder/builder.php:432
+#: inc/admin/customizer/customizer.php:1361 inc/builder/builder.php:432
 #: inc/builder/elements/team-member.php:108
 msgid "Links"
 msgstr "ลิงก์"
 
-#: inc/admin/customizer/customizer.php:1365
+#: inc/admin/customizer/customizer.php:1362
 msgid "Tooltip colors"
 msgstr "สีของคำแนะนำเครื่องมือ"
 
-#: inc/admin/customizer/customizer.php:1373
+#: inc/admin/customizer/customizer.php:1370
 msgid "Primary Color"
 msgstr "สีหลัก"
 
-#: inc/admin/customizer/customizer.php:1374
+#: inc/admin/customizer/customizer.php:1371
 msgid "Change primary color."
 msgstr "เปลี่ยนสีหลัก"
 
-#: inc/admin/customizer/customizer.php:1381
+#: inc/admin/customizer/customizer.php:1378
 msgid "Secondary Color"
 msgstr "สีรอง"
 
-#: inc/admin/customizer/customizer.php:1382
+#: inc/admin/customizer/customizer.php:1379
 msgid "Change secondary color."
 msgstr "เปลี่ยนสีรอง"
 
-#: inc/admin/customizer/customizer.php:1389
+#: inc/admin/customizer/customizer.php:1386
 msgid "Success Color"
 msgstr "สีสำเร็จ"
 
-#: inc/admin/customizer/customizer.php:1390
+#: inc/admin/customizer/customizer.php:1387
 msgid "Change the success color. Used for global success messages."
 msgstr "เปลี่ยนสีสำเร็จ ใช้กับข้อความแจ้งสำเร็จทั่วทั้งเว็บ"
 
-#: inc/admin/customizer/customizer.php:1397
+#: inc/admin/customizer/customizer.php:1394
 msgid "Alert Color"
 msgstr "สีเตือน"
 
-#: inc/admin/customizer/customizer.php:1398
+#: inc/admin/customizer/customizer.php:1395
 msgid "Change the alert color. Used for global error messages."
 msgstr "เปลี่ยนสีเตือน ใช้กับข้อความแจ้งข้อผิดพลาดทั่วทั้งเว็บ"
 
-#: inc/admin/customizer/customizer.php:1405
+#: inc/admin/customizer/customizer.php:1402
 msgid "Dark surface color"
 msgstr "สีพื้นผิวเข้ม"
 
-#: inc/admin/customizer/customizer.php:1406
+#: inc/admin/customizer/customizer.php:1403
 msgid "Used for dark surfaces and button text."
 msgstr "ใช้กับพื้นผิวสีเข้มและข้อความบนปุ่ม"
 
-#: inc/admin/customizer/customizer.php:1413
+#: inc/admin/customizer/customizer.php:1410
 msgid "Site background color"
 msgstr "สีพื้นหลังของเว็บ"
 
-#: inc/admin/customizer/customizer.php:1414
+#: inc/admin/customizer/customizer.php:1411
 msgid "Used for the main site background."
 msgstr "ใช้เป็นพื้นหลังหลักของเว็บ"
 
-#: inc/admin/customizer/customizer.php:1421
+#: inc/admin/customizer/customizer.php:1418
 msgid "Base Color"
 msgstr "สีพื้นฐาน"
 
-#: inc/admin/customizer/customizer.php:1422
+#: inc/admin/customizer/customizer.php:1419
 msgid "Used for all normal text."
 msgstr "ใช้กับข้อความปกติทั้งหมด"
 
-#: inc/admin/customizer/customizer.php:1429
+#: inc/admin/customizer/customizer.php:1426
 msgid "Headline Color"
 msgstr "สีหัวข้อ"
 
-#: inc/admin/customizer/customizer.php:1430
+#: inc/admin/customizer/customizer.php:1427
 msgid "Used for all headlines on white backgrounds (H1, H2, H3, etc.)."
 msgstr "ใช้กับหัวข้อทั้งหมดบนพื้นหลังสีขาว (H1, H2, H3 ฯลฯ)"
 
-#: inc/admin/customizer/customizer.php:1437
+#: inc/admin/customizer/customizer.php:1434
 msgid "Divider Color"
 msgstr "สีเส้นคั่น"
 
-#: inc/admin/customizer/customizer.php:1438
+#: inc/admin/customizer/customizer.php:1435
 msgid "Used for dividers and borders."
 msgstr "ใช้กับเส้นคั่นและเส้นขอบ"
 
-#: inc/admin/customizer/customizer.php:1445
+#: inc/admin/customizer/customizer.php:1442
 msgid "Link Colors"
 msgstr "สีลิงก์"
 
-#: inc/admin/customizer/customizer.php:1452
+#: inc/admin/customizer/customizer.php:1449
 msgid "Link Colors :hover"
 msgstr "สีลิงก์เมื่อชี้"
 
-#: inc/admin/customizer/customizer.php:1459
+#: inc/admin/customizer/customizer.php:1456
 msgid "Widget Link Colors"
 msgstr "สีลิงก์ในวิดเจ็ต"
 
-#: inc/admin/customizer/customizer.php:1466
+#: inc/admin/customizer/customizer.php:1463
 msgid "Widget Link Colors :hover"
 msgstr "สีลิงก์ในวิดเจ็ตเมื่อชี้"
 
-#: inc/admin/customizer/customizer.php:1473
+#: inc/admin/customizer/customizer.php:1470
 msgid "Tooltip color"
 msgstr "สีข้อความคำแนะนำเครื่องมือ"
 
-#: inc/admin/customizer/customizer.php:1480
+#: inc/admin/customizer/customizer.php:1477
 msgid "Tooltip background color"
 msgstr "สีพื้นหลังคำแนะนำเครื่องมือ"
 
-#: inc/admin/customizer/customizer.php:1487
-#: inc/admin/customizer/customizer.php:1589
-#: inc/admin/customizer/customizer.php:1605
-#: inc/admin/customizer/customizer.php:1621
+#: inc/admin/customizer/customizer.php:1484
+#: inc/admin/customizer/customizer.php:1586
+#: inc/admin/customizer/customizer.php:1602
+#: inc/admin/customizer/customizer.php:1618
 msgid "Font Family"
 msgstr "ชุดฟอนต์"
 
-#: inc/admin/customizer/customizer.php:1495
+#: inc/admin/customizer/customizer.php:1492
 msgid "Button corner radius (px)"
 msgstr "ความโค้งมุมปุ่ม (px)"
 
-#: inc/admin/customizer/customizer.php:1526
+#: inc/admin/customizer/customizer.php:1523
 msgid "Headlines"
 msgstr "หัวข้อ"
 
-#: inc/admin/customizer/customizer.php:1527
+#: inc/admin/customizer/customizer.php:1524
 msgid "Base"
 msgstr "พื้นฐาน"
 
-#: inc/admin/customizer/customizer.php:1529
+#: inc/admin/customizer/customizer.php:1526
 msgid "Alt Fonts"
 msgstr "ฟอนต์ทางเลือก"
 
-#: inc/admin/customizer/customizer.php:1530
+#: inc/admin/customizer/customizer.php:1527
 msgid "Text Transforms"
 msgstr "การแปลงตัวอักษร"
 
-#: inc/admin/customizer/customizer.php:1537
-#: inc/admin/customizer/customizer.php:1539
+#: inc/admin/customizer/customizer.php:1534
+#: inc/admin/customizer/customizer.php:1536
 msgid "Font"
 msgstr "ฟอนต์"
 
-#: inc/admin/customizer/customizer.php:1537
+#: inc/admin/customizer/customizer.php:1534
 msgid "This is the font for all H1–H6 titles."
 msgstr "ฟอนต์นี้ใช้กับหัวข้อ H1–H6 ทั้งหมด"
 
-#: inc/admin/customizer/customizer.php:1538
+#: inc/admin/customizer/customizer.php:1535
 msgid "Base Text Font"
 msgstr "ฟอนต์ข้อความพื้นฐาน"
 
-#: inc/admin/customizer/customizer.php:1540
+#: inc/admin/customizer/customizer.php:1537
 msgid "Alt font (.alt-font)"
 msgstr "ฟอนต์ทางเลือก (.alt-font)"
 
-#: inc/admin/customizer/customizer.php:1540
+#: inc/admin/customizer/customizer.php:1537
 msgid "Alt font can be selected in the Format dropdown in Text Editor."
 msgstr "เลือกฟอนต์ทางเลือกได้จากเมนูรูปแบบในตัวแก้ไขข้อความ"
 
-#: inc/admin/customizer/customizer.php:1548
+#: inc/admin/customizer/customizer.php:1545
 msgid "Disable fonts"
 msgstr "ปิดการใช้ฟอนต์"
 
-#: inc/admin/customizer/customizer.php:1555
+#: inc/admin/customizer/customizer.php:1552
 msgid "Load Google Fonts from CDN"
 msgstr "โหลด Google Fonts จาก CDN"
 
-#: inc/admin/customizer/customizer.php:1556
+#: inc/admin/customizer/customizer.php:1553
 msgid "Enabling this is not recommended due to GDPR regulations. <a href=\"https://developers.google.com/fonts/faq/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">Learn more</a>"
 msgstr "ไม่แนะนำให้เปิดใช้ เนื่องจากข้อกำหนด GDPR <a href=\"https://developers.google.com/fonts/faq/privacy\" target=\"_blank\" rel=\"noopener noreferrer\">อ่านเพิ่มเติม</a>"
 
-#: inc/admin/customizer/customizer.php:1563
-#: inc/admin/customizer/customizer.php:1597
-#: inc/admin/customizer/customizer.php:1613
-#: inc/admin/customizer/customizer.php:1629
+#: inc/admin/customizer/customizer.php:1560
+#: inc/admin/customizer/customizer.php:1594
+#: inc/admin/customizer/customizer.php:1610
+#: inc/admin/customizer/customizer.php:1626
 msgid "Variant"
 msgstr "รูปแบบย่อย"
 
-#: inc/admin/customizer/customizer.php:1571
+#: inc/admin/customizer/customizer.php:1568
 msgid "Base Font Size"
 msgstr "ขนาดฟอนต์พื้นฐาน"
 
-#: inc/admin/customizer/customizer.php:1572
+#: inc/admin/customizer/customizer.php:1569
 msgid "Set base font size in %."
 msgstr "กำหนดขนาดฟอนต์พื้นฐานเป็น %"
 
-#: inc/admin/customizer/customizer.php:1580
+#: inc/admin/customizer/customizer.php:1577
 msgid "Mobile Base Font Size"
 msgstr "ขนาดฟอนต์พื้นฐานบนมือถือ"
 
-#: inc/admin/customizer/customizer.php:1581
+#: inc/admin/customizer/customizer.php:1578
 msgid "Set mobile base font size in %."
 msgstr "กำหนดขนาดฟอนต์พื้นฐานบนมือถือเป็น %"
 
-#: inc/admin/customizer/customizer.php:1647
+#: inc/admin/customizer/customizer.php:1644
 #: inc/builder/elements/breadcrumbs.php:16 inc/structure/breadcrumbs.php:105
 msgid "Breadcrumbs"
 msgstr "เส้นทางนำทาง"
 
-#: inc/admin/customizer/customizer.php:1649
+#: inc/admin/customizer/customizer.php:1646
 msgid "Navigation / Tabs"
 msgstr "เมนูนำทาง / แท็บ"
 
-#: inc/admin/customizer/customizer.php:1650
+#: inc/admin/customizer/customizer.php:1647
 msgid "Section Titles"
 msgstr "หัวข้อส่วน"
 
-#: inc/admin/customizer/customizer.php:1651
+#: inc/admin/customizer/customizer.php:1648
 msgid "Widget Titles"
 msgstr "หัวข้อวิดเจ็ต"
 
-#: inc/admin/customizer/customizer.php:1659
+#: inc/admin/customizer/customizer.php:1656
 msgid "Normal"
 msgstr "ปกติ"
 
-#: inc/admin/customizer/customizer.php:1667 inc/builder/styles.php:98
+#: inc/admin/customizer/customizer.php:1664 inc/builder/styles.php:98
 msgid "Site width (px)"
 msgstr "ความกว้างเว็บ (px)"
 
-#: inc/admin/customizer/customizer.php:1674 inc/builder/styles.php:109
+#: inc/admin/customizer/customizer.php:1671 inc/builder/styles.php:109
 msgid "Reading width (px)"
 msgstr "ความกว้างสำหรับอ่าน (px)"
 
-#: inc/admin/customizer/customizer.php:1675
+#: inc/admin/customizer/customizer.php:1672
 msgid "Maximum width of text in standard pages and posts."
 msgstr "ความกว้างสูงสุดของข้อความในหน้าและบทความทั่วไป"
 
-#: inc/admin/customizer/customizer.php:1682
+#: inc/admin/customizer/customizer.php:1679
 msgid "Site layout"
 msgstr "รูปแบบเว็บไซต์"
 
-#: inc/admin/customizer/customizer.php:1683
+#: inc/admin/customizer/customizer.php:1680
 msgid "Boxed puts the whole site in a box of the site width on a background colour."
 msgstr "แบบกล่องจะวางทั้งเว็บไซต์ไว้ในกล่องตามความกว้างเว็บไซต์ บนสีพื้นหลัง"
 
-#: inc/admin/customizer/customizer.php:1688 inc/builder/elements/button.php:21
+#: inc/admin/customizer/customizer.php:1685 inc/builder/elements/button.php:21
 #: inc/builder/elements/section.php:21
 msgid "Full width"
 msgstr "เต็มความกว้าง"
 
-#: inc/admin/customizer/customizer.php:1689
+#: inc/admin/customizer/customizer.php:1686
 msgid "Boxed"
 msgstr "แบบกล่อง"
 
-#: inc/admin/customizer/customizer.php:1693
+#: inc/admin/customizer/customizer.php:1690
 msgid "Background around the box"
 msgstr "พื้นหลังรอบกล่อง"
 
-#: inc/admin/customizer/customizer.php:1699
+#: inc/admin/customizer/customizer.php:1696
 msgid "Show breadcrumbs"
 msgstr "แสดงเส้นทางนำทาง (breadcrumbs)"
 
-#: inc/admin/customizer/customizer.php:1700
+#: inc/admin/customizer/customizer.php:1697
 msgid "A trail such as Home › Blog › Post above page titles. An SEO plugin’s breadcrumbs are used when it makes them."
 msgstr "เส้นทางอย่างเช่น หน้าแรก › บล็อก › บทความ เหนือชื่อหน้า หากปลั๊กอิน SEO สร้างเส้นทางนำทางไว้ จะใช้ของปลั๊กอินนั้น"
 
-#: inc/admin/customizer/customizer.php:1712
+#: inc/admin/customizer/customizer.php:1709
 msgid "Post layout"
 msgstr "เลย์เอาต์บทความ"
 
-#: inc/admin/customizer/customizer.php:1717
-#: inc/admin/customizer/customizer.php:2347 inc/builder/elements/grid.php:16
+#: inc/admin/customizer/customizer.php:1714
+#: inc/admin/customizer/customizer.php:2344 inc/builder/elements/grid.php:16
 #: inc/builder/elements/posts.php:23
 msgid "Grid"
 msgstr "ตาราง"
 
-#: inc/admin/customizer/customizer.php:1718
-#: inc/admin/customizer/customizer.php:2348 inc/builder/elements/list.php:20
+#: inc/admin/customizer/customizer.php:1715
+#: inc/admin/customizer/customizer.php:2345 inc/builder/elements/list.php:20
 #: inc/builder/elements/posts.php:23
 msgid "List"
 msgstr "รายการ"
 
-#: inc/admin/customizer/customizer.php:1719
-#: inc/admin/customizer/customizer.php:2349
+#: inc/admin/customizer/customizer.php:1716
+#: inc/admin/customizer/customizer.php:2346
 msgid "Cover cards"
 msgstr "การ์ดภาพปก"
 
-#: inc/admin/customizer/customizer.php:1723
+#: inc/admin/customizer/customizer.php:1720
 msgid "Post columns"
 msgstr "จำนวนคอลัมน์บทความ"
 
-#: inc/admin/customizer/customizer.php:1730
+#: inc/admin/customizer/customizer.php:1727
 msgid "Excerpt words"
 msgstr "จำนวนคำในเนื้อหาย่อ"
 
-#: inc/admin/customizer/customizer.php:1737
+#: inc/admin/customizer/customizer.php:1734
 msgid "Show post date"
 msgstr "แสดงวันที่ของบทความ"
 
-#: inc/admin/customizer/customizer.php:1743
+#: inc/admin/customizer/customizer.php:1740
 msgid "Show post categories"
 msgstr "แสดงหมวดหมู่ของบทความ"
 
-#: inc/admin/customizer/customizer.php:1749
+#: inc/admin/customizer/customizer.php:1746
 msgid "Show post excerpt"
 msgstr "แสดงเนื้อหาย่อของบทความ"
 
-#: inc/admin/customizer/customizer.php:1755
+#: inc/admin/customizer/customizer.php:1752
 msgid "Show blog sidebar when it has widgets"
 msgstr "แสดงแถบข้างของบล็อกเมื่อมีวิดเจ็ต"
 
-#: inc/admin/customizer/customizer.php:1756
+#: inc/admin/customizer/customizer.php:1753
 msgid "Add widgets in the Widgets section below, then enable this option."
 msgstr "เพิ่มวิดเจ็ตในส่วนวิดเจ็ตด้านล่าง แล้วเปิดตัวเลือกนี้"
 
-#: inc/admin/customizer/customizer.php:1767
+#: inc/admin/customizer/customizer.php:1764
 msgid "Show the featured image"
 msgstr "แสดงรูปภาพเด่น"
 
-#: inc/admin/customizer/customizer.php:1768
+#: inc/admin/customizer/customizer.php:1765
 msgid "Show the date and author above the title"
 msgstr "แสดงวันที่และผู้เขียนเหนือหัวเรื่อง"
 
-#: inc/admin/customizer/customizer.php:1769
+#: inc/admin/customizer/customizer.php:1766
 msgid "Show an author box after the post"
 msgstr "แสดงกล่องผู้เขียนท้ายโพสต์"
 
-#: inc/admin/customizer/customizer.php:1770
+#: inc/admin/customizer/customizer.php:1767
 msgid "Show links to the previous and next post"
 msgstr "แสดงลิงก์ไปยังโพสต์ก่อนหน้าและถัดไป"
 
-#: inc/admin/customizer/customizer.php:1786
-#: inc/admin/customizer/customizer.php:1787
-#: inc/admin/customizer/customizer.php:2710
+#: inc/admin/customizer/customizer.php:1783
+#: inc/admin/customizer/customizer.php:1784
+#: inc/admin/customizer/customizer.php:2707
 msgid "Button 1"
 msgstr "ปุ่ม 1"
 
-#: inc/admin/customizer/customizer.php:1794
-#: inc/admin/customizer/customizer.php:1795
-#: inc/admin/customizer/customizer.php:2711
+#: inc/admin/customizer/customizer.php:1791
+#: inc/admin/customizer/customizer.php:1792
+#: inc/admin/customizer/customizer.php:2708
 msgid "Button 2"
 msgstr "ปุ่ม 2"
 
-#: inc/admin/customizer/customizer.php:1804
+#: inc/admin/customizer/customizer.php:1801
 msgid "Letter case"
 msgstr "รูปแบบตัวพิมพ์"
 
-#: inc/admin/customizer/customizer.php:1811 inc/builder/elements/divider.php:20
+#: inc/admin/customizer/customizer.php:1808 inc/builder/elements/divider.php:20
 msgid "Color"
 msgstr "สี"
 
-#: inc/admin/customizer/customizer.php:1817 inc/builder/builder.php:34
+#: inc/admin/customizer/customizer.php:1814 inc/builder/builder.php:34
 #: inc/builder/elements/button.php:19
 msgid "Primary"
 msgstr "หลัก"
 
-#: inc/admin/customizer/customizer.php:1818 inc/blocks/blocks.php:16
+#: inc/admin/customizer/customizer.php:1815 inc/blocks/blocks.php:16
 #: inc/builder/builder.php:35 inc/builder/elements/button.php:19
 msgid "Secondary"
 msgstr "สีรอง"
 
-#: inc/admin/customizer/customizer.php:1819 inc/builder/builder.php:41
+#: inc/admin/customizer/customizer.php:1816 inc/builder/builder.php:41
 #: inc/builder/elements/message-box.php:19
 msgid "Success"
 msgstr "สำเร็จ"
 
-#: inc/admin/customizer/customizer.php:1820 inc/builder/builder.php:42
+#: inc/admin/customizer/customizer.php:1817 inc/builder/builder.php:42
 msgid "Alert"
 msgstr "เตือน"
 
-#: inc/admin/customizer/customizer.php:1839 inc/builder/elements/button.php:20
+#: inc/admin/customizer/customizer.php:1836 inc/builder/elements/button.php:20
 #: inc/builder/elements/icon.php:20 inc/builder/elements/social-icons.php:43
 #: inc/builder/elements/video-button.php:24
 #: inc/extensions/popups/popups.php:275
 msgid "Size"
 msgstr "ขนาด"
 
-#: inc/admin/customizer/customizer.php:1855 inc/blocks/blocks.php:18
+#: inc/admin/customizer/customizer.php:1852 inc/blocks/blocks.php:18
 #: inc/builder/builder.php:36 inc/builder/elements/age-gate.php:32
 #: inc/builder/elements/call-to-action.php:29
 #: inc/builder/elements/checkout.php:75
@@ -1404,27 +1404,27 @@ msgstr "ขนาด"
 msgid "Text"
 msgstr "ข้อความ"
 
-#: inc/admin/customizer/customizer.php:1862
+#: inc/admin/customizer/customizer.php:1859
 msgid "Target"
 msgstr "เปิดลิงก์ใน"
 
-#: inc/admin/customizer/customizer.php:1863
+#: inc/admin/customizer/customizer.php:1860
 msgid "Same window"
 msgstr "หน้าต่างเดิม"
 
-#: inc/admin/customizer/customizer.php:1863
+#: inc/admin/customizer/customizer.php:1860
 msgid "New window"
 msgstr "หน้าต่างใหม่"
 
-#: inc/admin/customizer/customizer.php:1866
+#: inc/admin/customizer/customizer.php:1863
 msgid "Rel"
 msgstr "Rel"
 
-#: inc/admin/customizer/customizer.php:1869
+#: inc/admin/customizer/customizer.php:1866
 msgid "Radius (px)"
 msgstr "ความโค้ง (px)"
 
-#: inc/admin/customizer/customizer.php:1873
+#: inc/admin/customizer/customizer.php:1870
 #: inc/builder/elements/account-item.php:21 inc/builder/elements/button.php:23
 #: inc/builder/elements/icon-box.php:18 inc/builder/elements/icon.php:16
 #: inc/builder/elements/icon.php:19 inc/builder/elements/list.php:24
@@ -1432,68 +1432,68 @@ msgstr "ความโค้ง (px)"
 msgid "Icon"
 msgstr "ไอคอน"
 
-#: inc/admin/customizer/customizer.php:1875 inc/builder/builder.php:84
+#: inc/admin/customizer/customizer.php:1872 inc/builder/builder.php:84
 #: inc/builder/builder.php:97 inc/builder/elements/card.php:32
 #: inc/builder/elements/icon.php:22 inc/woocommerce/filters.php:160
 msgid "None"
 msgstr "ไม่มี"
 
-#: inc/admin/customizer/customizer.php:1876
+#: inc/admin/customizer/customizer.php:1873
 msgid "Arrow right"
 msgstr "ลูกศรขวา"
 
-#: inc/admin/customizer/customizer.php:1877
+#: inc/admin/customizer/customizer.php:1874
 msgid "External link"
 msgstr "ลิงก์ภายนอก"
 
-#: inc/admin/customizer/customizer.php:1878 inc/builder/elements/form.php:110
-#: inc/builder/elements/form.php:327 inc/builder/elements/form.php:501
-#: inc/builder/messages.php:101 inc/builder/messages.php:345
+#: inc/admin/customizer/customizer.php:1875 inc/builder/elements/form.php:114
+#: inc/builder/elements/form.php:331 inc/builder/elements/form.php:505
+#: inc/builder/messages.php:101 inc/builder/messages.php:356
 msgid "Phone"
 msgstr "โทรศัพท์"
 
-#: inc/admin/customizer/customizer.php:1879 inc/builder/elements/form.php:109
-#: inc/builder/elements/form.php:324 inc/builder/elements/form.php:498
+#: inc/admin/customizer/customizer.php:1876 inc/builder/elements/form.php:113
+#: inc/builder/elements/form.php:328 inc/builder/elements/form.php:502
 #: inc/builder/elements/social-icons.php:31
 #: inc/builder/elements/team-member.php:34
 #: inc/builder/elements/team-member.php:99 inc/builder/messages.php:100
-#: inc/builder/messages.php:253 inc/builder/messages.php:345
+#: inc/builder/messages.php:253 inc/builder/messages.php:356
 msgid "Email"
 msgstr "อีเมล"
 
-#: inc/admin/customizer/customizer.php:1886
+#: inc/admin/customizer/customizer.php:1883
 msgid "Depth"
 msgstr "ความลึก"
 
-#: inc/admin/customizer/customizer.php:1890
+#: inc/admin/customizer/customizer.php:1887
 msgid "Depth :hover"
 msgstr "ความลึกเมื่อชี้"
 
-#: inc/admin/customizer/customizer.php:1907
+#: inc/admin/customizer/customizer.php:1904
 msgid "Enable Top Bar"
 msgstr "เปิดใช้แถบบนสุด"
 
-#: inc/admin/customizer/customizer.php:2002
+#: inc/admin/customizer/customizer.php:1999
 msgid "Nav Style"
 msgstr "สไตล์เมนูนำทาง"
 
-#: inc/admin/customizer/customizer.php:2059
+#: inc/admin/customizer/customizer.php:2056
 msgid "Nav Base Color"
 msgstr "สีพื้นฐานของเมนูนำทาง"
 
-#: inc/admin/customizer/customizer.php:2082
+#: inc/admin/customizer/customizer.php:2079
 msgid "Mobile Header Height"
 msgstr "ความสูงส่วนหัวบนมือถือ"
 
-#: inc/admin/customizer/customizer.php:2090
-#: inc/admin/customizer/customizer.php:2597
+#: inc/admin/customizer/customizer.php:2087
+#: inc/admin/customizer/customizer.php:2594
 msgid "Logo position"
 msgstr "ตำแหน่งโลโก้"
 
-#: inc/admin/customizer/customizer.php:2094
-#: inc/admin/customizer/customizer.php:2125
-#: inc/admin/customizer/customizer.php:2602
-#: inc/admin/customizer/customizer.php:2699 inc/builder/admin.php:345
+#: inc/admin/customizer/customizer.php:2091
+#: inc/admin/customizer/customizer.php:2122
+#: inc/admin/customizer/customizer.php:2599
+#: inc/admin/customizer/customizer.php:2696 inc/builder/admin.php:345
 #: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
 #: inc/builder/elements/icon-box.php:22
 #: inc/builder/elements/payment-icons.php:46
@@ -1504,9 +1504,9 @@ msgstr "ตำแหน่งโลโก้"
 msgid "Left"
 msgstr "ซ้าย"
 
-#: inc/admin/customizer/customizer.php:2094
-#: inc/admin/customizer/customizer.php:2603
-#: inc/admin/customizer/customizer.php:2700 inc/builder/elements.php:20
+#: inc/admin/customizer/customizer.php:2091
+#: inc/admin/customizer/customizer.php:2600
+#: inc/admin/customizer/customizer.php:2697 inc/builder/elements.php:20
 #: inc/builder/elements/countdown.php:14
 #: inc/builder/elements/payment-icons.php:46
 #: inc/builder/elements/price-table.php:14
@@ -1515,472 +1515,472 @@ msgstr "ซ้าย"
 msgid "Center"
 msgstr "กึ่งกลาง"
 
-#: inc/admin/customizer/customizer.php:2099
+#: inc/admin/customizer/customizer.php:2096
 msgid "Menu Icon Style"
 msgstr "สไตล์ไอคอนเมนู"
 
-#: inc/admin/customizer/customizer.php:2105
+#: inc/admin/customizer/customizer.php:2102
 msgid "Circle outline"
 msgstr "วงกลมเส้นขอบ"
 
-#: inc/admin/customizer/customizer.php:2106
+#: inc/admin/customizer/customizer.php:2103
 msgid "Circle fill"
 msgstr "วงกลมเติมสี"
 
-#: inc/admin/customizer/customizer.php:2107
+#: inc/admin/customizer/customizer.php:2104
 msgid "Square fill"
 msgstr "สี่เหลี่ยมเติมสี"
 
-#: inc/admin/customizer/customizer.php:2108
+#: inc/admin/customizer/customizer.php:2105
 msgid "Square outline"
 msgstr "สี่เหลี่ยมเส้นขอบ"
 
-#: inc/admin/customizer/customizer.php:2114
+#: inc/admin/customizer/customizer.php:2111
 msgid "Show Menu title"
 msgstr "แสดงคำว่าเมนู"
 
-#: inc/admin/customizer/customizer.php:2121
+#: inc/admin/customizer/customizer.php:2118
 msgid "Menu Overlay"
 msgstr "เมนูแบบซ้อนทับ"
 
-#: inc/admin/customizer/customizer.php:2125
-#: inc/admin/customizer/customizer.php:2701 inc/builder/admin.php:343
+#: inc/admin/customizer/customizer.php:2122
+#: inc/admin/customizer/customizer.php:2698 inc/builder/admin.php:343
 #: inc/builder/elements.php:20 inc/builder/elements/icon-box.php:22
 #: inc/builder/elements/payment-icons.php:46
 #: inc/builder/elements/product-filters.php:44
 msgid "Right"
 msgstr "ขวา"
 
-#: inc/admin/customizer/customizer.php:2125
+#: inc/admin/customizer/customizer.php:2122
 msgid "Fullscreen"
 msgstr "เต็มจอ"
 
-#: inc/admin/customizer/customizer.php:2130
+#: inc/admin/customizer/customizer.php:2127
 msgid "Menu item behavior"
 msgstr "การทำงานของรายการเมนู"
 
-#: inc/admin/customizer/customizer.php:2131
+#: inc/admin/customizer/customizer.php:2128
 msgid "Choose how a menu item with a submenu responds when tapped."
 msgstr "เลือกว่ารายการเมนูที่มีเมนูย่อยจะทำงานอย่างไรเมื่อแตะ"
 
-#: inc/admin/customizer/customizer.php:2135
+#: inc/admin/customizer/customizer.php:2132
 msgid "Open link"
 msgstr "เปิดลิงก์"
 
-#: inc/admin/customizer/customizer.php:2135
+#: inc/admin/customizer/customizer.php:2132
 msgid "Toggle submenu"
 msgstr "เปิด/ปิดเมนูย่อย"
 
-#: inc/admin/customizer/customizer.php:2139
+#: inc/admin/customizer/customizer.php:2136
 msgid "Top content"
 msgstr "เนื้อหาด้านบน"
 
-#: inc/admin/customizer/customizer.php:2140
+#: inc/admin/customizer/customizer.php:2137
 msgid "Optional HTML or shortcode displayed above the mobile menu."
 msgstr "HTML หรือ shortcode ที่จะแสดงเหนือเมนูมือถือ (ไม่บังคับ)"
 
-#: inc/admin/customizer/customizer.php:2154
+#: inc/admin/customizer/customizer.php:2151
 msgid "Menu elements"
 msgstr "องค์ประกอบของเมนู"
 
-#: inc/admin/customizer/customizer.php:2159
+#: inc/admin/customizer/customizer.php:2156
 msgid "Overlay Color"
 msgstr "สีของชั้นซ้อนทับ"
 
-#: inc/admin/customizer/customizer.php:2177
+#: inc/admin/customizer/customizer.php:2174
 msgid "Header Height on Sticky"
 msgstr "ความสูงส่วนหัวเมื่อติดด้านบน"
 
-#: inc/admin/customizer/customizer.php:2185
+#: inc/admin/customizer/customizer.php:2182
 msgid "Sticky Logo Padding"
 msgstr "ระยะห่างรอบโลโก้เมื่อติดด้านบน"
 
-#: inc/admin/customizer/customizer.php:2193
+#: inc/admin/customizer/customizer.php:2190
 msgid "Nav Height on Sticky"
 msgstr "ความสูงเมนูเมื่อติดด้านบน"
 
-#: inc/admin/customizer/customizer.php:2201
+#: inc/admin/customizer/customizer.php:2198
 msgid "Top Bar - Sticky on Scroll"
 msgstr "แถบบนสุด - ติดด้านบนเมื่อเลื่อน"
 
-#: inc/admin/customizer/customizer.php:2208
+#: inc/admin/customizer/customizer.php:2205
 msgid "Header Main - Sticky on Scroll"
 msgstr "ส่วนหัวหลัก - ติดด้านบนเมื่อเลื่อน"
 
-#: inc/admin/customizer/customizer.php:2215
+#: inc/admin/customizer/customizer.php:2212
 msgid "Header Bottom - Sticky on Scroll"
 msgstr "ส่วนหัวด้านล่าง - ติดด้านบนเมื่อเลื่อน"
 
-#: inc/admin/customizer/customizer.php:2222
+#: inc/admin/customizer/customizer.php:2219
 msgid "Sticky Style"
 msgstr "สไตล์การติดด้านบน"
 
-#: inc/admin/customizer/customizer.php:2227
+#: inc/admin/customizer/customizer.php:2224
 msgid "Jump Down"
 msgstr "เลื่อนลงมา"
 
-#: inc/admin/customizer/customizer.php:2228
+#: inc/admin/customizer/customizer.php:2225
 msgid "Fade"
 msgstr "ค่อย ๆ ปรากฏ"
 
-#: inc/admin/customizer/customizer.php:2229
+#: inc/admin/customizer/customizer.php:2226
 msgid "Shrink"
 msgstr "หดลง"
 
-#: inc/admin/customizer/customizer.php:2234
+#: inc/admin/customizer/customizer.php:2231
 msgid "Hide sticky when scrolling down"
 msgstr "ซ่อนส่วนหัวที่ติดด้านบนเมื่อเลื่อนลง"
 
-#: inc/admin/customizer/customizer.php:2251
+#: inc/admin/customizer/customizer.php:2248
 msgid "Custom Sticky Logo"
 msgstr "โลโก้สำหรับส่วนหัวที่ติดด้านบน"
 
-#: inc/admin/customizer/customizer.php:2272
+#: inc/admin/customizer/customizer.php:2269
 #, php-format
 msgid "HTML %d"
 msgstr "HTML %d"
 
-#: inc/admin/customizer/customizer.php:2273
+#: inc/admin/customizer/customizer.php:2270
 msgid "Add HTML or a shortcode here. HTML is sanitized before it appears in the header."
 msgstr "ใส่ HTML หรือ shortcode ที่นี่ HTML จะถูกกรองให้ปลอดภัยก่อนแสดงในส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:2282
+#: inc/admin/customizer/customizer.php:2279
 msgid "Copyright text"
 msgstr "ข้อความลิขสิทธิ์"
 
-#: inc/admin/customizer/customizer.php:2283
+#: inc/admin/customizer/customizer.php:2280
 msgid "Use {year} to insert the current year. Leave empty to show the site name."
 msgstr "ใช้ {year} เพื่อแทรกปีปัจจุบัน เว้นว่างไว้เพื่อแสดงชื่อเว็บไซต์"
 
-#: inc/admin/customizer/customizer.php:2289
+#: inc/admin/customizer/customizer.php:2286
 msgid "Show footer menu"
 msgstr "แสดงเมนูส่วนท้าย"
 
-#: inc/admin/customizer/customizer.php:2295
+#: inc/admin/customizer/customizer.php:2292
 msgid "Show back-to-top link"
 msgstr "แสดงลิงก์กลับขึ้นด้านบน"
 
-#: inc/admin/customizer/customizer.php:2301
+#: inc/admin/customizer/customizer.php:2298
 msgid "Show a floating back-to-top button"
 msgstr "แสดงปุ่มลอยกลับขึ้นด้านบน"
 
-#: inc/admin/customizer/customizer.php:2302
+#: inc/admin/customizer/customizer.php:2299
 msgid "A round button in the corner that appears once the visitor scrolls down, on every page."
 msgstr "ปุ่มกลมที่มุมจอ ปรากฏเมื่อผู้เยี่ยมชมเลื่อนลง ในทุกหน้า"
 
-#: inc/admin/customizer/customizer.php:2313
+#: inc/admin/customizer/customizer.php:2310
 msgid "Footer block"
 msgstr "บล็อกส่วนท้าย"
 
-#: inc/admin/customizer/customizer.php:2314
+#: inc/admin/customizer/customizer.php:2311
 msgid "Use a saved Block as the footer. Create and edit Blocks in the Blocks menu."
 msgstr "ใช้บล็อกที่บันทึกไว้เป็นส่วนท้าย สร้างและแก้ไขบล็อกได้ในเมนูบล็อก"
 
-#: inc/admin/customizer/customizer.php:2323
+#: inc/admin/customizer/customizer.php:2320
 msgid "Show default page title block"
 msgstr "แสดงส่วนหัวเรื่องของหน้าแบบค่าเริ่มต้น"
 
-#: inc/admin/customizer/customizer.php:2324
+#: inc/admin/customizer/customizer.php:2321
 msgid "Applies to pages that use the default template."
 msgstr "ใช้กับหน้าที่ใช้เทมเพลตค่าเริ่มต้น"
 
-#: inc/admin/customizer/customizer.php:2330
+#: inc/admin/customizer/customizer.php:2327
 msgid "Small label above page title"
 msgstr "ป้ายเล็กเหนือชื่อหน้า"
 
-#: inc/admin/customizer/customizer.php:2332 inc/builder/elements/form.php:509
+#: inc/admin/customizer/customizer.php:2329 inc/builder/elements/form.php:513
 #: inc/builder/messages.php:110 inc/builder/messages.php:159
-#: inc/builder/messages.php:255 inc/builder/messages.php:347
+#: inc/builder/messages.php:255 inc/builder/messages.php:358
 #: template-parts/pages/page.php:20
 msgid "Page"
 msgstr "หน้า"
 
-#: inc/admin/customizer/customizer.php:2342
+#: inc/admin/customizer/customizer.php:2339
 msgid "Project layout"
 msgstr "เลย์เอาต์ผลงาน"
 
-#: inc/admin/customizer/customizer.php:2353
+#: inc/admin/customizer/customizer.php:2350
 msgid "Project columns"
 msgstr "จำนวนคอลัมน์ผลงาน"
 
-#: inc/admin/customizer/customizer.php:2360
+#: inc/admin/customizer/customizer.php:2357
 msgid "Archive label"
 msgstr "ป้ายหน้ารวม"
 
-#: inc/admin/customizer/customizer.php:2366
+#: inc/admin/customizer/customizer.php:2363
 msgid "Project excerpt words"
 msgstr "จำนวนคำในเนื้อหาย่อของผลงาน"
 
-#: inc/admin/customizer/customizer.php:2373
+#: inc/admin/customizer/customizer.php:2370
 msgid "Show project date"
 msgstr "แสดงวันที่ของผลงาน"
 
-#: inc/admin/customizer/customizer.php:2385
+#: inc/admin/customizer/customizer.php:2382
 msgid "Show sharing links on posts"
 msgstr "แสดงลิงก์แชร์บนบทความ"
 
-#: inc/admin/customizer/customizer.php:2391
+#: inc/admin/customizer/customizer.php:2388
 msgid "Sharing label"
 msgstr "ป้ายของส่วนแชร์"
 
-#: inc/admin/customizer/customizer.php:2415
+#: inc/admin/customizer/customizer.php:2412
 msgid "Copy link button"
 msgstr "ปุ่มคัดลอกลิงก์"
 
-#: inc/admin/customizer/customizer.php:2428
+#: inc/admin/customizer/customizer.php:2425
 msgid "Set the product grid and number of products per shop page."
 msgstr "กำหนดตารางสินค้าและจำนวนสินค้าต่อหน้าร้านค้า"
 
-#: inc/admin/customizer/customizer.php:2433
+#: inc/admin/customizer/customizer.php:2430
 msgid "Product columns"
 msgstr "จำนวนคอลัมน์สินค้า"
 
-#: inc/admin/customizer/customizer.php:2440
+#: inc/admin/customizer/customizer.php:2437
 msgid "Products per shop page"
 msgstr "จำนวนสินค้าต่อหน้าร้านค้า"
 
-#: inc/admin/customizer/customizer.php:2447
+#: inc/admin/customizer/customizer.php:2444
 msgid "Show the cart contents when pointing at the header cart"
 msgstr "แสดงสินค้าในตะกร้าเมื่อชี้ที่ตะกร้าในส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:2453
+#: inc/admin/customizer/customizer.php:2450
 msgid "Quick view button on products"
 msgstr "ปุ่มดูด่วนบนสินค้า"
 
-#: inc/admin/customizer/customizer.php:2459
+#: inc/admin/customizer/customizer.php:2456
 msgid "Product page layout"
 msgstr "เลย์เอาต์หน้าสินค้า"
 
-#: inc/admin/customizer/customizer.php:2460
+#: inc/admin/customizer/customizer.php:2457
 msgid "For the shop’s own product page. A product page template from Site templates replaces it."
 msgstr "ใช้กับหน้าสินค้าของร้านค้าเอง ถ้าเลือกเทมเพลตหน้าสินค้าใน Site templates ไว้ เทมเพลตนั้นจะใช้แทน"
 
-#: inc/admin/customizer/customizer.php:2467
+#: inc/admin/customizer/customizer.php:2464
 msgid "Keep the product details in view beside a long gallery"
 msgstr "ให้รายละเอียดสินค้าค้างอยู่บนจอข้างแกลเลอรีที่ยาว"
 
-#: inc/admin/customizer/customizer.php:2473
+#: inc/admin/customizer/customizer.php:2470
 msgid "Sale badge"
 msgstr "ป้ายลดราคา"
 
-#: inc/admin/customizer/customizer.php:2477
+#: inc/admin/customizer/customizer.php:2474
 msgid "Discount, such as -20%"
 msgstr "ส่วนลด เช่น -20%"
 
-#: inc/admin/customizer/customizer.php:2477
+#: inc/admin/customizer/customizer.php:2474
 msgid "The word “Sale!”"
 msgstr "คำว่า “ลดราคา!”"
 
-#: inc/admin/customizer/customizer.php:2490
+#: inc/admin/customizer/customizer.php:2487
 msgid "Gallery on the left"
 msgstr "แกลเลอรีอยู่ซ้าย"
 
-#: inc/admin/customizer/customizer.php:2491
+#: inc/admin/customizer/customizer.php:2488
 msgid "Gallery on the right"
 msgstr "แกลเลอรีอยู่ขวา"
 
-#: inc/admin/customizer/customizer.php:2492
+#: inc/admin/customizer/customizer.php:2489
 msgid "Large gallery on the left"
 msgstr "แกลเลอรีใหญ่อยู่ซ้าย"
 
-#: inc/admin/customizer/customizer.php:2493
+#: inc/admin/customizer/customizer.php:2490
 msgid "Gallery above the details"
 msgstr "แกลเลอรีอยู่เหนือรายละเอียด"
 
-#: inc/admin/customizer/customizer.php:2511
+#: inc/admin/customizer/customizer.php:2508
 msgid "You are not allowed to clear this cache."
 msgstr "คุณไม่มีสิทธิ์ล้างแคชนี้"
 
-#: inc/admin/customizer/customizer.php:2514
+#: inc/admin/customizer/customizer.php:2511
 msgid "Typography cache cleared."
 msgstr "ล้างแคชตัวอักษรแล้ว"
 
-#: inc/admin/customizer/customizer.php:2522
+#: inc/admin/customizer/customizer.php:2519
 msgid "Logo & Site Identity"
 msgstr "โลโก้และข้อมูลเว็บไซต์"
 
-#: inc/admin/customizer/customizer.php:2541
+#: inc/admin/customizer/customizer.php:2538
 #: inc/builder/elements/social-icons.php:42 inc/builder/styles.php:157
 msgid "Colors"
 msgstr "สี"
 
-#: inc/admin/customizer/customizer.php:2555
+#: inc/admin/customizer/customizer.php:2552
 msgid "Additional CSS"
 msgstr "CSS เพิ่มเติม"
 
-#: inc/admin/customizer/customizer.php:2583
+#: inc/admin/customizer/customizer.php:2580
 msgid "Logo image"
 msgstr "รูปโลโก้"
 
-#: inc/admin/customizer/customizer.php:2584
+#: inc/admin/customizer/customizer.php:2581
 msgid "Upload the standard logo used in the header."
 msgstr "อัปโหลดโลโก้มาตรฐานที่ใช้ในส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:2588
+#: inc/admin/customizer/customizer.php:2585
 msgid "Display below Logo"
 msgstr "แสดงใต้โลโก้"
 
-#: inc/admin/customizer/customizer.php:2589
+#: inc/admin/customizer/customizer.php:2586
 msgid "Show the site title and tagline beneath the logo."
 msgstr "แสดงชื่อเว็บไซต์และคำอธิบายใต้โลโก้"
 
-#: inc/admin/customizer/customizer.php:2617
+#: inc/admin/customizer/customizer.php:2614
 msgid "Logo image - Light Version"
 msgstr "รูปโลโก้ - แบบสีอ่อน"
 
-#: inc/admin/customizer/customizer.php:2618
+#: inc/admin/customizer/customizer.php:2615
 msgid "Upload an alternative light logo for dark and transparent headers."
 msgstr "อัปโหลดโลโก้สีอ่อนสำหรับส่วนหัวสีเข้มและส่วนหัวแบบโปร่งใส"
 
-#: inc/admin/customizer/customizer.php:2624
+#: inc/admin/customizer/customizer.php:2621
 msgid "Show the logo in black on light headers"
 msgstr "แสดงโลโก้เป็นสีดำบนส่วนหัวสีอ่อน"
 
-#: inc/admin/customizer/customizer.php:2625
+#: inc/admin/customizer/customizer.php:2622
 msgid "For a white logo that cannot be seen on a white header. Dark and transparent headers keep it as it is."
 msgstr "สำหรับโลโก้สีขาวที่มองไม่เห็นบนส่วนหัวสีขาว ส่วนหัวสีเข้มและแบบโปร่งใสจะคงโลโก้ไว้ตามเดิม"
 
-#: inc/admin/customizer/customizer.php:2633
+#: inc/admin/customizer/customizer.php:2630
 msgid "Logo container width"
 msgstr "ความกว้างพื้นที่โลโก้"
 
-#: inc/admin/customizer/customizer.php:2634
+#: inc/admin/customizer/customizer.php:2631
 msgid "Set the width of the logo area as a percentage of its Header Builder position."
 msgstr "กำหนดความกว้างของพื้นที่โลโก้เป็นเปอร์เซ็นต์ของตำแหน่งในตัวสร้างส่วนหัว"
 
-#: inc/admin/customizer/customizer.php:2642
+#: inc/admin/customizer/customizer.php:2639
 msgid "Logo max width (px)"
 msgstr "ความกว้างสูงสุดของโลโก้ (px)"
 
-#: inc/admin/customizer/customizer.php:2643
+#: inc/admin/customizer/customizer.php:2640
 msgid "Set a maximum width in pixels. Leave blank to fit the available container."
 msgstr "กำหนดความกว้างสูงสุดเป็นพิกเซล เว้นว่างไว้เพื่อให้พอดีกับพื้นที่ที่มี"
 
-#: inc/admin/customizer/customizer.php:2647
+#: inc/admin/customizer/customizer.php:2644
 msgid "Auto"
 msgstr "อัตโนมัติ"
 
-#: inc/admin/customizer/customizer.php:2651
+#: inc/admin/customizer/customizer.php:2648
 msgid "Logo Padding"
 msgstr "ระยะห่างรอบโลโก้"
 
-#: inc/admin/customizer/customizer.php:2652
+#: inc/admin/customizer/customizer.php:2649
 msgid "Add space around the logo in pixels."
 msgstr "เพิ่มพื้นที่รอบโลโก้เป็นพิกเซล"
 
-#: inc/admin/customizer/customizer.php:2660
+#: inc/admin/customizer/customizer.php:2657
 msgid "Logo link"
 msgstr "ลิงก์ของโลโก้"
 
-#: inc/admin/customizer/customizer.php:2661
+#: inc/admin/customizer/customizer.php:2658
 msgid "Custom logo link. Leave blank to link to the home page."
 msgstr "ลิงก์ของโลโก้แบบกำหนดเอง เว้นว่างไว้เพื่อลิงก์ไปหน้าแรก"
 
-#: inc/admin/customizer/customizer.php:2704 inc/builder/admin.php:331
+#: inc/admin/customizer/customizer.php:2701 inc/builder/admin.php:331
 msgid "Desktop"
 msgstr "เดสก์ท็อป"
 
-#: inc/admin/customizer/customizer.php:2705
+#: inc/admin/customizer/customizer.php:2702
 msgid "Mobile / Tablet"
 msgstr "มือถือ / แท็บเล็ต"
 
-#: inc/admin/customizer/customizer.php:2708
+#: inc/admin/customizer/customizer.php:2705
 #: inc/builder/elements/site-logo.php:16
 msgid "Site Logo"
 msgstr "โลโก้เว็บไซต์"
 
-#: inc/admin/customizer/customizer.php:2709
+#: inc/admin/customizer/customizer.php:2706
 msgid "Primary Menu"
 msgstr "เมนูหลัก"
 
-#: inc/admin/customizer/customizer.php:2713
+#: inc/admin/customizer/customizer.php:2710
 msgid "Social Links"
 msgstr "ลิงก์โซเชียล"
 
-#: inc/admin/customizer/customizer.php:2714
+#: inc/admin/customizer/customizer.php:2711
 msgid "HTML 1"
 msgstr "HTML 1"
 
-#: inc/admin/customizer/customizer.php:2715
+#: inc/admin/customizer/customizer.php:2712
 msgid "HTML 2"
 msgstr "HTML 2"
 
-#: inc/admin/customizer/customizer.php:2716
+#: inc/admin/customizer/customizer.php:2713
 msgid "HTML 3"
 msgstr "HTML 3"
 
-#: inc/admin/customizer/customizer.php:2717
+#: inc/admin/customizer/customizer.php:2714
 msgid "HTML 4"
 msgstr "HTML 4"
 
-#: inc/admin/customizer/customizer.php:2718
+#: inc/admin/customizer/customizer.php:2715
 msgid "HTML 5"
 msgstr "HTML 5"
 
-#: inc/admin/customizer/customizer.php:2723
+#: inc/admin/customizer/customizer.php:2720
 msgid "Clear All"
 msgstr "ล้างทั้งหมด"
 
-#: inc/admin/customizer/customizer.php:2724
+#: inc/admin/customizer/customizer.php:2721
 msgid "Clear the current device header layout?"
 msgstr "ล้างเลย์เอาต์ส่วนหัวของอุปกรณ์นี้หรือไม่?"
 
-#: inc/admin/customizer/customizer.php:2726
+#: inc/admin/customizer/customizer.php:2723
 msgid "Current layout"
 msgstr "เลย์เอาต์ปัจจุบัน"
 
-#: inc/admin/customizer/customizer.php:2727
+#: inc/admin/customizer/customizer.php:2724
 msgid "Custom"
 msgstr "กำหนดเอง"
 
-#: inc/admin/customizer/customizer.php:2729 inc/builder/admin.php:309
+#: inc/admin/customizer/customizer.php:2726 inc/builder/admin.php:309
 #: inc/builder/elements/popover.php:74 inc/builder/navigation.php:148
 #: inc/extensions/lightbox/lightbox.php:88 inc/extensions/popups/popups.php:225
-#: inc/woocommerce/filters.php:95 inc/woocommerce/woocommerce.php:139
+#: inc/woocommerce/filters.php:95 inc/woocommerce/woocommerce.php:149
 msgid "Close"
 msgstr "ปิด"
 
-#: inc/admin/customizer/customizer.php:2730
+#: inc/admin/customizer/customizer.php:2727
 msgid "Tutorial"
 msgstr "วิธีใช้"
 
-#: inc/admin/customizer/customizer.php:2731
+#: inc/admin/customizer/customizer.php:2728
 msgid "Choose Desktop or Mobile / Tablet, then use Presets to select a layout for that device. You can also select a position, add an element below or drag elements between positions."
 msgstr "เลือกเดสก์ท็อปหรือมือถือ / แท็บเล็ต แล้วใช้แบบสำเร็จรูปเพื่อเลือกเลย์เอาต์ของอุปกรณ์นั้น คุณยังเลือกตำแหน่งแล้วเพิ่มองค์ประกอบด้านล่าง หรือลากองค์ประกอบระหว่างตำแหน่งได้"
 
-#: inc/admin/customizer/customizer.php:2732
+#: inc/admin/customizer/customizer.php:2729
 msgid "Reset to default"
 msgstr "คืนค่าเริ่มต้น"
 
-#: inc/admin/customizer/customizer.php:2736
+#: inc/admin/customizer/customizer.php:2733
 msgid "Clearing cache…"
 msgstr "กำลังล้างแคช…"
 
-#: inc/admin/customizer/customizer.php:2737
+#: inc/admin/customizer/customizer.php:2734
 msgid "Could not clear the typography cache. Please try again."
 msgstr "ล้างแคชตัวอักษรไม่สำเร็จ กรุณาลองอีกครั้ง"
 
-#: inc/admin/customizer/customizer.php:2739
+#: inc/admin/customizer/customizer.php:2736
 msgid "Drop elements here"
 msgstr "วางองค์ประกอบที่นี่"
 
-#: inc/admin/customizer/customizer.php:2740
+#: inc/admin/customizer/customizer.php:2737
 msgid "All elements are in this layout."
 msgstr "องค์ประกอบทั้งหมดอยู่ในเลย์เอาต์นี้แล้ว"
 
-#: inc/admin/customizer/customizer.php:2741
+#: inc/admin/customizer/customizer.php:2738
 msgid "Settings"
 msgstr "ตั้งค่า"
 
-#: inc/admin/customizer/customizer.php:2742 inc/woocommerce/swatches.php:229
+#: inc/admin/customizer/customizer.php:2739 inc/woocommerce/swatches.php:229
 msgid "Remove"
 msgstr "นำออก"
 
-#: inc/admin/customizer/customizer.php:2743
+#: inc/admin/customizer/customizer.php:2740
 msgid "Add elements"
 msgstr "เพิ่มองค์ประกอบ"
 
-#: inc/admin/customizer/customizer.php:2744
+#: inc/admin/customizer/customizer.php:2741
 msgid "Selected position"
 msgstr "ตำแหน่งที่เลือก"
 
@@ -2254,7 +2254,7 @@ msgstr "บล็อก #%d"
 msgid "Open the Zola Builder"
 msgstr "เปิด Zola Builder"
 
-#: inc/builder/admin.php:80 inc/builder/admin.php:99 inc/builder/admin.php:547
+#: inc/builder/admin.php:80 inc/builder/admin.php:99 inc/builder/admin.php:569
 msgid "Zola Builder"
 msgstr "Zola Builder"
 
@@ -2782,7 +2782,7 @@ msgstr "ป๊อปอัป"
 msgid "Site templates"
 msgstr "เทมเพลตของเว็บไซต์"
 
-#: inc/builder/admin.php:503
+#: inc/builder/admin.php:523
 msgid "Turn on WooCommerce in Plugins to use these elements."
 msgstr "เปิดใช้ WooCommerce ในหน้าปลั๊กอินก่อน จึงจะใช้ element เหล่านี้ได้"
 
@@ -3187,11 +3187,11 @@ msgstr "เนื้อหาบัญชี"
 msgid "Goes inside an Account element: what the menu link chosen shows — the dashboard, orders, downloads, addresses or account details."
 msgstr "ใส่ไว้ในองค์ประกอบ บัญชีผู้ใช้: สิ่งที่ลิงก์เมนูที่เลือกแสดง ได้แก่ แดชบอร์ด คำสั่งซื้อ ดาวน์โหลด ที่อยู่ หรือรายละเอียดบัญชี"
 
-#: inc/builder/elements/account.php:133
+#: inc/builder/elements/account.php:150
 msgid "Menu beside the content"
 msgstr "เมนูข้างเนื้อหา"
 
-#: inc/builder/elements/account.php:146
+#: inc/builder/elements/account.php:163
 msgid "Menu as tabs above the content"
 msgstr "เมนูเป็นแท็บเหนือเนื้อหา"
 
@@ -3249,11 +3249,11 @@ msgstr "ผู้เข้าชมจะเห็นหน้าต่างน
 msgid "This site sells drinks with alcohol. Please confirm your age to go on."
 msgstr "เว็บไซต์นี้จำหน่ายเครื่องดื่มแอลกอฮอล์ โปรดยืนยันอายุเพื่อเข้าชมต่อ"
 
-#: inc/builder/elements/age-gate.php:46 inc/builder/elements/form.php:242
+#: inc/builder/elements/age-gate.php:46 inc/builder/elements/form.php:246
 msgid "Yes"
 msgstr "ใช่"
 
-#: inc/builder/elements/age-gate.php:47 inc/builder/elements/form.php:242
+#: inc/builder/elements/age-gate.php:47 inc/builder/elements/form.php:246
 msgid "No"
 msgstr "ไม่"
 
@@ -3945,7 +3945,7 @@ msgstr "เวลาที่เหลือจนถึง %s"
 msgid "Counter"
 msgstr "ตัวนับ"
 
-#: inc/builder/elements/counter.php:18 inc/builder/elements/form.php:112
+#: inc/builder/elements/counter.php:18 inc/builder/elements/form.php:116
 msgid "Number"
 msgstr "ตัวเลข"
 
@@ -4214,124 +4214,124 @@ msgstr "ครึ่ง"
 msgid "New field"
 msgstr "ช่องใหม่"
 
-#: inc/builder/elements/form.php:107
+#: inc/builder/elements/form.php:111
 msgid "Short text"
 msgstr "ข้อความสั้น"
 
-#: inc/builder/elements/form.php:108
+#: inc/builder/elements/form.php:112
 msgid "Long text"
 msgstr "ข้อความยาว"
 
-#: inc/builder/elements/form.php:111
+#: inc/builder/elements/form.php:115
 msgid "Web address"
 msgstr "ที่อยู่เว็บไซต์"
 
-#: inc/builder/elements/form.php:113
+#: inc/builder/elements/form.php:117
 msgid "Date"
 msgstr "วันที่"
 
-#: inc/builder/elements/form.php:114
+#: inc/builder/elements/form.php:118
 msgid "Drop-down list"
 msgstr "รายการแบบเลื่อนลง"
 
-#: inc/builder/elements/form.php:115
+#: inc/builder/elements/form.php:119
 msgid "One of several choices"
 msgstr "เลือกได้ข้อเดียว"
 
-#: inc/builder/elements/form.php:116
+#: inc/builder/elements/form.php:120
 msgid "Any of several choices"
 msgstr "เลือกได้หลายข้อ"
 
-#: inc/builder/elements/form.php:117
+#: inc/builder/elements/form.php:121
 msgid "A single tick box"
 msgstr "ช่องติ๊กช่องเดียว"
 
-#: inc/builder/elements/form.php:134
+#: inc/builder/elements/form.php:138
 msgid "Field"
 msgstr "ช่อง"
 
-#: inc/builder/elements/form.php:173
+#: inc/builder/elements/form.php:177
 msgid "Choose one"
 msgstr "เลือกหนึ่งข้อ"
 
-#: inc/builder/elements/form.php:323 inc/builder/elements/form.php:497
+#: inc/builder/elements/form.php:327 inc/builder/elements/form.php:501
 #: inc/builder/elements/team-member.php:28
 #: inc/builder/elements/testimonial.php:18 inc/builder/messages.php:99
-#: inc/builder/messages.php:345
+#: inc/builder/messages.php:356
 msgid "Name"
 msgstr "ชื่อ"
 
-#: inc/builder/elements/form.php:330 inc/builder/messages.php:102
-#: inc/builder/messages.php:157 inc/builder/messages.php:345
+#: inc/builder/elements/form.php:334 inc/builder/messages.php:102
+#: inc/builder/messages.php:157 inc/builder/messages.php:356
 msgid "Subject"
 msgstr "หัวเรื่อง"
 
-#: inc/builder/elements/form.php:335 inc/builder/messages.php:23
+#: inc/builder/elements/form.php:339 inc/builder/messages.php:23
 #: inc/builder/messages.php:26 inc/builder/messages.php:109
 #: inc/builder/messages.php:241 inc/builder/messages.php:250
-#: inc/builder/messages.php:347
+#: inc/builder/messages.php:358
 msgid "Message"
 msgstr "ข้อความ"
 
-#: inc/builder/elements/form.php:340
+#: inc/builder/elements/form.php:344
 msgid "I agree that my details are kept to answer my message."
 msgstr "ฉันยินยอมให้เก็บข้อมูลของฉันไว้เพื่อตอบข้อความนี้"
 
-#: inc/builder/elements/form.php:342
+#: inc/builder/elements/form.php:346
 #, php-format
 msgid "I agree that my details are kept to answer my message, as the %s explains."
 msgstr "ฉันยินยอมให้เก็บข้อมูลของฉันไว้เพื่อตอบข้อความนี้ ตามที่%sระบุไว้"
 
-#: inc/builder/elements/form.php:342
+#: inc/builder/elements/form.php:346
 msgid "privacy policy"
 msgstr "นโยบายความเป็นส่วนตัว"
 
-#: inc/builder/elements/form.php:364
+#: inc/builder/elements/form.php:368
 msgid "Leave this empty"
 msgstr "เว้นช่องนี้ว่างไว้"
 
-#: inc/builder/elements/form.php:367
+#: inc/builder/elements/form.php:371
 msgid "Send"
 msgstr "ส่ง"
 
-#: inc/builder/elements/form.php:386
+#: inc/builder/elements/form.php:390
 msgid "Thank you. Your message has been sent."
 msgstr "ขอบคุณครับ ส่งข้อความของคุณแล้ว"
 
-#: inc/builder/elements/form.php:391
+#: inc/builder/elements/form.php:395
 msgid "Please fill in your name, a valid email address and a message."
 msgstr "กรุณากรอกชื่อ อีเมลที่ถูกต้อง และข้อความ"
 
-#: inc/builder/elements/form.php:392
+#: inc/builder/elements/form.php:396
 msgid "Please fill in your name and a valid email address."
 msgstr "กรุณากรอกชื่อและอีเมลที่ถูกต้อง"
 
-#: inc/builder/elements/form.php:393
+#: inc/builder/elements/form.php:397
 msgid "Please check the fields you filled in and send it again."
 msgstr "กรุณาตรวจช่องที่กรอกแล้วส่งอีกครั้ง"
 
-#: inc/builder/elements/form.php:394
+#: inc/builder/elements/form.php:398
 msgid "Please accept the privacy policy to send your message."
 msgstr "กรุณายอมรับนโยบายความเป็นส่วนตัวก่อนส่งข้อความ"
 
-#: inc/builder/elements/form.php:395
+#: inc/builder/elements/form.php:399
 msgid "Too many messages were sent from here. Please try again in a few minutes."
 msgstr "มีการส่งข้อความจากที่นี่มากเกินไป กรุณาลองใหม่ในอีกไม่กี่นาที"
 
-#: inc/builder/elements/form.php:396
+#: inc/builder/elements/form.php:400
 msgid "That was very quick. Please wait a moment and send it again."
 msgstr "ส่งเร็วเกินไป กรุณารอสักครู่แล้วส่งอีกครั้ง"
 
-#: inc/builder/elements/form.php:398
+#: inc/builder/elements/form.php:402
 msgid "Your message could not be sent. Please try again later."
 msgstr "ส่งข้อความไม่สำเร็จ กรุณาลองใหม่ภายหลัง"
 
-#: inc/builder/elements/form.php:469
+#: inc/builder/elements/form.php:473
 #, php-format
 msgid "Please check “%s” and send it again."
 msgstr "กรุณาตรวจช่อง “%s” แล้วส่งอีกครั้ง"
 
-#: inc/builder/elements/form.php:492
+#: inc/builder/elements/form.php:496
 #, php-format
 msgid "New message from %s"
 msgstr "ข้อความใหม่จาก %s"
@@ -6810,7 +6810,7 @@ msgid "From"
 msgstr "จาก"
 
 #: inc/builder/messages.php:160 inc/builder/messages.php:262
-#: inc/builder/messages.php:345 inc/builder/messages.php:435
+#: inc/builder/messages.php:356 inc/builder/messages.php:446
 msgid "Received"
 msgstr "ได้รับเมื่อ"
 
@@ -6852,20 +6852,20 @@ msgstr "ฟอร์มนี้เก็บข้อความไว้ที
 msgid "Move to Trash"
 msgstr "ย้ายไปถังขยะ"
 
-#: inc/builder/messages.php:369
+#: inc/builder/messages.php:380
 msgid "Download CSV"
 msgstr "ดาวน์โหลด CSV"
 
-#: inc/builder/messages.php:376
+#: inc/builder/messages.php:387
 msgid "Sorry, you are not allowed to download the messages."
 msgstr "ขออภัย คุณไม่มีสิทธิ์ดาวน์โหลดข้อความ"
 
-#: inc/builder/messages.php:420 inc/builder/messages.php:438
-#: inc/builder/messages.php:451
+#: inc/builder/messages.php:431 inc/builder/messages.php:449
+#: inc/builder/messages.php:462
 msgid "Form messages"
 msgstr "ข้อความจากฟอร์ม"
 
-#: inc/builder/messages.php:480
+#: inc/builder/messages.php:491
 msgid "When you send a message with a form on this site, we keep your name, email address and what you wrote, and any other details the form asks for, together with the page you sent it from and when. We use them only to answer you. Messages can be kept by email and in the site’s dashboard; ask us and we will export or erase them."
 msgstr "เมื่อคุณส่งข้อความผ่านฟอร์มบนเว็บไซต์นี้ เราจะเก็บชื่อ อีเมล ข้อความที่คุณเขียน และรายละเอียดอื่นที่ฟอร์มถาม พร้อมหน้าที่คุณส่งและเวลาที่ส่ง เราใช้ข้อมูลเหล่านี้เพื่อตอบกลับคุณเท่านั้น ข้อความอาจถูกเก็บไว้ในอีเมลและในหลังบ้านของเว็บไซต์ หากคุณขอ เราจะส่งออกหรือลบข้อมูลเหล่านี้ให้"
 
@@ -7197,7 +7197,7 @@ msgid "Load more products"
 msgstr "โหลดสินค้าเพิ่ม"
 
 #: inc/extensions/load-more/load-more.php:82
-#: inc/woocommerce/woocommerce.php:140
+#: inc/woocommerce/woocommerce.php:150
 msgid "Loading…"
 msgstr "กำลังโหลด…"
 
@@ -7742,7 +7742,7 @@ msgstr "เปลี่ยนรายการโดยไม่โหลดห
 msgid "Filters, the sort order and page numbers update the products in place."
 msgstr "ตัวกรอง การเรียงลำดับ และเลขหน้า จะอัปเดตสินค้าในหน้าเดิม"
 
-#: inc/woocommerce/sticky-cart.php:44 inc/woocommerce/woocommerce.php:178
+#: inc/woocommerce/sticky-cart.php:44 inc/woocommerce/woocommerce.php:188
 msgid "Choose options"
 msgstr "เลือกตัวเลือก"
 
@@ -7839,45 +7839,45 @@ msgstr "โหลดรายการโปรดไม่ได้"
 msgid "Remove %s from the wishlist"
 msgstr "นำ %s ออกจากรายการโปรด"
 
-#: inc/woocommerce/woocommerce.php:63
+#: inc/woocommerce/woocommerce.php:73
 #, php-format
 msgid "%d item in the cart"
 msgid_plural "%d items in the cart"
 msgstr[0] "มีสินค้า %d ชิ้นในตะกร้า"
 
-#: inc/woocommerce/woocommerce.php:112
+#: inc/woocommerce/woocommerce.php:122
 #, php-format
 msgid "Up to -%d%%"
 msgstr "ลดสูงสุด -%d%%"
 
-#: inc/woocommerce/woocommerce.php:112
+#: inc/woocommerce/woocommerce.php:122
 #, php-format
 msgid "-%d%%"
 msgstr "-%d%%"
 
-#: inc/woocommerce/woocommerce.php:114
+#: inc/woocommerce/woocommerce.php:124
 #, php-format
 msgid "On sale, %d%% off"
 msgstr "ลดราคา %d%%"
 
-#: inc/woocommerce/woocommerce.php:127
+#: inc/woocommerce/woocommerce.php:137
 #, php-format
 msgid "Quick view: %s"
 msgstr "ดูด่วน: %s"
 
-#: inc/woocommerce/woocommerce.php:132
+#: inc/woocommerce/woocommerce.php:142
 msgid "Quick view"
 msgstr "ดูด่วน"
 
-#: inc/woocommerce/woocommerce.php:141
+#: inc/woocommerce/woocommerce.php:151
 msgid "The product could not be loaded."
 msgstr "โหลดสินค้าไม่สำเร็จ"
 
-#: inc/woocommerce/woocommerce.php:162
+#: inc/woocommerce/woocommerce.php:172
 msgid "Product not found."
 msgstr "ไม่พบสินค้า"
 
-#: inc/woocommerce/woocommerce.php:178
+#: inc/woocommerce/woocommerce.php:188
 msgid "View full details"
 msgstr "ดูรายละเอียดทั้งหมด"
 

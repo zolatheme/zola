@@ -3,12 +3,15 @@ Theme Name: Zola
 Theme URI: https://zairosoft.com/zola
 Author: Zairosoft
 Author URI: https://zairosoft.com
-Description: A multipurpose WordPress theme with a responsive Header Builder, global styling, blog layouts and WooCommerce support.
+Description: A fast multipurpose theme with its own live drag-and-drop page builder, Zola Builder: more than 125 elements, ready-made sections and starter sites, a header builder, per-page headers, popups and mega menus. Built for WooCommerce, with product, shop, cart, checkout, thank-you and account pages laid out in the builder, swatches, wishlist, quantity deals and filters that work without reloading. Scores 95-100 in Lighthouse, works with Polylang and Rank Math, and is fully translated into Thai.
 Version: 1.0.0
 Requires at least: 6.8
+Tested up to: 7.2
 Requires PHP: 8.2
+License: GNU General Public License v3 or later
+License URI: https://www.gnu.org/licenses/gpl-3.0.html
 Text Domain: zola
 Domain Path: /languages
-Tags: custom-logo, custom-menu, featured-images, full-width-template, one-column, portfolio
+Tags: blog, e-commerce, portfolio, grid-layout, one-column, custom-colors, custom-logo, custom-menu, editor-style, featured-images, full-width-template, rtl-language-support, sticky-post, theme-options, threaded-comments, translation-ready, wide-blocks
 */
 

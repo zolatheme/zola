@@ -76,13 +76,17 @@ function zola_form_key(): string {
 function zola_form_seal( array $settings ): string {
 	$nonce = random_bytes( SODIUM_CRYPTO_SECRETBOX_NONCEBYTES );
 	$box   = sodium_crypto_secretbox( (string) wp_json_encode( $settings ), $nonce, zola_form_key() );
-	return rtrim( strtr( base64_encode( $nonce . $box ), '+/', '-_' ), '=' ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Packs binary for a form field.
+	return sodium_bin2base64( $nonce . $box, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING );
 }
 
 /** Open sealed settings, or null when they were changed or made with another key. */
 function zola_form_open( string $sealed ): ?array {
-	$raw = base64_decode( strtr( $sealed, '-_', '+/' ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Unpacks the form field made above.
-	if ( false === $raw || strlen( $raw ) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES ) {
+	try {
+		$raw = sodium_base642bin( $sealed, SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING );
+	} catch ( SodiumException $error ) {
+		return null;
+	}
+	if ( strlen( $raw ) <= SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES ) {
 		return null;
 	}
 	try {
