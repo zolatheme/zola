@@ -341,6 +341,9 @@ if ( $cod ) {
 	$cod->enabled = $cod_was;
 }
 
+// Coming soon mode: Zola Builder's preview still shows the page; anywhere else the shop decides.
+zola_shop_check( 'coming soon: the builder preview is let through, nothing else', false !== has_filter( 'woocommerce_coming_soon_exclude', 'zola_woocommerce_coming_soon_preview' ) && false === apply_filters( 'woocommerce_coming_soon_exclude', false ) && true === zola_woocommerce_coming_soon_preview( true ) );
+
 // The shop's cart, checkout and account pages are noindex: the editor does not ask them for a main heading.
 $unindexed = array_map( static fn( string $page ): bool => zola_builder_unindexed_page( get_post( wc_get_page_id( $page ) ) ), array( 'cart', 'checkout', 'myaccount' ) );
 zola_shop_check( 'editor: no main-heading advice on the cart, checkout and account pages, but on the shop page', array( true, true, true ) === $unindexed && ! zola_builder_unindexed_page( get_post( wc_get_page_id( 'shop' ) ) ) && ! zola_builder_unindexed_page( new WP_Post( (object) array( 'ID' => 0 ) ) ), wp_json_encode( $unindexed ) );

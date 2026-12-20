@@ -43,6 +43,16 @@ function zola_woocommerce_styles(): void {
 add_action( 'wp_enqueue_scripts', 'zola_woocommerce_styles', 20 );
 
 /**
+ * The shop's Coming soon mode shows the store only to shop managers. Zola Builder's preview
+ * (which needs the right to edit the page shown) still shows the page, so an editor can lay
+ * out the cart, checkout or account page before the store opens. Visitors still get the notice.
+ */
+function zola_woocommerce_coming_soon_preview( $excluded ): bool {
+	return (bool) $excluded || ( function_exists( 'zola_builder_is_preview' ) && zola_builder_is_preview() );
+}
+add_filter( 'woocommerce_coming_soon_exclude', 'zola_woocommerce_coming_soon_preview' );
+
+/**
  * Keep the header's cart count right on the cart page: the shop leaves out the script that
  * refreshes it there, and its cart script does not ask for a refresh when the cart empties.
  */
