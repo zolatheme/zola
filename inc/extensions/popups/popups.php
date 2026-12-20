@@ -1,7 +1,7 @@
 <?php
 /**
  * Popups: a window over the page, designed in Zola Builder like a saved
- * Block. Each popup (the private post type zola_popup, under Zola > Popups)
+ * Block. Each popup (the private post type zola_popup, under its own Popups menu)
  * says when it opens (after some seconds, after part of the page is scrolled,
  * as the visitor is about to leave, or from a link to #zola-popup-ID), where
  * (every page, the front page, posts, chosen pages, the shop), for whom, how
@@ -31,10 +31,13 @@ function zola_popups_register(): void {
 			'not_found'          => __( 'No popups found.', 'zola' ),
 			'not_found_in_trash' => __( 'No popups found in Trash.', 'zola' ),
 			'all_items'          => __( 'Popups', 'zola' ),
+			'menu_name'          => __( 'Popups', 'zola' ),
 		),
 		'public'              => false,
 		'show_ui'             => true,
-		'show_in_menu'        => 'zola',
+		'show_in_menu'        => true,
+		'menu_position'       => 29,
+		'menu_icon'           => 'dashicons-feedback',
 		'show_in_rest'        => false,
 		'exclude_from_search' => true,
 		'rewrite'             => false,
