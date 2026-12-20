@@ -248,7 +248,8 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 ### พร้อมขาย (2026-12-20)
 - [x] **PHP 8.2 ขึ้นไป** — ไม่มีโค้ดที่ต้องใช้ PHP 8.3/8.4 · ทุกไฟล์ผ่าน `php -l` บน 8.2 · `content.php`, `shop/elements.php` และ `shop.mjs` ผ่านบน 8.2 ไม่มี warning จากธีม · `style.css`, หน้า System Status และ README เปลี่ยนเป็น 8.2 · ร้านทดสอบส่งที่อยู่ที่ไม่ใช่ไฟล์ให้ WordPress ผ่าน `tests/shop/router.php`
 - [x] **Theme Check** (`tests/theme-check.php`, รันในร้านทดสอบกับไฟล์ตาม zip) — แก้แล้ว: License/License URI/Tested up to, `readme.txt`, text domain เดียว, ไม่ใช้ `base64_encode/decode` (ใช้ sodium), Customizer ทุกตัวมี sanitize callback ในที่เรียก, CSS ของ `.alignleft/.alignright/.aligncenter/.wp-caption/.gallery-caption/.sticky/.bypostauthor`, CSV ไม่ใช้ `fopen` · zip ไม่รวม `CLAUDE.md`, `STATUS.md`
-- [ ] **Theme Check ที่เหลือ: plugin territory** (REQUIRED สำหรับ WordPress.org และ marketplace ส่วนใหญ่) — shortcode ของ Zola Builder และ `[zola_block]`, post type `zola_message` / `zola_template` / `zola_popup`, `upload_mimes` ของ Lottie, การปิด oEmbed ใน Advanced · ทางแก้คือแยกเป็นปลั๊กอินคู่กับธีม — **รอเจ้าของตัดสินใจ** ว่าจะขายช่องทางไหน (ขายเองไม่ต้องแยก)
+- [x] **Theme Check ที่เหลือ: plugin territory** — **เจ้าของตัดสินใจขายเองให้ลูกค้า (2026-12-20)** ไม่ผ่าน WordPress.org หรือ marketplace จึงไม่ต้องแยกเป็นปลั๊กอิน: shortcode ของ Zola Builder และ `[zola_block]`, post type `zola_message` / `zola_template` / `zola_popup`, `upload_mimes` ของ Lottie และการปิด oEmbed อยู่ในธีมต่อ (`tests/theme-check.php` ยอมรับเฉพาะรายการนี้)
+- [ ] **ระบบ license และอัปเดตสำหรับลูกค้า** — ขายเองต้องมีวิธีส่งเวอร์ชันใหม่ให้ลูกค้า — รอเจ้าของเลือกว่าจะขายและออก license key ผ่านอะไร
 - [ ] ที่มาและ license ของรูปใน `screenshot.jpg` (ภูเขา บ้าน ห้อง ชายหาด) — ต้องใส่ใน `readme.txt` > Resources — **รอเจ้าของ**
 
 ### ในโค้ดธีม
