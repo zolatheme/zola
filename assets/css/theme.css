@@ -499,11 +499,14 @@ body.admin-bar .site-header--sticky {
 	display: block;
 }
 
-.site-header--overlay.site-header--over-dark:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--standard {
+/* Dark text over the page (chosen for it, or the site's own setting when the page names none): the standard logo, as the text. */
+.site-header--overlay.site-header--over-dark:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--standard,
+.site-header--overlay.site-header--text-dark:not(.site-header--over-light):not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--standard {
 	display: block;
 }
 
-.site-header--overlay.site-header--over-dark:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--light {
+.site-header--overlay.site-header--over-dark:not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--light,
+.site-header--overlay.site-header--text-dark:not(.site-header--over-light):not(.is-scrolled) .site-brand--has-light-logo .site-brand__logo--light {
 	display: none;
 }
 
