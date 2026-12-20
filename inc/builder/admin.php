@@ -452,6 +452,26 @@ function zola_builder_documents_for_ui( WP_Post $current ): array {
 }
 
 /**
+ * Whether search engines are told to skip the page, so the editor need not ask
+ * it for a main heading: the shop's cart, checkout and account pages, which the
+ * shop marks noindex (in every language Polylang gives them). Filter
+ * `zola_builder_unindexed_page` to add others.
+ */
+function zola_builder_unindexed_page( WP_Post $post ): bool {
+	$ids = array();
+	if ( function_exists( 'wc_get_page_id' ) ) {
+		foreach ( array( 'cart', 'checkout', 'myaccount' ) as $page ) {
+			$id    = (int) wc_get_page_id( $page );
+			$ids[] = $id;
+			if ( $id > 0 && function_exists( 'pll_get_post_translations' ) ) {
+				$ids = array_merge( $ids, array_map( 'intval', (array) pll_get_post_translations( $id ) ) );
+			}
+		}
+	}
+	return (bool) apply_filters( 'zola_builder_unindexed_page', $post->ID > 0 && in_array( $post->ID, $ids, true ), $post );
+}
+
+/**
  * The posts a single post or product template can be shown with while it is
  * edited, newest first, and the one shown at first. Empty for anything else.
  */
@@ -520,6 +540,8 @@ function zola_builder_render_shell( int $post_id ): void {
 		'kind'         => 'zola_popup' === $post->post_type ? 'popup' : ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ) ),
 		'documents'    => zola_builder_documents_for_ui( $post ),
 		'samples'      => zola_builder_samples_for_ui( $post ),
+		// A page the shop keeps out of search results gets no advice to add a main heading.
+		'unindexed'    => zola_builder_unindexed_page( $post ),
 		'i18n'         => zola_builder_ui_strings(),
 	);
 

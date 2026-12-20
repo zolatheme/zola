@@ -141,6 +141,7 @@ zola_check( 'messages: an editor can read and delete one, an author cannot', use
 wp_set_current_user( $people['editor'] );
 zola_check( 'messages: new ones are counted', zola_messages_unread_count() >= 1 );
 $editor_csv = zola_messages_csv_allowed();
+zola_check( 'messages csv: the button is offered once a message is kept', zola_messages_exist() );
 wp_set_current_user( $people['author'] );
 zola_check( 'messages csv: an editor may download them, an author may not', $editor_csv && ! zola_messages_csv_allowed() );
 wp_set_current_user( 0 );

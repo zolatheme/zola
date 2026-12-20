@@ -311,6 +311,17 @@ function zola_messages_csv_allowed(): bool {
 	return $type && current_user_can( $type->cap->edit_posts );
 }
 
+/** Whether any message is kept (the trash left out): with none, there is nothing to download. */
+function zola_messages_exist(): bool {
+	return (bool) get_posts( array(
+		'post_type'      => ZOLA_MESSAGE_TYPE,
+		'post_status'    => 'private',
+		'posts_per_page' => 1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	) );
+}
+
 /**
  * One cell, safe to open in a spreadsheet: text that a spreadsheet would run as a formula
  * (starting with = + - @, a tab or a return) gets a ' in front, so it stays text.
@@ -362,7 +373,7 @@ function zola_messages_csv_table( array $ids ): array {
 /** The Download CSV button above the list. */
 function zola_messages_csv_button( string $which ): void {
 	$screen = get_current_screen();
-	if ( 'top' !== $which || ! $screen || ZOLA_MESSAGE_TYPE !== $screen->post_type || ! zola_messages_csv_allowed() ) {
+	if ( 'top' !== $which || ! $screen || ZOLA_MESSAGE_TYPE !== $screen->post_type || ! zola_messages_csv_allowed() || ! zola_messages_exist() ) {
 		return;
 	}
 	$url = wp_nonce_url( admin_url( 'admin-post.php?action=zola_messages_csv' ), 'zola_messages_csv' );

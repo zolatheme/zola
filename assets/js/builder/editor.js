@@ -756,7 +756,7 @@
 	/** Search engines read one main heading per page best: say so when there is none, or more than one. */
 	function checkHeadings( doc ) {
 		var count = doc.querySelectorAll( 'h1' ).length;
-		var text = 0 === count ? t.noMainHeading : ( count > 1 ? t.manyMainHeadings.replace( '%d', count ) : '' );
+		var text = 0 === count ? ( data.unindexed ? '' : t.noMainHeading ) : ( count > 1 ? t.manyMainHeadings.replace( '%d', count ) : '' );
 		refs.headings.textContent = text;
 		refs.headings.hidden = '' === text;
 	}

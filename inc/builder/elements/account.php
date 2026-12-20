@@ -106,9 +106,26 @@ function zola_builder_render_account_navigation( array $atts ): string {
 	if ( ! is_user_logged_in() || ( null === zola_builder_account_parts() && ! zola_builder_is_preview() ) ) {
 		return '';
 	}
+	// The editor's own query leaves the shop unsure the dashboard is open, though the content shows it: mark it.
+	$mark = zola_builder_is_preview() && '' === WC()->query->get_current_endpoint();
+	if ( $mark ) {
+		add_filter( 'woocommerce_account_menu_item_classes', 'zola_builder_account_dashboard_active', 10, 2 );
+	}
 	ob_start();
-	do_action( 'woocommerce_account_navigation' );
+	try {
+		do_action( 'woocommerce_account_navigation' );
+	} finally {
+		remove_filter( 'woocommerce_account_menu_item_classes', 'zola_builder_account_dashboard_active', 10 );
+	}
 	return '<div class="zola-el-account-nav zola-el-account-nav--' . ( 'tabs' === $atts['layout'] ? 'tabs' : 'list' ) . '">' . ob_get_clean() . '</div>';
+}
+
+/** In the editor, the Dashboard link is the one shown as open when no other part of the account is. */
+function zola_builder_account_dashboard_active( array $classes, string $endpoint ): array {
+	if ( 'dashboard' === $endpoint && ! in_array( 'is-active', $classes, true ) ) {
+		$classes[] = 'is-active';
+	}
+	return $classes;
 }
 
 /** Account Content: what the chosen menu link shows, with the shop's notices above it. */

@@ -341,6 +341,10 @@ if ( $cod ) {
 	$cod->enabled = $cod_was;
 }
 
+// The shop's cart, checkout and account pages are noindex: the editor does not ask them for a main heading.
+$unindexed = array_map( static fn( string $page ): bool => zola_builder_unindexed_page( get_post( wc_get_page_id( $page ) ) ), array( 'cart', 'checkout', 'myaccount' ) );
+zola_shop_check( 'editor: no main-heading advice on the cart, checkout and account pages, but on the shop page', array( true, true, true ) === $unindexed && ! zola_builder_unindexed_page( get_post( wc_get_page_id( 'shop' ) ) ) && ! zola_builder_unindexed_page( new WP_Post( (object) array( 'ID' => 0 ) ) ), wp_json_encode( $unindexed ) );
+
 // The cart page laid out in the builder: three ready-made layouts, the shop's own form and totals as parts,
 // its hooks run once, a note in the editor with an empty cart, the shop's own message for an empty cart.
 $ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'cart' === ( $section['group'] ?? '' ) );
@@ -389,6 +393,7 @@ zola_shop_check( 'account: the shop’s template is its own again afterwards', f
 zola_shop_check( 'account: a part outside an Account element prints nothing on the page', '' === $html( '[zola_account_navigation][zola_account_content]' ) );
 $out = $preview( $account_stored );
 zola_shop_check( 'account: in the editor, the parts as the editor’s own account', str_contains( $out, 'woocommerce-MyAccount-navigation' ) && str_contains( $out, 'woocommerce-MyAccount-content' ) );
+zola_shop_check( 'account: in the editor, the Dashboard link is marked as the one open, and only it', (bool) preg_match( '/navigation-link--dashboard[^"]*is-active/', $out ) && 1 === substr_count( $out, 'is-active' ) && false === has_filter( 'woocommerce_account_menu_item_classes', 'zola_builder_account_dashboard_active' ), $out );
 $out = $preview( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['account-tabs']['tree'] ) ) ) );
 zola_shop_check( 'account: the menu as tabs', str_contains( $out, 'zola-el-account-nav--tabs' ) );
 wp_set_current_user( $account_user );
