@@ -1,0 +1,40 @@
+Zola - Changelog
+================
+
+Newest first. A shorter list is in the readme, under Changelog.
+
+= 1.0.0 - 2026-12-20 =
+
+First release.
+
+Zola Builder
+* Live drag-and-drop page builder inside the theme: no page builder plugin needed.
+* More than 125 elements in seven groups: Layout, Content, Media, Interactive, Header and navigation, Dynamic content and Shop.
+* Ready-made sections, saved items and saved Blocks; separate desktop, tablet and phone values; hide per device; display conditions (signed in, role, dates, language); animations on scroll; global colors; site styles; undo and redo.
+* Loops and dynamic elements: Posts Query, Terms Query, Repeater and the post elements that read the item shown.
+* Contact form with fields of your own, messages kept in the dashboard and a CSV download (the button shows only when there are messages).
+* Pages are stored as shortcodes, so they still display if the builder screen is never opened.
+
+Site building
+* Header Builder in the Customizer, a header for each page (solid, or over the first section), mega menus, popups and starter sites.
+* Site templates made in the builder: header, single posts, blog and archives, search results, the 404 page, product pages and the shop.
+* Live search, Load more and infinite scroll, lightbox, cookie notice, maintenance and coming-soon modes.
+
+WooCommerce
+* Product, shop, cart, checkout, thank-you and account pages laid out in the builder, with ready-made layouts for the cart, checkout and account pages.
+* Swatches, wishlist, quantity deals, free shipping bar, estimated delivery, filters that work without reloading, sticky Add to cart bar, quick view and catalog mode.
+* The builder's preview opens even while WooCommerce's Coming soon mode is on, so an editor who is not a shop manager can still lay out the shop's pages.
+* In the builder, the cart, checkout and account pages are not asked for a main heading (the shop keeps them out of search engines), and the account page shows its Dashboard link as the current one.
+
+Speed and search engines
+* One small render-blocking stylesheet, scripts only on pages that use them, and 95 to 100 in every Lighthouse category on the pages tested, on phone and desktop sizes.
+* Works with Rank Math (description, pictures, links and content analysis read the rendered page) and Polylang.
+
+Requirements and checks
+* Runs on PHP 8.2 or later (WordPress 6.8 or later); tested on PHP 8.2 and 8.4.
+* Meets the WordPress theme directory's Theme Check, apart from the features that a theme normally leaves to plugins (shortcodes, custom post types for popups, messages and saved items). The CSV download no longer uses file functions, the contact form seals its settings with sodium instead of base64_encode(), and the theme's own styles cover the classes WordPress core expects (alignment, captions, gallery captions, sticky posts, post author comments).
+* Translated into Thai; languages/zola.pot is included for other languages.
+
+Look
+* New logo and mark: a bold Z with a red slash and an uppercase ZOLA wordmark, in dark and light versions (assets/img/logo/ holds the SVG files).
+* New screenshot.jpg.

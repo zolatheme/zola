@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238 64" width="238" height="64" role="img" aria-label="Zola"><title>Zola</title>
+<defs>
+<linearGradient id="bgb" x1="6" y1="0" x2="58" y2="64" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E6E9EF"/></linearGradient>
+<linearGradient id="rdb" x1="50" y1="14" x2="14" y2="50" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FF7A45"/><stop offset=".55" stop-color="#F0261B"/><stop offset="1" stop-color="#C20000"/></linearGradient>
+<clipPath id="clb"><rect x="14" y="14" width="36" height="36"/></clipPath>
+<mask id="mkb" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64"><rect width="64" height="64" fill="#fff"/><polygon points="55,0 73,0 9,64 -9,64" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="miter"/></mask>
+</defs>
+<rect width="64" height="64" rx="18" fill="url(#bgb)"/>
+<rect x=".5" y=".5" width="63" height="63" rx="17.5" fill="none" stroke="rgba(15,17,21,.10)"/>
+<g clip-path="url(#clb)">
+<g mask="url(#mkb)" fill="#0F1115"><rect x="14" y="14" width="36" height="8"/><rect x="14" y="42" width="36" height="8"/></g>
+<polygon points="55,0 73,0 9,64 -9,64" fill="url(#rdb)"/>
+</g>
+<g transform="translate(86 14)"><g fill="#FFFFFF">
+<polygon points="0,0 30,0 30,7 11,29 30,29 30,36 0,36 0,29 19,7 0,7"/>
+<circle cx="57" cy="18" r="15" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+<polygon points="85,0 92,0 92,29 110,29 110,36 85,36"/>
+<g transform="translate(115 0)">
+<polygon points="11.4,21 24.6,21 27,27 9,27" fill="#E8200F"/>
+<path d="M0 36L14.5 0H21.5L36 36H28.6L18 9.7L7.4 36Z"/>
+</g>
+</g></g>
+</svg>
