@@ -69,10 +69,92 @@
 	stroke-width: 2;
 }
 
-/* Empty containers need room to drop into. */
+/* The place between two elements: a line, and a + to add something there. */
+.zb-insert {
+	position: absolute;
+	z-index: 2147483645;
+	pointer-events: none;
+}
+
+.zb-insert[hidden] {
+	display: none;
+}
+
+.zb-insert::before {
+	content: "";
+	position: absolute;
+	inset: -1px 0 auto;
+	height: 2px;
+	border-radius: 1px;
+	background: #3858e9;
+}
+
+.zb-insert.is-across::before {
+	inset: 0 auto 0 -1px;
+	width: 2px;
+	height: auto;
+}
+
+/* Its class twice, over what the theme gives every button. */
+.zb-insert__btn.zb-insert__btn {
+	all: initial;
+	position: absolute;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 26px;
+	height: 26px;
+	margin: -13px 0 0 -13px;
+	border-radius: 50%;
+	background: #3858e9;
+	box-shadow: 0 0 0 2px #fff, 0 2px 8px rgb(24 24 27 / 30%);
+	color: #fff;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+.zb-insert__btn.zb-insert__btn:hover {
+	background: #2b48cc;
+}
+
+.zb-insert__btn svg {
+	width: 16px;
+	height: 16px;
+	stroke-width: 2.5;
+}
+
+/* The place the Add panel is open for: marked, with nothing to press. */
+.zb-insert--here::before {
+	height: 4px;
+	margin-top: -1px;
+}
+
+.zb-insert--here.is-across::before {
+	width: 4px;
+	height: auto;
+	margin: 0 0 0 -1px;
+}
+
+.zb-insert--here .zb-insert__btn.zb-insert__btn {
+	pointer-events: none;
+}
+
+/* What is being moved, while it is dragged. */
+.zb-moving {
+	opacity: .35 !important;
+}
+
+/* Empty containers need room to drop into, with a + in the middle and their name under it. */
 [data-zb-empty] {
 	position: relative;
-	min-height: 72px;
+	min-height: 96px;
+}
+
+[data-zb-empty] > .zb-insert__btn.zb-insert__btn {
+	z-index: 1;
+	top: calc(50% - 10px);
+	left: 50%;
+	box-shadow: none;
 }
 
 [data-zb-empty]::after {
@@ -81,6 +163,7 @@
 	inset: 4px;
 	display: grid;
 	place-items: center;
+	padding-top: 34px;
 	border: 1px dashed #94a3b8;
 	color: #64748b;
 	font: 13px/1.4 sans-serif;
@@ -99,6 +182,12 @@
 
 .zb-page-empty {
 	padding-block: 96px;
+}
+
+.zb-page-empty > .zb-insert__btn.zb-insert__btn {
+	position: static;
+	margin: 0 auto 12px;
+	box-shadow: none;
 }
 
 .zb-drop-line {

@@ -29,13 +29,21 @@ export function launch() {
 	return playwright[ name ].launch( { headless: ! process.env.HEADED, channel: 'chromium' === name ? 'chrome' : undefined } );
 }
 
+// Popups the site's owner made show on the test pages too: they are taken out of the page as it loads, never changed on the site.
+export async function withoutPopups( context ) {
+	await context.addInitScript( () => {
+		// "interactive" comes before the page's deferred scripts run.
+		document.addEventListener( 'readystatechange', () => 'interactive' === document.readyState && document.querySelectorAll( 'dialog.zola-popup' ).forEach( ( popup ) => popup.remove() ) );
+	} );
+}
+
 let failures = 0;
 
 export function check( name, passed, detail = '' ) {
 	console.log( ( passed ? 'ok    ' : 'FAIL  ' ) + name );
 	if ( ! passed ) {
 		failures++;
-		console.log( '      ' + String( 'object' === typeof detail ? JSON.stringify( detail ) : detail ).slice( 0, 800 ) );
+		console.log( '      ' + String( 'object' === typeof detail ? JSON.stringify( detail ) : detail ).slice( 0, 2000 ) );
 	}
 }
 

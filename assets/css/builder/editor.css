@@ -15,6 +15,15 @@
 	--zb-bar-height: 64px;
 	--zb-side: 360px;
 	--zb-radius: 8px;
+	/* One look for every button, input and dropdown in the panels. */
+	--zb-control-height: 36px;
+	--zb-control-radius: 8px;
+	--zb-control-bg: var(--zb-panel);
+	--zb-control-border: var(--zb-border-strong);
+	--zb-control-border-hover: #a1a4ad;
+	--zb-control-hover-bg: var(--zb-soft-2);
+	--zb-control-ring: 0 0 0 3px rgb(56 88 233 / 22%);
+	--zb-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235f6170' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6l6-6'/%3E%3C/svg%3E");
 	margin: 0;
 	background: var(--zb-panel);
 	color: var(--zb-text);
@@ -83,11 +92,11 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	height: 36px;
+	height: var(--zb-control-height);
 	padding-inline: 16px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 8px;
-	background: var(--zb-panel);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: var(--zb-text);
 	font: inherit;
 	font-weight: 500;
@@ -95,8 +104,16 @@
 	cursor: pointer;
 }
 
-.zb-btn:hover {
-	background: var(--zb-soft);
+.zb-btn > .zb-ui-icon {
+	width: 18px;
+	height: 18px;
+	margin-inline: -4px 8px;
+	color: var(--zb-muted);
+}
+
+.zb-btn:hover:not(:disabled) {
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
 }
 
 .zb-btn--primary {
@@ -107,12 +124,9 @@
 	font-weight: 600;
 }
 
-.zb-btn--primary:hover {
+.zb-btn--primary:hover:not(:disabled) {
+	border-color: var(--zb-accent);
 	background: #2b48cc;
-}
-
-.zb-btn--light {
-	background: var(--zb-soft);
 }
 
 .zb-app button:disabled {
@@ -227,18 +241,22 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	height: 36px;
+	height: var(--zb-control-height);
 	padding-inline: 10px 14px;
-	border: 1px solid var(--zb-border);
-	border-radius: 8px;
-	background: var(--zb-panel);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: var(--zb-text);
 	font: inherit;
 	font-weight: 500;
 	cursor: pointer;
 }
 
-.zb-add-toggle:hover,
+.zb-add-toggle:hover {
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
+}
+
 .zb-add-toggle[aria-expanded="true"] {
 	border-color: var(--zb-accent-line);
 	background: var(--zb-accent-soft);
@@ -315,8 +333,15 @@
 }
 
 .zb-preview-link {
-	border: 1px solid var(--zb-border);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: var(--zb-text);
+}
+
+.zb-preview-link.zb-icon-btn:hover {
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
 }
 
 /* ---------- menus (the browser's popover) ---------- */
@@ -358,7 +383,7 @@
 	background: var(--zb-soft);
 }
 
-.zb-menu__item[aria-current="page"] {
+.zb-menu__item[aria-current] {
 	background: var(--zb-accent-soft);
 	color: var(--zb-accent);
 }
@@ -400,6 +425,32 @@
 	text-transform: uppercase;
 }
 
+/* The search at the top of a menu stays in view while the list under it scrolls. */
+.zb-menu__search {
+	position: sticky;
+	top: -8px;
+	z-index: 1;
+	margin: -8px -8px 4px;
+	padding: 12px 12px 8px;
+	background: var(--zb-panel);
+}
+
+.zb-menu__search > .zb-ui-icon {
+	position: absolute;
+	top: 21px;
+	inset-inline-start: 22px;
+	width: 18px;
+	height: 18px;
+	color: var(--zb-muted);
+	pointer-events: none;
+}
+
+.zb-menu__none {
+	margin: 8px 12px;
+	color: var(--zb-muted);
+	font-size: 13px;
+}
+
 .zb-menu__bar {
 	display: flex;
 	align-items: center;
@@ -422,17 +473,18 @@
 .zb-page-template,
 .zb-page-header {
 	width: 100%;
-	height: 40px;
+	height: var(--zb-control-height);
 	padding-inline: 10px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 8px;
-	background: var(--zb-panel);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background-color: var(--zb-control-bg);
 	color: var(--zb-text);
 	font: inherit;
 }
 
 /* ---------- panels ---------- */
 .zb-body {
+	position: relative;
 	display: flex;
 	flex: 1 1 auto;
 	min-height: 0;
@@ -452,8 +504,28 @@
 	border-inline-end: 1px solid var(--zb-border);
 }
 
-.is-panel-hidden .zb-sidebar {
+.is-panel-hidden:not(.is-adding) .zb-sidebar {
 	display: none;
+}
+
+/* The Add panel while the side panel is hidden: over the page, which keeps its width, and out of the way while dragging. */
+.is-panel-hidden.is-adding .zb-sidebar {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	z-index: 2;
+	width: var(--zb-side);
+	box-shadow: 0 18px 48px -12px rgb(24 24 27 / 30%);
+}
+
+/* Its shadow stays below the top bar. */
+.is-panel-hidden.is-adding .zb-body {
+	overflow: clip;
+}
+
+.zb-dragging .is-panel-hidden.is-adding .zb-sidebar {
+	opacity: 0;
+	pointer-events: none;
 }
 
 .zb-layers-view,
@@ -472,9 +544,7 @@
 }
 
 .zb-inserter {
-	flex: 0 0 300px;
-	border-inline-end: 1px solid var(--zb-border);
-	background: var(--zb-soft-2);
+	flex: 1 1 auto;
 }
 
 .zb-panel-head {
@@ -525,7 +595,8 @@
 
 .zb-inserter__search > .zb-ui-icon {
 	position: absolute;
-	top: 10px;
+	top: 50%;
+	transform: translateY(-50%);
 	inset-inline-start: 10px;
 	width: 18px;
 	height: 18px;
@@ -535,11 +606,11 @@
 
 .zb-search {
 	width: 100%;
-	height: 38px;
+	height: var(--zb-control-height);
 	padding-inline: 36px 10px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 8px;
-	background: var(--zb-panel);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: var(--zb-text);
 	font: inherit;
 }
@@ -549,15 +620,17 @@
 	gap: 4px;
 	margin: 8px 16px 0;
 	padding: 3px;
-	border-radius: 10px;
-	background: #e9e9ec;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-soft);
 }
 
+/* Three pixels of room and the border make the tabs as tall as every other control. */
 .zb-tab {
 	flex: 1;
-	height: 32px;
+	height: calc(var(--zb-control-height) - 8px);
 	border: 0;
-	border-radius: 8px;
+	border-radius: calc(var(--zb-control-radius) - 3px);
 	background: none;
 	color: var(--zb-muted);
 	font: inherit;
@@ -565,10 +638,19 @@
 	cursor: pointer;
 }
 
-.zb-tab[aria-selected="true"] {
-	background: var(--zb-panel);
-	box-shadow: 0 1px 2px rgb(24 24 27 / 12%);
+.zb-tab:hover {
 	color: var(--zb-text);
+}
+
+.zb-tab[aria-selected="true"] {
+	background: var(--zb-control-bg);
+	box-shadow: 0 0 0 1px var(--zb-control-border), 0 1px 2px rgb(24 24 27 / 8%);
+	color: var(--zb-text);
+}
+
+.zb-tab:focus-visible {
+	outline: 2px solid transparent;
+	box-shadow: 0 0 0 1px var(--zb-accent), var(--zb-control-ring);
 }
 
 .zb-panes {
@@ -601,9 +683,9 @@
 	gap: 6px;
 	min-height: 78px;
 	padding: 10px 4px;
-	border: 1px solid var(--zb-border);
-	border-radius: 10px;
-	background: var(--zb-panel);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	font-size: 12px;
 	line-height: 1.25;
 	text-align: center;
@@ -612,8 +694,8 @@
 }
 
 .zb-element:hover {
-	border-color: var(--zb-accent-line);
-	box-shadow: 0 2px 8px -4px rgb(56 88 233 / 35%);
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
 }
 
 /* An element the site cannot use yet (the shop is off): shown so its owner knows it is there. */
@@ -625,8 +707,8 @@
 }
 
 .zb-element.is-locked:hover {
-	border-color: var(--zb-border);
-	box-shadow: none;
+	border-color: var(--zb-control-border);
+	background: transparent;
 }
 
 .zb-element.is-locked .zb-element-icon {
@@ -661,6 +743,52 @@
 	text-transform: uppercase;
 }
 
+/* A heading that opens and closes the elements under it. */
+.zb-element-group {
+	border-top: 1px solid var(--zb-border);
+}
+
+.zb-element-group[open] {
+	padding-bottom: 14px;
+}
+
+.zb-element-group > summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 40px;
+	border-radius: 6px;
+	list-style: none;
+	cursor: pointer;
+}
+
+.zb-element-group > summary::-webkit-details-marker {
+	display: none;
+}
+
+.zb-element-group > summary .zb-group {
+	margin: 0;
+}
+
+.zb-element-group > summary:hover .zb-group {
+	color: var(--zb-text);
+}
+
+.zb-element-group > summary::after {
+	content: "";
+	width: 6px;
+	height: 6px;
+	margin-inline-end: 4px;
+	border-inline-end: 1.5px solid var(--zb-muted);
+	border-bottom: 1.5px solid var(--zb-muted);
+	transform: rotate(45deg);
+	transition: transform .15s ease;
+}
+
+.zb-element-group[open] > summary::after {
+	transform: rotate(-135deg);
+}
+
 /* ---------- sections and saved items ---------- */
 .zb-template {
 	display: flex;
@@ -677,16 +805,17 @@
 	min-width: 0;
 	min-height: 44px;
 	padding: 8px 12px;
-	border: 1px solid var(--zb-border);
-	border-radius: 10px;
-	background: var(--zb-panel);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	overflow-wrap: anywhere;
 	cursor: grab;
 	user-select: none;
 }
 
 .zb-template__add:hover {
-	border-color: var(--zb-accent-line);
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
 }
 
 .zb-template__add > :first-child {
@@ -694,49 +823,50 @@
 }
 
 /* ---------- layers ---------- */
+/* What a single post or product template is shown with; opens a list with a search. */
 .zb-sample {
-	position: relative;
 	display: flex;
 	align-items: center;
-	margin: 0 0 14px 24px;
-	border: 1px solid var(--zb-border);
-	border-radius: 10px;
-	background: var(--zb-panel);
-	box-shadow: 0 1px 2px rgb(24 24 27 / 6%);
-}
-
-.zb-sample > .zb-ui-icon {
-	position: absolute;
-	inset-inline-start: 12px;
-	width: 18px;
-	height: 18px;
-	color: var(--zb-muted);
-	pointer-events: none;
-}
-
-.zb-sample > .zb-ui-icon:last-child {
-	inset-inline: auto 10px;
-}
-
-.zb-sample__select {
-	width: 100%;
+	gap: 10px;
+	width: calc(100% - 24px);
 	height: 42px;
-	padding-inline: 38px 34px;
-	border: 0;
-	border-radius: 10px;
-	background: none;
+	margin: 0 0 14px 24px;
+	padding-inline: 12px 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: var(--zb-text);
 	font: inherit;
 	font-weight: 500;
-	appearance: none;
+	text-align: start;
 	cursor: pointer;
 }
 
+.zb-sample:hover {
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
+}
+
+.zb-sample > .zb-ui-icon {
+	width: 18px;
+	height: 18px;
+	color: var(--zb-muted);
+}
+
+.zb-sample__name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .zb-layer__line {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 2px;
-	margin-bottom: 6px;
+	padding-bottom: 6px;
 }
 
 .zb-layer__toggle {
@@ -774,6 +904,7 @@ button.zb-layer__toggle:hover {
 }
 
 .zb-layer__row {
+	position: relative;
 	display: flex;
 	flex: 1 1 auto;
 	align-items: center;
@@ -781,16 +912,97 @@ button.zb-layer__toggle:hover {
 	min-width: 0;
 	min-height: 40px;
 	padding: 6px 12px;
-	border: 1px solid var(--zb-border);
-	border-radius: var(--zb-radius);
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
 	background: var(--zb-soft);
 	cursor: pointer;
 	user-select: none;
 }
 
-.zb-layer__row:hover {
-	border-color: var(--zb-border-strong);
+.zb-layer__line:hover > .zb-layer__row {
+	border-color: var(--zb-control-border-hover);
 	background: #efeff1;
+}
+
+/* A grip at the end of the row under the pointer: rows are dragged to another place. Its room is kept, so nothing moves when it shows. */
+.zb-layer__grip {
+	display: inline-flex;
+	flex: none;
+	margin-inline-end: -4px;
+	color: var(--zb-muted);
+	opacity: 0;
+	cursor: grab;
+}
+
+.zb-layer__grip .zb-ui-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.zb-layer__line:hover > .zb-layer__row > .zb-layer__grip {
+	opacity: 1;
+}
+
+/* Between two layers, near the pointer: a line with a + that adds an element there. The gap under a layer is part of its line. */
+.zb-layer__insert {
+	position: absolute;
+	inset: -4px 0 auto 26px;
+	z-index: 1;
+	height: 2px;
+	background: var(--zb-accent);
+	pointer-events: none;
+}
+
+.zb-layer__insert:dir(rtl) {
+	inset-inline: 26px 0;
+}
+
+.zb-layer__insert.is-after {
+	top: auto;
+	bottom: 2px;
+}
+
+.zb-layer__insert-btn {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	display: grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	padding: 0;
+	transform: translate(-50%, -50%);
+	border: 0;
+	border-radius: 4px;
+	background: var(--zb-accent);
+	color: #fff;
+	cursor: pointer;
+	pointer-events: auto;
+}
+
+/* Small to look at, still easy to press. */
+.zb-layer__insert-btn::after {
+	content: "";
+	position: absolute;
+	inset: -4px;
+}
+
+.zb-layer__insert-btn:hover {
+	background: #2b48cc;
+}
+
+.zb-layer__insert-btn .zb-ui-icon {
+	width: 12px;
+	height: 12px;
+}
+
+.zb-layer__insert-btn svg {
+	stroke-width: 2.5;
+}
+
+.zb-layer__row.zb-moving {
+	border-style: dashed;
+	opacity: .45;
 }
 
 .zb-layer__row.is-active {
@@ -799,7 +1011,7 @@ button.zb-layer__toggle:hover {
 	box-shadow: 0 0 0 1px var(--zb-accent);
 }
 
-.zb-layer__row.is-hidden > :not(.zb-layer__hidden) {
+.zb-layer__row.is-hidden > :not(.zb-layer__hidden, .zb-layer__grip) {
 	opacity: .5;
 }
 
@@ -879,7 +1091,7 @@ button.zb-layer__toggle:hover {
 	padding: 4px 10px;
 	border: 0;
 	border-radius: 8px;
-	background: none;
+	background: var(--zb-soft-2);
 	color: var(--zb-muted);
 	font: inherit;
 	cursor: pointer;
@@ -973,6 +1185,30 @@ button.zb-layer__toggle:hover {
 	border: 0;
 }
 
+/* By the pointer while dragging: what is dragged and what it would go into. */
+.zb-drag-label {
+	position: fixed;
+	top: 0;
+	left: 0;
+	z-index: 100;
+	max-width: 320px;
+	padding: 6px 12px;
+	overflow: hidden;
+	border-radius: 8px;
+	background: var(--zb-accent);
+	box-shadow: 0 8px 20px -6px rgb(24 24 27 / 40%);
+	color: #fff;
+	font-size: 13px;
+	font-weight: 500;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.zb-drag-label.is-nowhere {
+	background: #52525b;
+}
+
 /* ---------- options ---------- */
 .zb-back {
 	display: inline-flex;
@@ -1021,8 +1257,8 @@ button.zb-layer__toggle:hover {
 	gap: 2px;
 	margin-block: 10px 16px;
 	padding: 4px;
-	border: 1px solid var(--zb-border);
-	border-radius: 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
 	background: var(--zb-soft-2);
 }
 
@@ -1125,10 +1361,59 @@ button.zb-layer__toggle:hover {
 	height: 26px;
 }
 
+/* A switch: its name first, the switch at the end of the line. */
 .zb-field--toggle {
 	display: flex;
+	flex-direction: row-reverse;
 	align-items: center;
-	gap: 8px;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 28px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.zb-field--toggle > input {
+	position: relative;
+	flex: none;
+	width: 36px;
+	height: 20px;
+	margin: 0;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	background: #8a8c99;
+	appearance: none;
+	cursor: pointer;
+	transition: background-color .15s ease;
+}
+
+.zb-field--toggle > input::before {
+	content: "";
+	position: absolute;
+	top: 2px;
+	inset-inline-start: 2px;
+	width: 14px;
+	height: 14px;
+	border-radius: 50%;
+	background: #fff;
+	transition: inset-inline-start .15s ease;
+}
+
+.zb-field--toggle > input:checked {
+	background: var(--zb-accent);
+}
+
+.zb-field--toggle > input:checked::before {
+	inset-inline-start: 18px;
+}
+
+.zb-field--toggle.zb-field--device {
+	padding-inline-end: 34px;
+}
+
+.zb-field--toggle.zb-field--device > .zb-icon-btn {
+	inset-block-start: 1px;
 }
 
 /* A few choices as buttons in a row, in place of a dropdown. */
@@ -1140,18 +1425,19 @@ button.zb-layer__toggle:hover {
 
 .zb-choice {
 	flex: 1 1 auto;
-	min-height: 32px;
-	padding: 4px 8px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 6px;
-	background: #fff;
+	min-height: var(--zb-control-height);
+	padding: 4px 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: inherit;
-	font-size: 13px;
+	font: inherit;
 	cursor: pointer;
 }
 
-.zb-choice:hover {
-	border-color: var(--zb-accent);
+.zb-choice:hover:not(:disabled, [aria-pressed="true"]) {
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
 }
 
 .zb-choice[aria-pressed="true"] {
@@ -1167,11 +1453,11 @@ button.zb-layer__toggle:hover {
 	align-items: center;
 	gap: 8px;
 	min-width: 0;
-	min-height: 36px;
+	min-height: var(--zb-control-height);
 	padding: 4px 10px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 6px;
-	background: #fff;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
 	color: inherit;
 	font: inherit;
 	text-align: start;
@@ -1179,7 +1465,8 @@ button.zb-layer__toggle:hover {
 }
 
 .zb-icon-pick:hover {
-	border-color: var(--zb-accent);
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
 }
 
 .zb-icon-pick__svg {
@@ -1263,36 +1550,284 @@ button.zb-layer__toggle:hover {
 	color: var(--zb-muted);
 }
 
-/* The theme's own colours, offered under every colour control. */
-.zb-swatches {
+/* ---------- colours ---------- */
+/* A colour: its sample, its name and how opaque it is, on the button that opens the picker. */
+.zb-color {
 	display: flex;
-	flex-wrap: wrap;
-	gap: 5px;
-	margin-top: 6px;
-}
-
-.zb-swatch {
-	width: 20px;
-	height: 20px;
-	padding: 0;
-	border: 1px solid rgba(0, 0, 0, .2);
-	border-radius: 50%;
+	flex: 1 1 auto;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	height: var(--zb-control-height);
+	padding-inline: 8px 34px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg) var(--zb-chevron) no-repeat right 10px center / 16px;
+	color: inherit;
+	font: inherit;
+	text-align: start;
 	cursor: pointer;
 }
 
+.zb-color:dir(rtl) {
+	background-position: left 10px center;
+}
+
+.zb-color:hover {
+	border-color: var(--zb-control-border-hover);
+	background-color: var(--zb-control-hover-bg);
+}
+
+.zb-color[aria-expanded="true"] {
+	border-color: var(--zb-accent);
+	box-shadow: var(--zb-control-ring);
+}
+
+.zb-color__name {
+	flex: 1 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.zb-color__opacity {
+	flex: none;
+	color: var(--zb-muted);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+/* A round sample; the checkered ground shows through a see-through colour. */
+.zb-chip {
+	flex: none;
+	width: 20px;
+	height: 20px;
+	border: 1px solid rgb(24 24 27 / 22%);
+	border-radius: 50%;
+	background:
+		linear-gradient(var(--zb-chip, transparent) 0 0),
+		repeating-conic-gradient(#d4d4d8 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+}
+
+.zb-chip.is-empty {
+	background: linear-gradient(to top right, #fff calc(50% - .75px), #dc2626 calc(50% - .75px) calc(50% + .75px), #fff calc(50% + .75px));
+}
+
+.zb-picker {
+	position: fixed;
+	inset: auto;
+	width: max(268px, calc(var(--zb-side) - 24px));
+	max-height: calc(100vh - 16px);
+	margin: 0;
+	padding: 12px;
+	overflow-y: auto;
+	border: 1px solid var(--zb-border);
+	border-radius: 12px;
+	background: var(--zb-panel);
+	box-shadow: 0 18px 48px -12px rgb(24 24 27 / 22%), 0 2px 6px rgb(24 24 27 / 6%);
+	color: var(--zb-text);
+}
+
+.zb-picker__title {
+	display: block;
+	margin-bottom: 10px;
+}
+
+.zb-picker__heading {
+	display: block;
+	margin: 0 0 6px;
+	color: var(--zb-muted);
+	font-size: 12px;
+	font-weight: 600;
+}
+
+/* The theme's own colours, by name: several can look nearly the same. */
+.zb-swatches {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2px 4px;
+	margin-inline: -6px;
+}
+
+.zb-swatch {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+	min-height: 30px;
+	padding: 3px 6px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	font-size: 13px;
+	text-align: start;
+	cursor: pointer;
+}
+
+.zb-swatch > :last-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
 .zb-swatch:hover {
-	transform: scale(1.15);
+	background: var(--zb-soft);
 }
 
-/* The chosen colour keeps a ring around it, so it reads without relying on size alone. */
 .zb-swatch[aria-pressed="true"] {
-	box-shadow: 0 0 0 2px var(--zb-panel), 0 0 0 4px var(--zb-accent);
+	border-color: var(--zb-accent);
+	background: var(--zb-accent-soft);
+	color: var(--zb-accent);
+	font-weight: 600;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.zb-swatch:hover {
-		transform: none;
-	}
+.zb-picker__more {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 28px;
+	margin: 4px 0 10px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var(--zb-accent);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.zb-picker__more:hover > span:last-child {
+	text-decoration: underline;
+}
+
+.zb-picker__more .zb-ui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+/* Any colour: how strong it is from left to right, how light from bottom to top. */
+.zb-shade {
+	position: relative;
+	height: 116px;
+	border-radius: 8px;
+	background:
+		linear-gradient(to top, #000, transparent),
+		linear-gradient(to right, #fff, transparent),
+		hsl(var(--zb-hue, 0) 100% 50%);
+	direction: ltr;
+	cursor: crosshair;
+	touch-action: none;
+}
+
+.zb-shade__dot {
+	position: absolute;
+	width: 16px;
+	height: 16px;
+	margin: -8px 0 0 -8px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: var(--zb-solid);
+	box-shadow: 0 0 0 1px rgb(24 24 27 / 45%);
+	pointer-events: none;
+}
+
+.zb-hue,
+.zb-fade {
+	display: block;
+	width: 100%;
+	height: 12px;
+	margin: 14px 0;
+	border-radius: 6px;
+	appearance: none;
+	direction: ltr;
+	cursor: pointer;
+}
+
+.zb-hue {
+	background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+
+.zb-fade {
+	background:
+		linear-gradient(to right, transparent, var(--zb-solid)),
+		repeating-conic-gradient(#d4d4d8 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+}
+
+.zb-fade:disabled {
+	opacity: .45;
+	cursor: not-allowed;
+}
+
+.zb-hue::-webkit-slider-thumb,
+.zb-fade::-webkit-slider-thumb {
+	width: 18px;
+	height: 18px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: 0 0 0 1px rgb(24 24 27 / 45%), inset 0 0 0 1px rgb(24 24 27 / 25%);
+	appearance: none;
+}
+
+.zb-hue::-moz-range-thumb,
+.zb-fade::-moz-range-thumb {
+	width: 14px;
+	height: 14px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: transparent;
+	box-shadow: 0 0 0 1px rgb(24 24 27 / 45%), inset 0 0 0 1px rgb(24 24 27 / 25%);
+}
+
+.zb-picker__row {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.zb-picker__row + .zb-picker__heading {
+	margin-top: 12px;
+}
+
+.zb-picker__row .zb-fade {
+	flex: 1 1 auto;
+	width: auto;
+	min-width: 0;
+	margin: 0;
+}
+
+.zb-hex,
+.zb-percent {
+	height: var(--zb-control-height);
+	padding: 6px 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
+	color: var(--zb-text);
+	font: inherit;
+}
+
+.zb-hex {
+	flex: 1 1 auto;
+	min-width: 0;
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.zb-percent {
+	flex: 0 0 72px;
+}
+
+.zb-hex:hover,
+.zb-percent:hover {
+	border-color: var(--zb-control-border-hover);
+}
+
+.zb-hex[aria-invalid="true"] {
+	border-color: var(--zb-error);
 }
 
 /* Ready-made looks: a tile each, drawn in the colours the look sets. */
@@ -1403,16 +1938,79 @@ button.zb-layer__toggle:hover {
 	font-size: 12px;
 }
 
-.zb-field :is(input:not([type="checkbox"], [type="color"]), select, textarea),
+.zb-field :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea),
 .zb-rich {
 	width: 100%;
-	min-height: 34px;
-	padding: 6px 8px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 6px;
-	background: #fff;
+	min-height: var(--zb-control-height);
+	padding: 6px 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background-color: var(--zb-control-bg);
 	color: var(--zb-text);
 	font: inherit;
+}
+
+.zb-field :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):hover,
+.zb-rich:hover,
+.zb-page-template:hover,
+.zb-page-header:hover,
+.zb-search:hover {
+	border-color: var(--zb-control-border-hover);
+}
+
+/* Focus: the same blue border and soft ring on every white button, input and dropdown
+   (blue buttons keep the editor's outline). The transparent outline still shows in
+   Windows' high-contrast mode, which drops shadows. */
+.zb-field :is(input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea):focus,
+.zb-rich:focus,
+.zb-page-template:focus,
+.zb-page-header:focus,
+.zb-search:focus,
+.zb-btn:not(.zb-btn--primary):focus-visible,
+.zb-add-toggle:focus-visible,
+.zb-preview-link.zb-icon-btn:focus-visible,
+.zb-choice:not([aria-pressed="true"]):focus-visible,
+.zb-icon-pick:focus-visible,
+.zb-color:focus-visible,
+.zb-sample:focus-visible,
+.zb-hex:focus,
+.zb-percent:focus,
+.zb-element:focus-visible,
+.zb-template__add:focus-visible {
+	outline: 2px solid transparent;
+	outline-offset: 0;
+	border-color: var(--zb-accent);
+	box-shadow: var(--zb-control-ring);
+}
+
+/* Dropdowns draw the same arrow everywhere instead of the browser's own. */
+.zb-field select:not([multiple]),
+.zb-page-template,
+.zb-page-header {
+	padding-inline-end: 34px;
+	background-image: var(--zb-chevron);
+	background-position: right 10px center;
+	background-repeat: no-repeat;
+	background-size: 16px;
+	appearance: none;
+	cursor: pointer;
+}
+
+.zb-field select:not([multiple]):dir(rtl),
+.zb-page-template:dir(rtl),
+.zb-page-header:dir(rtl) {
+	background-position: left 10px center;
+}
+
+.zb-field :is(input, select, textarea):disabled,
+.zb-percent:disabled {
+	background-color: var(--zb-soft);
+	cursor: not-allowed;
+}
+
+.zb-range {
+	width: 100%;
+	accent-color: var(--zb-accent);
 }
 
 .zb-field [aria-invalid="true"] {
@@ -1424,15 +2022,6 @@ button.zb-layer__toggle:hover {
 	font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 	white-space: pre;
 	tab-size: 2;
-}
-
-.zb-field input[type="color"] {
-	flex: 0 0 40px;
-	height: 34px;
-	padding: 2px;
-	border: 1px solid var(--zb-border-strong);
-	border-radius: 6px;
-	background: #fff;
 }
 
 .zb-toolbar {
@@ -1487,14 +2076,6 @@ button.zb-layer__toggle:hover {
 		--zb-side: 300px;
 	}
 
-	.zb-inserter {
-		flex-basis: 260px;
-	}
-
-	.zb-elements {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-
 	.zb-status {
 		display: none;
 	}
@@ -1505,6 +2086,10 @@ button.zb-layer__toggle:hover {
 		--zb-side: 260px;
 	}
 
+	.zb-elements {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
 	.zb-add-toggle > span {
 		display: none;
 	}
@@ -1513,7 +2098,10 @@ button.zb-layer__toggle:hover {
 @media (prefers-reduced-motion: reduce) {
 	.zb-device,
 	.zb-layer__toggle .zb-ui-icon,
-	.zb-advanced > summary::after {
+	.zb-advanced > summary::after,
+	.zb-element-group > summary::after,
+	.zb-field--toggle > input,
+	.zb-field--toggle > input::before {
 		transition: none;
 	}
 
@@ -1522,22 +2110,13 @@ button.zb-layer__toggle:hover {
 	}
 }
 
-/* ---------- site styles (the side panel, from the document menu) ---------- */
-.zb-style-color__row {
-	display: flex;
-	gap: 8px;
-	align-items: center;
+/* ---------- site styles (the side panel, from the top bar or the document menu) ---------- */
+.zb-styles {
+	padding: 12px 16px 24px;
 }
 
-.zb-style-color__row input[type="text"] {
-	flex: 1;
-	min-width: 0;
-	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-	text-transform: lowercase;
-}
-
-.zb-style-color__row input[aria-invalid="true"] {
-	border-color: #cc1818;
+.zb-styles .zb-help {
+	margin-top: 8px;
 }
 
 .zb-styles__actions {

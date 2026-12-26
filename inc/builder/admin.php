@@ -273,6 +273,13 @@ function zola_builder_ui_strings(): array {
 		'themeColors'  => __( 'Theme colors', 'zola' ),
 		/* translators: %s: the name of a color set in the Customizer, such as Primary. */
 		'themeColor'   => __( '%s, from the theme', 'zola' ),
+		'noColor'      => __( 'No color', 'zola' ),
+		'customColor'  => __( 'Custom color', 'zola' ),
+		'colorShade'   => __( 'Shade: left and right for how strong, up and down for how light', 'zola' ),
+		'colorHue'     => __( 'Hue', 'zola' ),
+		'colorOpacity' => __( 'Opacity (%)', 'zola' ),
+		'colorPick'    => __( 'Pick a color from the screen', 'zola' ),
+		'colorsEdit'   => __( 'Change the theme colors', 'zola' ),
 		'chooseImages' => __( 'Choose images', 'zola' ),
 		'earlier'      => __( 'Move earlier', 'zola' ),
 		'later'        => __( 'Move later', 'zola' ),
@@ -303,9 +310,22 @@ function zola_builder_ui_strings(): array {
 		'addBlock'     => __( 'Add block', 'zola' ),
 		/* translators: %s: the name of a container in the layers list, such as Hero. */
 		'addTo'        => __( 'Add to %s', 'zola' ),
+		/* translators: %s: the only element a container takes, such as Column in a Row. */
+		'addOne'       => __( 'Add %s', 'zola' ),
 		/* translators: %s: the name of the element new ones go into. */
 		'addingTo'     => __( 'Adding to: %s', 'zola' ),
 		'addAnywhere'  => __( 'Add beside the selection instead', 'zola' ),
+		'addHere'      => __( 'Add here', 'zola' ),
+		/* translators: %s: the name of the element new ones go before. */
+		'addingBefore' => __( 'Adding before: %s', 'zola' ),
+		/* translators: %s: the name of the element new ones go after. */
+		'addingAfter'  => __( 'Adding after: %s', 'zola' ),
+		'recent'       => __( 'Used lately', 'zola' ),
+		'thePage'      => __( 'the page', 'zola' ),
+		/* translators: 1: the element being dragged, 2: the one it would land in, such as Row. */
+		'dragMove'     => __( 'Move %1$s to %2$s', 'zola' ),
+		/* translators: 1: the element being dragged from the Add panel, 2: the one it would land in, such as Row. */
+		'dragAdd'      => __( 'Add %1$s to %2$s', 'zola' ),
 		'close'        => __( 'Close', 'zola' ),
 		'sections'     => __( 'Sections', 'zola' ),
 		'searchElements' => __( 'Search elements', 'zola' ),
@@ -313,6 +333,10 @@ function zola_builder_ui_strings(): array {
 		/* translators: %s: the title of the post or product a template is shown with. */
 		'previewWith'  => __( 'Preview: %s', 'zola' ),
 		'previewPick'  => __( 'Show the template with', 'zola' ),
+		'search'       => __( 'Search', 'zola' ),
+		'searching'    => __( 'Searching…', 'zola' ),
+		'nothingFound' => __( 'Nothing has that name.', 'zola' ),
+		'searchError'  => __( 'The search did not work. Try again.', 'zola' ),
 		'rename'       => __( 'Rename', 'zola' ),
 		'layerName'    => __( 'Name in the layers list', 'zola' ),
 		'draft'        => __( 'Draft', 'zola' ),
@@ -368,26 +392,32 @@ function zola_builder_ui_strings(): array {
 
 /* ---------- what the document menu lists ---------- */
 
+/** Query arguments for items with these words in the title; none for an empty search. */
+function zola_builder_title_search( string $search ): array {
+	return '' === $search ? array() : array( 's' => $search, 'search_columns' => array( 'post_title' ) );
+}
+
 /**
  * The newest items of one kind the user can open in the builder, for the
  * document menu at the top of the editor.
  *
  * @param string  $type    Post type.
  * @param WP_Post $current The item being edited, marked as such.
+ * @param string  $search  Only items with these words in the title.
  * @return array<int, array{title: string, url: string, current: bool, draft: bool}>
  */
-function zola_builder_document_items( string $type, WP_Post $current ): array {
+function zola_builder_document_items( string $type, WP_Post $current, string $search = '' ): array {
 	if ( ! post_type_exists( $type ) ) {
 		return array();
 	}
 	$posts = get_posts( array(
 		'post_type'        => $type,
 		'post_status'      => array( 'publish', 'draft', 'pending', 'private', 'future' ),
-		'numberposts'      => 30,
+		'numberposts'      => '' === $search ? 30 : 10,
 		'orderby'          => 'modified',
 		'order'            => 'DESC',
 		'suppress_filters' => false,
-	) );
+	) + zola_builder_title_search( $search ) );
 	$items = array();
 	foreach ( $posts as $post ) {
 		if ( ! zola_builder_user_can_edit( $post->ID ) ) {
@@ -440,14 +470,18 @@ function zola_builder_template_parts( WP_Post $current ): array {
 	return $parts;
 }
 
-/** The document menu: pages, posts, saved Blocks and the site's template parts. */
-function zola_builder_documents_for_ui( WP_Post $current ): array {
+/** The document menu: pages, posts, saved Blocks and the site's template parts, all of them or those with the words searched for. */
+function zola_builder_documents_for_ui( WP_Post $current, string $search = '' ): array {
+	$parts = zola_builder_template_parts( $current );
+	if ( '' !== $search ) {
+		$parts = array_values( array_filter( $parts, static fn( array $part ): bool => false !== mb_stripos( $part['title'] . ' ' . $part['part'], $search ) ) );
+	}
 	$lists = array(
-		array( 'name' => 'pages', 'label' => __( 'Pages', 'zola' ), 'icon' => 'file-text', 'items' => zola_builder_document_items( 'page', $current ) ),
-		array( 'name' => 'posts', 'label' => __( 'Posts', 'zola' ), 'icon' => 'news', 'items' => zola_builder_document_items( 'post', $current ) ),
-		array( 'name' => 'blocks', 'label' => __( 'Blocks', 'zola' ), 'heading' => __( 'Reusable', 'zola' ), 'icon' => 'components', 'items' => zola_builder_document_items( 'wp_block', $current ) ),
-		array( 'name' => 'popups', 'label' => __( 'Popups', 'zola' ), 'icon' => 'app-window', 'items' => zola_builder_document_items( 'zola_popup', $current ) ),
-		array( 'name' => 'parts', 'label' => __( 'Site templates', 'zola' ), 'heading' => __( 'Layout', 'zola' ), 'icon' => 'template', 'items' => zola_builder_template_parts( $current ) ),
+		array( 'name' => 'pages', 'label' => __( 'Pages', 'zola' ), 'icon' => 'file-text', 'items' => zola_builder_document_items( 'page', $current, $search ) ),
+		array( 'name' => 'posts', 'label' => __( 'Posts', 'zola' ), 'icon' => 'news', 'items' => zola_builder_document_items( 'post', $current, $search ) ),
+		array( 'name' => 'blocks', 'label' => __( 'Blocks', 'zola' ), 'heading' => __( 'Reusable', 'zola' ), 'icon' => 'components', 'items' => zola_builder_document_items( 'wp_block', $current, $search ) ),
+		array( 'name' => 'popups', 'label' => __( 'Popups', 'zola' ), 'icon' => 'app-window', 'items' => zola_builder_document_items( 'zola_popup', $current, $search ) ),
+		array( 'name' => 'parts', 'label' => __( 'Site templates', 'zola' ), 'heading' => __( 'Layout', 'zola' ), 'icon' => 'template', 'items' => $parts ),
 	);
 	return array_values( array_filter( $lists, static fn( array $list ): bool => (bool) $list['items'] ) );
 }
@@ -476,13 +510,13 @@ function zola_builder_unindexed_page( WP_Post $post ): bool {
  * The posts a single post or product template can be shown with while it is
  * edited, newest first, and the one shown at first. Empty for anything else.
  */
-function zola_builder_samples_for_ui( WP_Post $post ): array {
+function zola_builder_samples_for_ui( WP_Post $post, string $search = '' ): array {
 	$type = function_exists( 'zola_site_template_sample_type' ) ? zola_site_template_sample_type( $post ) : '';
 	if ( '' === $type ) {
 		return array( 'items' => array(), 'chosen' => 0 );
 	}
 	$items = array();
-	foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) ) as $item ) {
+	foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) + zola_builder_title_search( $search ) ) as $item ) {
 		$items[] = array( 'id' => $item->ID, 'title' => html_entity_decode( get_the_title( $item ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 	return array( 'items' => $items, 'chosen' => $items ? $items[0]['id'] : 0 );

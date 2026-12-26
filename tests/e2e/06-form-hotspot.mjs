@@ -4,6 +4,8 @@ import { fixture, output, t } from '../lib.mjs';
 // Fields of one's own in a Contact Form, its messages in the dashboard, and placing Hotspot points by hand.
 export default async function ( ui, check ) {
 	const { page, frame, site } = ui;
+	// As in fixture.php, which deletes this sender's messages.
+	const sender = `zola-test${ process.env.ZOLA_TEST_RUN || '' }@example.invalid`;
 
 	// A form with fields of its own. It keeps messages in the dashboard only, so sending it emails nobody.
 	fixture( 'append', site.page, `
@@ -31,7 +33,7 @@ export default async function ( ui, check ) {
 	await live.setViewportSize( { width: 1280, height: 900 } );
 
 	await form.locator( '[name="name"]' ).fill( 'Test Person' );
-	await form.locator( '[name="email"]' ).fill( 'zola-test@example.invalid' );
+	await form.locator( '[name="email"]' ).fill( sender );
 	await form.locator( 'button[type="submit"]' ).click();
 	check( 'a required choice is asked for before sending', await size.evaluate( ( node ) => node.validity.valueMissing ) && '' === ( await form.locator( '.zola-el-form__status' ).textContent() ).trim() );
 	await size.selectOption( 'M' );
@@ -48,7 +50,7 @@ export default async function ( ui, check ) {
 
 	// The dashboard, in whatever language the test user's dashboard is in.
 	await live.goto( site.admin + 'edit.php?post_type=zola_message' );
-	const row = live.locator( '#the-list tr', { hasText: 'zola-test@example.invalid' } );
+	const row = live.locator( '#the-list tr', { hasText: sender } );
 	check( 'the message is listed, marked as new', 1 === await row.count() && /\bzola-unread\b/.test( await row.getAttribute( 'class' ) ) && await row.locator( '.post-state' ).isVisible() );
 	check( 'the menu counts it', /\d/.test( await live.locator( '#menu-posts-zola_message .awaiting-mod' ).textContent() ) );
 	check( 'no one can write a message by hand', 0 === await live.locator( '.page-title-action' ).count() );
@@ -57,7 +59,7 @@ export default async function ( ui, check ) {
 	await details.waitFor();
 	check( 'opening it shows every answer', await details.locator( 'tr', { hasText: 'Size' } ).locator( 'td', { hasText: /^M$/ } ).isVisible() && await details.locator( 'tr', { hasText: 'Extras' } ).locator( 'td', { hasText: /^Card$/ } ).isVisible() );
 	check( 'it names the page it came from', 1 === await details.locator( `td a[href="${ address }"]` ).count(), address );
-	check( 'a reply goes to the sender', 'mailto:zola-test@example.invalid' === ( await live.locator( '#zola-message-actions a.button-primary' ).getAttribute( 'href' ) ).split( '?' )[ 0 ] );
+	check( 'a reply goes to the sender', 'mailto:' + sender === ( await live.locator( '#zola-message-actions a.button-primary' ).getAttribute( 'href' ) ).split( '?' )[ 0 ] );
 	check( 'nothing on it can be edited', 0 === await live.locator( '#publish, #title, #content' ).count() );
 	check( 'the menu no longer counts it while it is open', 0 === await live.locator( '#menu-posts-zola_message .awaiting-mod' ).count() );
 	// The dashboard fades from one page to the next.
@@ -69,7 +71,7 @@ export default async function ( ui, check ) {
 	check( 'the list offers the messages as a CSV file', 1 === await csvLink.count() );
 	const csv = await live.request.get( await csvLink.getAttribute( 'href' ) );
 	const csvText = await csv.text();
-	check( 'the CSV file holds the message, with a column for each field', /^text\/csv/.test( csv.headers()[ 'content-type' ] || '' ) && /attachment/.test( csv.headers()[ 'content-disposition' ] || '' ) && csvText.includes( 'zola-test@example.invalid' ) && csvText.split( '\n' )[ 0 ].includes( 'Size' ), csv.headers()[ 'content-type' ] );
+	check( 'the CSV file holds the message, with a column for each field', /^text\/csv/.test( csv.headers()[ 'content-type' ] || '' ) && /attachment/.test( csv.headers()[ 'content-disposition' ] || '' ) && csvText.includes( sender ) && csvText.split( '\n' )[ 0 ].includes( 'Size' ), csv.headers()[ 'content-type' ] );
 	check( 'no script errors on these pages', 0 === errors.length, errors.join( '\n' ) );
 	await live.close();
 

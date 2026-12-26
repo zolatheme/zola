@@ -36,22 +36,27 @@ export default async function ( ui, check ) {
 	const save = panel.locator( '.zb-btn--primary' );
 	check( 'nothing to save before a change', await save.isDisabled() );
 
-	const accent = panel.locator( '[data-style="zola_accent_color"] input[type="text"]' );
+	// Each color is a button that opens the picker, which has a box for its hex.
+	const color = panel.locator( '[data-style="zola_accent_color"] .zb-color' );
+	const accent = page.locator( '.zb-picker .zb-hex' );
+	await color.click();
+	check( 'the picker of a theme color offers no theme colors and no opacity', await accent.isVisible() && ! await page.locator( '.zb-picker .zb-swatch, .zb-picker .zb-fade' ).count() );
 	await accent.fill( '#aa3300' );
 	const root = () => frame.locator( 'html' ).evaluate( ( node ) => node.style.getPropertyValue( '--zola-accent' ) );
 	check( 'the page shows a new color at once', '#aa3300' === await root() );
 	await accent.fill( 'red;}' );
 	check( 'a color that cannot be used is marked and not shown', 'true' === await accent.getAttribute( 'aria-invalid' ) && '#aa3300' === await root() );
 	await accent.fill( '#aa3300' );
+	await page.keyboard.press( 'Escape' );
+	check( 'Escape closes the picker and the button says the color', ! await page.locator( '.zb-picker' ).isVisible() && ( await color.textContent() ).includes( '#aa3300' ) );
 	await panel.locator( '[data-style="zola_site_width"] input' ).fill( '1200' );
 	check( 'a width is shown at once too', '1200px' === await frame.locator( 'html' ).evaluate( ( node ) => node.style.getPropertyValue( '--zola-wrap' ) ) );
 
 	// Back to the layers and in again: the changes are still there, not saved.
 	await panel.locator( '.zb-back' ).click();
 	check( 'back shows the layers', await page.locator( '.zb-layers-view' ).isVisible() && ! await panel.isVisible() );
-	await page.locator( '.zb-doc' ).click();
-	await page.locator( '.zb-styles-open' ).click();
-	check( 'the changes wait in the panel', '#aa3300' === await accent.inputValue() && await save.isEnabled() );
+	await page.locator( '.zb-styles-toggle' ).click();
+	check( 'the button in the top bar opens the styles too, the changes waiting there', ( await color.textContent() ).includes( '#aa3300' ) && await save.isEnabled() && 'true' === await page.locator( '.zb-styles-toggle' ).getAttribute( 'aria-pressed' ) );
 
 	const said = t( 'Site styles saved' );
 	await save.click();
@@ -62,11 +67,13 @@ export default async function ( ui, check ) {
 
 	// A theme color offered by the color options follows the saved one.
 	await page.locator( '.zb-back' ).click();
-	await page.locator( '.zb-layer__row' ).first().click();
-	const swatch = page.locator( `.zb-swatch[title="${ styles.fields[ 0 ].label }"]` ).first();
-	if ( await swatch.count() ) {
-		check( 'the theme color swatches follow the saved color', ( await swatch.getAttribute( 'style' ) ).includes( '#aa3300' ) );
-	}
+	await page.locator( '.zb-add-block' ).click();
+	await page.locator( '.zb-element[data-tag="zola_section"]' ).click();
+	await page.locator( '.zb-inspector [data-field="bg"] .zb-color' ).click();
+	const swatch = page.locator( '.zb-picker .zb-swatch[data-color="accent"] .zb-chip' );
+	check( 'the theme colors offered by the options follow the saved color', ( await swatch.getAttribute( 'style' ) ).includes( '#aa3300' ) );
+	await page.locator( '.zb-picker__more' ).click();
+	check( 'the picker leads to the site styles', await panel.isVisible() && ! await page.locator( '.zb-picker' ).isVisible() );
 	check( 'site styles: no script errors', ! errors.length, errors.join( '\n' ) );
 	await page.close();
 }

@@ -50,10 +50,37 @@ function zola_builder_global_colors(): array {
 	);
 }
 
+/**
+ * A stored color option in its two parts: the color itself (a hex, or "global:"
+ * and a theme color's name) and how opaque it is, in percent. "#112233/40" is
+ * that color at 40%; a color with nothing behind it is solid.
+ *
+ * @return array{0: string, 1: int}
+ */
+function zola_builder_color_parts( string $value ): array {
+	return 1 === preg_match( '#^([^/]+)/(\d{1,3})$#D', $value, $parts )
+		? array( $parts[1], min( 100, (int) $parts[2] ) )
+		: array( $value, 100 );
+}
+
 /** The theme color a stored option names, or an empty string when it holds a plain color. */
 function zola_builder_global_color_name( string $value ): string {
-	$name = str_starts_with( $value, 'global:' ) ? substr( $value, 7 ) : '';
+	list( $color ) = zola_builder_color_parts( $value );
+	$name = str_starts_with( $color, 'global:' ) ? substr( $color, 7 ) : '';
 	return isset( zola_builder_global_colors()[ $name ] ) ? $name : '';
+}
+
+/**
+ * Clean a color option as it is stored: one of the theme's own colors by name,
+ * or a hex color, either with its opacity behind it. Empty when it is neither.
+ *
+ * @param string $value The option as it was sent.
+ * @param bool   $alpha Whether this option may be see-through.
+ */
+function zola_builder_sanitize_color( string $value, bool $alpha = true ): string {
+	list( $color, $opacity ) = zola_builder_color_parts( $value );
+	$clean = '' === zola_builder_global_color_name( $color ) ? (string) sanitize_hex_color( $color ) : $color;
+	return '' === $clean || 100 === $opacity || ! $alpha ? $clean : $clean . '/' . $opacity;
 }
 
 /**
@@ -63,19 +90,39 @@ function zola_builder_global_color_name( string $value ): string {
  * the color it holds right now written behind it for anywhere the theme's own
  * variables are not in scope, such as the options panel. Anything else has to
  * be a plain color, here as well as where it was stored, because these values
- * are written straight into a style attribute.
+ * are written straight into a style attribute. A see-through color is mixed
+ * with nothing by that much, so a theme color stays tied to its variable.
  */
 function zola_builder_color( string $value ): string {
-	$name = zola_builder_global_color_name( $value );
-	return '' === $name
-		? (string) sanitize_hex_color( $value )
+	list( $color, $opacity ) = zola_builder_color_parts( $value );
+	$name = zola_builder_global_color_name( $color );
+	$css  = '' === $name
+		? (string) sanitize_hex_color( $color )
 		: 'var(--zola-' . $name . ',' . zola_builder_global_colors()[ $name ]['value'] . ')';
+	return '' === $css || 100 === $opacity ? $css : 'color-mix(in srgb,' . $css . ' ' . $opacity . '%,transparent)';
 }
 
-/** The plain color behind a stored option, for the few places that cannot hold a variable. */
+/**
+ * The plain color behind a stored option, for the few places that cannot hold a
+ * variable. A see-through one is given as it looks over the page's background.
+ */
 function zola_builder_color_hex( string $value ): string {
-	$name = zola_builder_global_color_name( $value );
-	return '' === $name ? (string) sanitize_hex_color( $value ) : zola_builder_global_colors()[ $name ]['value'];
+	list( $color, $opacity ) = zola_builder_color_parts( $value );
+	$name = zola_builder_global_color_name( $color );
+	$hex  = '' === $name ? (string) sanitize_hex_color( $color ) : zola_builder_global_colors()[ $name ]['value'];
+	if ( '' === $hex || 100 === $opacity ) {
+		return $hex;
+	}
+	$channels = static function ( string $one ): array {
+		$one = ltrim( $one, '#' );
+		return array_map( 'hexdec', str_split( 3 === strlen( $one ) ? $one[0] . $one[0] . $one[1] . $one[1] . $one[2] . $one[2] : $one, 2 ) );
+	};
+	$over  = $channels( zola_builder_global_colors()['paper']['value'] );
+	$mixed = '#';
+	foreach ( $channels( $hex ) as $i => $channel ) {
+		$mixed .= sprintf( '%02x', (int) round( ( $channel * $opacity + $over[ $i ] * ( 100 - $opacity ) ) / 100 ) );
+	}
+	return $mixed;
 }
 
 /** The ways an element can come into view, for the animation every element has. */
@@ -386,7 +433,8 @@ function zola_builder_option_bundles(): array {
 		// The same, plus an image behind the content with a colour over it.
 		'background' => $colors + array(
 			'bg_image'        => array( 'type' => 'image', 'label' => __( 'Background image', 'zola' ) ) + $behind,
-			'overlay'         => array( 'type' => 'color', 'label' => __( 'Overlay color', 'zola' ) ) + $behind,
+			// The overlay's opacity is an option of its own, below.
+			'overlay'         => array( 'type' => 'color', 'alpha' => false, 'label' => __( 'Overlay color', 'zola' ) ) + $behind,
 			'overlay_opacity' => array( 'type' => 'number', 'label' => __( 'Overlay opacity (0-100)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 100, 'control' => 'range' ) + $behind,
 		),
 		// Room inside the element and how short it may get.

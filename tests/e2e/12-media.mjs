@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { fixture, output, t } from '../lib.mjs';
+import { fixture, output, t, withoutPopups } from '../lib.mjs';
 
 // Banner, Banner Grid, Lottie and Cookie Notice on a live page.
 export default async function ( ui, check ) {
@@ -10,6 +10,7 @@ export default async function ( ui, check ) {
 <!-- /wp:shortcode -->` ) );
 
 	const visitor = await ui.context.browser().newContext( { ignoreHTTPSErrors: true, viewport: { width: 1280, height: 800 } } );
+	await withoutPopups( visitor );
 	await visitor.addInitScript( () => window.localStorage.setItem( 'zola-age-ok', '1' ) );
 	const live = await visitor.newPage();
 	const errors = [];

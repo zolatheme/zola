@@ -286,10 +286,8 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 				return '';
 			}
 			if ( 'color' === $field['type'] ) {
-				// Either one of the theme's own colors, by name, or a plain hex color.
-				$clean = '' === zola_builder_global_color_name( $value )
-					? (string) sanitize_hex_color( $value )
-					: $value;
+				// One of the theme's own colors, by name, or a hex color; either may be see-through.
+				$clean = zola_builder_sanitize_color( $value, (bool) ( $field['alpha'] ?? true ) );
 			} else {
 				$clean = 'sides' === $field['type'] ? zola_sanitize_css_sides( $value ) : zola_sanitize_css_length( $value );
 			}

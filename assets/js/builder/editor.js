@@ -57,17 +57,23 @@
 		isError: false,
 		// Containers opened or closed by hand in the layers list; the others follow the selection.
 		expanded: {},
-		// The layers list shows even with an element selected, after "Back to the layers".
-		browse: false,
-		// Where the Add panel puts new elements: { parent: id or null } from "Add block" / "Add to …", else beside the selection.
+		// The layers list shows even with an element selected: it stays until options are asked for (openOptions(), a click on the page).
+		browse: true,
+		// Where the Add panel puts new elements: { parent: id or null } from "Add block" / "Add to …",
+		// { ref: id, side: 'before' | 'after' } from a + on the page, else beside the selection.
 		addTarget: null,
 		inserter: false,
 		panelHidden: false,
 		sample: data.samples ? data.samples.chosen : 0,
 	};
 	var CLIPBOARD = 'zola-builder-clipboard';
+	// What this browser remembers about the Add panel: the elements used last, and the headings opened or closed.
+	var RECENT = 'zola-builder-recent';
+	var HEADINGS = 'zola-builder-groups';
 	var drag = null;
 	var inline = null;
+	// The place of the + between the layers: { ref, side }, as in state.addTarget.
+	var layerGoal = null;
 	// A Hotspot point being dragged on its picture.
 	var pin = null;
 
@@ -147,6 +153,29 @@
 
 	function iconButton( name, label, onClick, disabled ) {
 		return el( 'button', { type: 'button', class: 'zb-icon-btn', title: label, 'aria-label': label, disabled: !! disabled, click: onClick }, [ icon( name ) ] );
+	}
+
+	/** Something this browser was asked to remember, or the fallback when there is nothing of its kind. */
+	function remembered( key, fallback ) {
+		try {
+			var stored = JSON.parse( window.localStorage.getItem( key ) );
+			return stored && 'object' === typeof stored && Array.isArray( stored ) === Array.isArray( fallback ) ? stored : fallback;
+		} catch ( error ) {
+			return fallback;
+		}
+	}
+
+	function remember( key, value ) {
+		try {
+			window.localStorage.setItem( key, JSON.stringify( value ) );
+		} catch ( error ) {}
+	}
+
+	/** Put names into a translated sentence: %s, or %1$s and %2$s. */
+	function fill( sentence, names ) {
+		return sentence.replace( /%(?:(\d)\$)?s/g, function ( mark, number ) {
+			return names[ number ? number - 1 : 0 ];
+		} );
 	}
 
 	/** Remove anything that could run from rich text before it enters this page. */
@@ -282,11 +311,7 @@
 		}
 		state.future = [];
 		state.lastKey = key || null;
-		var before = state.selected;
 		change();
-		if ( state.selected !== before ) {
-			state.browse = false;
-		}
 		state.message = '';
 		refresh( !! key );
 		queuePreview();
@@ -317,6 +342,9 @@
 
 	/** Redraw the interface. The inspector is left alone while typing in it. */
 	function refresh( keepInspector ) {
+		if ( ! state.selected ) {
+			state.browse = true;
+		}
 		drawLayers();
 		drawStatus();
 		if ( ! keepInspector ) {
@@ -328,15 +356,20 @@
 		markSelected();
 	}
 
+	/** Choose an element. Its options show, unless options.browse keeps the layers list. */
 	function select( id, options ) {
 		options = options || {};
 		if ( state.selected !== id ) {
 			state.lastKey = null;
 		}
 		state.selected = id;
-		state.browse = false;
+		state.browse = !! options.browse;
 		if ( id ) {
 			state.view = '';
+			if ( state.inserter ) {
+				// Its options take the Add panel's place.
+				setInserter( false );
+			}
 		}
 		// Choosing an element by hand ends "Add to …": new ones go beside it again.
 		state.addTarget = null;
@@ -349,10 +382,22 @@
 		}
 	}
 
+	/** From the layers list to the options of one of its elements. Dragging a layer never comes here. */
+	function openOptions( id ) {
+		finishInline();
+		select( id, { scroll: true } );
+		refs.inspector.querySelector( '.zb-back' ).focus();
+	}
+
 	/* ---------- actions ---------- */
 
-	/** Insert a node at a drop target or beside the selection. */
+	/** Insert a node at a drop target or beside the selection. Its options take the Add panel's place. */
 	function insert( node, target ) {
+		if ( state.inserter ) {
+			setInserter( false );
+			state.view = '';
+			state.browse = false;
+		}
 		commit( function () {
 			if ( ! target ) {
 				target = targetFromSelection( node.tag );
@@ -737,13 +782,21 @@
 			var empty = doc.createElement( 'div' );
 			empty.className = 'zb-page-empty alignfull';
 			empty.textContent = t.canvasEmpty;
+			empty.insertBefore( plusButton( doc, '' ), empty.firstChild );
 			end.parentNode.insertBefore( empty, end );
 		}
+		doc.querySelectorAll( '[data-zb-empty]' ).forEach( function ( box ) {
+			var owner = closestNode( box );
+			if ( owner ) {
+				box.appendChild( plusButton( doc, owner.getAttribute( 'data-zb-id' ) ) );
+			}
+		} );
 		doc.querySelectorAll( '[data-zb-id]' ).forEach( function ( node ) {
 			// A Hotspot point is dragged across its picture instead of to another place in the page.
 			node.setAttribute( 'draggable', node.classList.contains( 'zola-el-hotspot__point' ) ? 'false' : 'true' );
 		} );
 		markSelected();
+		drawPlaces();
 		checkHeadings( doc );
 		applyStyles();
 		var added = previewElement( scrollTo );
@@ -815,7 +868,13 @@
 		var inside = top < height;
 		tag.classList.toggle( 'is-inside', inside );
 		tag.style.top = ( inside ? Math.max( top, 0 ) : top - height ) + 'px';
-		tag.style.left = Math.max( box.left + view.scrollX, 0 ) + 'px';
+		var left = Math.max( box.left + view.scrollX, 0 );
+		var chosen = 'hover' === kind ? doc.querySelector( '.zb-tag--selected:not([hidden])' ) : null;
+		// Next to the selected element's tag when both elements start in the same corner.
+		if ( chosen && Math.abs( parseFloat( chosen.style.top ) - parseFloat( tag.style.top ) ) < 20 && left < parseFloat( chosen.style.left ) + chosen.offsetWidth && left + tag.offsetWidth > parseFloat( chosen.style.left ) ) {
+			left = parseFloat( chosen.style.left ) + chosen.offsetWidth + 2;
+		}
+		tag.style.left = left + 'px';
 	}
 
 	var tagFrame = 0;
@@ -828,7 +887,245 @@
 			var doc = previewDocument();
 			var hovered = doc ? doc.querySelector( '.zb-hover' ) : null;
 			placeTag( 'hover', hovered );
+			drawPlaces();
 		} );
+	}
+
+	/** Mark one element on the page as the one pointed at, on the page or in the layers list. Null for none. */
+	function hover( element ) {
+		var doc = previewDocument();
+		if ( ! doc ) {
+			return;
+		}
+		doc.querySelectorAll( '.zb-hover' ).forEach( function ( other ) {
+			other.classList.remove( 'zb-hover' );
+		} );
+		var shown = element && ! inline ? element : null;
+		if ( shown ) {
+			shown.classList.add( 'zb-hover' );
+		}
+		placeTag( 'hover', shown );
+	}
+
+	/* ---------- adding on the page ---------- */
+
+	// The place between elements the pointer is close to: { ref, side }, as in state.addTarget.
+	var near = null;
+
+	/** The box around everything drawn for one node; existing content can be several elements. Null when nothing shows. */
+	function nodeBox( id ) {
+		var doc = previewDocument();
+		var box = null;
+		( doc ? doc.querySelectorAll( '[data-zb-id="' + id + '"]' ) : [] ).forEach( function ( node ) {
+			var one = node.getBoundingClientRect();
+			if ( ! one.width && ! one.height ) {
+				return;
+			}
+			box = {
+				left: box ? Math.min( box.left, one.left ) : one.left,
+				top: box ? Math.min( box.top, one.top ) : one.top,
+				right: box ? Math.max( box.right, one.right ) : one.right,
+				bottom: box ? Math.max( box.bottom, one.bottom ) : one.bottom,
+			};
+		} );
+		return box;
+	}
+
+	/** Whether two boxes sit side by side, not one above the other. */
+	function areBeside( a, b ) {
+		return Math.min( a.bottom, b.bottom ) - Math.max( a.top, b.top ) > 1 && ( a.right <= b.left + 1 || b.right <= a.left + 1 );
+	}
+
+	/** Whether the elements of a list run across the page around one of them. A column on its own still sits in a row. */
+	function runsAcross( parent, list, index ) {
+		var box = nodeBox( list[ index ].id );
+		var others = [ list[ index - 1 ], list[ index + 1 ] ].map( function ( node ) {
+			return node ? nodeBox( node.id ) : null;
+		} ).filter( Boolean );
+		if ( ! box || ! others.length ) {
+			return !! parent && ROW === parent.tag;
+		}
+		return others.some( function ( other ) {
+			return areBeside( box, other );
+		} );
+	}
+
+	/** A place beside an element as a drop target: { parent, index }. Null when that element is gone. */
+	function targetBeside( goal ) {
+		var place = find( goal.ref );
+		return place ? { parent: place.parent ? place.parent.id : null, index: place.index + ( 'after' === goal.side ? 1 : 0 ) } : null;
+	}
+
+	/** The line that stands for a place beside an element: half way to its neighbour on that side, or along its edge. */
+	function lineAt( goal ) {
+		var place = find( goal.ref );
+		var box = place ? nodeBox( goal.ref ) : null;
+		if ( ! box ) {
+			return null;
+		}
+		var after = 'after' === goal.side;
+		var other = place.list[ place.index + ( after ? 1 : -1 ) ];
+		var next = other ? nodeBox( other.id ) : null;
+		if ( runsAcross( place.parent, place.list, place.index ) ) {
+			var element = previewElement( goal.ref );
+			var toRight = after !== ( 'rtl' === element.ownerDocument.defaultView.getComputedStyle( element ).direction );
+			var x = toRight ? box.right : box.left;
+			return { across: true, at: next && areBeside( box, next ) ? ( x + ( toRight ? next.left : next.right ) ) / 2 : x, from: box.top, to: box.bottom };
+		}
+		var y = after ? box.bottom : box.top;
+		return { across: false, at: next && ! areBeside( box, next ) ? ( y + ( after ? next.top : next.bottom ) ) / 2 : y, from: box.left, to: box.right };
+	}
+
+	/** How far a point is from a line; Infinity when it is past one of its ends. */
+	function distanceTo( line, x, y ) {
+		var along = line.across ? y : x;
+		return along < line.from - 12 || along > line.to + 12 ? Infinity : Math.abs( ( line.across ? x : y ) - line.at );
+	}
+
+	/** The place beside one of these elements that a point is at, or null. inside: just within its edge, else just outside. */
+	function placeBeside( parent, list, index, x, y, inside ) {
+		var node = list[ index ];
+		var box = nodeBox( node.id );
+		// The points of a Hotspot Image go where they are dropped on the picture, not in a line.
+		if ( ! box || POINT === node.tag || x < box.left - 40 || x > box.right + 40 || y < box.top - 40 || y > box.bottom + 40 ) {
+			return null;
+		}
+		var across = runsAcross( parent, list, index );
+		var size = across ? box.right - box.left : box.bottom - box.top;
+		var best = null;
+		[ 'before', 'after' ].forEach( function ( side ) {
+			var goal = { ref: node.id, side: side };
+			var line = lineAt( goal );
+			var neighbour = list[ index + ( 'after' === side ? 1 : -1 ) ];
+			var edge = distanceTo( Object.assign( {}, line, { at: across
+				? ( Math.abs( box.left - line.at ) < Math.abs( box.right - line.at ) ? box.left : box.right )
+				: ( 'after' === side ? box.bottom : box.top ) } ), x, y );
+			var reach = inside ? Math.min( 8, size / 4 ) : ( neighbour ? 40 : 16 );
+			if ( edge <= reach && ( ! best || edge < best.edge ) ) {
+				best = { edge: edge, goal: goal };
+			}
+		} );
+		return best;
+	}
+
+	/** The place between elements a point on the page is at: between the ones in what is under it, or at the edge of one it is in. */
+	function placeNear( target, x, y ) {
+		var element = closestNode( target );
+		var place = element ? find( element.getAttribute( 'data-zb-id' ) ) : null;
+		var parent = place ? place.node : null;
+		var list = parent ? parent.children : state.tree;
+		var best = null;
+		list.forEach( function ( node, index ) {
+			var found = placeBeside( parent, list, index, x, y, false );
+			if ( found && ( ! best || found.edge < best.edge ) ) {
+				best = found;
+			}
+		} );
+		while ( ! best && place ) {
+			best = placeBeside( place.parent, place.list, place.index, x, y, true );
+			place = place.parent ? find( place.parent.id ) : null;
+		}
+		return best ? best.goal : null;
+	}
+
+	/** Follow the pointer: the + shows close to an edge, and stays while the pointer is on its way to it. */
+	function trackPlace( event ) {
+		if ( inline || drag || pin ) {
+			near = null;
+		} else if ( ! ( event.target.closest && event.target.closest( '.zb-insert__btn' ) ) ) {
+			var found = placeNear( event.target, event.clientX, event.clientY );
+			var line = ! found && near ? lineAt( near ) : null;
+			if ( found || ! line || distanceTo( line, event.clientX, event.clientY ) > 24 ) {
+				near = found;
+			}
+		}
+		drawPlaces();
+	}
+
+	/** A + to click on the page. It stands for a container when it is given one ('' is the page itself), else for the line it is on. */
+	function plusButton( doc, into ) {
+		var button = doc.createElement( 'button' );
+		button.type = 'button';
+		button.className = 'zb-insert__btn';
+		// For the pointer only: the layers list has "Add block" and "Add to …" for the keyboard.
+		button.tabIndex = -1;
+		button.title = t.addHere;
+		button.setAttribute( 'aria-label', t.addHere );
+		if ( undefined !== into ) {
+			button.setAttribute( 'data-zb-into', into );
+		}
+		button.innerHTML = iconSvg( 'plus' );
+		return button;
+	}
+
+	/** Draw one of the two lines: "near" with its + under the pointer, "here" while the Add panel is open for that place. */
+	function drawPlace( kind, goal ) {
+		var doc = previewDocument();
+		if ( ! doc || ! doc.body ) {
+			return;
+		}
+		var mark = doc.querySelector( '.zb-insert--' + kind );
+		var line = goal ? lineAt( goal ) : null;
+		if ( ! line ) {
+			if ( mark ) {
+				mark.hidden = true;
+			}
+			return;
+		}
+		if ( ! mark ) {
+			mark = doc.createElement( 'div' );
+			mark.className = 'zb-insert zb-insert--' + kind;
+			mark.appendChild( plusButton( doc ) );
+			doc.body.appendChild( mark );
+		}
+		var view = doc.defaultView;
+		var page = doc.documentElement;
+		// Room for the whole + at the edges of the page.
+		var most = ( line.across ? page.clientWidth : Math.max( page.scrollHeight - view.scrollY, 40 ) ) - 13;
+		var least = 13 - ( line.across ? 0 : view.scrollY );
+		var at = Math.max( least, Math.min( line.at, most ) );
+		// The + sits in the middle of the part that can be seen.
+		var seen = [ Math.max( line.from, 0 ), Math.min( line.to, line.across ? view.innerHeight : page.clientWidth ) ];
+		var middle = seen[ 1 ] > seen[ 0 ] ? ( seen[ 0 ] + seen[ 1 ] ) / 2 - line.from : ( line.to - line.from ) / 2;
+		mark.hidden = false;
+		mark.classList.toggle( 'is-across', line.across );
+		mark.style.left = ( line.across ? at : line.from ) + view.scrollX + 'px';
+		mark.style.top = ( line.across ? line.from : at ) + view.scrollY + 'px';
+		mark.style.width = line.across ? '' : line.to - line.from + 'px';
+		mark.style.height = line.across ? line.to - line.from + 'px' : '';
+		mark.firstChild.style.left = line.across ? '' : middle + 'px';
+		mark.firstChild.style.top = line.across ? middle + 'px' : '';
+	}
+
+	/** The line at the place the Add panel is open for, and the one the pointer is close to. */
+	function drawPlaces() {
+		var goal = state.inserter ? state.addTarget : null;
+		var here = goal && goal.ref ? goal : null;
+		if ( goal && ! goal.ref ) {
+			var parent = goal.parent ? find( goal.parent ) : null;
+			var list = goal.parent ? ( parent ? parent.node.children : [] ) : state.tree;
+			here = list.length ? { ref: list[ list.length - 1 ].id, side: 'after' } : null;
+		}
+		if ( near && ! find( near.ref ) ) {
+			near = null;
+		}
+		drawPlace( 'here', here );
+		drawPlace( 'near', near && ! ( here && JSON.stringify( targetBeside( here ) ) === JSON.stringify( targetBeside( near ) ) ) ? near : null );
+	}
+
+	/** The + was clicked: a container that takes one kind of element gets it at once, anywhere else opens the Add panel. */
+	function addAt( goal ) {
+		var beside = goal.ref ? find( goal.ref ) : null;
+		var parent = beside ? beside.parent : ( goal.parent ? find( goal.parent ).node : null );
+		var kinds = parent && defs[ parent.tag ] ? defs[ parent.tag ].children : [];
+		near = null;
+		if ( 1 === kinds.length ) {
+			finishInline();
+			insert( newElement( kinds[ 0 ] ), beside ? targetBeside( goal ) : { parent: parent.id, index: parent.children.length } );
+			scrollTo = state.selected;
+			return;
+		}
+		openAdd( goal );
 	}
 
 	function closestNode( target ) {
@@ -854,6 +1151,17 @@
 				return;
 			}
 			finishInline();
+			var plus = event.target.closest ? event.target.closest( '.zb-insert__btn' ) : null;
+			if ( plus ) {
+				event.preventDefault();
+				event.stopPropagation();
+				if ( plus.hasAttribute( 'data-zb-into' ) ) {
+					addAt( { parent: plus.getAttribute( 'data-zb-into' ) || null } );
+				} else if ( near ) {
+					addAt( near );
+				}
+				return;
+			}
 			var node = closestNode( event.target );
 			// Links and buttons must not act while editing, anywhere on the page.
 			event.preventDefault();
@@ -882,17 +1190,23 @@
 		} );
 
 		doc.addEventListener( 'mouseover', function ( event ) {
-			var node = closestNode( event.target );
-			doc.querySelectorAll( '.zb-hover' ).forEach( function ( other ) {
-				other.classList.remove( 'zb-hover' );
-			} );
-			if ( node && ! inline ) {
-				node.classList.add( 'zb-hover' );
+			hover( closestNode( event.target ) );
+		} );
+		var moved = null;
+		doc.addEventListener( 'mousemove', function ( event ) {
+			if ( ! moved ) {
+				window.requestAnimationFrame( function () {
+					var last = moved;
+					moved = null;
+					trackPlace( last );
+				} );
 			}
-			placeTag( 'hover', node && ! inline ? node : null );
+			moved = event;
 		} );
 		doc.documentElement.addEventListener( 'mouseleave', function () {
-			placeTag( 'hover', null );
+			hover( null );
+			near = null;
+			drawPlaces();
 		} );
 		doc.defaultView.addEventListener( 'resize', queueTags );
 		if ( window.ResizeObserver ) {
@@ -954,7 +1268,9 @@
 				return;
 			}
 			drag.target = targetOnPage( event );
+			clearLayerIndicator();
 			drawPageIndicator( drag.target );
+			drawDragLabel( event );
 			if ( drag.target ) {
 				event.preventDefault();
 			}
@@ -979,8 +1295,9 @@
 		element.ownerDocument.querySelectorAll( '[draggable]' ).forEach( function ( node ) {
 			node.setAttribute( 'draggable', 'false' );
 		} );
-		element.classList.remove( 'zb-hover' );
-		placeTag( 'hover', null );
+		hover( null );
+		near = null;
+		drawPlaces();
 		placeTag( 'selected', null );
 		element.contentEditable = 'true';
 		element.focus();
@@ -1022,15 +1339,57 @@
 		event.stopPropagation();
 		event.dataTransfer.effectAllowed = payload.move ? 'move' : 'copy';
 		event.dataTransfer.setData( 'text/plain', '' );
-		drag = { move: payload.move || null, tag: payload.move ? find( payload.move ).node.tag : payload.tag, tree: payload.tree || null, name: payload.name || '', target: null };
+		// The label by the pointer stands in for the browser's own picture of what is dragged.
+		event.dataTransfer.setDragImage( noPicture, 0, 0 );
+		var moving = payload.move ? find( payload.move ).node : null;
+		drag = { move: payload.move || null, tag: moving ? moving.tag : payload.tag, tree: payload.tree || null, name: payload.name || '', target: null };
+		drag.title = moving ? nameOf( moving ) : payload.name || ( defs[ payload.tag ] ? defs[ payload.tag ].title : '' );
+		near = null;
+		drawPlaces();
+		dropLayerPlace();
 		document.body.classList.add( 'zb-dragging' );
+		if ( moving ) {
+			dimmed( moving.id ).forEach( function ( node ) {
+				node.classList.add( 'zb-moving' );
+			} );
+		}
 	}
 
 	function endDrag() {
+		if ( drag && drag.move ) {
+			dimmed( drag.move ).forEach( function ( node ) {
+				node.classList.remove( 'zb-moving' );
+			} );
+		}
 		drag = null;
 		document.body.classList.remove( 'zb-dragging' );
+		refs.dragLabel.hidden = true;
 		drawPageIndicator( null );
 		clearLayerIndicator();
+	}
+
+	// One see-through pixel.
+	var noPicture = new window.Image();
+	noPicture.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+	/** What stands for an element being moved: its row in the layers list and itself on the page. */
+	function dimmed( id ) {
+		var doc = previewDocument();
+		var found = Array.prototype.slice.call( refs.layers.querySelectorAll( '[data-node="' + id + '"]' ) );
+		return found.concat( Array.prototype.slice.call( doc ? doc.querySelectorAll( '[data-zb-id="' + id + '"]' ) : [] ) );
+	}
+
+	/** By the pointer: what is dragged and, where it can land, what it would go into. */
+	function drawDragLabel( event ) {
+		var label = refs.dragLabel;
+		var offset = event.view === window ? { left: 0, top: 0 } : refs.iframe.getBoundingClientRect();
+		var place = drag.target && drag.target.parent ? find( drag.target.parent ) : null;
+		label.textContent = drag.target ? fill( drag.move ? t.dragMove : t.dragAdd, [ drag.title, place ? nameOf( place.node ) : t.thePage ] ) : drag.title;
+		label.classList.toggle( 'is-nowhere', ! drag.target );
+		label.hidden = false;
+		var x = event.clientX + offset.left + 14;
+		label.style.left = Math.max( 4, Math.min( x, window.innerWidth - label.offsetWidth - 8 ) ) + 'px';
+		label.style.top = Math.min( event.clientY + offset.top + 16, window.innerHeight - 40 ) + 'px';
 	}
 
 	function onDrop( event ) {
@@ -1047,6 +1406,9 @@
 			move( dropped.move, dropped.target );
 		} else {
 			insert( dropped.tree ? namedCopy( dropped.tree, dropped.name ) : newElement( dropped.tag ), dropped.target );
+			if ( ! dropped.tree ) {
+				usedLately( dropped.tag );
+			}
 		}
 	}
 
@@ -1082,13 +1444,18 @@
 		return rtl ? x > middle : x < middle;
 	}
 
+	/** Whether a container's elements run across the page: the columns of a row, or what a Flex or Grid lays side by side. */
+	function liesAcross( parent ) {
+		return !! parent && ( parent.children.length > 1 ? runsAcross( parent, parent.children, 0 ) : ROW === parent.tag );
+	}
+
 	/** Find the innermost container under the pointer that accepts the dragged element. */
 	function targetOnPage( event ) {
 		var element = closestNode( event.target );
 		var place = element ? find( element.getAttribute( 'data-zb-id' ) ) : null;
 		while ( place ) {
 			if ( canDrop( place.node ) && place.node.tag && defs[ place.node.tag ].container ) {
-				return { parent: place.node.id, index: indexAt( place.node.children, ROW === place.node.tag, event ) };
+				return { parent: place.node.id, index: indexAt( place.node.children, liesAcross( place.node ), event ) };
 			}
 			place = place.parent ? find( place.parent.id ) : null;
 		}
@@ -1115,7 +1482,7 @@
 
 		var parent = target.parent ? find( target.parent ).node : null;
 		var siblings = parent ? parent.children : state.tree;
-		var horizontal = !! parent && ROW === parent.tag;
+		var horizontal = liesAcross( parent );
 		var after = target.index >= siblings.length;
 		var sibling = siblings.length ? previewElement( siblings[ after ? siblings.length - 1 : target.index ].id ) : null;
 		var anchor = sibling || ( parent ? previewElement( parent.id ) : doc.querySelector( '.zb-page-empty' ) );
@@ -1166,8 +1533,13 @@
 
 	function buildElements() {
 		refs.noElements = el( 'p', { class: 'zb-muted', text: t.noElements, hidden: true } );
+		refs.recent = el( 'div', {} );
+		// The two most used headings start open; the others show their name until they are opened.
+		var open = Object.assign( { recent: true, layout: true, content: true }, remembered( HEADINGS, {} ) );
+		refs.headingsOpen = open;
 		return el( 'div', {}, [
 			el( 'p', { class: 'zb-muted', text: t.elementsHint } ),
+			refs.recent,
 		].concat( data.groups.map( function ( group ) {
 			var items = data.elements.filter( function ( element ) {
 				return ( element.listed || locked( element ) ) && element.group === group.name;
@@ -1180,20 +1552,54 @@
 				}
 			} );
 			// A heading with nothing under it yet is left out.
-			return items.length ? el( 'section', { class: 'zb-element-group' }, [
-				el( 'h2', { class: 'zb-group', text: group.label } ),
-			].concat( notes.map( function ( note ) {
+			return items.length ? elementGroup( group.name, group.label, notes.map( function ( note ) {
 				return el( 'p', { class: 'zb-muted zb-small zb-locked-note', text: note } );
-			} ) ).concat( [
-				el( 'div', { class: 'zb-elements' }, items.map( paletteItem ) ),
+			} ).concat( [
+				el( 'div', { class: 'zb-elements' }, items.map( function ( element ) {
+					return paletteItem( element );
+				} ) ),
 			] ) ) : null;
 		} ) ).concat( [ refs.noElements ] ) );
+	}
+
+	/** One heading of the Add panel with its elements under it. Opened or closed by hand, it stays that way. */
+	function elementGroup( name, label, children ) {
+		var box = el( 'details', { class: 'zb-element-group', 'data-group': name, open: !! refs.headingsOpen[ name ], toggle: function () {
+			// A search opens the headings that have a match; that is not a choice to keep.
+			if ( ! refs.search.value.trim() && box.open !== !! refs.headingsOpen[ name ] ) {
+				refs.headingsOpen[ name ] = box.open;
+				remember( HEADINGS, refs.headingsOpen );
+			}
+		} }, [ el( 'summary', {}, [ el( 'h2', { class: 'zb-group', text: label } ) ] ) ].concat( children ) );
+		return box;
+	}
+
+	/** Remember an element as used last; the list itself is drawn when the panel opens, so nothing moves under the pointer. */
+	function usedLately( tag ) {
+		remember( RECENT, [ tag ].concat( remembered( RECENT, [] ).filter( function ( other ) {
+			return other !== tag;
+		} ) ).slice( 0, 6 ) );
+	}
+
+	function drawRecent() {
+		var items = remembered( RECENT, [] ).map( function ( tag ) {
+			return defs[ tag ];
+		} ).filter( function ( element ) {
+			return element && element.listed && ! locked( element );
+		} );
+		refs.recent.textContent = '';
+		if ( items.length ) {
+			refs.recent.appendChild( elementGroup( 'recent', t.recent, [ el( 'div', { class: 'zb-elements' }, items.map( function ( element ) {
+				return paletteItem( element, true );
+			} ) ) ] ) );
+		}
 	}
 
 	/** Show only the elements whose name holds the words typed. */
 	function filterElements( words ) {
 		var query = words.trim().toLowerCase();
 		var shown = 0;
+		refs.recent.hidden = !! query;
 		refs.elements.querySelectorAll( '.zb-element-group' ).forEach( function ( part ) {
 			var inGroup = 0;
 			part.querySelectorAll( '.zb-element' ).forEach( function ( item ) {
@@ -1202,6 +1608,7 @@
 				inGroup += match ? 1 : 0;
 			} );
 			part.hidden = ! inGroup;
+			part.open = !! query || !! refs.headingsOpen[ part.getAttribute( 'data-group' ) ];
 			shown += inGroup;
 		} );
 		refs.noElements.hidden = shown > 0;
@@ -1213,7 +1620,8 @@
 		return ! element.listed && need && ! need.ready ? need.note : '';
 	}
 
-	function paletteItem( element ) {
+	/** An element to click or drag. One in "Used lately" is a second copy of the one under its own heading. */
+	function paletteItem( element, recent ) {
 		var note = locked( element );
 		if ( note ) {
 			// Shown so the owner knows it exists, but it cannot be added until what it needs is turned on.
@@ -1228,7 +1636,8 @@
 		}
 		return el( 'div', {
 			class: 'zb-element',
-			'data-tag': element.tag,
+			'data-tag': recent ? null : element.tag,
+			'data-recent': recent ? element.tag : null,
 			role: 'button',
 			tabindex: '0',
 			draggable: 'true',
@@ -1250,18 +1659,36 @@
 	}
 
 	function addFromPalette( tag ) {
-		insert( newElement( tag ), addTargetFor( tag ) );
+		addFromPanel( newElement( tag ) );
+		usedLately( tag );
+	}
+
+	/** Add what was clicked in the Add panel. It is then the one selected, so the next goes into it or beside it. */
+	function addFromPanel( node ) {
+		insert( node, addTargetFor( node.tag ) );
 		scrollTo = state.selected;
+		// What was clicked is no longer on the screen: the keyboard goes on from the options.
+		refs.inspector.querySelector( '.zb-back' ).focus();
 	}
 
 	/**
-	 * Where the Add panel puts an element: at the end of the place chosen with
-	 * "Add block" or "Add to …", else (undefined) beside the selection.
+	 * Where the Add panel puts an element: at the place chosen with a + on the
+	 * page, at the end of the one chosen with "Add block" or "Add to …", else
+	 * (undefined) beside the selection.
 	 */
 	function addTargetFor( tag ) {
 		var goal = state.addTarget;
 		if ( ! goal ) {
 			return undefined;
+		}
+		if ( goal.ref ) {
+			var spot = targetBeside( goal );
+			var around = spot && spot.parent ? find( spot.parent ).node : null;
+			if ( ! spot ) {
+				state.addTarget = null;
+				return undefined;
+			}
+			return ! around || accepts( around, tag ) ? spot : targetNear( around.id, tag );
 		}
 		if ( ! goal.parent ) {
 			return { parent: null, index: state.tree.length };
@@ -1287,8 +1714,7 @@
 	function templateItem( item, iconName, extra ) {
 		function add() {
 			finishInline();
-			insert( namedCopy( item.tree, item.title ), addTargetFor( item.tree.tag ) );
-			scrollTo = state.selected;
+			addFromPanel( namedCopy( item.tree, item.title ) );
 		}
 		return el( 'div', { class: 'zb-template' }, [
 			el( 'div', {
@@ -1381,7 +1807,7 @@
 		} );
 	}
 
-	/** The Add panel, beside the side panel: elements, with a search, and sections. */
+	/** The Add panel, shown in the side panel so the page keeps its width: elements, with a search, and sections. */
 	function buildInserter() {
 		refs.templates = el( 'div', {} );
 		drawTemplates();
@@ -1440,32 +1866,47 @@
 
 	function setInserter( open ) {
 		state.inserter = open;
-		refs.inserter.hidden = ! open;
+		// With the side panel hidden it lies over the page for as long as it is open.
+		refs.app.classList.toggle( 'is-adding', open );
 		refs.addToggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
-		if ( ! open ) {
+		if ( open ) {
+			drawRecent();
+			// All of them again, whatever was looked for last time.
+			refs.search.value = '';
+			filterElements( '' );
+		} else {
 			state.addTarget = null;
+		}
+		drawView();
+		if ( open ) {
+			refs.elements.parentNode.scrollTop = 0;
 		}
 		drawAdding();
 	}
 
-	/** Open the Add panel for the end of a container, or of the page (null). */
-	function openAdd( parentId ) {
+	/** Open the Add panel for a place: the end of a container or of the page, or beside an element (see state.addTarget). */
+	function openAdd( goal ) {
 		finishInline();
-		state.addTarget = { parent: parentId || null };
+		state.addTarget = goal;
 		setInserter( true );
 		refs.search.focus();
 	}
 
-	/** Say which container the Add panel puts new elements in. The end of the page needs no note. */
+	/** Say where the Add panel puts new elements, here and on the page. The end of the page needs no note. */
 	function drawAdding() {
 		var goal = state.addTarget;
-		var place = goal && goal.parent ? find( goal.parent ) : null;
+		var place = goal && ( goal.ref || goal.parent ) ? find( goal.ref || goal.parent ) : null;
+		if ( goal && ( goal.ref || goal.parent ) && ! place ) {
+			// The element the place was chosen by is gone.
+			state.addTarget = null;
+		}
+		drawPlaces();
 		refs.adding.textContent = '';
 		refs.adding.hidden = ! place;
 		if ( ! place ) {
 			return;
 		}
-		refs.adding.appendChild( el( 'span', { text: t.addingTo.replace( '%s', nameOf( place.node ) ) } ) );
+		refs.adding.appendChild( el( 'span', { text: fill( goal.ref ? ( 'after' === goal.side ? t.addingAfter : t.addingBefore ) : t.addingTo, [ nameOf( place.node ) ] ) } ) );
 		refs.adding.appendChild( iconButton( 'no-alt', t.addAnywhere, function () {
 			state.addTarget = null;
 			drawAdding();
@@ -1493,11 +1934,55 @@
 		}
 	}
 
-	/** "Add block" under the list, or "Add to …" at the end of an open container. */
+	/** "Add block" under the list, or at the end of an open container: "Add to …", and "Add Column" where only one kind fits. */
 	function addRow( parent, label ) {
 		return el( 'button', { type: 'button', class: 'zb-layer__add' + ( parent ? '' : ' zb-add-block' ), click: function () {
-			openAdd( parent ? parent.id : null );
+			addAt( { parent: parent ? parent.id : null } );
 		} }, [ icon( 'plus' ), el( 'span', { text: label } ) ] );
+	}
+
+	/**
+	 * The line with a + between the layers, above or below the one the pointer is on.
+	 * Under an open element it is the place before the first one inside. The page itself has
+	 * it between its layers only: not above the first, below the last or under an open one.
+	 */
+	function trackLayer( event ) {
+		if ( drag || event.target.closest( '.zb-layer__insert' ) ) {
+			return;
+		}
+		var row = event.target.closest( '.zb-layer__line' );
+		row = row && ! event.target.closest( '.zb-layer__toggle, .zb-layer__rename' ) ? row.querySelector( '.zb-layer__row' ) : null;
+		var place = row ? find( row.getAttribute( 'data-node' ) ) : null;
+		if ( ! place ) {
+			// Between two layers and beside them the line stays where it is, so the pointer can reach its +.
+			if ( ! event.target.closest( '.zb-layer' ) || event.target.closest( 'button' ) ) {
+				dropLayerPlace();
+			}
+			return;
+		}
+		var box = row.getBoundingClientRect();
+		var inside = isOpen( place.node ) && place.node.children.length;
+		var goal = { ref: place.node.id, side: event.clientY < box.top + box.height / 2 ? 'before' : 'after' };
+		var edge = 'before' === goal.side ? 0 === place.index : inside || place.index === state.tree.length - 1;
+		// The gap under an open one is on the way to the + above the first one inside.
+		if ( ! place.parent && edge && ! ( inside && event.clientY > box.bottom ) ) {
+			dropLayerPlace();
+			return;
+		}
+		if ( 'after' === goal.side && inside ) {
+			goal = { ref: place.node.children[ 0 ].id, side: 'before' };
+			row = refs.layers.querySelector( '[data-node="' + goal.ref + '"]' );
+		}
+		layerGoal = goal;
+		refs.layerInsert.classList.toggle( 'is-after', 'after' === goal.side );
+		if ( refs.layerInsert.parentNode !== row.parentNode ) {
+			row.parentNode.appendChild( refs.layerInsert );
+		}
+	}
+
+	function dropLayerPlace() {
+		layerGoal = null;
+		refs.layerInsert.remove();
 	}
 
 	/** Open by hand, or because the selection is inside it. */
@@ -1530,16 +2015,27 @@
 		var holds = !! ( def && def.container );
 		var name = nameOf( node );
 		var hidden = hiddenHere( node );
+		var pressed = null;
 		var row = el( 'div', {
 			class: 'zb-layer__row' + ( node.id === state.selected ? ' is-active' : '' ) + ( hidden ? ' is-hidden' : '' ),
+			'data-node': node.id,
 			role: 'button',
 			tabindex: '0',
 			draggable: 'true',
 			'aria-pressed': node.id === state.selected ? 'true' : 'false',
 			title: name !== titleOf( node ) ? titleOf( node ) : null,
-			click: function () {
-				finishInline();
-				select( node.id, { scroll: true } );
+			mousedown: function ( event ) {
+				pressed = event;
+			},
+			click: function ( event ) {
+				// A press that slid a little was the start of a drag too short for the browser: the list stays.
+				if ( pressed && Math.abs( event.clientX - pressed.clientX ) + Math.abs( event.clientY - pressed.clientY ) > 2 ) {
+					finishInline();
+					select( node.id, { scroll: true, browse: true } );
+				} else {
+					openOptions( node.id );
+				}
+				pressed = null;
 			},
 			keydown: function ( event ) {
 				if ( event.target !== row ) {
@@ -1547,13 +2043,14 @@
 				}
 				if ( 'Enter' === event.key || ' ' === event.key ) {
 					event.preventDefault();
-					select( node.id, { scroll: true } );
+					openOptions( node.id );
 				} else if ( 'F2' === event.key ) {
 					event.preventDefault();
 					rename( node, row );
 				}
 			},
 			dragstart: function ( event ) {
+				hover( null );
 				startDrag( event, { move: node.id } );
 			},
 			dragover: function ( event ) {
@@ -1562,6 +2059,7 @@
 				}
 				clearLayerIndicator();
 				drag.target = targetOnLayer( event, node, row );
+				drawPageIndicator( drag.target );
 				if ( drag.target ) {
 					event.preventDefault();
 					row.setAttribute( 'data-drop', drag.target.mark );
@@ -1575,6 +2073,7 @@
 			el( 'span', { class: 'zb-layer__text', text: node.atts.layer ? '' : snippet( node ) } ),
 			conditional( node ) ? el( 'span', { class: 'zb-layer__hidden zb-layer__conditional', title: t.conditional }, [ icon( 'filter' ), el( 'span', { class: 'screen-reader-text', text: t.conditional } ) ] ) : null,
 			hidden ? el( 'span', { class: 'zb-layer__hidden', title: hidden }, [ icon( 'eye-off' ), el( 'span', { class: 'screen-reader-text', text: hidden } ) ] ) : null,
+			el( 'span', { class: 'zb-layer__grip', 'aria-hidden': 'true' }, [ icon( 'grip-vertical' ) ] ),
 		] );
 		var toggle = holds || node.children.length ? el( 'button', {
 			type: 'button',
@@ -1587,9 +2086,15 @@
 			},
 		}, [ icon( 'chevron-right' ) ] ) : el( 'span', { class: 'zb-layer__toggle' } );
 
+		var only = holds && 1 === def.children.length ? defs[ def.children[ 0 ] ] : null;
+
 		return el( 'div', { class: 'zb-layer' }, [
-			el( 'div', { class: 'zb-layer__line' }, [ toggle, row ] ),
-			open ? el( 'div', { class: 'zb-layer__children' }, node.children.map( layer ).concat( holds ? [ addRow( node, t.addTo.replace( '%s', name ) ) ] : [] ) ) : null,
+			el( 'div', { class: 'zb-layer__line', mouseenter: function () {
+				hover( previewElement( node.id ) );
+			}, mouseleave: function () {
+				hover( null );
+			} }, [ toggle, row ] ),
+			open ? el( 'div', { class: 'zb-layer__children' }, node.children.map( layer ).concat( holds ? [ addRow( node, only ? fill( t.addOne, [ only.title ] ) : fill( t.addTo, [ name ] ) ) ] : [] ) ) : null,
 		] );
 	}
 
@@ -1636,18 +2141,24 @@
 		input.select();
 	}
 
-	/** The side panel shows the site styles, the selected element's options, or the layers list. */
+	/** The side panel shows the Add panel, the site styles, the selected element's options, or the layers list. */
 	function drawView() {
-		var styling = 'styles' === state.view;
-		var options = ! styling && !! state.selected && ! state.browse && !! find( state.selected );
-		refs.layersView.hidden = options || styling;
+		var adding = state.inserter;
+		var styling = ! adding && 'styles' === state.view;
+		var options = ! adding && ! styling && !! state.selected && ! state.browse && !! find( state.selected );
+		refs.inserter.hidden = ! adding;
+		refs.layersView.hidden = adding || options || styling;
 		refs.optionsView.hidden = ! options;
 		refs.stylesView.hidden = ! styling;
+		if ( refs.stylesToggle ) {
+			refs.stylesToggle.setAttribute( 'aria-pressed', styling ? 'true' : 'false' );
+		}
 	}
 
 	/* ---------- options panel ---------- */
 
 	function drawInspector() {
+		closePicker();
 		var body = refs.inspector;
 		var place = state.selected ? find( state.selected ) : null;
 		body.textContent = '';
@@ -1991,7 +2502,7 @@
 		if ( ! library || ! data.canUpload ) {
 			return null;
 		}
-		return el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.chooseFile, click: function () {
+		return el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', click: function () {
 			var frame = library( {
 				title: t.chooseFile,
 				library: 'any' === field.library ? {} : { type: field.library },
@@ -2003,90 +2514,335 @@
 				setOption( node, field, file.url );
 			} );
 			frame.open();
-		} } );
+		} }, [ icon( 'video' === field.library ? 'video' : 'upload' ), el( 'span', { text: t.chooseFile } ) ] );
+	}
+
+	/* ---------- colors ---------- */
+
+	var HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+	/** A stored color in its two parts: a hex or a theme color by name, and how opaque it is in percent ("#112233/40"). */
+	function colorParts( value ) {
+		var parts = /^([^/]+)\/(\d{1,3})$/.exec( String( value || '' ) );
+		return parts ? { color: parts[ 1 ], opacity: Math.min( 100, Number( parts[ 2 ] ) ) } : { color: String( value || '' ), opacity: 100 };
 	}
 
 	/** The theme color a stored value names, or null when it holds a plain color. */
 	function themeColor( value ) {
-		var name = 0 === String( value ).indexOf( 'global:' ) ? value.slice( 7 ) : '';
-		return ( data.colors || [] ).filter( function ( color ) {
-			return color.name === name;
+		var color = colorParts( value ).color;
+		var name = 0 === color.indexOf( 'global:' ) ? color.slice( 7 ) : '';
+		return ( data.colors || [] ).filter( function ( one ) {
+			return one.name === name;
 		} )[ 0 ] || null;
 	}
 
-	function colorField( node, field, value ) {
-		var isHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
-		function long( hex ) {
-			return 4 === hex.length ? hex.replace( /[0-9a-f]/gi, '$&$&' ) : hex;
+	/** The hex behind a stored color, with six digits, or '' when there is none. */
+	function colorHex( value ) {
+		var named = themeColor( value );
+		var hex = named ? named.value : colorParts( value ).color;
+		return HEX.test( hex ) ? ( 4 === hex.length ? hex.replace( /[0-9a-f]/gi, '$&$&' ) : hex ).toLowerCase() : '';
+	}
+
+	function toHsv( hex ) {
+		var number = parseInt( hex.slice( 1 ), 16 );
+		var red = ( number >> 16 ) / 255;
+		var green = ( ( number >> 8 ) & 255 ) / 255;
+		var blue = ( number & 255 ) / 255;
+		var most = Math.max( red, green, blue );
+		var range = most - Math.min( red, green, blue );
+		var hue = 0;
+		if ( range ) {
+			hue = most === red ? ( green - blue ) / range : ( most === green ? 2 + ( blue - red ) / range : 4 + ( red - green ) / range );
 		}
-		var picker = el( 'input', { type: 'color', 'aria-label': field.label, input: function () {
-			put( picker.value );
-		} } );
-		var text = el( 'input', { type: 'text', 'aria-label': field.label, placeholder: '#', input: function () {
-			var entered = text.value.trim();
-			var valid = ! entered || isHex.test( entered );
-			text.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
-			if ( valid ) {
-				put( entered, true );
+		return { h: ( hue * 60 + 360 ) % 360, s: most ? range / most * 100 : 0, v: most * 100 };
+	}
+
+	function toHex( hsv ) {
+		return '#' + [ 5, 3, 1 ].map( function ( offset ) {
+			var turn = ( offset + hsv.h / 60 ) % 6;
+			var channel = hsv.v / 100 * ( 1 - hsv.s / 100 * Math.max( 0, Math.min( turn, 4 - turn, 1 ) ) );
+			return ( '0' + Math.round( channel * 255 ).toString( 16 ) ).slice( -2 );
+		} ).join( '' );
+	}
+
+	/** Paint the round sample of a color, see-through ones over a checkered ground. */
+	function paintChip( chip, value ) {
+		var hex = colorHex( value );
+		chip.classList.toggle( 'is-empty', ! hex );
+		chip.style.setProperty( '--zb-chip', hex ? hex + ( '0' + Math.round( colorParts( value ).opacity * 2.55 ).toString( 16 ) ).slice( -2 ) : 'transparent' );
+	}
+
+	/**
+	 * A color as one button that says its name and opens the picker.
+	 *
+	 * @param {Object}   settings
+	 * @param {string}   settings.label   What the color is for.
+	 * @param {string}   settings.value   The stored color.
+	 * @param {string}   settings.empty   The words for no color. Without them the color cannot be cleared.
+	 * @param {boolean}  settings.theme   Offer the theme's own colors by name.
+	 * @param {boolean}  settings.opacity Offer opacity.
+	 * @param {Function} settings.put     Gets each new value.
+	 */
+	function colorControl( settings ) {
+		var value = settings.value;
+		var chip = el( 'span', { class: 'zb-chip', 'aria-hidden': 'true' } );
+		var name = el( 'span', { class: 'zb-color__name' } );
+		var amount = el( 'span', { class: 'zb-color__opacity' } );
+		var wasOpen = false;
+		var button = el( 'button', {
+			type: 'button',
+			class: 'zb-color',
+			'aria-haspopup': 'dialog',
+			'aria-expanded': 'false',
+			// Pressing it while the picker is open closes the picker by itself, before the click arrives.
+			pointerdown: function () {
+				wasOpen = !! picker && picker.button === button;
+			},
+			click: function () {
+				if ( wasOpen || ( picker && picker.button === button ) ) {
+					wasOpen = false;
+					closePicker();
+					return;
+				}
+				openPicker( button, settings, value, put );
+			},
+		}, [ chip, name, amount ] );
+		var clear = settings.empty ? iconButton( 'no-alt', t.clear, function () {
+			closePicker();
+			put( '' );
+			state.lastKey = null;
+			button.focus();
+		} ) : null;
+
+		function show() {
+			var named = themeColor( value );
+			var parts = colorParts( value );
+			paintChip( chip, value );
+			name.textContent = named ? named.label : parts.color || settings.empty || '';
+			amount.textContent = parts.opacity < 100 ? parts.opacity + '%' : '';
+			button.setAttribute( 'aria-label', settings.label + ': ' + name.textContent + ( amount.textContent ? ' ' + amount.textContent : '' ) );
+			if ( clear ) {
+				clear.hidden = ! value;
 			}
-		} } );
-		// One swatch per color set in the Customizer. Naming one keeps this element tied to
-		// that setting, so changing the theme's color later moves every element that named it.
-		var swatches = ( data.colors || [] ).map( function ( color ) {
+		}
+		function put( next ) {
+			value = next;
+			show();
+			settings.put( next );
+		}
+		show();
+		return el( 'div', { class: 'zb-inline' }, [ button, clear ] );
+	}
+
+	// The picker that is open: { panel, button }, or null.
+	var picker = null;
+
+	function closePicker() {
+		if ( picker ) {
+			picker.panel.hidePopover();
+		}
+	}
+
+	/** The picker itself: the theme's colors by name, then any color, then how opaque it is. */
+	function openPicker( button, settings, value, put ) {
+		closePicker();
+		var start = colorHex( value );
+		var hsv = toHsv( start || '#ffffff' );
+		var opacity = colorParts( value ).opacity;
+		var swatches = settings.theme ? ( data.colors || [] ).map( function ( color ) {
+			var chip = el( 'span', { class: 'zb-chip', 'aria-hidden': 'true' } );
+			paintChip( chip, color.value );
 			return el( 'button', {
 				type: 'button',
 				class: 'zb-swatch',
-				style: 'background-color:' + color.value,
+				'data-color': color.name,
 				title: color.label,
-				'aria-label': t.themeColor.replace( '%s', color.label ),
-				'aria-pressed': 'false',
+				'aria-label': fill( t.themeColor, [ color.label ] ),
 				click: function () {
-					// Clicking the color this field already uses puts it back to no color.
-					put( 'global:' + color.name === value ? '' : 'global:' + color.name );
+					// Naming a theme color keeps this element tied to it: changing the theme's color moves every element that named it.
+					hsv = toHsv( colorHex( color.value ) || '#ffffff' );
+					store( 'global:' + color.name );
+					settle();
 				},
-			} );
-		} );
+			}, [ chip, el( 'span', { text: color.label } ) ] );
+		} ) : [];
 
-		/**
-		 * Show one value in all three controls at once.
-		 *
-		 * typed is set when the box itself holds the new value already, so that
-		 * writing it back does not move the caret to the end of what is typed.
-		 */
-		function show( next, typed ) {
-			var named = themeColor( next );
-			value = next;
-			// A theme color is shown by name, and the box is locked so the name cannot be half typed over.
-			text.readOnly = !! named;
-			if ( ! typed ) {
-				text.value = named ? named.label : next;
+		var dot = el( 'span', { class: 'zb-shade__dot' } );
+		var shade = el( 'div', {
+			class: 'zb-shade',
+			role: 'slider',
+			tabindex: '0',
+			'aria-label': t.colorShade,
+			'aria-valuemin': '0',
+			'aria-valuemax': '100',
+			pointerdown: function ( event ) {
+				if ( 0 === event.button ) {
+					event.preventDefault();
+					shade.focus();
+					shade.setPointerCapture( event.pointerId );
+					follow( event );
+				}
+			},
+			pointermove: function ( event ) {
+				if ( shade.hasPointerCapture( event.pointerId ) ) {
+					follow( event );
+				}
+			},
+			pointerup: settle,
+			keydown: function ( event ) {
+				var step = { ArrowLeft: [ -1, 0 ], ArrowRight: [ 1, 0 ], ArrowUp: [ 0, 1 ], ArrowDown: [ 0, -1 ] }[ event.key ];
+				if ( step ) {
+					event.preventDefault();
+					event.stopPropagation();
+					var size = event.shiftKey ? 10 : 1;
+					hsv.s = Math.max( 0, Math.min( 100, hsv.s + step[ 0 ] * size ) );
+					hsv.v = Math.max( 0, Math.min( 100, hsv.v + step[ 1 ] * size ) );
+					store( toHex( hsv ) );
+				}
+			},
+		}, [ dot ] );
+		var hue = el( 'input', { type: 'range', class: 'zb-hue', min: '0', max: '360', 'aria-label': t.colorHue, input: function () {
+			hsv.h = Number( hue.value );
+			if ( ! colorParts( value ).color ) {
+				// From no color at all, the hue alone would still be white.
+				hsv.s = 70;
+				hsv.v = 90;
 			}
-			text.setAttribute( 'aria-invalid', 'false' );
-			picker.value = named || isHex.test( next ) ? long( named ? named.value : next ) : '#ffffff';
-			swatches.forEach( function ( swatch, at ) {
-				swatch.setAttribute( 'aria-pressed', named && data.colors[ at ].name === named.name ? 'true' : 'false' );
+			store( toHex( hsv ) );
+		}, change: settle } );
+		var hex = el( 'input', { type: 'text', class: 'zb-hex', 'aria-label': settings.label, placeholder: '#', spellcheck: 'false', autocomplete: 'off', maxlength: '7', input: function () {
+			var entered = hex.value.trim();
+			var valid = HEX.test( entered );
+			// An empty box is not a color yet; clearing one is the button's work.
+			hex.setAttribute( 'aria-invalid', valid || ! entered ? 'false' : 'true' );
+			if ( valid ) {
+				hsv = toHsv( colorHex( entered ) );
+				store( entered.toLowerCase(), hex );
+			}
+		}, change: settle } );
+		var dropper = window.EyeDropper ? iconButton( 'droplet', t.colorPick, function () {
+			new window.EyeDropper().open().then( function ( result ) {
+				if ( HEX.test( result.sRGBHex ) ) {
+					hsv = toHsv( colorHex( result.sRGBHex ) );
+					store( colorHex( result.sRGBHex ) );
+					settle();
+				}
+			} ).catch( function () {} );
+		} ) : null;
+		var fade = settings.opacity ? el( 'input', { type: 'range', class: 'zb-fade', min: '0', max: '100', 'aria-label': t.colorOpacity, input: function () {
+			opacity = Number( fade.value );
+			store( colorParts( value ).color, fade );
+		}, change: settle } ) : null;
+		var percent = settings.opacity ? el( 'input', { type: 'number', class: 'zb-percent', min: '0', max: '100', 'aria-label': t.colorOpacity, input: function () {
+			if ( '' !== percent.value && percent.checkValidity() ) {
+				opacity = Number( percent.value );
+				store( colorParts( value ).color, percent );
+			}
+		}, change: settle } ) : null;
+
+		/** The next change is an undo step of its own. */
+		function settle() {
+			state.lastKey = null;
+		}
+		function follow( event ) {
+			var box = shade.getBoundingClientRect();
+			hsv.s = Math.max( 0, Math.min( 100, ( event.clientX - box.left ) / box.width * 100 ) );
+			hsv.v = 100 - Math.max( 0, Math.min( 100, ( event.clientY - box.top ) / box.height * 100 ) );
+			store( toHex( hsv ) );
+		}
+		/** Keep a new color. typed is the box it was typed in, left as it is so the caret does not move. */
+		function store( color, typed ) {
+			value = color && opacity < 100 ? color + '/' + opacity : color;
+			put( value );
+			paint( typed );
+		}
+		function paint( typed ) {
+			var named = themeColor( value );
+			var solid = colorHex( value );
+			panel.style.setProperty( '--zb-hue', Math.round( hsv.h ) );
+			panel.style.setProperty( '--zb-solid', solid || '#ffffff' );
+			dot.style.left = hsv.s + '%';
+			dot.style.top = 100 - hsv.v + '%';
+			dot.hidden = ! solid;
+			shade.setAttribute( 'aria-valuenow', String( Math.round( hsv.s ) ) );
+			shade.setAttribute( 'aria-valuetext', solid || settings.empty || '' );
+			hue.value = String( Math.round( hsv.h ) );
+			if ( typed !== hex ) {
+				hex.value = solid;
+				hex.setAttribute( 'aria-invalid', 'false' );
+			}
+			if ( fade ) {
+				fade.disabled = percent.disabled = ! solid;
+				fade.value = String( opacity );
+				if ( typed !== percent ) {
+					percent.value = String( opacity );
+				}
+			}
+			swatches.forEach( function ( swatch ) {
+				swatch.setAttribute( 'aria-pressed', named && named.name === swatch.getAttribute( 'data-color' ) ? 'true' : 'false' );
 			} );
 		}
-
-		/** Store a value and show it. */
-		function put( next, typed ) {
-			show( next, typed );
-			setOption( node, field, next );
+		/** Inside the side panel, so the whole page can be seen changing: under the button, over it, or as low as it goes. */
+		function place() {
+			var side = button.closest( '.zb-sidebar' ).getBoundingClientRect();
+			var box = button.getBoundingClientRect();
+			var height = panel.offsetHeight;
+			var lowest = window.innerHeight - height - 8;
+			var above = box.top - 6 - height;
+			var top = box.bottom + 6 <= lowest || above < 8 ? Math.min( box.bottom + 6, lowest ) : above;
+			panel.style.top = Math.max( 8, top ) + 'px';
+			panel.style.left = Math.max( 8, side.left + ( side.width - panel.offsetWidth ) / 2 ) + 'px';
 		}
 
-		show( value );
+		var panel = el( 'div', { class: 'zb-picker', popover: 'auto', role: 'dialog', 'aria-label': settings.label }, [
+			el( 'strong', { class: 'zb-picker__title', text: settings.label } ),
+			swatches.length ? el( 'span', { class: 'zb-picker__heading', text: t.themeColors } ) : null,
+			swatches.length ? el( 'div', { class: 'zb-swatches', role: 'group', 'aria-label': t.themeColors }, swatches ) : null,
+			swatches.length && data.styles && data.styles.fields ? el( 'button', { type: 'button', class: 'zb-picker__more', click: function () {
+				closePicker();
+				openStyles();
+			} }, [ icon( 'palette' ), el( 'span', { text: t.colorsEdit } ) ] ) : null,
+			swatches.length ? el( 'span', { class: 'zb-picker__heading', text: t.customColor } ) : null,
+			shade,
+			hue,
+			el( 'div', { class: 'zb-picker__row' }, [ hex, dropper ] ),
+			fade ? el( 'span', { class: 'zb-picker__heading', text: t.colorOpacity } ) : null,
+			fade ? el( 'div', { class: 'zb-picker__row' }, [ fade, percent ] ) : null,
+		] );
+		panel.addEventListener( 'beforetoggle', function ( event ) {
+			if ( 'closed' === event.newState ) {
+				settle();
+				button.setAttribute( 'aria-expanded', 'false' );
+				document.removeEventListener( 'scroll', place, true );
+				picker = null;
+			}
+		} );
+		panel.addEventListener( 'toggle', function ( event ) {
+			if ( 'closed' === event.newState ) {
+				panel.remove();
+			}
+		} );
+		refs.app.appendChild( panel );
+		paint();
+		panel.showPopover();
+		place();
+		picker = { panel: panel, button: button };
+		button.setAttribute( 'aria-expanded', 'true' );
+		document.addEventListener( 'scroll', place, true );
+		( panel.querySelector( '.zb-swatch[aria-pressed="true"]' ) || swatches[ 0 ] || shade ).focus();
+	}
 
-		var rows = [ el( 'div', { class: 'zb-inline' }, [
-			picker,
-			text,
-			iconButton( 'no-alt', t.clear, function () {
-				put( '' );
-			} ),
-		] ) ];
-		if ( swatches.length ) {
-			rows.push( el( 'div', { class: 'zb-swatches', role: 'group', 'aria-label': t.themeColors }, swatches ) );
-		}
-		return group( field.label, rows );
+	function colorField( node, field, value ) {
+		return group( field.label, [ colorControl( {
+			label: field.label,
+			value: value,
+			empty: undefined === field.inherited ? t.noColor : t.inherit,
+			theme: true,
+			opacity: false !== field.alpha,
+			put: function ( next ) {
+				setOption( node, field, next );
+			},
+		} ) ] );
 	}
 
 	function imageField( node, field, value ) {
@@ -2107,7 +2863,7 @@
 		return group( field.label, [
 			thumb,
 			el( 'div', { class: 'zb-inline' }, [
-				el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, text: value ? t.replaceImage : t.chooseImage, click: function () {
+				el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, click: function () {
 					var frame = library( { title: t.chooseImage, library: { type: 'image' }, multiple: false } );
 					frame.on( 'select', function () {
 						var image = frame.state().get( 'selection' ).first().toJSON();
@@ -2119,7 +2875,7 @@
 						} );
 					} );
 					frame.open();
-				} } ),
+				} }, [ icon( 'photo' ), el( 'span', { text: value ? t.replaceImage : t.chooseImage } ) ] ),
 				value ? el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.removeImage, click: function () {
 					commit( function () {
 						delete node.atts[ field.key ];
@@ -2271,7 +3027,7 @@
 					] ),
 				] );
 			} ) ),
-			el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, text: t.chooseImages, click: function () {
+			el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, click: function () {
 				var frame = library( { title: t.chooseImages, library: { type: 'image' }, multiple: 'add' } );
 				frame.on( 'open', function () {
 					frame.state().get( 'selection' ).add( ids.map( function ( id ) {
@@ -2290,7 +3046,7 @@
 					} ) ) );
 				} );
 				frame.open();
-			} } ),
+			} }, [ icon( 'library-photo' ), el( 'span', { text: t.chooseImages } ) ] ),
 		] );
 	}
 
@@ -2463,6 +3219,7 @@
 
 	/** Clicks inside the preview frame do not reach this page, so they close open menus here. */
 	function closeMenus() {
+		closePicker();
 		document.querySelectorAll( '.zb-menu' ).forEach( function ( panel ) {
 			try {
 				if ( panel.matches( ':popover-open' ) ) {
@@ -2479,10 +3236,89 @@
 		].concat( extra || [] ) );
 	}
 
-	/** The document menu: pages, posts, saved Blocks and template parts, each a list of its own. */
+	/**
+	 * A search box for a menu. What it finds comes from the server, by title.
+	 *
+	 * @param {string}   what "documents" or "samples".
+	 * @param {Function} draw Gets the items found, or null once the box is empty again.
+	 */
+	function finder( what, draw ) {
+		var timer = 0;
+		var request = null;
+		var note = el( 'p', { class: 'zb-menu__none', role: 'status', hidden: true } );
+		var input = el( 'input', { type: 'search', class: 'zb-search', placeholder: t.search, 'aria-label': t.search, maxlength: '100', autocomplete: 'off', input: function () {
+			stop();
+			var words = input.value.trim();
+			if ( ! words ) {
+				say( '' );
+				draw( null );
+				return;
+			}
+			say( t.searching );
+			timer = window.setTimeout( function () {
+				var mine = request = new AbortController();
+				post( 'find', { what: what, search: words }, mine.signal ).then( function ( result ) {
+					if ( mine === request ) {
+						say( result.items.length ? '' : t.nothingFound );
+						draw( result.items );
+					}
+				} ).catch( function ( error ) {
+					if ( 'AbortError' !== error.name && mine === request ) {
+						say( t.searchError );
+						draw( [] );
+					}
+				} );
+			}, 250 );
+		} } );
+		function stop() {
+			window.clearTimeout( timer );
+			if ( request ) {
+				request.abort();
+				request = null;
+			}
+		}
+		function say( words ) {
+			note.textContent = words;
+			note.hidden = ! words;
+		}
+		return {
+			box: el( 'div', { class: 'zb-menu__search' }, [ icon( 'search' ), input ] ),
+			note: note,
+			input: input,
+			reset: function () {
+				stop();
+				input.value = '';
+				say( '' );
+				draw( null );
+			},
+		};
+	}
+
+	/** The document menu: pages, posts, saved Blocks and template parts, each a list of its own, and a search over them all. */
 	function buildDocuments( button ) {
 		var home = el( 'div', { class: 'zb-menu__home' } );
 		var list = el( 'div', { class: 'zb-menu__sub', hidden: true } );
+		var found = el( 'div', { class: 'zb-menu__found', hidden: true } );
+		var search = finder( 'documents', function ( groups ) {
+			found.textContent = '';
+			found.hidden = ! groups;
+			home.hidden = !! groups;
+			list.hidden = true;
+			( groups || [] ).forEach( function ( part ) {
+				found.appendChild( el( 'p', { class: 'zb-menu__heading', text: part.label } ) );
+				part.items.forEach( function ( item ) {
+					found.appendChild( documentItem( item ) );
+				} );
+			} );
+		} );
+
+		function documentItem( item ) {
+			var note = item.part || ( item.draft ? t.draft : '' );
+			return menuItem( null, item.title, { href: item.url, class: 'zb-menu__link' + ( item.empty ? ' is-empty' : '' ), 'aria-current': item.current ? 'page' : null }, [
+				note ? el( 'span', { class: 'zb-menu__note', text: note } ) : null,
+				item.current ? icon( 'check' ) : null,
+			] );
+		}
 
 		function back() {
 			list.hidden = true;
@@ -2499,13 +3335,7 @@
 				iconButton( 'arrow-left-alt2', t.back, back ),
 				el( 'strong', { text: part.label } ),
 			] ) );
-			list.appendChild( el( 'div', { class: 'zb-menu__list' }, part.items.map( function ( item ) {
-				var note = item.part || ( item.draft ? t.draft : '' );
-				return menuItem( null, item.title, { href: item.url, class: 'zb-menu__link' + ( item.empty ? ' is-empty' : '' ), 'aria-current': item.current ? 'page' : null }, [
-					note ? el( 'span', { class: 'zb-menu__note', text: note } ) : null,
-					item.current ? icon( 'check' ) : null,
-				] );
-			} ) ) );
+			list.appendChild( el( 'div', { class: 'zb-menu__list' }, part.items.map( documentItem ) ) );
 			home.hidden = true;
 			list.hidden = false;
 			var first = list.querySelector( 'a' );
@@ -2529,12 +3359,11 @@
 				openStyles();
 			} } ) );
 		}
-		var panel = menu( 'zb-docs', button, [ home, list ] );
+		var panel = menu( 'zb-docs', button, [ search.box, search.note, home, list, found ] );
 		panel.classList.add( 'zb-menu--docs' );
 		panel.addEventListener( 'toggle', function ( event ) {
 			if ( 'closed' === event.newState ) {
-				list.hidden = true;
-				home.hidden = false;
+				search.reset();
 			}
 		} );
 		return panel;
@@ -2580,20 +3409,28 @@
 
 	function openStyles() {
 		finishInline();
+		setInserter( false );
+		if ( state.panelHidden ) {
+			setPanel( true );
+		}
 		state.view = 'styles';
 		drawStyles();
 		drawView();
 		refs.stylesView.querySelector( '.zb-back' ).focus();
 	}
 
+	/** Back from the site styles to the layers list. What was changed waits there. */
+	function closeStyles() {
+		state.view = '';
+		state.browse = true;
+		drawView();
+	}
+
 	function drawStyles() {
 		var box = refs.stylesView;
+		closePicker();
 		box.textContent = '';
-		box.appendChild( el( 'button', { type: 'button', class: 'zb-back', click: function () {
-			state.view = '';
-			state.browse = true;
-			drawView();
-		} }, [ icon( 'arrow-left' ), el( 'span', { text: t.layers } ) ] ) );
+		box.appendChild( el( 'button', { type: 'button', class: 'zb-back', click: closeStyles }, [ icon( 'arrow-left' ), el( 'span', { text: t.layers } ) ] ) );
 		box.appendChild( el( 'div', { class: 'zb-inspector__head' }, [ icon( 'palette' ), el( 'strong', { text: t.siteStyles } ) ] ) );
 		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.stylesHint } ) );
 		Object.keys( data.styles.groups ).forEach( function ( name ) {
@@ -2621,7 +3458,7 @@
 		refs.stylesReset.disabled = ! dirty || styles.saving;
 	}
 
-	/** One setting: a color (picker and hex), a font (a list) or a number. */
+	/** One setting: a color, a font (a list) or a number. */
 	function styleField( field ) {
 		var value = styles.draft[ field.key ];
 		var input;
@@ -2630,29 +3467,11 @@
 			applyStyles();
 			markStyles();
 		}
-		function long( hex ) {
-			return 4 === hex.length ? hex.replace( /[0-9a-f]/gi, '$&$&' ) : hex;
-		}
 		var note = field.reload ? el( 'span', { class: 'zb-muted zb-small', text: t.stylesReload } ) : null;
 		if ( 'color' === field.type ) {
-			var picker = el( 'input', { type: 'color', 'aria-label': field.label, value: long( value ), input: function () {
-				text.value = picker.value;
-				text.setAttribute( 'aria-invalid', 'false' );
-				put( picker.value );
-			} } );
-			var text = el( 'input', { type: 'text', 'aria-label': field.label, value: value, spellcheck: 'false', input: function () {
-				var entered = text.value.trim();
-				var valid = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test( entered );
-				text.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
-				if ( valid ) {
-					picker.value = long( entered );
-					put( entered );
-				}
-			} } );
-			return el( 'div', { class: 'zb-field zb-style-color', role: 'group', 'aria-label': field.label, 'data-style': field.key }, [
-				el( 'span', { class: 'zb-field__label', text: field.label } ),
-				el( 'span', { class: 'zb-style-color__row' }, [ picker, text ] ),
-			] );
+			var color = group( field.label, [ colorControl( { label: field.label, value: value, put: put } ) ] );
+			color.setAttribute( 'data-style', field.key );
+			return color;
 		}
 		if ( 'select' === field.type ) {
 			input = el( 'select', { change: function () {
@@ -2786,11 +3605,19 @@
 			hasDocuments ? icon( 'chevron-down' ) : null,
 		] );
 		var settings = el( 'button', { type: 'button', class: 'zb-icon-btn zb-settings-toggle', 'aria-label': t.settings, title: t.settings }, [ icon( 'settings' ) ] );
+		refs.stylesToggle = data.styles && data.styles.fields ? el( 'button', { type: 'button', class: 'zb-icon-btn zb-styles-toggle', 'aria-label': t.siteStyles, title: t.siteStyles, 'aria-pressed': 'false', click: function () {
+			if ( 'styles' === state.view && ! state.inserter && ! state.panelHidden ) {
+				closeStyles();
+			} else {
+				openStyles();
+			}
+		} }, [ icon( 'palette' ) ] ) : null;
 
 		return el( 'header', { class: 'zb-topbar' }, [
 			el( 'div', { class: 'zb-topbar__start' }, [
 				logo,
 				docButton,
+				refs.stylesToggle,
 				settings,
 				hasDocuments ? buildDocuments( docButton ) : null,
 				buildSettings( settings ),
@@ -2810,6 +3637,9 @@
 	}
 
 	function setPanel( show ) {
+		if ( ! show && state.inserter ) {
+			setInserter( false );
+		}
 		state.panelHidden = ! show;
 		refs.app.classList.toggle( 'is-panel-hidden', ! show );
 		refs.panelToggle.setAttribute( 'aria-expanded', show ? 'true' : 'false' );
@@ -2824,19 +3654,56 @@
 		if ( ! samples || ! samples.length ) {
 			return null;
 		}
-		var select = el( 'select', { class: 'zb-sample__select', 'aria-label': t.previewPick, change: function () {
-			state.sample = Number( select.value );
-			renderPreview();
-		} }, samples.map( function ( item ) {
-			return el( 'option', { value: String( item.id ), text: t.previewWith.replace( '%s', item.title ) } );
-		} ) );
-		select.value = String( state.sample );
-		return el( 'div', { class: 'zb-sample' }, [ icon( 'eye' ), select, icon( 'chevron-down' ) ] );
+		var name = el( 'span', { class: 'zb-sample__name' } );
+		var button = el( 'button', { type: 'button', class: 'zb-sample', title: t.previewPick }, [ icon( 'eye' ), name, icon( 'chevron-down' ) ] );
+		var list = el( 'div', { class: 'zb-menu__list' } );
+		var search = finder( 'samples', function ( items ) {
+			draw( items || samples );
+		} );
+
+		function show( item ) {
+			name.textContent = fill( t.previewWith, [ item.title || '#' + item.id ] );
+		}
+		function draw( items ) {
+			list.textContent = '';
+			items.forEach( function ( item ) {
+				var current = item.id === state.sample;
+				list.appendChild( menuItem( null, item.title || '#' + item.id, { 'aria-current': current ? 'true' : null, click: function () {
+					state.sample = item.id;
+					show( item );
+					closeMenus();
+					button.focus();
+					renderPreview();
+				} }, [ current ? icon( 'check' ) : null ] ) );
+			} );
+		}
+		show( samples.filter( function ( item ) {
+			return item.id === state.sample;
+		} )[ 0 ] || samples[ 0 ] );
+		draw( samples );
+		var panel = menu( 'zb-samples', button, [ search.box, search.note, list ] );
+		panel.addEventListener( 'toggle', function ( event ) {
+			if ( 'closed' === event.newState ) {
+				search.reset();
+			}
+		} );
+		return el( 'div', {}, [ button, panel ] );
 	}
 
-	/** The side panel: the layers list, or the options of the selected element. */
+	/** The side panel: the layers list, the options of the selected element, the site styles or the Add panel. */
 	function buildSidebar() {
-		refs.layers = el( 'div', { class: 'zb-layers' } );
+		refs.layers = el( 'div', { class: 'zb-layers', mousemove: trackLayer, mouseleave: dropLayerPlace } );
+		refs.layerInsert = el( 'div', { class: 'zb-layer__insert' }, [
+			// Found with the pointer only: from the keyboard, "Add to …" and the Add button do the same.
+			el( 'button', { type: 'button', class: 'zb-layer__insert-btn', tabindex: '-1', title: t.addHere, 'aria-label': t.addHere, click: function () {
+				var goal = layerGoal;
+				hover( null );
+				dropLayerPlace();
+				if ( goal && find( goal.ref ) ) {
+					addAt( goal );
+				}
+			} }, [ icon( 'plus' ) ] ),
+		] );
 		refs.inspector = el( 'div', { class: 'zb-inspector__body' } );
 		refs.optionsView = el( 'div', { class: 'zb-inspector', hidden: true }, [ refs.inspector ] );
 		refs.layersView = el( 'div', { class: 'zb-layers-view' }, [
@@ -2845,7 +3712,7 @@
 			refs.layers,
 		] );
 		refs.stylesView = el( 'div', { class: 'zb-inspector zb-styles', hidden: true } );
-		return el( 'aside', { class: 'zb-sidebar', id: 'zb-sidebar', 'aria-label': t.layers }, [ refs.layersView, refs.optionsView, refs.stylesView ] );
+		return el( 'aside', { class: 'zb-sidebar', id: 'zb-sidebar', 'aria-label': t.layers }, [ refs.layersView, refs.optionsView, refs.stylesView, buildInserter() ] );
 	}
 
 	/** Copy the selected element, to paste here or on another page. */
@@ -2885,6 +3752,8 @@
 		var key = event.key.toLowerCase();
 		var modifier = event.ctrlKey || event.metaKey;
 		var typing = event.target.closest && event.target.closest( 'input,textarea,select,[contenteditable="true"],.media-modal' );
+		// A menu or the color picker has its own use for Escape, the arrows and Delete.
+		var inMenu = ! modifier && !! document.querySelector( '.zb-menu:popover-open, .zb-picker:popover-open' );
 
 		if ( modifier && 's' === key ) {
 			event.preventDefault();
@@ -2894,7 +3763,7 @@
 				event.preventDefault();
 				finishInline();
 			}
-		} else if ( typing ) {
+		} else if ( typing || inMenu ) {
 			return;
 		} else if ( modifier && 'z' === key ) {
 			event.preventDefault();
@@ -2922,11 +3791,11 @@
 		} else if ( state.selected && ( 'Delete' === event.key || 'Backspace' === event.key ) ) {
 			event.preventDefault();
 			remove( state.selected );
-		} else if ( 'Escape' === event.key && state.selected ) {
-			select( null );
 		} else if ( 'Escape' === event.key && state.inserter ) {
 			setInserter( false );
 			refs.addToggle.focus();
+		} else if ( 'Escape' === event.key && state.selected ) {
+			select( null );
 		}
 	}
 
@@ -2949,12 +3818,25 @@
 			buildTopbar(),
 			el( 'div', { class: 'zb-body' }, [
 				buildSidebar(),
-				buildInserter(),
 				refs.canvas,
 			] ),
 		] );
+		refs.dragLabel = el( 'div', { class: 'zb-drag-label', 'aria-hidden': 'true', hidden: true } );
+		refs.app.appendChild( refs.dragLabel );
 		document.body.appendChild( refs.app );
 
+		document.addEventListener( 'dragover', function ( event ) {
+			if ( ! drag ) {
+				return;
+			}
+			// The rows of the layers list say for themselves where it can land; nowhere else on this screen takes it.
+			if ( ! event.target.closest || ! event.target.closest( '.zb-layer__row' ) ) {
+				drag.target = null;
+				clearLayerIndicator();
+				drawPageIndicator( null );
+			}
+			drawDragLabel( event );
+		} );
 		document.addEventListener( 'keydown', onKeydown );
 		document.addEventListener( 'mousedown', finishInline );
 		window.addEventListener( 'beforeunload', function ( event ) {

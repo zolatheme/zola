@@ -27,7 +27,8 @@ export default async function ( ui, check ) {
 	check( 'a tab is added from the options panel', 3 === await frame.locator( '.zola-el-tabs' ).first().locator( '.zola-el-tabs__button' ).count() );
 
 	// Per-device values.
-	await frame.locator( '.zola-el-col[data-zb-empty]' ).first().click();
+	// In its corner: the middle of an empty column holds a + that opens the Add panel.
+	await frame.locator( '.zola-el-col[data-zb-empty]' ).first().click( { position: { x: 8, y: 8 } } );
 	const columnId = await page.evaluate( () => document.querySelector( '.zb-layer__row.is-active' ) && document.querySelector( '.zb-preview' ).contentDocument.querySelector( '.zb-selected' ).dataset.zbId );
 	const span = ui.field( 'span' ).locator( 'input' );
 	const desktop = await span.inputValue();
@@ -70,6 +71,7 @@ export default async function ( ui, check ) {
 	// Near its top edge, whatever its height: the section holds every element by now and can be taller than the screen.
 	const firstSection = frame.locator( '.zola-el-section' ).first();
 	await firstSection.evaluate( ( node ) => node.ownerDocument.defaultView.scrollTo( 0, 0 ) );
+	await ui.tab( 1 );
 	await ui.drag( page.locator( '[data-template="hero"]' ), firstSection, Math.min( 0.1, 24 / ( await firstSection.boundingBox() ).height ) );
 	check( 'a ready-made section is dropped at the top', 'H1' === await frame.locator( '.zola-el-section' ).first().locator( 'h1' ).evaluate( ( node ) => node.tagName ) );
 
@@ -82,10 +84,12 @@ export default async function ( ui, check ) {
 	check( 'the parent button selects the accordion', t( 'Accordion' ) === await page.locator( '.zb-inspector__head' ).textContent() );
 	page.once( 'dialog', ( dialog ) => dialog.accept( 'Test accordion' ) );
 	await page.locator( `.zb-actions [aria-label="${ t( 'Save for reuse' ) }"]` ).click();
+	await ui.tab( 1 );
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).waitFor();
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).click();
 	await ui.settled();
 	check( 'a saved element is added again', 2 === await frame.locator( '.zola-el-accordion' ).count() );
+	await ui.tab( 1 );
 	page.once( 'dialog', ( dialog ) => dialog.accept() );
 	await page.locator( '.zb-template', { hasText: 'Test accordion' } ).locator( 'button' ).click();
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).waitFor( { state: 'detached' } );
@@ -95,13 +99,13 @@ export default async function ( ui, check ) {
 	await page.locator( '.zb-settings-toggle' ).click();
 	const select = page.locator( '.zb-page-template' );
 	check( 'page templates are offered', ( await select.locator( 'option' ).count() ) >= 3 );
-	await select.selectOption( 'template-canvas.php' );
+	await select.selectOption( 'templates/template-canvas.php' );
 	await frame.locator( 'body.zola-canvas' ).waitFor();
 	await ui.settled();
 	check( 'the preview uses the chosen template', 0 === await frame.locator( 'header.site-header' ).count() && ( await frame.locator( '[data-zb-id]' ).count() ) > 10 );
 	await ui.shot( 'elements' );
 	await ui.save();
-	check( 'the template is saved', '"template-canvas.php"' === fixture( 'meta', site.page, '_wp_page_template' ) );
+	check( 'the template is saved', 'templates/template-canvas.php' === JSON.parse( fixture( 'meta', site.page, '_wp_page_template' ) ) );
 
 	// The live page.
 	const live = await ui.context.newPage();

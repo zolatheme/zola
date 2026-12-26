@@ -9,8 +9,10 @@ export default async function ( ui, check ) {
 	await ui.add( 'zola_row' );
 	check( 'a row is wrapped in a section', 2 === await frame.locator( '.zola-el-section > .zola-el-section__inner > .zola-el-row > .zola-el-col' ).count() );
 
+	await ui.tab( 0 );
 	await ui.drag( ui.palette( 'zola_text' ), frame.locator( '.zola-el-col' ).first() );
 	check( 'an element is dropped into the first column', 1 === await frame.locator( '.zola-el-col:nth-child(1) .zola-el-text' ).count() );
+	await ui.tab( 0 );
 	await ui.drag( ui.palette( 'zola_button' ), frame.locator( '.zola-el-col' ).nth( 1 ) );
 	await ui.drag( frame.locator( '.zola-el-button' ), frame.locator( '.zola-el-col:nth-child(1) .zola-el-text' ), 0.9 );
 	check( 'an element moves between columns', 1 === await frame.locator( '.zola-el-col:nth-child(1) .zola-el-text ~ * , .zola-el-col:nth-child(1) .zola-el-text + .zola-el-button' ).count() );

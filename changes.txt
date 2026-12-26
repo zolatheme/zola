@@ -14,6 +14,12 @@ Zola Builder
 * Loops and dynamic elements: Posts Query, Terms Query, Repeater and the post elements that read the item shown.
 * Contact form with fields of your own, messages kept in the dashboard and a CSV download (the button shows only when there are messages).
 * Pages are stored as shortcodes, so they still display if the builder screen is never opened.
+* Every button, input and dropdown in the builder, with the Add panel's tabs, elements and sections, the layers and the element toolbar, share one look: the same background, border, corners and height, a darker border on hover, and the same blue focus ring (blue buttons keep their own).
+* Add right on the page: a + shows between two elements (and between columns, where it adds a column at once) and in the middle of an empty container. The place stays marked while the Add panel is open.
+* One color control: a button that names the color, opening a picker with the theme's colors by name, a shade area, a hue slider, a hex box, a color picker for the screen (in browsers that have one) and opacity. A see-through theme color still follows the Customizer.
+* A label by the pointer says what is dragged and what it would go into, the element being moved is dimmed on the page and in the layers, and a layer under the pointer marks its element on the page.
+* Dragging a layer to another place stays in the layers list; a click anywhere on it opens its options. A line with a + shows between the layers near the pointer and adds an element there. A row offers Add Column, which adds one at once.
+* The Add panel opens in the side panel, so the page keeps its width, and gives way to the options of the element just added. Its headings fold and are remembered, with the elements used last at the top. The document menu and the list of posts a template is shown with have a search. Site styles have a button in the top bar. On and off options are switches.
 
 Site building
 * Header Builder in the Customizer, a header for each page (solid, or over the first section), mega menus, popups and starter sites.

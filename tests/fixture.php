@@ -22,13 +22,15 @@
 require __DIR__ . '/bootstrap.php';
 require_once ABSPATH . 'wp-admin/includes/user.php';
 
-const ZOLA_TEST_LOGIN = 'zola-builder-test';
+// ZOLA_TEST_RUN (letters and digits) gives a run a user of its own, so several test files can run at the same time.
+define( 'ZOLA_TEST_RUN', preg_replace( '/[^a-z0-9]/', '', strtolower( (string) getenv( 'ZOLA_TEST_RUN' ) ) ) );
+define( 'ZOLA_TEST_LOGIN', 'zola-builder-test' . ZOLA_TEST_RUN );
 
 /** The address the browser tests send form messages from. */
-const ZOLA_TEST_SENDER = 'zola-test@example.invalid';
+define( 'ZOLA_TEST_SENDER', 'zola-test' . ZOLA_TEST_RUN . '@example.invalid' );
 
 /** The name every menu the tests make starts with. */
-const ZOLA_TEST_MENU = 'Zola builder test menu';
+define( 'ZOLA_TEST_MENU', 'Zola builder test' . ( '' === ZOLA_TEST_RUN ? '' : ' ' . ZOLA_TEST_RUN ) . ' menu' );
 
 /** Forget the form messages this computer sent, so the limit per visitor does not stop the next run. */
 function zola_tests_forget_sends(): void {
@@ -72,7 +74,7 @@ if ( in_array( $command, array( 'append', 'publish', 'template' ), true ) && get
 switch ( $command ) {
 	case 'create':
 		zola_tests_delete();
-		$user_id = wp_insert_user( array( 'user_login' => ZOLA_TEST_LOGIN, 'user_pass' => wp_generate_password( 32 ), 'user_email' => 'test@example.invalid', 'role' => 'editor' ) );
+		$user_id = wp_insert_user( array( 'user_login' => ZOLA_TEST_LOGIN, 'user_pass' => wp_generate_password( 32 ), 'user_email' => 'test' . ZOLA_TEST_RUN . '@example.invalid', 'role' => 'editor' ) );
 		wp_set_current_user( $user_id );
 		$page_id = wp_insert_post( array(
 			'post_type'    => 'page',
@@ -83,7 +85,7 @@ switch ( $command ) {
 		) );
 
 		// A picture of our own, so image tests do not depend on the site's library.
-		$upload = wp_upload_bits( 'zola-builder-test.png', null, (string) file_get_contents( ZOLA_DIR . '/logo.png' ) );
+		$upload = wp_upload_bits( 'zola-builder-test.png', null, (string) file_get_contents( ZOLA_DIR . '/assets/img/logo/logo.png' ) );
 		$image  = wp_insert_attachment( array( 'post_title' => 'zola-builder-test', 'post_mime_type' => 'image/png', 'post_author' => $user_id, 'post_status' => 'inherit' ), $upload['file'] );
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		wp_update_attachment_metadata( $image, wp_generate_attachment_metadata( $image, $upload['file'] ) );
@@ -179,7 +181,7 @@ switch ( $command ) {
 		require_once ABSPATH . 'wp-admin/includes/image.php';
 		$ids = array();
 		for ( $i = 1; $i <= max( 1, min( 10, (int) ( $argv[2] ?? 3 ) ) ); $i++ ) {
-			$upload = wp_upload_bits( 'zola-builder-test-' . $i . '.png', null, (string) file_get_contents( ZOLA_DIR . '/logo.png' ) );
+			$upload = wp_upload_bits( 'zola-builder-test-' . $i . '.png', null, (string) file_get_contents( ZOLA_DIR . '/assets/img/logo/logo.png' ) );
 			$id     = wp_insert_attachment( array( 'post_title' => 'Test picture ' . $i, 'post_excerpt' => 'Caption ' . $i, 'post_mime_type' => 'image/png', 'post_author' => $user->ID, 'post_status' => 'inherit' ), $upload['file'] );
 			wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $upload['file'] ) );
 			update_post_meta( $id, '_wp_attachment_image_alt', 'Picture ' . $i );

@@ -1,4 +1,4 @@
-import { fixture } from '../lib.mjs';
+import { fixture, withoutPopups } from '../lib.mjs';
 
 // Live search: results under a search box while a visitor types, by mouse and by keyboard.
 export default async function ( ui, check ) {
@@ -12,6 +12,7 @@ export default async function ( ui, check ) {
 <!-- /wp:shortcode -->` ) );
 
 	const visitor = await ui.context.browser().newContext( { ignoreHTTPSErrors: true, viewport: { width: 1280, height: 800 } } );
+	await withoutPopups( visitor );
 	await visitor.addInitScript( () => window.localStorage.setItem( 'zola-age-ok', '1' ) );
 	const live = await visitor.newPage();
 	const errors = [];

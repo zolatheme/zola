@@ -160,7 +160,23 @@ if ( $nav_admins ) {
 	zola_check( 'editor: the template being edited is marked in it', $parts && in_array( true, wp_list_pluck( $parts[0]['items'], 'current' ), true ) );
 	$pages = array_values( array_filter( $documents, static fn( $list ) => 'pages' === $list['name'] ) );
 	zola_check( 'editor: pages open in the builder', $pages && str_contains( $pages[0]['items'][0]['url'], 'zola_builder=' ) );
+
+	// The searches: by title, only what the menu could list, and only for someone who can edit this item.
+	$nav_find = static function ( string $what, string $search ) use ( $nav_block ): WP_REST_Response {
+		$request = new WP_REST_Request( 'POST', '/zola/v1/builder/' . $nav_block . '/find' );
+		$request->set_header( 'Content-Type', 'application/json' );
+		$request->set_body( wp_json_encode( array( 'what' => $what, 'search' => $search ) ) );
+		return rest_do_request( $request );
+	};
+	$nav_title = get_post( $nav_post )->post_title;
+	$found     = $nav_find( 'samples', $nav_title )->get_data()['items'] ?? array();
+	zola_check( 'editor: a post to show a template with is found by its title', in_array( $nav_post, wp_list_pluck( $found, 'id' ), true ), wp_json_encode( $found ) );
+	$found = $nav_find( 'documents', get_post( $nav_parent )->post_title )->get_data()['items'] ?? array();
+	zola_check( 'editor: a page is found by its title, with the address that opens it', $found && 'pages' === $found[0]['name'] && in_array( zola_builder_launch_url( $nav_parent ), wp_list_pluck( $found[0]['items'], 'url' ), true ), wp_json_encode( $found ) );
+	zola_check( 'editor: a title nothing has finds nothing', array() === $nav_find( 'documents', 'zq no such title zq' )->get_data()['items'] );
+	zola_check( 'editor: only spaces find nothing, an unknown list and an empty search are refused', array() === $nav_find( 'documents', '  ' )->get_data()['items'] && 400 === $nav_find( 'users', 'a' )->get_status() && 400 === $nav_find( 'documents', '' )->get_status() );
 	wp_set_current_user( 0 );
+	zola_check( 'editor: a visitor cannot search', 401 === $nav_find( 'documents', $nav_title )->get_status() );
 }
 remove_filter( 'theme_mod_zola_template_single', $use );
 zola_check( 'templates: filters removed, the theme\'s own again', null === zola_site_template_sample( get_post( $nav_block ) ) || 0 < absint( get_theme_mod( 'zola_template_single', 0 ) ) );

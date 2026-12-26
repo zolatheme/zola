@@ -14,9 +14,9 @@ if ( 'cli' !== PHP_SAPI ) {
 $st_was    = get_current_user_id();
 $st_option = 'theme_mods_' . get_option( 'stylesheet' );
 $st_wrote  = null;
-// Keep the stored mods as they are, and gather what would have been written (one mod a write).
+// Keep the stored mods as they are, and gather what would have been written (one mod a write): what differs from those stored.
 $st_catch = static function ( $value, $old ) use ( &$st_wrote ) {
-	$st_wrote = array_merge( (array) $st_wrote, (array) $value );
+	$st_wrote = array_merge( (array) $st_wrote, array_udiff_assoc( (array) $value, (array) $old, static fn( $a, $b ): int => $a === $b ? 0 : 1 ) );
 	return $old;
 };
 add_filter( 'pre_update_option_' . $st_option, $st_catch, 10, 2 );

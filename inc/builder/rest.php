@@ -166,6 +166,15 @@ function zola_builder_register_routes(): void {
 		),
 	) + $shared );
 
+	// The search in the document menu, and in the list of posts a template can be shown with.
+	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/find', array(
+		'callback' => 'zola_builder_rest_find',
+		'args'     => array(
+			'what'   => array( 'type' => 'string', 'enum' => array( 'documents', 'samples' ), 'required' => true ),
+			'search' => array( 'type' => 'string', 'required' => true, 'minLength' => 1, 'maxLength' => 100 ),
+		),
+	) + $shared );
+
 	// The next page of a Posts or Products element. Public, read-only, and the
 	// query comes from the element's own stored options: the request only says
 	// which element on which page, and which page of its list.
@@ -225,6 +234,18 @@ function zola_builder_list_node( WP_Post $post, string $tag, int $index ): ?arra
 	};
 	$walk( zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ) );
 	return $found[ $index - 1 ] ?? null;
+}
+
+/** What can be opened in the builder, or shown in a template, with these words in its title. */
+function zola_builder_rest_find( WP_REST_Request $request ): WP_REST_Response {
+	$post   = get_post( (int) $request['id'] );
+	$search = trim( sanitize_text_field( (string) $request['search'] ) );
+	if ( '' === $search ) {
+		return new WP_REST_Response( array( 'items' => array() ) );
+	}
+	return new WP_REST_Response( array(
+		'items' => 'samples' === $request['what'] ? zola_builder_samples_for_ui( $post, $search )['items'] : zola_builder_documents_for_ui( $post, $search ),
+	) );
 }
 
 /** Render an unsaved tree for the preview frame. */

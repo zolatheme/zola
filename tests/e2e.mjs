@@ -2,7 +2,7 @@
 import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { fixture, launch, check, finish, dir, output } from './lib.mjs';
+import { fixture, launch, check, finish, dir, output, withoutPopups } from './lib.mjs';
 
 const site = JSON.parse( fixture( 'create' ) );
 const browser = await launch();
@@ -15,8 +15,13 @@ try {
 	await context.addInitScript( () => {
 		try {
 			window.localStorage.setItem( 'zola-age-ok', String( Date.now() + 86400000 ) );
+			// Every heading of the Add panel open, so each element can be clicked. 18-on-the-page.mjs checks the headings themselves.
+			if ( ! window.localStorage.getItem( 'zola-builder-groups' ) ) {
+				window.localStorage.setItem( 'zola-builder-groups', JSON.stringify( Object.fromEntries( [ 'layout', 'content', 'media', 'interactive', 'navigation', 'dynamic', 'shop' ].map( ( name ) => [ name, true ] ) ) ) );
+			}
 		} catch ( error ) {}
 	} );
+	await withoutPopups( context );
 	const page = await context.newPage();
 	const errors = [];
 	page.on( 'pageerror', ( error ) => {

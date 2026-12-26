@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { fixture, output, t } from '../lib.mjs';
+import { fixture, output, t, withoutPopups } from '../lib.mjs';
 
 // The second set of elements on a live page: Popover, State Switcher, Image Comparer, Marquee, Share Icons and Age Gate,
 // and the code box of the HTML element in the editor.
@@ -84,6 +84,7 @@ export default async function ( ui, check ) {
 [zola_age_gate age="18" days="7"]<p>Drinks inside.</p>[/zola_age_gate][zola_text]<p>Behind the gate</p>[/zola_text]
 <!-- /wp:shortcode -->` ) );
 	const visitor = await ui.context.browser().newContext( { ignoreHTTPSErrors: true } );
+	await withoutPopups( visitor );
 	const guest = await visitor.newPage();
 	await guest.goto( gatePage.url );
 	const gate = guest.locator( 'dialog.zola-el-age-gate' );

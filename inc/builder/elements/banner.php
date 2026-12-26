@@ -26,7 +26,7 @@ function zola_builder_register_banner_element(): void {
 			'image'           => array( 'type' => 'image', 'label' => __( 'Picture', 'zola' ) ),
 			'alt'             => array( 'type' => 'text', 'label' => __( 'What the picture shows (empty if it only decorates)', 'zola' ) ),
 			'focus'           => array( 'type' => 'select', 'label' => __( 'Keep in view when cropped', 'zola' ), 'default' => 'center', 'choices' => array( 'center' => __( 'The middle', 'zola' ), 'top' => __( 'The top', 'zola' ), 'bottom' => __( 'The bottom', 'zola' ), 'left' => __( 'The left', 'zola' ), 'right' => __( 'The right', 'zola' ) ) ),
-			'overlay'         => array( 'type' => 'color', 'label' => __( 'Overlay color', 'zola' ) ),
+			'overlay'         => array( 'type' => 'color', 'alpha' => false, 'label' => __( 'Overlay color', 'zola' ) ),
 			'overlay_opacity' => array( 'type' => 'number', 'label' => __( 'Overlay opacity (0-100)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 100, 'control' => 'range' ),
 			'height'          => array( 'type' => 'length', 'label' => __( 'Height', 'zola' ), 'default' => '420px', 'responsive' => true ),
 			'position'        => array( 'type' => 'select', 'label' => __( 'Where the text sits', 'zola' ), 'default' => 'middle-center', 'choices' => zola_builder_banner_positions(), 'responsive' => true ),
