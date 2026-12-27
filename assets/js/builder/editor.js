@@ -1784,7 +1784,7 @@
 		if ( ! name ) {
 			return;
 		}
-		post( data.saveUrl, { title: name, node: node } ).then( function ( item ) {
+		post( data.saveUrl, { title: name, node: node, post: data.post } ).then( function ( item ) {
 			data.saved.push( item );
 			drawTemplates();
 			state.message = t.templateSaved;
@@ -2876,11 +2876,11 @@
 					} );
 					frame.open();
 				} }, [ icon( 'photo' ), el( 'span', { text: value ? t.replaceImage : t.chooseImage } ) ] ),
-				value ? el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.removeImage, click: function () {
+				value ? el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', click: function () {
 					commit( function () {
 						delete node.atts[ field.key ];
 					} );
-				} } ) : null,
+				} }, [ icon( 'trash' ), el( 'span', { text: t.removeImage } ) ] ) : null,
 			] ),
 		] );
 	}
@@ -3442,7 +3442,7 @@
 			}
 		} );
 		refs.stylesSave = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: t.stylesSave, click: saveStyles } );
-		refs.stylesReset = el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.stylesReset, click: function () {
+		refs.stylesReset = el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.stylesReset, title: t.stylesResetHint, click: function () {
 			styles.draft = Object.assign( {}, styles.saved );
 			applyStyles();
 			drawStyles();

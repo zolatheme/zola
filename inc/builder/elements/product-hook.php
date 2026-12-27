@@ -56,7 +56,7 @@ function zola_builder_render_product_hook( array $atts ): string {
 	} );
 	if ( '' === trim( $html ) ) {
 		/* translators: %s: where on the product page (a hook's name). */
-		return zola_builder_dynamic_placeholder( 'zola-el-product-hook', sprintf( __( 'Nothing is added at “%s” yet.', 'zola' ), zola_builder_product_hook_choices()[ $hook ] ) );
+		return zola_builder_dynamic_placeholder( 'zola-el-product-hook', sprintf( zola_builder_note( __( 'Nothing is added at “%s” yet.', 'zola' ) ), zola_builder_note( zola_builder_product_hook_choices()[ $hook ] ) ) );
 	}
 	return '<div class="zola-el-product-hook">' . $html . '</div>'; // Printed by the shop and its plugins.
 }

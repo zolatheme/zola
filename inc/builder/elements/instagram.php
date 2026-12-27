@@ -136,7 +136,7 @@ function zola_builder_render_instagram( array $atts ): string {
 		}
 	}
 	if ( '' === $items ) {
-		return zola_builder_is_preview() ? '<div class="zola-el-instagram zola-el-dyn-empty">' . esc_html__( 'Choose pictures to show.', 'zola' ) . '</div>' : '';
+		return zola_builder_is_preview() ? '<div class="zola-el-instagram zola-el-dyn-empty">' . esc_html( zola_builder_note( __( 'Choose pictures to show.', 'zola' ) ) ) . '</div>' : '';
 	}
 	$button = '';
 	if ( '' !== $atts['profile'] && '' !== $atts['button'] ) {

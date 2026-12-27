@@ -32,7 +32,7 @@ add_action( 'init', 'zola_builder_register_logo_element', 9 );
 function zola_builder_render_logo( array $atts ): string {
 	$id = absint( $atts['image'] );
 	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
-		return zola_builder_is_preview() ? '<div class="zola-el-logo zola-el-dyn-empty">' . esc_html__( 'Choose a logo', 'zola' ) . '</div>' : '';
+		return zola_builder_is_preview() ? '<div class="zola-el-logo zola-el-dyn-empty">' . esc_html( zola_builder_note( __( 'Choose a logo', 'zola' ) ) ) . '</div>' : '';
 	}
 	$image = (string) wp_get_attachment_image( $id, 'medium', false, array( 'class' => 'zola-el-logo__image', 'alt' => $atts['name'], 'sizes' => '240px' ) );
 	$url   = esc_url( $atts['link'] );

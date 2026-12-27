@@ -224,7 +224,7 @@ function zola_builder_loop_empty( string $class, string $text ): string {
 	if ( '' === $text && ! zola_builder_is_preview() ) {
 		return '';
 	}
-	return '<div class="zola-el-query ' . esc_attr( $class ) . ' is-empty"><p class="zola-el-query__empty">' . esc_html( '' === $text ? __( 'Nothing to show here yet.', 'zola' ) : $text ) . '</p></div>';
+	return '<div class="zola-el-query ' . esc_attr( $class ) . ' is-empty"><p class="zola-el-query__empty">' . esc_html( '' === $text ? zola_builder_note( __( 'Nothing to show here yet.', 'zola' ) ) : $text ) . '</p></div>';
 }
 
 /** The name of the item shown: a post's title or a term's name, as plain text. */
@@ -307,7 +307,7 @@ function zola_builder_item_image( ?array $item = null ): int {
 
 /** The text a dynamic element shows in the editor when the item has nothing for it. */
 function zola_builder_dynamic_placeholder( string $class, string $text ): string {
-	return zola_builder_is_preview() ? '<div class="' . esc_attr( $class ) . ' zola-el-dyn-empty">' . esc_html( $text ) . '</div>' : '';
+	return zola_builder_is_preview() ? '<div class="' . esc_attr( $class ) . ' zola-el-dyn-empty">' . esc_html( zola_builder_note( $text ) ) . '</div>' : '';
 }
 
 /** The public taxonomies, name => label, for the Post Terms and Terms Query elements. */

@@ -217,6 +217,8 @@ function zola_builder_register_template_routes(): void {
 		'args'                => array(
 			'title' => array( 'type' => 'string', 'required' => true ),
 			'node'  => array( 'type' => 'object', 'required' => true ),
+			// The page it was made on: its language is the one the default texts are in.
+			'post'  => array( 'type' => 'integer', 'default' => 0, 'minimum' => 0 ),
 		),
 	) );
 	register_rest_route( 'zola/v1', '/builder-templates/(?P<id>\d+)/delete', array(
@@ -229,6 +231,10 @@ add_action( 'rest_api_init', 'zola_builder_register_template_routes' );
 
 /** Save one element with everything in it. */
 function zola_builder_rest_save_template( WP_REST_Request $request ): WP_REST_Response|WP_Error {
+	return zola_builder_in_language( zola_builder_content_locale( (int) $request['post'] ), static fn() => zola_builder_store_template( $request ) );
+}
+
+function zola_builder_store_template( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 	$title = sanitize_text_field( $request['title'] );
 	$tree  = zola_builder_sanitize_tree( array( $request['node'] ) );
 	if ( '' === $title || ! $tree || '' === $tree[0]['tag'] ) {

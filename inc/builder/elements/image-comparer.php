@@ -38,7 +38,7 @@ function zola_builder_render_compare( array $atts ): string {
 	$before = absint( $atts['before'] );
 	$after  = absint( $atts['after'] );
 	if ( ! $before || ! $after || ! wp_attachment_is_image( $before ) || ! wp_attachment_is_image( $after ) ) {
-		return zola_builder_is_preview() ? '<div class="zola-el-compare zola-el-compare--empty"><p>' . esc_html__( 'Choose the two pictures in the options.', 'zola' ) . '</p></div>' : '';
+		return zola_builder_is_preview() ? '<div class="zola-el-compare zola-el-compare--empty"><p>' . esc_html( zola_builder_note( __( 'Choose the two pictures in the options.', 'zola' ) ) ) . '</p></div>' : '';
 	}
 	$start = (int) $atts['start'];
 	$alt   = $atts['alt'];

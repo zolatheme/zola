@@ -12,6 +12,9 @@
  *   php fixture.php post <title> [type]     makes a published post (or product …), prints JSON: id and address
  *   php fixture.php menu               makes a menu with a dropdown two levels deep, prints its id
  *   php fixture.php template <page> <file>  sets the page template (empty for the default)
+ *   php fixture.php languages          prints JSON: the languages a post can be given (Polylang), code => locale
+ *   php fixture.php language <page> <code>  gives a test page or post one of them
+ *   php fixture.php speak <locale>     sets the test user's own language, as in their profile (empty for the site's)
  *   php fixture.php images <count>    makes that many more test pictures, with alt text and a caption; prints their ids
  *   php fixture.php forget-sends      lets this computer send form messages again at once
  *   php fixture.php delete            removes everything the tests made
@@ -66,7 +69,7 @@ function zola_tests_delete(): void {
 $command = $argv[1] ?? '';
 $page    = (int) ( $argv[2] ?? 0 );
 
-if ( in_array( $command, array( 'append', 'publish', 'template' ), true ) && get_userdata( (int) get_post_field( 'post_author', $page ) )?->user_login !== ZOLA_TEST_LOGIN ) {
+if ( in_array( $command, array( 'append', 'publish', 'template', 'language' ), true ) && get_userdata( (int) get_post_field( 'post_author', $page ) )?->user_login !== ZOLA_TEST_LOGIN ) {
 	fwrite( STDERR, "That page was not made by the tests.\n" );
 	exit( 1 );
 }
@@ -171,6 +174,15 @@ switch ( $command ) {
 	case 'template':
 		// The page template, such as templates/template-full-width.php; empty for the default.
 		update_post_meta( $page, '_wp_page_template', sanitize_file_name( $argv[3] ?? '' ) ?: 'default' );
+		break;
+	case 'languages':
+		echo wp_json_encode( function_exists( 'pll_languages_list' ) ? array_combine( pll_languages_list( array( 'fields' => 'slug' ) ), pll_languages_list( array( 'fields' => 'locale' ) ) ) : array() );
+		break;
+	case 'language':
+		pll_set_post_language( $page, (string) ( $argv[3] ?? '' ) );
+		break;
+	case 'speak':
+		update_user_meta( (int) get_user_by( 'login', ZOLA_TEST_LOGIN )?->ID, 'locale', sanitize_text_field( $argv[2] ?? '' ) );
 		break;
 	case 'images':
 		$user = get_user_by( 'login', ZOLA_TEST_LOGIN );

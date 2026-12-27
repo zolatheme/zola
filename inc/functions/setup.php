@@ -10,13 +10,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Loads the theme's translations, again whenever the language changes
- * (switch_to_locale(), language plugins).
+ * The translation files there are for a language, as .mo paths (WordPress
+ * prefers the .l10n.php beside each).
  *
  * A file in wp-content/languages/themes (from a translation plugin or
- * WordPress.org) is loaded first, so its strings win. The theme's own file
- * is loaded after it and fills every string the other file leaves out: an
- * empty or partial file from a plugin no longer hides the bundled one.
+ * WordPress.org) comes first, so its strings win. The theme's own file comes
+ * after it and fills every string the other file leaves out: an empty or
+ * partial file from a plugin no longer hides the bundled one.
+ */
+function zola_translation_files( string $locale ): array {
+	return array_filter(
+		array( WP_LANG_DIR . '/themes/zola-' . $locale . '.mo', ZOLA_DIR . '/languages/' . $locale . '.mo' ),
+		static fn( string $file ): bool => is_readable( $file ) || is_readable( substr( $file, 0, -3 ) . '.l10n.php' )
+	);
+}
+
+/**
+ * Loads the theme's translations, again whenever the language changes
+ * (switch_to_locale(), language plugins).
  *
  * @param string $locale Locale to load. Default: the current one.
  */
@@ -26,10 +37,8 @@ function zola_load_textdomain( string $locale = '' ): void {
 	$locale = $locale ? $locale : determine_locale();
 	$wp_textdomain_registry->set_custom_path( 'zola', ZOLA_DIR . '/languages' );
 	unload_textdomain( 'zola', true );
-	foreach ( array( WP_LANG_DIR . '/themes/zola-' . $locale . '.mo', ZOLA_DIR . '/languages/' . $locale . '.mo' ) as $file ) {
-		if ( is_readable( $file ) || is_readable( substr( $file, 0, -3 ) . '.l10n.php' ) ) {
-			load_textdomain( 'zola', $file, $locale );
-		}
+	foreach ( zola_translation_files( $locale ) as $file ) {
+		load_textdomain( 'zola', $file, $locale );
 	}
 }
 add_action( 'change_locale', 'zola_load_textdomain' );

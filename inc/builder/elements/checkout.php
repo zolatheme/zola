@@ -185,7 +185,7 @@ function zola_builder_render_checkout_review(): string {
 	ob_start();
 	do_action( 'woocommerce_checkout_before_order_review' );
 	if ( zola_builder_is_preview() && WC()->cart->is_empty() ) {
-		echo '<p class="zola-el-dyn-empty">' . esc_html__( 'The products in the visitor’s cart and the totals show here.', 'zola' ) . '</p>';
+		echo '<p class="zola-el-dyn-empty">' . esc_html( zola_builder_note( __( 'The products in the visitor’s cart and the totals show here.', 'zola' ) ) ) . '</p>';
 	}
 	woocommerce_order_review();
 	return '<div class="zola-el-checkout-review woocommerce-checkout-review-order">' . ob_get_clean() . '</div>';
@@ -289,7 +289,7 @@ function zola_builder_render_thankyou( array $atts, string $inner, string $tag, 
 	$note = $sample
 		? __( 'After an order, the page shows this instead of the form. Shown here with the shop’s newest order.', 'zola' )
 		: __( 'After an order, the page shows this instead of the form. Its parts fill in once the shop has an order.', 'zola' );
-	return '<div class="zola-el-thankyou"><p class="zola-el-dyn-empty">' . esc_html( $note ) . '</p><div class="woocommerce-order">' . $parts . '</div></div>';
+	return '<div class="zola-el-thankyou"><p class="zola-el-dyn-empty">' . esc_html( zola_builder_note( $note ) ) . '</p><div class="woocommerce-order">' . $parts . '</div></div>';
 }
 
 /** Order Message: the shop's thanks, or the editor's own words. */
@@ -347,7 +347,7 @@ function zola_builder_render_order_details(): string {
 		$state['details'] = true;
 	} else {
 		// A payment method may do more than print on this hook: the editor never runs it.
-		echo '<p class="zola-el-dyn-empty">' . esc_html__( 'What the payment method has to say, such as bank details for a transfer, shows here.', 'zola' ) . '</p>';
+		echo '<p class="zola-el-dyn-empty">' . esc_html( zola_builder_note( __( 'What the payment method has to say, such as bank details for a transfer, shows here.', 'zola' ) ) ) . '</p>';
 	}
 	woocommerce_order_details_table( $order->get_id() );
 	return '<div class="zola-el-order-details">' . ob_get_clean() . '</div>';

@@ -615,7 +615,7 @@ function zola_builder_mark_raw( string $html, array $node, bool $preview ): stri
 function zola_builder_mark_element( string $html, array $node, array $element ): string {
 	if ( '' === trim( $html ) ) {
 		/* translators: %s: element name, e.g. "Image". */
-		$label = sprintf( __( '%s: not shown until it is filled in', 'zola' ), $element['title'] );
+		$label = sprintf( zola_builder_note( __( '%s: not shown until it is filled in', 'zola' ) ), zola_builder_note( $element['title'] ) );
 		$html  = '<div class="zb-placeholder">' . esc_html( $label ) . '</div>';
 	}
 	$tags = new WP_HTML_Tag_Processor( $html );
@@ -624,7 +624,7 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 	}
 	$tags->set_attribute( 'data-zb-id', $node['id'] );
 	if ( $element['container'] && $element['drop_hint'] && ! $node['children'] ) {
-		$tags->set_attribute( 'data-zb-empty', $element['title'] );
+		$tags->set_attribute( 'data-zb-empty', zola_builder_note( $element['title'] ) );
 	}
 	if ( 'DETAILS' === $tags->get_tag() ) {
 		// Clicks select elements in the editor, so it could not be opened there.

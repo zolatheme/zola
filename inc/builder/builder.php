@@ -731,6 +731,7 @@ function zola_sanitize_css_sides( mixed $value ): string {
 	return implode( ' ', $parts );
 }
 
+require_once ZOLA_DIR . '/inc/builder/language.php';
 require_once ZOLA_DIR . '/inc/builder/content.php';
 require_once ZOLA_DIR . '/inc/builder/dynamic.php';
 require_once ZOLA_DIR . '/inc/builder/site-templates.php';

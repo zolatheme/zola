@@ -40,7 +40,7 @@ function zola_builder_render_image( array $atts ): string {
 		// The picture of the post (or term) a Posts Query is on, or of the page viewed.
 		$id = zola_builder_item_image();
 		if ( ! $id && zola_builder_is_preview() ) {
-			return '<figure class="zola-el-image zola-el-image--empty"><span>' . esc_html__( 'Featured image', 'zola' ) . '</span></figure>';
+			return '<figure class="zola-el-image zola-el-image--empty"><span>' . esc_html( zola_builder_note( __( 'Featured image', 'zola' ) ) ) . '</span></figure>';
 		}
 		$atts['src']  = '';
 		$atts['alt']  = $id ? (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) : '';

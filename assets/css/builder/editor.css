@@ -101,7 +101,18 @@
 	font: inherit;
 	font-weight: 500;
 	text-decoration: none;
+	white-space: nowrap;
 	cursor: pointer;
+}
+
+/* Two buttons that do not fit beside each other go under each other. */
+.zb-inline:has(> .zb-btn + .zb-btn) {
+	flex-wrap: wrap;
+}
+
+/* "Choose file" under the box for its address. */
+.zb-field > input + .zb-btn {
+	margin-top: 6px;
 }
 
 .zb-btn > .zb-ui-icon {
@@ -2121,9 +2132,15 @@ button.zb-layer__toggle:hover {
 
 .zb-styles__actions {
 	display: flex;
-	flex-wrap: wrap;
 	gap: 8px;
 	margin-top: 16px;
+}
+
+/* Both stay on one line, sharing the width of the panel. */
+.zb-styles__actions > .zb-btn {
+	flex: 1 1 auto;
+	min-width: 0;
+	padding-inline: 6px;
 }
 
 .zb-styles__more {

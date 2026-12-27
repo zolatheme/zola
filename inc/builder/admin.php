@@ -38,9 +38,9 @@ function zola_builder_user_can_edit( int $post_id ): bool {
 	return current_user_can( 'edit_post', $post_id );
 }
 
-/** The URL that launches the builder shell for a post. */
+/** The URL that launches the builder shell for a post, the same wherever it is linked from. */
 function zola_builder_launch_url( int $post_id ): string {
-	return add_query_arg( 'zola_builder', $post_id, home_url( '/' ) );
+	return add_query_arg( 'zola_builder', $post_id, zola_builder_home_url( $post_id ) );
 }
 
 /* ---------- launchers ---------- */
@@ -100,6 +100,13 @@ function zola_builder_maybe_launch(): void {
 			array( 'response' => 403 )
 		);
 	}
+	// An old link, or one from a page in another language: the editor opens in the language of the post itself.
+	$url  = zola_builder_launch_url( $post_id );
+	$path = static fn( string $address ): string => untrailingslashit( (string) wp_parse_url( $address, PHP_URL_PATH ) );
+	if ( $path( $url ) !== $path( isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '' ) ) {
+		wp_safe_redirect( $url );
+		exit;
+	}
 	zola_builder_render_shell( $post_id );
 	exit;
 }
@@ -120,12 +127,18 @@ add_action( 'enqueue_block_editor_assets', 'zola_builder_block_editor_button' );
 
 /* ---------- shell data ---------- */
 
-/** The element registry as the editor needs it. */
-function zola_builder_registry_for_ui(): array {
+/**
+ * The element registry as the editor needs it.
+ *
+ * @param array $content The registry in the language of the page, which what an element starts with comes from.
+ */
+function zola_builder_registry_for_ui( array $content = array() ): array {
 	$ui = array();
 	foreach ( zola_builder_get_elements() as $tag => $element ) {
+		$own     = $content[ $tag ] ?? $element;
 		$options = array();
 		foreach ( $element['options'] as $key => $field ) {
+			$field['default'] = $own['options'][ $key ]['default'] ?? $field['default'] ?? '';
 			if ( isset( $field['choices'] ) ) {
 				// A list keeps its order in JavaScript whatever the keys are.
 				$choices = array();
@@ -150,7 +163,7 @@ function zola_builder_registry_for_ui(): array {
 			'content'   => $element['content'] ? $element['content'] : null,
 			'parents'   => $element['parents'],
 			'children'  => $element['children'],
-			'preset'    => (object) $element['preset'],
+			'preset'    => (object) $own['preset'],
 			'presets'   => zola_builder_presets_for_ui( $element['presets'] ),
 			'help'      => $element['help'],
 		);
@@ -223,11 +236,16 @@ function zola_builder_page_templates( WP_Post $post ): array {
 	return $choices;
 }
 
-/** Ready-made sections for the editor. */
-function zola_builder_ready_for_ui(): array {
+/**
+ * Ready-made sections for the editor.
+ *
+ * @param array $content The same sections in the language of the page, whose texts are used.
+ */
+function zola_builder_ready_for_ui( array $content = array() ): array {
 	$items = array();
 	foreach ( zola_builder_ready_sections() as $name => $section ) {
-		$items[] = array( 'name' => $name ) + $section;
+		$section['tree'] = $content[ $name ]['tree'] ?? $section['tree'];
+		$items[]         = array( 'name' => $name ) + $section;
 	}
 	return $items;
 }
@@ -249,7 +267,8 @@ function zola_builder_ui_strings(): array {
 		'stylesSave'   => __( 'Save site styles', 'zola' ),
 		'stylesSaved'  => __( 'Site styles saved', 'zola' ),
 		'stylesError'  => __( 'The site styles could not be saved. Please try again.', 'zola' ),
-		'stylesReset'  => __( 'Back to the saved styles', 'zola' ),
+		'stylesReset'  => __( 'Undo changes', 'zola' ),
+		'stylesResetHint' => __( 'Back to the saved styles', 'zola' ),
 		'stylesMore'   => __( 'More in the Customizer', 'zola' ),
 		'stylesReload' => __( 'Shown once saved.', 'zola' ),
 		'mine'         => __( 'Saved by you', 'zola' ),
@@ -398,6 +417,15 @@ function zola_builder_title_search( string $search ): array {
 }
 
 /**
+ * Query arguments for the language of a list in the editor: the one of what is
+ * edited. A search, and something with no language of its own (a popup), finds
+ * them all. Without Polylang the argument does nothing.
+ */
+function zola_builder_list_language( WP_Post $current, string $search ): array {
+	return array( 'lang' => '' === $search ? zola_builder_post_language( $current->ID ) : '' );
+}
+
+/**
  * The newest items of one kind the user can open in the builder, for the
  * document menu at the top of the editor.
  *
@@ -417,7 +445,7 @@ function zola_builder_document_items( string $type, WP_Post $current, string $se
 		'orderby'          => 'modified',
 		'order'            => 'DESC',
 		'suppress_filters' => false,
-	) + zola_builder_title_search( $search ) );
+	) + zola_builder_list_language( $current, $search ) + zola_builder_title_search( $search ) );
 	$items = array();
 	foreach ( $posts as $post ) {
 		if ( ! zola_builder_user_can_edit( $post->ID ) ) {
@@ -516,7 +544,7 @@ function zola_builder_samples_for_ui( WP_Post $post, string $search = '' ): arra
 		return array( 'items' => array(), 'chosen' => 0 );
 	}
 	$items = array();
-	foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) + zola_builder_title_search( $search ) ) as $item ) {
+	foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) + zola_builder_list_language( $post, $search ) + zola_builder_title_search( $search ) ) as $item ) {
 		$items[] = array( 'id' => $item->ID, 'title' => html_entity_decode( get_the_title( $item ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 	return array( 'items' => $items, 'chosen' => $items ? $items[0]['id'] : 0 );
@@ -537,7 +565,16 @@ function zola_builder_render_shell( int $post_id ): void {
 	$edit_url = get_edit_post_link( $post_id, 'raw' );
 	$title    = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 
+	// The page's own words, in its language; everything else here is in the user's.
+	$content = zola_builder_in_language( zola_builder_content_locale( $post_id ), static fn(): array => array(
+		'elements' => zola_builder_get_elements(),
+		'ready'    => zola_builder_ready_sections(),
+		'saved'    => zola_builder_saved_items(),
+		'tree'     => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
+	) );
+
 	$data = array(
+		'post'         => $post_id,
 		'title'        => $title,
 		'viewUrl'      => $view_url,
 		'previewUrl'   => $preview_url,
@@ -547,7 +584,7 @@ function zola_builder_render_shell( int $post_id ): void {
 		'nonceUrl'     => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 		'hash'         => zola_builder_content_hash( $post ),
 		'canUpload'    => current_user_can( 'upload_files' ),
-		'elements'     => zola_builder_registry_for_ui(),
+		'elements'     => zola_builder_registry_for_ui( $content['elements'] ),
 		'groups'       => zola_builder_groups_for_ui(),
 		'optionGroups' => zola_builder_option_groups_for_ui(),
 		'conditionKeys' => zola_builder_condition_keys(),
@@ -562,15 +599,15 @@ function zola_builder_render_shell( int $post_id ): void {
 		'styles'       => zola_builder_styles_for_ui(),
 		'stylesUrl'    => rest_url( 'zola/v1/builder/styles' ),
 		'icons'        => zola_icon_picker_data(),
-		'ready'        => zola_builder_ready_for_ui(),
-		'saved'        => zola_builder_saved_items(),
+		'ready'        => zola_builder_ready_for_ui( $content['ready'] ),
+		'saved'        => $content['saved'],
 		'canSave'      => current_user_can( 'publish_posts' ),
 		'saveUrl'      => rest_url( 'zola/v1/builder-templates' ),
 		'templates'    => zola_builder_page_templates( $post ),
 		'template'     => get_page_template_slug( $post ) ? get_page_template_slug( $post ) : 'default',
 		'header'       => in_array( $post->post_type, zola_page_header_types(), true ) ? zola_page_header_meta( $post->ID ) : null,
 		'headerChoices' => zola_page_header_choices(),
-		'tree'         => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
+		'tree'         => $content['tree'],
 		'published'    => 'publish' === $post->post_status,
 		'kind'         => 'zola_popup' === $post->post_type ? 'popup' : ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ) ),
 		'documents'    => zola_builder_documents_for_ui( $post ),

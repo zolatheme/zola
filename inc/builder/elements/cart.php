@@ -125,7 +125,7 @@ function zola_builder_render_cart_items(): string {
 	// The totals and cross-sells are parts of their own here.
 	$html = (string) preg_replace( '#<div class="cart-collaterals">\s*</div>#', '', $html );
 	if ( zola_builder_is_preview() && WC()->cart->is_empty() ) {
-		$html = '<p class="zola-el-dyn-empty">' . esc_html__( 'The products in the visitor’s cart show here, with their quantities.', 'zola' ) . '</p>' . $html;
+		$html = '<p class="zola-el-dyn-empty">' . esc_html( zola_builder_note( __( 'The products in the visitor’s cart show here, with their quantities.', 'zola' ) ) ) . '</p>' . $html;
 	}
 	return '<div class="zola-el-cart-items">' . $html . '</div>';
 }

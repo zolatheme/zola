@@ -55,7 +55,7 @@ function zola_builder_render_lottie( array $atts ): string {
 	$style = zola_builder_style( zola_builder_device_vars( 'lottie-w', $atts, 'width' ) + array( '--zb-lottie-ratio' => $atts['ratio'] ) );
 	$class = 'zola-el-lottie zola-el-at-' . $atts['align'];
 	if ( '' === $src ) {
-		return zola_builder_is_preview() ? '<div class="' . esc_attr( $class ) . ' zola-el-lottie--empty"' . zola_builder_style_attr( $style ) . '><span>' . esc_html__( 'Choose a Lottie file', 'zola' ) . '</span></div>' : '';
+		return zola_builder_is_preview() ? '<div class="' . esc_attr( $class ) . ' zola-el-lottie--empty"' . zola_builder_style_attr( $style ) . '><span>' . esc_html( zola_builder_note( __( 'Choose a Lottie file', 'zola' ) ) ) . '</span></div>' : '';
 	}
 	$named = '' !== $atts['label'];
 	$pause = '' !== $atts['loop'] && 'view' === $atts['play'];
