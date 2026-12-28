@@ -708,3 +708,105 @@ fieldset.zola-starter__field > label {
 		flex-wrap: wrap;
 	}
 }
+
+/* Zola > AI (inc/admin/ai.php). */
+.zola-ai > .description {
+	max-width: 78ch;
+}
+
+.zola-ai .zola-settings__panel {
+	max-width: 900px;
+	box-sizing: border-box;
+	margin-block: 12px;
+	padding-block: 18px;
+}
+
+.zola-ai__switch {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 18px;
+}
+
+.zola-ai__switch p {
+	margin: 0;
+}
+
+.zola-ai .zola-settings__name {
+	display: block;
+	margin-block-end: 6px;
+}
+
+.zola-ai .zola-settings__link input {
+	flex: 1 1 320px;
+	max-width: 560px;
+}
+
+.zola-ai details {
+	margin-block-start: 12px;
+	padding-block-start: 12px;
+	border-block-start: 1px solid #f0f0f1;
+}
+
+.zola-ai summary {
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.zola-ai details > :not(summary) {
+	margin-block-start: 12px;
+}
+
+.zola-ai__app h3 {
+	margin: 0;
+}
+
+.zola-ai__app form {
+	margin-block-start: 14px;
+}
+
+.zola-ai__app label {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin-block-end: 8px;
+}
+
+.zola-ai__app input[type="checkbox"] {
+	flex: none;
+	margin: 2px 0 0;
+}
+
+.zola-ai__tools {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+	column-gap: 18px;
+}
+
+.zola-ai__tools legend {
+	margin-block-end: 8px;
+	color: #50575e;
+}
+
+.zola-ai__log {
+	max-height: 320px;
+	overflow: auto;
+}
+
+.zola-ai__buttons {
+	display: flex;
+	gap: 14px;
+	margin-block-start: 18px;
+}
+
+.zola-ai__checks li {
+	display: flex;
+	align-items: baseline;
+	gap: 10px;
+	margin-block-end: 10px;
+}
+
+.zola-ai label .description,
+.zola-ai__checks .description {
+	display: block;
+}

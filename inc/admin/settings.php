@@ -256,6 +256,7 @@ function zola_settings_modules(): array {
 		'zola_cookie_notice_enabled' => array( 'group' => 'general', 'icon' => 'cookie', 'title' => __( 'Cookie notice', 'zola' ), 'text' => __( 'Asks visitors about cookies on their first visit.', 'zola' ), 'default' => false, 'more' => $tab( 'notices' ) ),
 		'zola_age_gate'              => array( 'group' => 'general', 'icon' => 'user-shield', 'title' => __( 'Age gate', 'zola' ), 'text' => __( 'Asks visitors to confirm their age before they see the site.', 'zola' ), 'default' => false, 'more' => $tab( 'notices' ) ),
 		'zola_maintenance'           => array( 'group' => 'general', 'icon' => 'lock', 'title' => __( 'Coming soon page', 'zola' ), 'text' => __( 'Closes the site to visitors and shows them one page.', 'zola' ), 'default' => 'off', 'off' => 'off', 'on' => 'coming', 'more' => $tab( 'maintenance' ) ),
+		'zola_ai'                    => array( 'group' => 'general', 'icon' => 'robot', 'title' => __( 'AI apps', 'zola' ), 'text' => __( 'An AI app you use can build and change the site when you ask it to.', 'zola' ), 'default' => false, 'more' => zola_ai_screen_url() ),
 	);
 	if ( class_exists( 'WooCommerce' ) ) {
 		$modules += array(

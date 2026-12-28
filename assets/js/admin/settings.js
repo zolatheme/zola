@@ -1,6 +1,20 @@
-/* Zola > Settings: says how many changes are not saved yet, warns before leaving with some, and copies the secret link. */
+/* Zola > Settings: says how many changes are not saved yet and warns before leaving with some. There and in Zola > AI: copies an address. */
 ( function () {
 	'use strict';
+
+	document.addEventListener( 'click', function ( event ) {
+		var button = event.target.closest( '[data-zola-copy]' );
+		if ( ! button ) {
+			return;
+		}
+		var field = document.getElementById( button.getAttribute( 'data-zola-copy' ) );
+		field.select();
+		if ( navigator.clipboard ) {
+			navigator.clipboard.writeText( field.value ).then( function () {
+				button.textContent = button.dataset.done;
+			} ).catch( function () {} ); // The address stays selected, ready for the keyboard.
+		}
+	} );
 
 	var form = document.querySelector( '.zola-settings__form' );
 	if ( ! form ) {
@@ -39,20 +53,6 @@
 	window.addEventListener( 'beforeunload', function ( event ) {
 		if ( ! leaving && changes() ) {
 			event.preventDefault();
-		}
-	} );
-
-	form.addEventListener( 'click', function ( event ) {
-		var button = event.target.closest( '[data-zola-copy]' );
-		if ( ! button ) {
-			return;
-		}
-		var field = document.getElementById( button.getAttribute( 'data-zola-copy' ) );
-		field.select();
-		if ( navigator.clipboard ) {
-			navigator.clipboard.writeText( field.value ).then( function () {
-				button.textContent = button.dataset.done;
-			} ).catch( function () {} ); // The address stays selected, ready for the keyboard.
 		}
 	} );
 }() );

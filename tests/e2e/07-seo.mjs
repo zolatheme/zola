@@ -85,12 +85,14 @@ export default async function ( ui, check ) {
 	}
 
 	// In the post editor, an SEO plugin's content analysis is handed the builder's HTML instead of what is stored, before and after a change.
-	await live.goto( site.admin + `post.php?post=${ made.id }&action=edit` );
-	await live.waitForFunction( () => window.wp && window.wp.data && window.wp.data.select( 'core/editor' ) && window.wp.data.select( 'core/editor' ).getEditedPostContent().includes( 'wp:zola/' ) );
-	const analysed = await live.evaluate( () => {
-		const { select } = window.wp.data;
-		return [ select( 'core/editor' ).getEditedPostContent(), window.wp.blocks.serialize( select( 'core/block-editor' ).getBlocks() ) ].map( ( content ) => window.wp.hooks.applyFilters( 'rank_math_content', content ) );
-	} );
-	check( 'the post editor hands SEO analysis the page as visitors see it', !! await live.evaluate( () => window.zolaSeoContent ) && analysed.every( ( content ) => content.includes( 'zola-el-slider' ) && ! content.includes( 'wp:zola/' ) ), analysed.map( ( content ) => content.slice( 0, 200 ) ) );
+	if ( site.seo ) {
+		await live.goto( site.admin + `post.php?post=${ made.id }&action=edit` );
+		await live.waitForFunction( () => window.wp && window.wp.data && window.wp.data.select( 'core/editor' ) && window.wp.data.select( 'core/editor' ).getEditedPostContent().includes( 'wp:zola/' ) );
+		const analysed = await live.evaluate( () => {
+			const { select } = window.wp.data;
+			return [ select( 'core/editor' ).getEditedPostContent(), window.wp.blocks.serialize( select( 'core/block-editor' ).getBlocks() ) ].map( ( content ) => window.wp.hooks.applyFilters( 'rank_math_content', content ) );
+		} );
+		check( 'the post editor hands SEO analysis the page as visitors see it', !! await live.evaluate( () => window.zolaSeoContent ) && analysed.every( ( content ) => content.includes( 'zola-el-slider' ) && ! content.includes( 'wp:zola/' ) ), analysed.map( ( content ) => content.slice( 0, 200 ) ) );
+	}
 	await live.close();
 }

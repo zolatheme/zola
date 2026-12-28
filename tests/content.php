@@ -11,6 +11,9 @@ require __DIR__ . '/bootstrap.php';
 $admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 wp_set_current_user( (int) $admin[0] );
 
+// An SEO plugin may be set to change links in the content: here the theme's own markup is read.
+add_filter( 'rank_math/link/add_attributes', '__return_false' );
+
 // Everything on the site as it is now, to tell at the end that the tests changed none of it.
 $stored_posts = static fn(): array => array_column( $GLOBALS['wpdb']->get_results( "SELECT ID, CONCAT( post_status, post_modified, MD5( post_content ) ) AS state FROM {$GLOBALS['wpdb']->posts}", ARRAY_A ), 'state', 'ID' );
 $stored_start = $stored_posts();

@@ -8,8 +8,9 @@ A fast multipurpose WordPress theme with its own live drag-and-drop page builder
 
 **Zola Builder**: a page builder inside the theme. Lay a page out on the page itself: drag elements in, type on the page, and see every change as visitors will. No page builder plugin needed.
 
-- more than 125 elements in seven groups: layout, content, media, interactive, header and navigation, dynamic content and shop
-- a library of 102 designs in your colors and fonts: sections, headers, footers, mega menus, popups and shop pages
+- more than 130 elements in seven groups: layout, content, media, interactive, header and navigation, dynamic content and shop
+- a library of 110 designs in your colors and fonts: sections, headers, footers, mega menus, popups, cookie notices and shop pages
+- more than 3,400 icons, and SVG files or pictures of your own beside them
 - separate desktop, tablet and phone values, and hiding per device
 - display conditions joined with and/or: signed in or not, a role, start and end dates, a language, and the product shown (stock, price, discount, category)
 - Synced Blocks: change a part once and it changes on every page that shows it
@@ -26,12 +27,14 @@ A fast multipurpose WordPress theme with its own live drag-and-drop page builder
 - Header Builder in the Customizer, and a header for each page (solid, or over the first section)
 - site templates made in the builder: header, footer, single posts, blog and archives, search results, the 404 page, product pages and the shop, for everything or for one category or item
 - new pages created, published and set as the homepage without leaving the builder
+- a setup in four steps for a new site: name, logo and colors, the features it uses, the first pages, and a list of what is left to do
 - one Settings screen that turns features on and off
 - headers and footers made in the builder, menus with tags, icons and mega menus, and popups
 - starter sites (business, studio, shop, café, app or blog): seen with your logo and colors first, added in one step, and removed again if you change your mind
 - saved items and saved Blocks to use again
-- live search, Load more and infinite scroll, lightbox, cookie notice, maintenance and coming-soon modes (with a secret link for clients)
-- contact forms with fields of your own; messages kept in the dashboard and downloaded as CSV
+- live search, Load more and infinite scroll, lightbox, a cookie notice and an age gate for the whole site, maintenance and coming-soon modes (with a secret link for clients)
+- forms with fields of your own, for contact, bookings, price requests or a newsletter: fields that wait for an answer, a page or an email of thanks after sending; messages kept in the dashboard for as long as you say and downloaded as CSV
+- AI apps such as Claude or ChatGPT can build and change the site when you ask them to, over the Model Context Protocol: off until you turn it on, only looking until you allow more
 
 **WooCommerce**
 
@@ -70,7 +73,7 @@ From a zip:
 
 1. In the dashboard, go to **Appearance > Themes > Add New Theme > Upload Theme** and choose the Zola zip file.
 2. Activate Zola, or a child theme of it if you plan to change its files.
-3. Open **Zola > Starter sites** to add a whole site, or open any page and choose **Edit with Zola Builder**.
+3. Go through **Zola > Setup** (it opens by itself on a new site), add a whole site in **Zola > Starter sites**, or open any page and choose **Edit with Zola Builder**.
 4. For a shop, install WooCommerce, open its Cart, Checkout and My account pages in Zola Builder, add a layout from **Sections**, and turn on at least one payment method.
 
 From the repository:
@@ -80,6 +83,14 @@ From the repository:
     git clone https://github.com/zolatheme/zola-child.git
 
 Then activate **Zola Child**. Settings and content live in the database and media in `wp-content/uploads`, so a clone gives the code, not a site's content.
+
+## Connecting an AI App
+
+1. Turn it on in **Zola > AI** and copy the address shown there.
+2. In the app, add a connector (MCP server) with that address. For Claude Code: `claude mcp add --transport http zola <address>`.
+3. The app opens your site: sign in, choose whether it may only look or also make changes, and let it in.
+
+The site has to be on HTTPS and reachable from the internet; an app on the same computer can also use a local site. The app works as you and never gets your password, code or tokens. What each app may do, what it did last and a button to disconnect it are in **Zola > AI**.
 
 ## Updating
 

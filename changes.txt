@@ -9,8 +9,8 @@ First release.
 
 Zola Builder
 * Live drag-and-drop page builder inside the theme: no page builder plugin needed.
-* More than 125 elements in seven groups: Layout, Content, Media, Interactive, Header and navigation, Dynamic content and Shop.
-* A library of 102 designs, each drawn with the site's own colors and fonts before it is added: sections, headers, footers, mega menus, popups, the 404 page, Coming soon and the shop's pages, with 29 pictures drawn for the theme.
+* More than 130 elements in seven groups: Layout, Content, Media, Interactive, Header and navigation, Dynamic content and Shop.
+* A library of 110 designs, each drawn with the site's own colors and fonts before it is added: sections, headers, footers, mega menus, popups, cookie notices, age gates, the 404 page, Coming soon and the shop's pages, with 29 pictures drawn for the theme.
 * Saved items and saved Blocks; separate desktop, tablet and phone values; hide per device; undo and redo.
 * Display conditions joined with "and" and "or": signed in, role, dates, language, and the product shown (stock, price, discount, type, category, tag, brand, related products and up-sells), also on each card of a list.
 * Synced Block: save a part of a page as a Block and show it anywhere; a change to the Block shows on every page. "Save for reuse" asks whether to keep a copy or a Synced Block, and Detach turns one back into elements of the page.
@@ -23,7 +23,8 @@ Zola Builder
 * Dark mode: always, as the visitor's device asks, or with a button (in the corner, or the Dark Mode Button element), with a dark value for each color.
 * Every element can set its letters (font, weight, line height, letter spacing) and change color, shadow, place and size when pointed at. Backgrounds can be a silent video, a repeated or still picture, a pattern or a gradient. Buttons come in five styles and three sizes.
 * Loops and dynamic elements: Posts Query, Terms Query, Repeater and the post elements that read the item shown.
-* Contact form with fields of your own, messages kept in the dashboard and a CSV download (the button shows only when there are messages).
+* Forms for contact, bookings, price requests and newsletters, with fields of your own: a field can wait for the answer to one before it, labels can sit inside, and a newsletter fits in one line. After sending: words, another page, or an email of thanks. Messages are kept in the dashboard, listed by form, for as many days as you say, with a CSV download (the button shows only when there are messages).
+* More than 3,400 icons to search in the builder, and icons of your own: an SVG file is read into plain shapes, or a picture is used as it is.
 * Every button, input and dropdown in the builder, with the Add panel's tabs, elements and sections, the layers and the element toolbar, share one look: the same background, border, corners and height, a darker border on hover, and the same blue focus ring (blue buttons keep their own).
 * Add right on the page: a + shows between two elements (and between columns, where it adds a column at once) and in the middle of an empty container. The place stays marked while the Add panel is open.
 * One color control: a button that names the color, opening a picker with the site's colors and gradients by name, a shade area, a hue slider, a hex box, a color picker for the screen (in browsers that have one) and opacity. A see-through theme color still follows the Customizer.
@@ -40,12 +41,15 @@ Site building
 * Header Builder in the Customizer, a header for each page (solid, or over the first section) and popups.
 * Headers made in the builder: rows and columns, an Announcement Bar that can be closed, and a header that stays while scrolling, gets lower, slides in or hides on the way down.
 * Menu items with a tag such as New or Sale, an icon, and mega menus that start from a design, set in Appearance > Menus or beside the menu in the builder.
+* Zola > Setup: a new site in four steps, with its name, logo and colors, the features it uses, the first pages, and a list of what is left to do.
+* AI apps such as Claude or ChatGPT can build and change the site when asked to (Zola > AI, over the Model Context Protocol). Off until it is turned on; each app is let in by a person, only looks until more is allowed, and can be disconnected at any time.
 * Starter sites: a business, studio, shop, café, app or blog site in one step, seen first as it would be with your own logo and colors. An import that fails leaves nothing behind, and a starter site can be removed again.
 * Site templates made in the builder: header, footer, single posts, blog and archives, search results, the 404 page, product pages and the shop. Make one from a ready-made start, use a Block you have, or make one only for a category, tag, page, post or product, in Zola > Site Builder or the builder's document menu. A draft changes nothing for visitors.
 * Create pages, posts and Blocks in the builder, publish them, and set a page as the homepage there.
-* Zola > Settings: a Modules tab turns features on and off; the shop, single posts, custom code, maintenance, speed and connections have tabs of their own. Products per page can be any number from 1 to 100.
+* Zola > Settings: a Modules tab turns features on and off; the shop, single posts, notices, forms, custom code, maintenance, speed and connections have tabs of their own. Products per page can be any number from 1 to 100.
 * Maintenance and coming-soon modes can let chosen roles in, and a secret link shows the closed site to a client for a week.
-* Live search, Load more and infinite scroll, lightbox, cookie notice, maintenance and coming-soon modes.
+* A cookie notice and an age gate for the whole site or only the shop, the theme's own or made in the builder.
+* Live search, Load more and infinite scroll, lightbox, maintenance and coming-soon modes.
 
 WooCommerce
 * Product, shop, cart, checkout, thank-you and account pages laid out in the builder, with designs for each.

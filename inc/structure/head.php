@@ -106,7 +106,7 @@ function zola_get_meta_description(): string {
 	return zola_trim_description( $text );
 }
 
-/** A list page in one line: its name, then the titles it shows ("News — First post, Second post"). */
+/** A list page in one line: its name, then the titles it shows ("News — First post, Second post"), or the site's name while it is empty. */
 function zola_listing_summary(): string {
 	global $wp_query;
 	$titles = array();
@@ -114,9 +114,6 @@ function zola_listing_summary(): string {
 		$titles[] = wp_strip_all_tags( get_the_title( $post ) );
 	}
 	$titles = array_filter( $titles );
-	if ( ! $titles ) {
-		return '';
-	}
 	if ( is_home() || is_front_page() ) {
 		$name = is_front_page() ? get_bloginfo( 'name' ) : get_the_title( (int) get_option( 'page_for_posts' ) );
 	} elseif ( is_author() ) {
@@ -127,8 +124,8 @@ function zola_listing_summary(): string {
 		$name = wp_strip_all_tags( get_the_archive_title() );
 		remove_filter( 'get_the_archive_title_prefix', '__return_empty_string' );
 	}
-	$name = trim( $name );
-	return ( '' === $name ? '' : $name . ' — ' ) . implode( ', ', $titles );
+	$about = $titles ? implode( ', ', $titles ) : ( is_front_page() ? '' : get_bloginfo( 'name' ) );
+	return implode( ' — ', array_filter( array( trim( $name ), $about ) ) );
 }
 
 /**

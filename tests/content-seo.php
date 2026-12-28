@@ -147,6 +147,11 @@ $listed = static function ( array $query ): array {
 };
 [ $text, $url, $tag ] = $listed( array( 'cat' => $cat['term_id'] ) );
 zola_check( 'list: a category with no description is described by its name and the titles it shows', 'SEO list test — Third listed, Second listed, First listed' === $text, $text );
+$no_tagline = static fn(): string => '';
+add_filter( 'option_blogdescription', $no_tagline );
+$text = $listed( array( 'cat' => $cat['term_id'], 'post__in' => array( 0 ) ) )[0];
+remove_filter( 'option_blogdescription', $no_tagline );
+zola_check( 'list: one with nothing in it yet is described by its name and the site’s', 'SEO list test — ' . trim( wp_strip_all_tags( get_bloginfo( 'name' ) ) ) === $text, $text );
 zola_check( 'list: its canonical address is printed', get_term_link( $cat['term_id'] ) === $url && str_contains( $tag, 'rel="canonical" href="' . esc_url( $url ) . '"' ), $tag );
 wp_update_term( $cat['term_id'], 'category', array( 'description' => 'Notes on lists.' ) );
 zola_check( 'list: a description written for it wins', 'Notes on lists.' === $listed( array( 'cat' => $cat['term_id'] ) )[0] );

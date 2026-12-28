@@ -2,6 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { launch, check, finish, dir } from './lib.mjs';
+import checkAi from './shop/ai.mjs';
 import checkEditing from './shop/editing.mjs';
 import checkRules from './shop/rules.mjs';
 import checkStyles from './shop/styles.mjs';
@@ -11,7 +12,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or other parts' names below, with commas between) runs those alone.
 	if ( process.env.ONLY ) {
-		const parts = { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, builtHeader, starterSites, setupScreen, checkoutPage, cartPage, accountPage, settingsScreen, notices, shopRules: () => checkRules( browser ), siteStyles: () => checkStyles( browser ), editing: () => checkEditing( browser ) };
+		const parts = { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, builtHeader, starterSites, setupScreen, checkoutPage, cartPage, accountPage, settingsScreen, notices, shopRules: () => checkRules( browser ), siteStyles: () => checkStyles( browser ), aiApps: () => checkAi( browser ), editing: () => checkEditing( browser ) };
 		for ( const name of process.env.ONLY.split( ',' ) ) {
 			await parts[ name ]();
 		}
@@ -64,6 +65,7 @@ try {
 	await settingsScreen();
 	await checkRules( browser );
 	await checkStyles( browser );
+	await checkAi( browser );
 	await checkEditing( browser );
 } catch ( error ) {
 	if ( 'only' !== error ) {
@@ -1028,7 +1030,7 @@ async function settingsScreen() {
 		const shot = async ( name ) => process.env.SHOTS && screen.screenshot( { path: `${ process.env.SHOTS }/${ name }.png` } );
 
 		await tab( 'modules' );
-		check( 'settings: the modules are switches with a count of those on', 14 === await screen.locator( '.zola-switch[role="switch"]' ).count() && /\d+ .*7/.test( await screen.locator( '.zola-settings__group-head span' ).last().textContent() ) );
+		check( 'settings: the modules are switches with a count of those on', 15 === await screen.locator( '.zola-switch[role="switch"]' ).count() && /\d+ .*7/.test( await screen.locator( '.zola-settings__group-head span' ).last().textContent() ) );
 		check( 'settings: nothing is said before a change', '' === await screen.locator( '.zola-settings__changes' ).textContent() );
 		await screen.locator( '#zola_sticky_add_to_cart' ).check();
 		await screen.locator( '#zola_shop_quick_view' ).uncheck();

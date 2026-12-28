@@ -108,6 +108,7 @@ switch ( $command ) {
 			'home'    => home_url( '/' ),
 			'admin'   => admin_url(),
 			'theme'   => set_url_scheme( get_template_directory_uri(), (string) wp_parse_url( home_url(), PHP_URL_SCHEME ) ),
+			'seo'     => defined( 'RANK_MATH_VERSION' ),
 			'cookies' => $cookies,
 		) );
 		break;

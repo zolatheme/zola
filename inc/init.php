@@ -3,7 +3,7 @@
  * Loads the theme's code, grouped by job:
  *
  * - admin/         dashboard screens, the Customizer, the Site Builder and starter sites
- * - extensions/    optional front-end features (cookie notice, lightbox, live search, load more, popups)
+ * - extensions/    optional front-end features (cookie notice, lightbox, live search, load more, popups, AI apps)
  * - icons/         the icon set elements draw from (Tabler Icons, MIT)
  * - integrations/  support for plugins (language and SEO plugins)
  * - structure/     what templates print: head tags, header, mega menus, posts, breadcrumbs
@@ -26,6 +26,9 @@ require_once ZOLA_DIR . '/inc/extensions/live-search/live-search.php';
 require_once ZOLA_DIR . '/inc/extensions/load-more/load-more.php';
 require_once ZOLA_DIR . '/inc/extensions/popups/popups.php';
 require_once ZOLA_DIR . '/inc/extensions/notices/notices.php';
+require_once ZOLA_DIR . '/inc/extensions/ai/ai.php';
+require_once ZOLA_DIR . '/inc/extensions/ai/connections.php';
+require_once ZOLA_DIR . '/inc/extensions/ai/oauth.php';
 require_once ZOLA_DIR . '/inc/icons/icons.php';
 require_once ZOLA_DIR . '/inc/icons/own.php';
 require_once ZOLA_DIR . '/inc/integrations/multi-language/multi-language.php';
@@ -40,6 +43,7 @@ require_once ZOLA_DIR . '/inc/admin/starter-sites/preview.php';
 require_once ZOLA_DIR . '/inc/admin/starter-sites/screen.php';
 require_once ZOLA_DIR . '/inc/admin/settings.php';
 require_once ZOLA_DIR . '/inc/admin/setup.php';
+require_once ZOLA_DIR . '/inc/admin/ai.php';
 require_once ZOLA_DIR . '/inc/admin/admin.php';
 require_once ZOLA_DIR . '/inc/blocks/blocks.php';
 require_once ZOLA_DIR . '/inc/builder/builder.php';
