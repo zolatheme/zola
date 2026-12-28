@@ -39,7 +39,7 @@ function zola_builder_register_form_element(): void {
 			'consent'  => array( 'type' => 'toggle', 'label' => __( 'Ask visitors to accept the privacy policy', 'zola' ) ),
 			'button'   => array( 'type' => 'text', 'label' => __( 'Button label', 'zola' ) ),
 			'thanks'   => array( 'type' => 'text', 'label' => __( 'Shown after sending', 'zola' ) ),
-			'columns'  => array( 'type' => 'select', 'label' => __( 'Name and email', 'zola' ), 'default' => 'side', 'choices' => array( 'side' => __( 'Side by side', 'zola' ), 'stack' => __( 'One under the other', 'zola' ) ), 'control' => 'buttons' ),
+			'columns'  => array( 'type' => 'select', 'label' => __( 'Name and email', 'zola' ), 'default' => 'side', 'choices' => array( 'side' => __( 'Side by side', 'zola' ), 'stack' => __( 'One under the other', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'side' => 'layout-columns', 'stack' => 'layout-rows' ) ),
 			'keep'     => array( 'type' => 'select', 'label' => __( 'Where messages go', 'zola' ), 'default' => 'both', 'choices' => array( 'both' => __( 'By email and to the dashboard', 'zola' ), 'email' => __( 'By email only', 'zola' ), 'dashboard' => __( 'To the dashboard only', 'zola' ) ) ),
 		),
 		'styles'    => array( 'zola-builder-extra' ),

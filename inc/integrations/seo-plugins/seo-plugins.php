@@ -3,10 +3,10 @@
  * Working with SEO plugins. When one is active it prints the description,
  * canonical address, share tags and schema, and the theme steps aside (see
  * zola_has_seo_plugin()). What the plugin cannot know on its own is what a
- * Zola Builder page says: its elements are stored as shortcodes, so a plugin
- * reading the stored content sees tags where the visitor sees words,
- * headings, links and pictures. These hooks hand Rank Math the page as the
- * visitor gets it. Each does nothing without the plugin.
+ * Zola Builder page shows: only the words and options of its elements are
+ * stored, not the pictures, links and lists made from them. These hooks hand
+ * Rank Math the page as the visitor gets it. Each does nothing without the
+ * plugin.
  *
  * @package Zola
  */
@@ -17,13 +17,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Does this stored content hold builder elements? */
 function zola_seo_has_builder_content( string $content ): bool {
-	return str_contains( $content, '[zola_' ) && (bool) zola_builder_tokenize( $content );
+	return (bool) zola_builder_used_elements( $content );
 }
 
 /**
  * Rank Math's %excerpt% (the default description of posts and pages, which
  * its share tags and schema reuse) is the first paragraph of the stored
- * content, which on a builder page is shortcode markup. Give it the page's
+ * content, which on a builder page may be a button's label. Give it the page's
  * words instead, unless an excerpt was written by hand.
  *
  * @param array $replacements Variable => value.
@@ -119,7 +119,7 @@ function zola_rank_math_sitemap_images( $images, $post_id ) {
 }
 add_filter( 'rank_math/sitemap/urlimages', 'zola_rank_math_sitemap_images', 10, 2 );
 
-/** Rank Math counts a post's internal and external links from its HTML: give it the builder's, not the shortcodes. */
+/** Rank Math counts a post's internal and external links from its HTML: give it the builder's, not what is stored. */
 function zola_rank_math_link_content( $content ) {
 	return is_string( $content ) && zola_seo_has_builder_content( $content ) ? zola_builder_render_html( $content ) : $content;
 }
@@ -128,7 +128,7 @@ add_filter( 'rank_math/links/content', 'zola_rank_math_link_content' );
 /**
  * In the post editor, Rank Math scores the content for the focus keyword:
  * its length, headings, links and image alt text. Builder elements sit there
- * as Shortcode blocks, so hand it each block's HTML as the visitor sees it.
+ * the way they are stored, so hand it the HTML of each as the visitor sees it.
  * A block changed since the page opened is scored as written.
  */
 function zola_rank_math_editor_content( string $hook ): void {
@@ -143,11 +143,13 @@ function zola_rank_math_editor_content( string $hook ): void {
 	$pairs = array();
 	$walk  = static function ( array $blocks ) use ( &$walk, &$pairs ): void {
 		foreach ( $blocks as $block ) {
-			$text = trim( (string) ( $block['innerHTML'] ?? '' ) );
-			if ( 'core/shortcode' === $block['blockName'] && zola_seo_has_builder_content( $text ) ) {
+			$element = '' !== zola_builder_block_tag( (string) $block['blockName'] );
+			$text    = trim( $element ? serialize_block( $block ) : (string) $block['innerHTML'] );
+			if ( $element || ( 'core/shortcode' === $block['blockName'] && zola_seo_has_builder_content( $text ) ) ) {
 				$pairs[] = array( $text, zola_builder_render_html( $text ) );
+			} else {
+				$walk( $block['innerBlocks'] );
 			}
-			$walk( $block['innerBlocks'] ?? array() );
 		}
 	};
 	if ( has_blocks( $post->post_content ) ) {

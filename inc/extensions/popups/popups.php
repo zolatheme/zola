@@ -333,7 +333,7 @@ function zola_popups_save( int $post_id ): void {
 }
 add_action( 'save_post_zola_popup', 'zola_popups_save' );
 
-/** The popup's screen shows the builder button in place of the text box, which would only show shortcodes. */
+/** The popup's screen shows the builder button in place of the text box, which would only show how it is stored. */
 function zola_popups_admin_style(): void {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	if ( $screen && 'zola_popup' === $screen->post_type && 'post' === $screen->base ) {

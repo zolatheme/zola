@@ -42,14 +42,15 @@ function zola_builder_register_account_elements(): void {
 		'help'    => __( 'Goes inside an Account element: the links to the dashboard, orders, addresses, account details and signing out.', 'zola' ),
 		'options' => array(
 			'layout' => array(
-				'type'    => 'select',
-				'label'   => __( 'Layout', 'zola' ),
-				'default' => 'list',
-				'choices' => array(
-					'list' => __( 'A list, one under another', 'zola' ),
-					'tabs' => __( 'Tabs in a row', 'zola' ),
+				'type'         => 'select',
+				'label'        => __( 'Layout', 'zola' ),
+				'default'      => 'list',
+				'choices'      => array(
+					'list' => __( 'List', 'zola' ),
+					'tabs' => __( 'Tabs', 'zola' ),
 				),
-				'control' => 'buttons',
+				'control'      => 'buttons',
+				'choice_icons' => array( 'list' => 'layout-rows', 'tabs' => 'layout-columns' ),
 			),
 		),
 		'render'  => 'zola_builder_render_account_navigation',

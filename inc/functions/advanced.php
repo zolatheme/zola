@@ -14,17 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 /* ---------- code in every page ---------- */
 
 /**
- * Keep code as typed for people who may post any HTML; others get what posts allow.
- * Only they can change the settings anyway (capability unfiltered_html).
- *
- * @param mixed $value The code.
- */
-function zola_sanitize_page_code( $value ): string {
-	$value = is_string( $value ) ? $value : '';
-	return current_user_can( 'unfiltered_html' ) ? $value : wp_kses_post( $value );
-}
-
-/**
  * Print one of the code settings, never in the builder's preview (analytics would count the editor).
  *
  * @param string $setting "zola_code_head" or "zola_code_footer".

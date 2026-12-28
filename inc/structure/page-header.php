@@ -96,7 +96,7 @@ function zola_page_header_lightness( string $color ): float {
  * section, 'dark' over a light one, '' when it cannot tell (no builder section first).
  */
 function zola_page_header_auto_text( WP_Post $post ): string {
-	if ( ! function_exists( 'zola_builder_parse_content' ) || ! str_contains( $post->post_content, '[zola_' ) ) {
+	if ( ! function_exists( 'zola_builder_parse_content' ) || ! zola_builder_used_elements( $post->post_content ) ) {
 		return '';
 	}
 	$first = null;

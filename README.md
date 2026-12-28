@@ -14,7 +14,7 @@ A fast multipurpose WordPress theme with its own live drag-and-drop page builder
 - display conditions: signed in or not, a role, start and end dates, a language
 - animations on scroll, global colors and site styles
 - undo and redo, keyboard shortcuts, copy and paste between pages
-- pages stored as shortcodes, so they still display if the builder screen is never opened
+- pages stored as readable block markup with real HTML inside, so their words stay on the page even without the theme
 
 **Site building**
 

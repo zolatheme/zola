@@ -19,7 +19,7 @@ function zola_builder_register_menu_element(): void {
 		'styles'  => array( 'zola-builder-nav' ),
 		'options' => array(
 			'menu'      => array( 'type' => 'select', 'label' => __( 'Menu', 'zola' ), 'default' => '', 'choices' => zola_builder_menu_choices() ),
-			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'column', 'choices' => array( 'row' => __( 'Side by side', 'zola' ), 'column' => __( 'Stacked', 'zola' ) ), 'control' => 'buttons', 'responsive' => true ),
+			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'column', 'choices' => array( 'row' => __( 'Side by side', 'zola' ), 'column' => __( 'Stacked', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'row' => 'layout-columns', 'column' => 'layout-rows' ), 'responsive' => true ),
 			'depth'     => array( 'type' => 'number', 'label' => __( 'Levels', 'zola' ), 'default' => '1', 'min' => 1, 'max' => 3 ),
 			'gap'       => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '8px' ),
 			'label'     => array( 'type' => 'text', 'label' => __( 'Name, for screen readers', 'zola' ) ),

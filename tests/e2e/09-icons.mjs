@@ -36,7 +36,7 @@ export default async function ( ui, check ) {
 	const cleared = { svg: await selected.locator( 'svg' ).count(), name: await toggle.locator( '.zb-icon-pick__name' ).textContent() };
 	check( '"No icon" takes it away', 0 === cleared.svg && t( 'No icon' ) === cleared.name, cleared );
 	await ui.undo();
-	check( 'and undo brings back the icon chosen before', 1 === await selected.locator( 'svg.zola-icon-box__svg' ).count() && ( await ui.save() ).includes( 'icon="shield-check"' ) );
+	check( 'and undo brings back the icon chosen before', 1 === await selected.locator( 'svg.zola-icon-box__svg' ).count() && ( await ui.save() ).includes( '"icon":"shield-check"' ) );
 
 	// Button: an icon after the label.
 	await ui.add( 'zola_button' );
@@ -48,7 +48,7 @@ export default async function ( ui, check ) {
 	check( 'a button shows its icon after the label in the editor', 1 === await frame.locator( '.zb-selected.zola-el-button--icon-after' ).count() );
 
 	const saved = await ui.save();
-	check( 'the icons are saved by name', saved.includes( 'icon="shield-check"' ) && saved.includes( 'icon="arrow-narrow-right" icon_at="after"' ), saved.slice( -600 ) );
+	check( 'the icons are saved by name', saved.includes( '"icon":"shield-check"' ) && saved.includes( '"icon":"arrow-narrow-right","iconAt":"after"' ), saved.slice( -600 ) );
 
 	const live = await ui.context.newPage();
 	await live.goto( fixture( 'publish', site.page ) );

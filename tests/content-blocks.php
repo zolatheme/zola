@@ -25,6 +25,17 @@ foreach ( zola_builder_get_elements() as $tag => $element ) {
 	}
 }
 zola_check( 'blocks: every element has a group the panel shows and an icon from the set', ! $lost && array( 'layout', 'content', 'media', 'interactive', 'navigation', 'dynamic', 'shop' ) === $groups, implode( ', ', $lost ) );
+$lost = array();
+foreach ( zola_builder_get_elements() as $tag => $element ) {
+	foreach ( $element['options'] as $key => $field ) {
+		foreach ( $field['choice_icons'] ?? array() as $value => $icon ) {
+			if ( ! isset( $field['choices'][ $value ] ) || ! zola_icon_exists( $icon ) ) {
+				$lost[] = "$tag $key $value";
+			}
+		}
+	}
+}
+zola_check( 'blocks: the icons of an option\'s choices are in the set and belong to a choice', ! $lost, implode( ', ', $lost ) );
 $ui = array_column( zola_builder_registry_for_ui(), 'svg', 'tag' );
 zola_check( 'blocks: the panel gets each element\'s icon name', 'section' === ( $ui['zola_section'] ?? '' ) && 'tooltip' === ( $ui['zola_popover'] ?? '' ) );
 

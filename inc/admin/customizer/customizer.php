@@ -632,24 +632,6 @@ function zola_get_header_builder_layout(): array {
 	return is_array( $layout ) ? $layout : zola_header_builder_default_layout();
 }
 
-/** Check whether a header builder element is placed on a selected device layout. */
-function zola_header_builder_has_module( string $module, string $device = 'desktop' ): bool {
-	$layout = zola_get_header_builder_layout();
-	if ( ! in_array( $device, array( 'desktop', 'mobile' ), true ) ) {
-		return false;
-	}
-	$rows = isset( $layout[ $device ]['rows'] ) && is_array( $layout[ $device ]['rows'] ) ? $layout[ $device ]['rows'] : array();
-	foreach ( array( 'top', 'main', 'bottom' ) as $row ) {
-		foreach ( array( 'left', 'center', 'right' ) as $column ) {
-			$items = isset( $rows[ $row ][ $column ] ) && is_array( $rows[ $row ][ $column ] ) ? $rows[ $row ][ $column ] : array();
-			if ( in_array( $module, $items, true ) ) {
-				return true;
-			}
-		}
-	}
-	return false;
-}
-
 /** Add a setting and its matching Customizer control from a small definition. */
 function zola_add_customizer_control( WP_Customize_Manager $wp_customize, string $section_id, string $setting_id, array $control ): void {
 	$wp_customize->add_setting( $setting_id, array(
@@ -2414,11 +2396,6 @@ function zola_product_layout_choices(): array {
 /** Keep the product page layout to its choices. */
 function zola_sanitize_product_layout( $value ): string {
 	return array_key_exists( (string) $value, zola_product_layout_choices() ) ? (string) $value : 'left';
-}
-
-/** Keep the sale badge setting to its two choices. */
-function zola_sanitize_sale_badge( $value ): string {
-	return 'text' === $value ? 'text' : 'percent';
 }
 
 /** Clear the cached typography CSS from the Customizer button. */

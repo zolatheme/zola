@@ -82,14 +82,15 @@ function zola_builder_register_checkout_elements(): void {
 		'help'    => __( 'Goes inside a Thank-you Page element: the order number, date, email, total and payment method.', 'zola' ),
 		'options' => array(
 			'layout' => array(
-				'type'    => 'select',
-				'label'   => __( 'Layout', 'zola' ),
-				'default' => 'row',
-				'choices' => array(
+				'type'         => 'select',
+				'label'        => __( 'Layout', 'zola' ),
+				'default'      => 'row',
+				'choices'      => array(
 					'row'  => __( 'In a row', 'zola' ),
 					'list' => __( 'A list, one under another', 'zola' ),
 				),
-				'control' => 'buttons',
+				'control'      => 'buttons',
+				'choice_icons' => array( 'row' => 'layout-columns', 'list' => 'layout-rows' ),
 			),
 		),
 		'render'  => 'zola_builder_render_order_overview',

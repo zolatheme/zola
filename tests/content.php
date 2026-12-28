@@ -11,6 +11,10 @@ require __DIR__ . '/bootstrap.php';
 $admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 wp_set_current_user( (int) $admin[0] );
 
+// Everything on the site as it is now, to tell at the end that the tests changed none of it.
+$stored_posts = static fn(): array => array_column( $GLOBALS['wpdb']->get_results( "SELECT ID, CONCAT( post_status, post_modified, MD5( post_content ) ) AS state FROM {$GLOBALS['wpdb']->posts}", ARRAY_A ), 'state', 'ID' );
+$stored_start = $stored_posts();
+
 $tree  = static fn( string $content ): array => zola_builder_sanitize_tree( zola_builder_parse_content( $content ) );
 $store = static fn( string $content ): string => zola_builder_serialize_tree( $tree( $content ) );
 $html  = static fn( string $content ): string => (string) apply_filters( 'the_content', $content );
@@ -40,7 +44,7 @@ zola_check( 'tags inside block comments are left alone', str_contains( zola_buil
 
 // Storing.
 $stored = $store( $nested );
-zola_check( 'elements are stored in shortcode blocks', str_starts_with( $stored, "<!-- wp:shortcode -->\n[zola_section" ), $stored );
+zola_check( 'elements are stored as blocks', str_starts_with( $stored, '<!-- wp:zola/section {"bg":"#ffffff"} -->' ), $stored );
 zola_check( 'storing twice changes nothing', $store( $stored ) === $stored );
 zola_check( 'stored content renders the same', trim( $html( $stored ) ) === trim( $html( $nested ) ) );
 
@@ -55,7 +59,8 @@ $mixed = "<!-- wp:paragraph -->\n<p>Before</p>\n<!-- /wp:paragraph -->\n\n<!-- w
 zola_check( 'other blocks stay whole', "raw,$parsed,raw" === $shape( $tree( $mixed ) ), $shape( $tree( $mixed ) ) );
 $settings = "<!-- wp:x/list {\"query\":{\"tax\":{},\"ids\":[]},\"a\":\"\\u003cb\\u003e\"} -->\n<div>In</div>\n<!-- /wp:x/list -->\n\n<!-- wp:x/void {\"o\":{}} /-->";
 zola_check( 'other blocks keep their settings exactly as written', $store( $settings ) === $settings, $store( $settings ) );
-zola_check( 'mixed content round-trips', $store( $mixed ) === $mixed, $store( $mixed ) );
+$twice = $store( $mixed );
+zola_check( 'mixed content round-trips', $twice === str_replace( "<!-- wp:shortcode -->\n$nested\n<!-- /wp:shortcode -->", $stored, $mixed ) && $tree( $twice ) === $tree( $mixed ), $twice );
 zola_check( 'a button inside a group block renders', str_contains( $html( $mixed ), '>In group</a>' ) );
 $split = "<!-- wp:shortcode -->[zola_section]<!-- /wp:shortcode -->\n\n<!-- wp:paragraph -->\n<p>Mid</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->[/zola_section]<!-- /wp:shortcode -->";
 zola_check( 'a section split across blocks is kept', $store( $split ) === $split, $store( $split ) );
@@ -116,5 +121,8 @@ foreach ( array( 'content-*.php' ) as $pattern ) { // More checks, one file per 
 		require $file;
 	}
 }
+
+$stored_changed = array_keys( array_diff_assoc( $stored_start, $stored_posts() ) );
+zola_check( 'nothing that was on the site has changed', ! $stored_changed, implode( ', ', $stored_changed ) );
 
 zola_finish();

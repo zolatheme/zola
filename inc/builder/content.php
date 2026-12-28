@@ -2,8 +2,10 @@
 /**
  * Zola Builder — content layer.
  *
- * Converts between the shortcodes stored in post_content and the node tree the
- * builder edits, and renders either one. A node is an array with:
+ * Reads post_content into the node tree the builder edits, cleans the tree,
+ * writes it back and renders it. How elements are stored is in markup.php; the
+ * shortcodes read here ([zola_row] …) are the older form, which still works
+ * everywhere and is kept in posts without blocks. A node is an array with:
  *   id       string  Editor-only identifier (never stored).
  *   tag      string  Element tag, or '' for existing content kept verbatim.
  *   atts     array   Option values, unescaped.
@@ -181,94 +183,15 @@ function zola_builder_drop_blank_nodes( array $nodes ): array {
 /**
  * Parse a whole post_content into the tree the builder edits.
  *
- * Blocks other than the Shortcode block stay whole, as verbatim nodes. Content
- * whose builder tags are split across blocks is kept as one verbatim node.
+ * Content whose shortcodes are split across blocks is kept as one verbatim node.
  */
 function zola_builder_parse_content( string $content ): array {
 	if ( '' === trim( $content ) ) {
 		return array();
 	}
-
-	$nodes = array();
 	$stray = false;
-	$parts = has_blocks( $content ) ? zola_builder_top_level_blocks( $content ) : array( array( 'name' => null, 'raw' => $content, 'inner' => $content ) );
-
-	foreach ( $parts as $block ) {
-		$is_shortcode = 'core/shortcode' === $block['name'];
-		if ( null !== $block['name'] && ! $is_shortcode ) {
-			$nodes[] = zola_builder_node( '', array(), $block['raw'] );
-			continue;
-		}
-		$parsed = zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $block['inner'], $stray ) );
-		if ( $is_shortcode && in_array( '', array_column( $parsed, 'tag' ), true ) ) {
-			$parsed = array( zola_builder_node( '', array(), $block['raw'] ) );
-		}
-		$nodes = array_merge( $nodes, $parsed );
-	}
-
-	return $stray ? array( zola_builder_node( '', array(), $content ) ) : $nodes;
-}
-
-/**
- * Split content into its top-level blocks and the HTML between them, each
- * exactly as written.
- *
- * parse_blocks() then serialize_block() would write every block's settings
- * out again, and not always the same way (an empty {} comes back as []), so
- * a block made elsewhere is cut out of the content as it is instead. The
- * tokens come from WordPress' own block parser.
- *
- * @return array<int, array{name: ?string, raw: string, inner: string}> name is null for HTML between blocks.
- */
-function zola_builder_top_level_blocks( string $content ): array {
-	$parser           = new WP_Block_Parser();
-	$parser->document = $content;
-	$parser->offset   = 0;
-	$parts            = array();
-	$depth            = 0;
-	$cursor           = 0;
-	$open             = array( 'name' => null, 'at' => 0, 'inner' => 0 );
-	$html             = static function ( int $from, int $to ) use ( $content, &$parts ): void {
-		if ( $to > $from ) {
-			$text    = substr( $content, $from, $to - $from );
-			$parts[] = array( 'name' => null, 'raw' => $text, 'inner' => $text );
-		}
-	};
-
-	while ( true ) {
-		list( $type, $name, , $at, $length ) = $parser->next_token();
-		if ( 'no-more-tokens' === $type ) {
-			break;
-		}
-		$parser->offset = $at + $length;
-		$end            = $at + $length;
-		if ( 'void-block' === $type && 0 === $depth ) {
-			$html( $cursor, $at );
-			$parts[] = array( 'name' => $name, 'raw' => substr( $content, $at, $length ), 'inner' => '' );
-			$cursor  = $end;
-		} elseif ( 'block-opener' === $type ) {
-			if ( 0 === $depth ) {
-				$html( $cursor, $at );
-				$open = array( 'name' => $name, 'at' => $at, 'inner' => $end );
-			}
-			++$depth;
-		} elseif ( 'block-closer' === $type && $depth > 0 && 0 === --$depth ) {
-			$parts[] = array(
-				'name'  => $open['name'],
-				'raw'   => substr( $content, $open['at'], $end - $open['at'] ),
-				'inner' => substr( $content, $open['inner'], $at - $open['inner'] ),
-			);
-			$cursor  = $end;
-		}
-	}
-
-	if ( $depth > 0 ) {
-		// A block left open runs to the end, as parse_blocks() reads it.
-		$parts[] = array( 'name' => $open['name'], 'raw' => substr( $content, $open['at'] ), 'inner' => substr( $content, $open['inner'] ) );
-	} else {
-		$html( $cursor, strlen( $content ) );
-	}
-	return $parts;
+	$nodes = has_blocks( $content ) ? zola_builder_read_blocks( $content, $stray ) : zola_builder_parse_shortcodes( $content, $stray );
+	return $stray ? array( zola_builder_node( '', array(), $content ) ) : zola_builder_drop_blank_nodes( $nodes );
 }
 
 /* ---------- sanitizing and serializing ---------- */
@@ -370,7 +293,9 @@ function zola_builder_sanitize_tree( $nodes, int $depth = 0 ): array {
 			if ( ! current_user_can( 'unfiltered_html' ) ) {
 				$raw = wp_kses_post( $raw );
 			}
-			if ( $depth > 0 ) {
+			$parts = $depth > 0 ? zola_builder_split_blocks( trim( $raw ) ) : array();
+			if ( $parts && ( count( $parts ) > 1 || null === $parts[0]['name'] || ! $parts[0]['closed'] ) ) {
+				// Inside an element only one whole block may be a comment: any other could end the element early.
 				$raw = (string) preg_replace( '/<!--.*?(?:-->|$)/s', '', $raw );
 			}
 			if ( '' !== trim( $raw ) ) {
@@ -419,7 +344,7 @@ function zola_builder_encode_att( string $value ): string {
 	) );
 }
 
-/** Write one sanitized node as a shortcode. */
+/** Write one sanitized node as a shortcode, for posts without blocks. */
 function zola_builder_serialize_node( array $node ): string {
 	$tag = $node['tag'];
 	if ( '' === $tag ) {
@@ -443,9 +368,9 @@ function zola_builder_serialize_node( array $node ): string {
 /**
  * Write a sanitized tree as post_content.
  *
- * Elements go inside Shortcode blocks so the block editor leaves them intact.
- * Posts that still hold classic (block-free) content keep plain shortcodes,
- * because adding a block would switch off its automatic paragraphs.
+ * Elements are written as blocks (see markup.php). Posts that still hold
+ * classic (block-free) content get shortcodes, because one block would switch
+ * off the automatic paragraphs of the whole post.
  */
 function zola_builder_serialize_tree( array $tree ): string {
 	$use_blocks = true;
@@ -455,12 +380,7 @@ function zola_builder_serialize_tree( array $tree ): string {
 		}
 	}
 
-	$parts = array();
-	foreach ( $tree as $node ) {
-		$text    = zola_builder_serialize_node( $node );
-		$parts[] = ( $use_blocks && '' !== $node['tag'] ) ? "<!-- wp:shortcode -->\n" . $text . "\n<!-- /wp:shortcode -->" : $text;
-	}
-	return implode( "\n\n", $parts );
+	return implode( "\n\n", array_map( $use_blocks ? 'zola_builder_write_block' : 'zola_builder_serialize_node', $tree ) );
 }
 
 /* ---------- rendering ---------- */
@@ -650,7 +570,7 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
  */
 function zola_builder_plain_text( string $content ): string {
 	$tags = implode( '|', array_map( static fn( string $tag ): string => preg_quote( $tag, '~' ), array_keys( zola_builder_get_elements() ) ) );
-	$text = strip_shortcodes( (string) preg_replace( '~\[/?(?:' . $tags . ')(?![\w-])[^\]]*\]~', ' ', $content ) );
+	$text = strip_shortcodes( (string) preg_replace( '~<!--.*?-->|\[/?(?:' . $tags . ')(?![\w-])[^\]]*\]~s', ' ', $content ) );
 	// A space before every tag keeps "<h2>Title</h2><p>Text" from running together as "TitleText".
 	$text = html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', $text ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
@@ -694,6 +614,15 @@ function zola_builder_image_ids( array $nodes, int $limit = 0 ): array {
 	return $limit ? array_slice( $found, 0, $limit ) : $found;
 }
 
+/** Render the elements written as shortcodes, and the text between them. */
+function zola_builder_render_shortcodes( string $content ): string {
+	$html = '';
+	foreach ( zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $content ) ) as $node ) {
+		$html .= '' === $node['tag'] ? do_shortcode( wpautop( $node['content'] ) ) : zola_builder_render_node( $node );
+	}
+	return $html;
+}
+
 /**
  * Content as the visitor's HTML, for tools that read a page's words,
  * headings, links and pictures, such as an SEO plugin's analysis. The styles
@@ -702,14 +631,7 @@ function zola_builder_image_ids( array $nodes, int $limit = 0 ): array {
 function zola_builder_render_html( string $content ): string {
 	$styles  = wp_styles()->queue;
 	$scripts = wp_scripts()->queue;
-	if ( has_blocks( $content ) ) {
-		$html = do_blocks( $content );
-	} else {
-		$html = '';
-		foreach ( zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( $content ) ) as $node ) {
-			$html .= '' === $node['tag'] ? do_shortcode( wpautop( $node['content'] ) ) : zola_builder_render_node( $node );
-		}
-	}
+	$html    = has_blocks( $content ) ? do_blocks( $content ) : zola_builder_render_shortcodes( $content );
 	wp_styles()->queue  = $styles;
 	wp_scripts()->queue = $scripts;
 	return $html;
@@ -722,7 +644,7 @@ function zola_builder_render_html( string $content ): string {
  */
 function zola_builder_excerpt( $excerpt, $post = null ) {
 	$post = get_post( $post );
-	if ( ! $post || '' !== trim( $post->post_excerpt ) || ! str_contains( $post->post_content, '[zola_' ) || post_password_required( $post ) ) {
+	if ( ! $post || '' !== trim( $post->post_excerpt ) || ! zola_builder_used_elements( $post->post_content ) || post_password_required( $post ) ) {
 		return $excerpt;
 	}
 	// The same length and ending as WordPress' own excerpts, in the site's language.
@@ -767,6 +689,32 @@ function &zola_builder_slots(): array {
 	return $slots;
 }
 
+/** Render an element now and give the placeholder that keeps its place in the_content. */
+function zola_builder_hold( array $node ): string {
+	$html           = zola_builder_render_node( $node );
+	$slot           = '<div id="' . wp_unique_id( 'zola-builder-slot-' ) . '"></div>';
+	$slots          =& zola_builder_slots();
+	$slots[ $slot ] = $html;
+	return $slot;
+}
+
+/** Swap the elements stored as blocks for placeholders, also those inside other blocks. */
+function zola_builder_extract_blocks( string $content ): string {
+	if ( ! str_contains( $content, '<!-- wp:zola/' ) ) {
+		return $content;
+	}
+	$output = '';
+	foreach ( zola_builder_split_blocks( $content ) as $block ) {
+		if ( '' !== zola_builder_block_tag( (string) $block['name'] ) ) {
+			// Still a block, so that WordPress keeps its automatic paragraphs off this post.
+			$output .= '<!-- wp:html -->' . zola_builder_hold( zola_builder_read_blocks( $block['raw'] )[0] ) . '<!-- /wp:html -->';
+		} else {
+			$output .= null === $block['name'] ? $block['raw'] : str_replace( $block['inner'], zola_builder_extract_blocks( $block['inner'] ), $block['raw'] );
+		}
+	}
+	return $output;
+}
+
 /**
  * Render builder elements before WordPress formats the content.
  *
@@ -774,41 +722,30 @@ function &zola_builder_slots(): array {
  * markup, so each element is swapped for a placeholder until they have run.
  */
 function zola_builder_extract_elements( string $content ): string {
-	$nodes = zola_builder_parse_shortcodes( $content );
-	if ( ! array_filter( array_column( $nodes, 'tag' ) ) ) {
-		return $content;
-	}
-	$slots  =& zola_builder_slots();
 	$output = '';
-	foreach ( $nodes as $node ) {
-		if ( '' === $node['tag'] ) {
-			$output .= $node['content'];
-			continue;
-		}
-		$slot           = '<div id="' . wp_unique_id( 'zola-builder-slot-' ) . '"></div>';
-		$slots[ $slot ] = zola_builder_render_node( $node );
-		$output        .= $slot;
+	foreach ( zola_builder_parse_shortcodes( zola_builder_extract_blocks( $content ) ) as $node ) {
+		$output .= '' === $node['tag'] ? $node['content'] : zola_builder_hold( $node );
 	}
 	return $output;
 }
 add_filter( 'the_content', 'zola_builder_extract_elements', 1 );
 
 /**
- * Render builder elements in Shortcode blocks outside page content, such as a
- * saved Block used as the footer. The block would otherwise add paragraphs to
- * the markup and leave the shortcodes unrendered.
+ * Render builder elements outside page content, such as in a saved Block used
+ * as the footer. WordPress would print the words of one stored as a block
+ * without the element around them, and add paragraphs to a Shortcode block.
  */
-function zola_builder_render_shortcode_block( $output, array $block ) {
-	if ( null !== $output || 'core/shortcode' !== $block['blockName'] || ! zola_builder_tokenize( (string) $block['innerHTML'] ) ) {
+function zola_builder_render_stored( $output, array $block ) {
+	if ( null !== $output ) {
 		return $output;
 	}
-	$html = '';
-	foreach ( zola_builder_drop_blank_nodes( zola_builder_parse_shortcodes( (string) $block['innerHTML'] ) ) as $node ) {
-		$html .= '' === $node['tag'] ? do_shortcode( wpautop( $node['content'] ) ) : zola_builder_render_node( $node );
+	if ( '' !== zola_builder_block_tag( (string) $block['blockName'] ) ) {
+		return zola_builder_render_node( zola_builder_read_blocks( serialize_block( $block ) )[0] );
 	}
-	return $html;
+	$shortcodes = 'core/shortcode' === $block['blockName'] && zola_builder_tokenize( (string) $block['innerHTML'] );
+	return $shortcodes ? zola_builder_render_shortcodes( (string) $block['innerHTML'] ) : $output;
 }
-add_filter( 'pre_render_block', 'zola_builder_render_shortcode_block', 10, 2 );
+add_filter( 'pre_render_block', 'zola_builder_render_stored', 10, 2 );
 
 /** Put the rendered elements back, once paragraphs and shortcodes are done. */
 function zola_builder_restore_elements( string $content ): string {

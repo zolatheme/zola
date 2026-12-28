@@ -57,12 +57,13 @@ $heading = static function ( int $id ): string {
 	wp_reset_postdata();
 	return $out;
 };
-$page   = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Our coffee', 'post_content' => $builder ) );
-$made[] = $page;
-$out    = $heading( $page );
+// Never $page: setup_postdata() sets that global to 1, and with it the first post of the site was written to.
+$coffee = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'draft', 'post_title' => 'Our coffee', 'post_content' => $builder ) );
+$made[] = $coffee;
+$out    = $heading( $coffee );
 zola_check( 'h1: a page with none gets its title as one only machines read', str_starts_with( $out, '<h1 class="screen-reader-text">Our coffee</h1>' ) && 1 === substr_count( $out, '<h1' ), substr( $out, 0, 200 ) );
-wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => str_replace( 'level="2"', 'level="1"', $builder ) ) ) );
-$out = $heading( $page );
+wp_update_post( wp_slash( array( 'ID' => $coffee, 'post_content' => str_replace( 'level="2"', 'level="1"', $builder ) ) ) );
+$out = $heading( $coffee );
 zola_check( 'h1: a page with its own gets no second one', 1 === substr_count( $out, '<h1' ) && ! str_contains( $out, 'screen-reader-text">Our coffee' ), substr( $out, 0, 200 ) );
 
 // Canonical addresses of list pages.

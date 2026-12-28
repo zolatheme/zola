@@ -61,12 +61,6 @@ function zola_builder_dynamic_post(): ?WP_Post {
 	return $item && 'post' === $item['kind'] ? $item['object'] : null;
 }
 
-/** The term a dynamic element shows, or null. */
-function zola_builder_dynamic_term(): ?WP_Term {
-	$item = zola_builder_dynamic_item();
-	return $item && 'term' === $item['kind'] ? $item['object'] : null;
-}
-
 /**
  * Render a loop element's children once for each item.
  *

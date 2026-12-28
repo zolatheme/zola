@@ -30,7 +30,7 @@ export default async function ( ui, check ) {
 	check( 'redo applies it again', 1 === await frame.getByText( 'Typed on the page' ).count() );
 
 	const stored = await ui.save();
-	check( 'the page is stored, existing content first', /^<!-- wp:paragraph -->[\s\S]*<!-- wp:shortcode -->\n\[zola_section\]\[zola_row\]/.test( stored ) && stored.includes( 'Typed on the page' ), stored );
+	check( 'the page is stored, existing content first', /^<!-- wp:paragraph -->[\s\S]*<!-- wp:zola\/section -->\n\t<!-- wp:zola\/row -->/.test( stored ) && stored.includes( 'Typed on the page' ), stored );
 
 	const inEditor = ( await frame.locator( '.zola-el-section' ).innerText() ).trim();
 	const live = await ui.context.newPage();

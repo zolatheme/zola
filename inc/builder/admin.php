@@ -112,15 +112,19 @@ function zola_builder_maybe_launch(): void {
 }
 add_action( 'template_redirect', 'zola_builder_maybe_launch' );
 
-/** Add an "Edit with Zola Builder" button to the block editor. */
+/** Add an "Edit with Zola Builder" button to the block editor, also in place of each element. */
 function zola_builder_block_editor_button(): void {
 	$post = get_post();
 	if ( ! $post || ! zola_builder_user_can_edit( (int) $post->ID ) ) {
 		return;
 	}
 	$file = '/assets/js/builder/launch.js';
-	wp_enqueue_script( 'zola-builder-launch', ZOLA_URI . $file, array( 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-i18n', 'wp-plugins' ), (string) filemtime( ZOLA_DIR . $file ), true );
-	wp_add_inline_script( 'zola-builder-launch', 'window.zolaBuilderLaunch = ' . wp_json_encode( array( 'url' => zola_builder_launch_url( (int) $post->ID ) ) ) . ';', 'before' );
+	$names = array();
+	foreach ( zola_builder_used_elements( $post->post_content ) as $tag ) {
+		$names[ zola_builder_block_name( $tag ) ] = zola_builder_get_element( $tag )['title'];
+	}
+	wp_enqueue_script( 'zola-builder-launch', ZOLA_URI . $file, array( 'wp-block-editor', 'wp-components', 'wp-data', 'wp-editor', 'wp-element', 'wp-hooks', 'wp-i18n', 'wp-plugins' ), (string) filemtime( ZOLA_DIR . $file ), true );
+	wp_add_inline_script( 'zola-builder-launch', 'window.zolaBuilderLaunch = ' . wp_json_encode( array( 'url' => zola_builder_launch_url( (int) $post->ID ), 'names' => (object) $names ) ) . ';', 'before' );
 	wp_set_script_translations( 'zola-builder-launch', 'zola', ZOLA_DIR . '/languages' );
 }
 add_action( 'enqueue_block_editor_assets', 'zola_builder_block_editor_button' );
@@ -322,7 +326,6 @@ function zola_builder_ui_strings(): array {
 		'preview'      => __( 'Preview in a new tab', 'zola' ),
 		'documents'    => __( 'Open another page, post or template', 'zola' ),
 		'back'         => __( 'Back', 'zola' ),
-		'backLayers'   => __( 'Back to the layers', 'zola' ),
 		'settings'     => __( 'Page settings', 'zola' ),
 		'panel'        => __( 'Show or hide the side panel', 'zola' ),
 		'add'          => __( 'Add', 'zola' ),
@@ -359,7 +362,6 @@ function zola_builder_ui_strings(): array {
 		'rename'       => __( 'Rename', 'zola' ),
 		'layerName'    => __( 'Name in the layers list', 'zola' ),
 		'draft'        => __( 'Draft', 'zola' ),
-		'notChosen'    => __( 'Not chosen', 'zola' ),
 		'conditional'  => __( 'Shown only when its display conditions are met', 'zola' ),
 		'hiddenDesktop' => __( 'Hidden on desktop', 'zola' ),
 		'hiddenTablet' => __( 'Hidden on tablet', 'zola' ),
@@ -376,6 +378,8 @@ function zola_builder_ui_strings(): array {
 		'mobile'       => __( 'Mobile', 'zola' ),
 		'moveUp'       => __( 'Move up', 'zola' ),
 		'moveDown'     => __( 'Move down', 'zola' ),
+		'copy'         => __( 'Copy', 'zola' ),
+		'paste'        => __( 'Paste', 'zola' ),
 		'duplicate'    => __( 'Duplicate', 'zola' ),
 		'remove'       => __( 'Delete', 'zola' ),
 		'parent'       => __( 'Select the parent element', 'zola' ),
@@ -393,6 +397,7 @@ function zola_builder_ui_strings(): array {
 		'searchIcons'  => __( 'Search icons', 'zola' ),
 		'noIconsFound' => __( 'No icon has that name.', 'zola' ),
 		'lengthHint'   => __( 'Use a size such as 24px, 2rem or 50%.', 'zola' ),
+		'textTools'    => __( 'Text formatting', 'zola' ),
 		'paragraph'    => __( 'Paragraph', 'zola' ),
 		'heading'      => __( 'Heading', 'zola' ),
 		'bold'         => __( 'Bold', 'zola' ),

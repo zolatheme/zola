@@ -114,5 +114,5 @@ export default async function ( ui, check ) {
 	check( 'html: the code shows on the page in the editor', 'Own markup' === ( await ui.frame.locator( '.zola-el-html .code-test' ).textContent() ) );
 	check( 'html: it is not edited in place on the page', null === await ui.frame.locator( '.zola-el-html' ).last().getAttribute( 'data-zb-inline' ) );
 	const stored = await ui.save();
-	check( 'html: the code is saved as it was typed', stored.includes( '[zola_html]<div class="code-test"><strong>Own</strong> markup</div>[/zola_html]' ), stored.slice( -300 ) );
+	check( 'html: the code is saved as it was typed', /<!-- wp:zola\/html -->\n\t*<div class=\"code-test\"><strong>Own<\/strong> markup<\/div>\n\t*<!-- \/wp:zola\/html -->/.test( stored ), stored.slice( -300 ) );
 }

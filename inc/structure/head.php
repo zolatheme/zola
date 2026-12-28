@@ -80,7 +80,7 @@ function zola_get_meta_description(): string {
 		$text = term_description();
 	} elseif ( function_exists( 'is_shop' ) && is_shop() ) {
 		$shop = wc_get_page_id( 'shop' );
-		$text = $shop > 0 ? get_post_field( 'post_excerpt', $shop ) . ' ' . strip_shortcodes( get_post_field( 'post_content', $shop ) ) : '';
+		$text = $shop > 0 ? get_post_field( 'post_excerpt', $shop ) . ' ' . zola_builder_plain_text( get_post_field( 'post_content', $shop ) ) : '';
 	} elseif ( is_author() ) {
 		$text = (string) get_the_author_meta( 'description', (int) get_queried_object_id() );
 	} elseif ( is_post_type_archive() ) {

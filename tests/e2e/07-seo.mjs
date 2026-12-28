@@ -20,9 +20,19 @@ export default async function ( ui, check ) {
 	check( 'it goes once the heading does', start === await headings() && ( 1 === start ) === await note.isHidden() );
 
 	// On a live page of this test's own, with no main heading in its content.
-	const made = JSON.parse( fixture( 'page', 'SEO test', `<!-- wp:shortcode -->
-[zola_section anchor="seo-test"][zola_heading]Section[/zola_heading][zola_slider][zola_slide]<p>One</p>[/zola_slide][zola_slide]<p>Two</p>[/zola_slide][zola_slide]<p>Three</p>[/zola_slide][/zola_slider][zola_hotspot id="${ site.image }"][zola_hotspot_point x="50" y="50" title="Here"]<p>Point</p>[/zola_hotspot_point][/zola_hotspot][/zola_section]
-<!-- /wp:shortcode -->` ) );
+	const made = JSON.parse( fixture( 'page', 'SEO test', `<!-- wp:zola/section {"anchor":"seo-test"} -->
+	<!-- wp:zola/heading -->
+	<h2>Section</h2>
+	<!-- /wp:zola/heading -->
+	<!-- wp:zola/slider -->
+		${ [ 'One', 'Two', 'Three' ].map( ( word ) => `<!-- wp:zola/slide -->\n<p>${ word }</p>\n<!-- /wp:zola/slide -->` ).join( '\n' ) }
+	<!-- /wp:zola/slider -->
+	<!-- wp:zola/hotspot {"id":${ site.image }} -->
+		<!-- wp:zola/hotspot-point {"x":50,"y":50,"title":"Here"} -->
+		<p>Point</p>
+		<!-- /wp:zola/hotspot-point -->
+	<!-- /wp:zola/hotspot -->
+<!-- /wp:zola/section -->` ) );
 	const live = await ui.context.newPage();
 	await live.goto( made.url );
 
@@ -74,10 +84,13 @@ export default async function ( ui, check ) {
 		check( 'a card picture is fetched for the card, not the whole page', ! /^\(max-width: 1024px\)/.test( await card.getAttribute( 'sizes' ) ), await card.getAttribute( 'sizes' ) );
 	}
 
-	// In the post editor, an SEO plugin's content analysis is handed the builder's HTML instead of its shortcodes.
+	// In the post editor, an SEO plugin's content analysis is handed the builder's HTML instead of what is stored, before and after a change.
 	await live.goto( site.admin + `post.php?post=${ made.id }&action=edit` );
-	await live.waitForFunction( () => window.wp && window.wp.data && window.wp.data.select( 'core/editor' ) && window.wp.data.select( 'core/editor' ).getEditedPostContent().includes( '[zola_' ) );
-	const analysed = await live.evaluate( () => window.wp.hooks.applyFilters( 'rank_math_content', window.wp.data.select( 'core/editor' ).getEditedPostContent() ) );
-	check( 'the post editor hands SEO analysis the page as visitors see it', !! await live.evaluate( () => window.zolaSeoContent ) && analysed.includes( 'zola-el-slider' ) && ! analysed.includes( '[zola_' ), analysed.slice( 0, 200 ) );
+	await live.waitForFunction( () => window.wp && window.wp.data && window.wp.data.select( 'core/editor' ) && window.wp.data.select( 'core/editor' ).getEditedPostContent().includes( 'wp:zola/' ) );
+	const analysed = await live.evaluate( () => {
+		const { select } = window.wp.data;
+		return [ select( 'core/editor' ).getEditedPostContent(), window.wp.blocks.serialize( select( 'core/block-editor' ).getBlocks() ) ].map( ( content ) => window.wp.hooks.applyFilters( 'rank_math_content', content ) );
+	} );
+	check( 'the post editor hands SEO analysis the page as visitors see it', !! await live.evaluate( () => window.zolaSeoContent ) && analysed.every( ( content ) => content.includes( 'zola-el-slider' ) && ! content.includes( 'wp:zola/' ) ), analysed.map( ( content ) => content.slice( 0, 200 ) ) );
 	await live.close();
 }

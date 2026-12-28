@@ -436,6 +436,53 @@
 	text-transform: uppercase;
 }
 
+/* The menu of a layer, on a right click: smaller, beside the pointer. */
+.zb-menu--layer {
+	width: 236px;
+	padding: 6px;
+	border-radius: 12px;
+	outline: 0;
+}
+
+.zb-menu--layer .zb-menu__item {
+	gap: 10px;
+	min-height: 34px;
+	padding: 5px 10px;
+	border-radius: 8px;
+	font-size: 13px;
+}
+
+.zb-menu--layer .zb-menu__item > .zb-ui-icon {
+	width: 18px;
+	height: 18px;
+}
+
+.zb-menu--layer .zb-menu__item:disabled {
+	background: none;
+}
+
+.zb-menu--layer .is-danger {
+	color: #b42318;
+}
+
+.zb-menu--layer .is-danger:hover,
+.zb-menu--layer .is-danger:focus-visible {
+	background: #fef3f2;
+}
+
+.zb-menu__key {
+	flex: none;
+	color: var(--zb-muted);
+	font: inherit;
+	font-size: 12px;
+}
+
+.zb-menu__line {
+	height: 1px;
+	margin: 6px 4px;
+	background: var(--zb-border);
+}
+
 /* The search at the top of a menu stays in view while the list under it scrolls. */
 .zb-menu__search {
 	position: sticky;
@@ -1444,6 +1491,24 @@ button.zb-layer__toggle:hover {
 	color: inherit;
 	font: inherit;
 	cursor: pointer;
+}
+
+/* With an icon before the label, four of them still fit on one line. */
+.zb-choice:has(> .zb-ui-icon) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	padding-inline: 6px;
+}
+
+.zb-choice > .zb-ui-icon {
+	width: 16px;
+	height: 16px;
+}
+
+.zb-choice:not([aria-pressed="true"]) > .zb-ui-icon {
+	color: var(--zb-muted);
 }
 
 .zb-choice:hover:not(:disabled, [aria-pressed="true"]) {

@@ -24,7 +24,7 @@ function zola_builder_register_list_element(): void {
 			'icon'       => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ), 'default' => 'check' ),
 			'icon_color' => array( 'type' => 'color', 'label' => __( 'Icon color', 'zola' ) ),
 			'icon_size'  => array( 'type' => 'length', 'label' => __( 'Icon size', 'zola' ), 'default' => '1.15em' ),
-			'layout'     => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'stack', 'choices' => array( 'stack' => __( 'One under another', 'zola' ), 'inline' => __( 'In a line', 'zola' ) ), 'control' => 'buttons' ),
+			'layout'     => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'stack', 'choices' => array( 'stack' => __( 'One under another', 'zola' ), 'inline' => __( 'In a line', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'inline' => 'layout-columns', 'stack' => 'layout-rows' ) ),
 			'gap'        => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '10px' ),
 			'divider'    => array( 'type' => 'toggle', 'label' => __( 'Line between items', 'zola' ) ),
 		),

@@ -20,7 +20,7 @@ function zola_builder_register_posts_element(): void {
 			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these categories or tags (slugs, separated by commas)', 'zola' ) ),
 			'count'      => array( 'type' => 'number', 'label' => __( 'How many at a time', 'zola' ), 'default' => '6', 'min' => 1, 'max' => 24, 'control' => 'range' ),
 			'columns'    => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1' ),
-			'layout'     => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'grid', 'choices' => array( 'grid' => __( 'Grid', 'zola' ), 'list' => __( 'List', 'zola' ), 'cover' => __( 'Cover', 'zola' ) ), 'control' => 'buttons' ),
+			'layout'     => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'grid', 'choices' => array( 'grid' => __( 'Grid', 'zola' ), 'list' => __( 'List', 'zola' ), 'cover' => __( 'Cover', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'grid' => 'layout-grid', 'list' => 'layout-list', 'cover' => 'photo' ) ),
 			'order'      => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'new', 'choices' => array( 'new' => __( 'Newest first', 'zola' ), 'old' => __( 'Oldest first', 'zola' ), 'title' => __( 'By title', 'zola' ), 'random' => __( 'Shuffled', 'zola' ), 'menu' => __( 'The order set in WordPress', 'zola' ) ) ),
 			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
 			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
@@ -144,7 +144,7 @@ function zola_builder_canonical_list_page( $url, $post ) {
 	if ( ! is_string( $url ) || ! $post instanceof WP_Post ) {
 		return $url;
 	}
-	$lists = array_count_values( array_column( array_filter( zola_builder_tokenize( $post->post_content ), static fn( array $token ): bool => ! $token['close'] ), 'tag' ) );
+	$lists = array_count_values( zola_builder_used_elements( $post->post_content ) );
 	$keep  = array();
 	foreach ( array( 'posts', 'products', 'query', 'products_query' ) as $kind ) {
 		for ( $index = 1; $index <= ( $lists[ 'zola_' . $kind ] ?? 0 ); $index++ ) {

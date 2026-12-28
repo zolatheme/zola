@@ -61,7 +61,7 @@ export default async function ( ui, check ) {
 	check( 'editor: a new posts query shows posts in its card design', await query.locator( '.zola-el-query__item' ).count() >= 2 && await query.locator( '.zola-el-post-title' ).count() >= 2 );
 	check( 'editor: the copies cannot be picked', 0 === await query.locator( '.zola-el-query__item' ).nth( 1 ).locator( '[data-zb-id]' ).count() );
 	const stored = await ui.save();
-	check( 'editor: the list is saved with its lines', stored.includes( 'items="One | first&#10;Two | second"' ), stored.slice( -600 ) );
-	check( 'editor: the posts query is saved with its item', /\[zola_query\]\[zola_card[^\]]*\]\[zola_image source="featured"/.test( stored ), stored.slice( -600 ) );
+	check( 'editor: the list is saved with its lines', stored.includes( '\"items\":\"One | first\\nTwo | second\"' ), stored.slice( -600 ) );
+	check( 'editor: the posts query is saved with its item', /<!-- wp:zola\/query -->\s+<!-- wp:zola\/card[^\n]* -->\s+<!-- wp:zola\/image \{"source":"featured"/.test( stored ), stored.slice( -600 ) );
 	check( 'fixture posts exist', first.id > 0 && second.id > 0 );
 }

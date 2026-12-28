@@ -109,7 +109,13 @@
 		'arrow-down-alt2': 'arrow-down',
 		'arrow-left-alt2': 'chevron-left',
 		'arrow-right-alt2': 'chevron-right',
-		'admin-page': 'copy',
+		'admin-page': 'copy-plus',
+		'editor-paragraph': 'pilcrow',
+		'editor-bold': 'bold',
+		'editor-italic': 'italic',
+		'editor-ul': 'list',
+		'editor-ol': 'list-numbers',
+		'admin-links': 'link',
 		'star-empty': 'star',
 		'editor-code': 'code',
 		'no-alt': 'x',
@@ -192,6 +198,12 @@
 					node.removeAttribute( attribute.name );
 				}
 			} );
+		} );
+		// The browser puts a list inside the paragraph it was made of; read back, that leaves an empty one on each side.
+		parsed.body.querySelectorAll( 'p:empty' ).forEach( function ( node ) {
+			if ( ! node.attributes.length ) {
+				node.remove();
+			}
 		} );
 		return parsed.body.innerHTML.trim();
 	}
@@ -828,6 +840,7 @@
 			} );
 		}
 		placeTag( 'selected', inline ? null : previewElement( state.selected ) );
+		placeTools();
 	}
 
 	/* ---------- name tags on the page ---------- */
@@ -1030,7 +1043,11 @@
 
 	/** Follow the pointer: the + shows close to an edge, and stays while the pointer is on its way to it. */
 	function trackPlace( event ) {
-		if ( inline || drag || pin ) {
+		// Not while the right-click menu is open: the last move before the click arrives after it.
+		if ( refs.layerMenu.matches( ':popover-open' ) ) {
+			return;
+		}
+		if ( inline || drag || pin || onTools( event.target ) ) {
 			near = null;
 		} else if ( ! ( event.target.closest && event.target.closest( '.zb-insert__btn' ) ) ) {
 			var found = placeNear( event.target, event.clientX, event.clientY );
@@ -1144,6 +1161,9 @@
 
 		doc.addEventListener( 'click', function ( event ) {
 			closeMenus();
+			if ( onTools( event.target ) ) {
+				return;
+			}
 			if ( inline && inline.element.contains( event.target ) ) {
 				if ( event.target.closest( 'a' ) ) {
 					event.preventDefault();
@@ -1171,6 +1191,17 @@
 			select( node ? node.getAttribute( 'data-zb-id' ) : null );
 		}, true );
 
+		// The same menu as in the layers list. While text is typed, and on the site's own header and footer, the browser's.
+		doc.addEventListener( 'contextmenu', function ( event ) {
+			var node = inline && inline.element.contains( event.target ) ? null : closestNode( event.target );
+			if ( node ) {
+				event.preventDefault();
+				var frame = refs.iframe.getBoundingClientRect();
+				openLayerMenu( node.getAttribute( 'data-zb-id' ), event.clientX + frame.left, event.clientY + frame.top, { onPage: true } );
+			}
+		} );
+		doc.addEventListener( 'wheel', leaveLayerMenu, { passive: true } );
+
 		doc.addEventListener( 'submit', function ( event ) {
 			event.preventDefault();
 		}, true );
@@ -1186,12 +1217,15 @@
 			if ( node && ! inline ) {
 				event.preventDefault();
 				startInline( node );
+				selectWord( event.clientX, event.clientY );
 			}
 		} );
 
 		doc.addEventListener( 'mouseover', function ( event ) {
-			hover( closestNode( event.target ) );
+			hover( onTools( event.target ) ? previewElement( formatted ) : closestNode( event.target ) );
+			pointAtText( event.target, event.clientX );
 		} );
+		doc.addEventListener( 'scroll', placeTools, { passive: true } );
 		var moved = null;
 		doc.addEventListener( 'mousemove', function ( event ) {
 			if ( ! moved ) {
@@ -1205,6 +1239,7 @@
 		} );
 		doc.documentElement.addEventListener( 'mouseleave', function () {
 			hover( null );
+			pointAtText( null );
 			near = null;
 			drawPlaces();
 		} );
@@ -1284,10 +1319,12 @@
 	/* ---------- editing text on the page ---------- */
 
 	function startInline( element ) {
-		var place = find( element.getAttribute( 'data-zb-id' ) );
-		if ( ! place ) {
+		// The text can be a part of its element, such as the one in an Icon Box.
+		var owner = closestNode( element );
+		if ( ! owner ) {
 			return;
 		}
+		var place = find( owner.getAttribute( 'data-zb-id' ) );
 		select( place.node.id );
 		var plain = 'text' === element.getAttribute( 'data-zb-inline' );
 		inline = { element: element, id: place.node.id, plain: plain, before: plain ? element.textContent : element.innerHTML };
@@ -1301,9 +1338,38 @@
 		placeTag( 'selected', null );
 		element.contentEditable = 'true';
 		element.focus();
-		element.addEventListener( 'blur', finishInline );
+		element.addEventListener( 'blur', blurInline );
 		if ( plain ) {
 			element.addEventListener( 'paste', pastePlain );
+		}
+		placeTools();
+	}
+
+	/** Select the word at a point of the text being typed in. A double click does that by itself, but not in what can be dragged. */
+	function selectWord( x, y ) {
+		if ( ! inline ) {
+			return;
+		}
+		var doc = inline.element.ownerDocument;
+		var spot = doc.caretPositionFromPoint ? doc.caretPositionFromPoint( x, y ) : null;
+		var older = ! spot && doc.caretRangeFromPoint ? doc.caretRangeFromPoint( x, y ) : null;
+		var node = spot ? spot.offsetNode : ( older ? older.startContainer : null );
+		var offset = spot ? spot.offset : ( older ? older.startOffset : 0 );
+		if ( ! node || ! inline.element.contains( node ) ) {
+			return;
+		}
+		// Thai has no spaces between its words: the browser knows where they end.
+		var word = 3 === node.nodeType && window.Intl.Segmenter ? new window.Intl.Segmenter( undefined, { granularity: 'word' } ).segment( node.data ).containing( offset ) : null;
+		var inWord = !! word && word.isWordLike;
+		doc.getSelection().setBaseAndExtent( node, inWord ? word.index : offset, node, inWord ? word.index + word.segment.length : offset );
+	}
+
+	// The browser's question for a link takes the focus for a moment; the typing goes on after it.
+	var asking = false;
+
+	function blurInline( event ) {
+		if ( ! asking || event.target.ownerDocument.activeElement !== event.target ) {
+			finishInline();
 		}
 	}
 
@@ -1318,8 +1384,9 @@
 		}
 		var edit = inline;
 		inline = null;
-		edit.element.removeEventListener( 'blur', finishInline );
+		edit.element.removeEventListener( 'blur', blurInline );
 		edit.element.removeAttribute( 'contenteditable' );
+		placeTools();
 
 		var value = edit.plain ? edit.element.textContent : edit.element.innerHTML;
 		var place = find( edit.id );
@@ -1332,10 +1399,118 @@
 		}
 	}
 
+	/* ---------- formatting text on the page ---------- */
+
+	var RICH = '[data-zb-inline="rich"]';
+	// The element whose rich text has the buttons over it, where the pointer came to it, and the wait before that changes.
+	var formatted = null;
+	var cameAt = 0;
+	var letGo = 0;
+
+	/** The rich text of an element on the page, or null. */
+	function richText( id ) {
+		var element = previewElement( id );
+		return element && ! element.matches( RICH ) ? element.querySelector( RICH ) : element;
+	}
+
+	/** The pointer went to another part of the page: over rich text the buttons come up, and stay while it is on its way to them. */
+	function pointAtText( target, x ) {
+		var text = target && target.closest ? target.closest( RICH ) : null;
+		var node = text ? closestNode( text ) : null;
+		var id = node ? node.getAttribute( 'data-zb-id' ) : null;
+		window.clearTimeout( letGo );
+		if ( id === formatted || onTools( target ) || refs.layerMenu.matches( ':popover-open' ) ) {
+			return;
+		}
+		letGo = window.setTimeout( formatOver, formatted ? 300 : 120, id, x );
+	}
+
+	function formatOver( id, x ) {
+		window.clearTimeout( letGo );
+		formatted = id;
+		cameAt = x || 0;
+		placeTools();
+	}
+
+	function onTools( target ) {
+		return !! ( target && target.closest && target.closest( '.zb-tools' ) );
+	}
+
+	/** A button over the text: what is selected in it changes, or all of it when it was not being typed in yet. */
+	function formatText( command, value ) {
+		if ( ! inline ) {
+			var text = richText( formatted );
+			if ( ! text ) {
+				return;
+			}
+			startInline( text );
+			text.ownerDocument.getSelection().selectAllChildren( text );
+		}
+		inline.element.focus();
+		inline.element.ownerDocument.execCommand( command, false, value );
+	}
+
+	/** Put the buttons over the rich text being typed in, else over the one the pointer is on. */
+	function placeTools() {
+		var doc = previewDocument();
+		if ( ! doc || ! doc.body ) {
+			return;
+		}
+		var bar = doc.querySelector( '.zb-tools' );
+		var text = inline ? ( inline.plain ? null : inline.element ) : richText( formatted );
+		if ( ! text ) {
+			if ( bar ) {
+				bar.hidden = true;
+			}
+			return;
+		}
+		if ( ! bar ) {
+			bar = el( 'div', { class: 'zb-tools', role: 'toolbar', 'aria-label': t.textTools }, textTools( formatText ) );
+			bar.querySelectorAll( 'button' ).forEach( function ( button ) {
+				// For the pointer only: the options panel has the same buttons for the keyboard.
+				button.tabIndex = -1;
+			} );
+			doc.body.appendChild( bar );
+		}
+		bar.hidden = false;
+		var view = doc.defaultView;
+		var box = text.getBoundingClientRect();
+		var width = bar.offsetWidth;
+		var height = bar.offsetHeight;
+		var gap = 6;
+		var from = box.left;
+		var to = box.right;
+		if ( text.hasAttribute( 'data-zb-id' ) ) {
+			// A name tag and, in the middle, a + are at its top edge: between or after them, or above both when it is narrow.
+			var middle = ( from + to ) / 2;
+			if ( box.width < 2 * ( width + 120 ) ) {
+				gap = 28;
+			} else if ( cameAt < middle ) {
+				from += 100;
+				to = middle - 20;
+			} else {
+				from = middle + 20;
+			}
+		}
+		// Near the pointer.
+		var left = to - from < width ? ( from + to - width ) / 2 : Math.max( from, Math.min( cameAt - width / 2, to - width ) );
+		var top = box.top - height - gap;
+		if ( top < 4 ) {
+			// No room above: under the text, or at the top of the window while a long one is scrolled.
+			top = box.bottom + gap;
+			if ( top + height > view.innerHeight || ( box.top < 0 && box.bottom > 3 * height ) ) {
+				top = 4;
+			}
+		}
+		bar.style.top = top + view.scrollY + 'px';
+		bar.style.left = Math.max( 4, Math.min( left, doc.documentElement.clientWidth - width - 4 ) ) + view.scrollX + 'px';
+	}
+
 	/* ---------- drag and drop ---------- */
 
 	function startDrag( event, payload ) {
 		finishInline();
+		formatOver( null );
 		event.stopPropagation();
 		event.dataTransfer.effectAllowed = payload.move ? 'move' : 'copy';
 		event.dataTransfer.setData( 'text/plain', '' );
@@ -2047,6 +2222,10 @@
 				} else if ( 'F2' === event.key ) {
 					event.preventDefault();
 					rename( node, row );
+				} else if ( 'ContextMenu' === event.key || ( event.shiftKey && 'F10' === event.key ) ) {
+					event.preventDefault();
+					var box = row.getBoundingClientRect();
+					openLayerMenu( node.id, box.left + 24, box.bottom + 4, { byKey: true } );
 				}
 			},
 			dragstart: function ( event ) {
@@ -2096,6 +2275,190 @@
 			} }, [ toggle, row ] ),
 			open ? el( 'div', { class: 'zb-layer__children' }, node.children.map( layer ).concat( holds ? [ addRow( node, only ? fill( t.addOne, [ only.title ] ) : fill( t.addTo, [ name ] ) ) ] : [] ) ) : null,
 		] );
+	}
+
+	/* ---------- the menu of an element, on a right click in the layers list or on the page ---------- */
+
+	/** A shortcut as this keyboard names it. */
+	function shortcut( letter ) {
+		return /mac|iphone|ipad/i.test( window.navigator.platform || '' ) ? '⌘' + letter : 'Ctrl+' + letter;
+	}
+
+	function layerRow( id ) {
+		return refs.layers.querySelector( '.zb-layer__row[data-node="' + id + '"]' );
+	}
+
+	/** Leave the open layers open, so choosing another one does not move the list under the pointer. */
+	function keepOpen( nodes ) {
+		nodes.forEach( function ( node ) {
+			if ( isOpen( node ) ) {
+				state.expanded[ node.id ] = true;
+			}
+			keepOpen( node.children );
+		} );
+	}
+
+	/** Show an element in the layers list, wherever it is, with its name ready to type. */
+	function renameInList( id ) {
+		if ( state.panelHidden ) {
+			setPanel( true );
+		}
+		for ( var place = find( id ); place.parent; place = find( place.parent.id ) ) {
+			state.expanded[ place.parent.id ] = true;
+		}
+		state.view = '';
+		state.browse = true;
+		drawLayers();
+		drawView();
+		rename( find( id ).node, layerRow( id ) );
+	}
+
+	/**
+	 * What can be done with an element, in a menu at the pointer. The element is chosen and the side panel
+	 * stays as it is: the layers list, or the options when it is opened from the page beside them.
+	 *
+	 * @param {string} id      The element.
+	 * @param {number} x       Where the pointer is on this screen, or the row.
+	 * @param {number} y
+	 * @param {Object} options byKey: the first command is ready to press. onPage: opened from the page.
+	 */
+	function openLayerMenu( id, x, y, options ) {
+		var opened = options || {};
+		finishInline();
+		closeMenus();
+		if ( opened.onPage ) {
+			select( id, { browse: state.browse } );
+			// The + at an edge would sit under the menu, and so would the buttons over a text.
+			hover( null );
+			formatOver( null );
+			near = null;
+			drawPlaces();
+		} else {
+			keepOpen( state.tree );
+			select( id, { scroll: true, browse: true } );
+		}
+		dropLayerPlace();
+		var place = find( id );
+		var node = place.node;
+		var def = defs[ node.tag ];
+		var hideKey = 'hide_' + state.device.name;
+		var hide = def ? def.options.find( function ( option ) {
+			return hideKey === option.key;
+		} ) : null;
+		var hidden = !! hide && '1' === String( node.atts[ hideKey ] || '' );
+
+		function command( iconName, label, run, options ) {
+			options = options || {};
+			return menuItem( iconName, label, {
+				class: options.class,
+				role: undefined === options.on ? 'menuitem' : 'menuitemcheckbox',
+				'aria-checked': undefined === options.on ? null : String( options.on ),
+				tabindex: '-1',
+				disabled: !! options.off,
+				click: function () {
+					closeMenus();
+					focusLayer();
+					run();
+				},
+			}, [ options.on ? icon( 'check' ) : null, options.key ? el( 'kbd', { class: 'zb-menu__key', text: options.key } ) : null ] );
+		}
+		function line() {
+			return el( 'div', { class: 'zb-menu__line', role: 'separator' } );
+		}
+
+		var panel = refs.layerMenu;
+		panel.setAttribute( 'aria-label', nameOf( node ) );
+		panel.replaceChildren.apply( panel, [
+			def ? command( 'pencil', t.rename, function () {
+				renameInList( id );
+			}, { key: opened.onPage ? '' : 'F2' } ) : null,
+			def ? command( 'copy', t.copy, function () {
+				copyNode( id );
+			}, { key: shortcut( 'C' ) } ) : null,
+			command( 'clipboard', t.paste, pasteNode, { key: shortcut( 'V' ), off: ! copied() } ),
+			command( 'copy-plus', t.duplicate, function () {
+				duplicate( id );
+			}, { key: shortcut( 'D' ) } ),
+			line(),
+			command( 'arrow-up', t.moveUp, function () {
+				moveBy( id, -1 );
+			}, { off: 0 === place.index } ),
+			command( 'arrow-down', t.moveDown, function () {
+				moveBy( id, 1 );
+			}, { off: place.index === place.list.length - 1 } ),
+			line(),
+			hide ? command( 'eye-off', hide.label, function () {
+				commit( function () {
+					if ( hidden ) {
+						delete node.atts[ hideKey ];
+					} else {
+						node.atts[ hideKey ] = '1';
+					}
+				} );
+			}, { on: hidden } ) : null,
+			def && data.canSave ? command( 'star', t.saveTemplate, function () {
+				saveTemplate( node );
+			} ) : null,
+			hide || ( def && data.canSave ) ? line() : null,
+			command( 'trash', t.remove, function () {
+				remove( id );
+			}, { key: 'Del', class: 'is-danger' } ),
+		].filter( Boolean ) );
+
+		panel.showPopover();
+		panel.style.left = Math.max( 8, Math.min( x, window.innerWidth - panel.offsetWidth - 8 ) ) + 'px';
+		panel.style.top = Math.max( 8, Math.min( y, window.innerHeight - panel.offsetHeight - 8 ) ) + 'px';
+		( opened.byKey ? panel.querySelector( 'button:not(:disabled)' ) : panel ).focus();
+	}
+
+	/** Back to the chosen row, so the keyboard goes on from there. */
+	function focusLayer() {
+		( refs.layers.querySelector( '.zb-layer__row.is-active' ) || refs.layers.querySelector( '.zb-add-block' ) ).focus();
+	}
+
+	/** The arrows go through the commands; Escape and Tab leave the menu; a shortcut closes it and does its work. */
+	function onLayerMenuKey( event ) {
+		if ( 'Escape' === event.key || 'Tab' === event.key ) {
+			event.preventDefault();
+			event.stopPropagation();
+			closeMenus();
+			focusLayer();
+			return;
+		}
+		if ( event.ctrlKey || event.metaKey ) {
+			if ( 1 === event.key.length ) {
+				closeMenus();
+				focusLayer();
+			}
+			return;
+		}
+		var items = Array.from( refs.layerMenu.querySelectorAll( 'button:not(:disabled)' ) );
+		var at = items.indexOf( document.activeElement );
+		var next = { ArrowDown: at + 1, ArrowUp: at < 0 ? -1 : at - 1, Home: 0, End: -1 }[ event.key ];
+		if ( undefined !== next ) {
+			event.preventDefault();
+			items.at( next % items.length ).focus();
+		}
+	}
+
+	function buildLayerMenu() {
+		// "manual": the browser would take letting go of the right button for a click elsewhere, and close it at once.
+		refs.layerMenu = el( 'div', { class: 'zb-menu zb-menu--layer', popover: 'manual', role: 'menu', tabindex: '-1', keydown: onLayerMenuKey, contextmenu: function ( event ) {
+			event.preventDefault();
+		} } );
+		document.addEventListener( 'pointerdown', leaveLayerMenu, true );
+		document.addEventListener( 'wheel', leaveLayerMenu, { capture: true, passive: true } );
+		window.addEventListener( 'resize', leaveLayerMenu );
+		// The page in the middle is a document of its own: a click there takes the focus from this one.
+		window.addEventListener( 'blur', leaveLayerMenu );
+		return refs.layerMenu;
+	}
+
+	/** Close the menu for something done outside it. */
+	function leaveLayerMenu( event ) {
+		if ( refs.layerMenu.matches( ':popover-open' ) && ! ( event.target instanceof Node && refs.layerMenu.contains( event.target ) ) ) {
+			closeMenus();
+		}
 	}
 
 	/** Type a name for an element in the layers list; an empty one gives it back its own. */
@@ -2198,13 +2561,7 @@
 				remove( node.id );
 			} ),
 			def ? iconButton( 'pencil', t.rename, function () {
-				// Back to the layers list, with the name ready to type.
-				state.browse = true;
-				drawView();
-				var row = refs.layers.querySelector( '.zb-layer__row.is-active' );
-				if ( row ) {
-					rename( node, row );
-				}
+				renameInList( node.id );
 			} ) : null,
 			def && data.canSave ? iconButton( 'star-empty', t.saveTemplate, function () {
 				saveTemplate( node );
@@ -2423,13 +2780,21 @@
 		}
 	}
 
+	// The options with these names show where things go: each choice has an icon before its label. An option can name its own in choice_icons.
+	var CHOICE_ICONS = {
+		align: { left: 'align-left', center: 'align-center', right: 'align-right', 'flex-start': 'align-left', 'flex-end': 'align-right' },
+		valign: { top: 'layout-align-top', center: 'layout-align-middle', bottom: 'layout-align-bottom' },
+	};
+
 	/** A few choices as buttons in a row: quicker to read and to hit than a dropdown. */
 	function choicesField( node, field, value, choices ) {
+		var known = field.choice_icons || CHOICE_ICONS[ field.key ];
+		// '' is the default, or the same as on larger screens.
+		var icons = known ? Object.assign( { '': 'circle-dashed' }, CHOICE_ICONS[ field.key ], field.choice_icons ) : {};
 		var buttons = choices.map( function ( choice ) {
 			return el( 'button', {
 				type: 'button',
 				class: 'zb-choice',
-				text: choice.label,
 				title: choice.label,
 				'aria-pressed': String( choice.value === value ),
 				click: function () {
@@ -2439,7 +2804,7 @@
 					buttons[ choices.indexOf( choice ) ].setAttribute( 'aria-pressed', 'true' );
 					setOption( node, field, choice.value );
 				},
-			} );
+			}, [ icons[ choice.value ] ? icon( icons[ choice.value ] ) : null, el( 'span', { text: choice.label } ) ] );
 		} );
 		return group( field.label, [ el( 'div', { class: 'zb-choices' }, buttons ) ] );
 	}
@@ -3051,6 +3416,45 @@
 	}
 
 	/** A small formatted-text editor with an HTML view. */
+	/** The buttons that format rich text, for the options panel and for the page. run() gets the command and its value. */
+	function textTools( run ) {
+		return [
+			[ 'editor-paragraph', t.paragraph, 'formatBlock', 'p' ],
+			[ 'heading', t.heading, 'formatBlock', 'h2' ],
+			[ 'editor-bold', t.bold, 'bold' ],
+			[ 'editor-italic', t.italic, 'italic' ],
+			[ 'editor-ul', t.bulletList, 'insertUnorderedList' ],
+			[ 'editor-ol', t.numberList, 'insertOrderedList' ],
+			[ 'admin-links', t.link, 'createLink' ],
+		].map( function ( tool ) {
+			var button = iconButton( tool[ 0 ], tool[ 1 ], function () {
+				if ( 'createLink' !== tool[ 2 ] ) {
+					run( tool[ 2 ], tool[ 3 ] );
+					return;
+				}
+				var url = askLink();
+				if ( null !== url ) {
+					run( url && 'https://' !== url ? 'createLink' : 'unlink', url );
+				}
+			} );
+			// Keep the text selection when the toolbar is clicked.
+			button.addEventListener( 'mousedown', function ( event ) {
+				event.preventDefault();
+			} );
+			return button;
+		} );
+	}
+
+	/** The address for a link, '' for none, null when the question was cancelled. */
+	function askLink() {
+		asking = true;
+		var url = window.prompt( t.linkPrompt, 'https://' );
+		window.setTimeout( function () {
+			asking = false;
+		}, 500 );
+		return null === url ? null : url.trim();
+	}
+
 	function richField( node, label ) {
 		var visual = el( 'div', { class: 'zb-rich', contenteditable: 'true', role: 'textbox', 'aria-multiline': 'true', 'aria-label': label, input: function () {
 			setContent( node, cleanHtml( visual.innerHTML ) );
@@ -3060,44 +3464,10 @@
 		} } );
 		visual.innerHTML = cleanHtml( node.content );
 
-		function run( command, value ) {
+		var tools = textTools( function ( command, value ) {
 			visual.focus();
 			document.execCommand( command, false, value );
-		}
-		function tool( name, title, action ) {
-			var button = iconButton( name, title, action );
-			// Keep the text selection when the toolbar is clicked.
-			button.addEventListener( 'mousedown', function ( event ) {
-				event.preventDefault();
-			} );
-			return button;
-		}
-		var tools = [
-			tool( 'editor-paragraph', t.paragraph, function () {
-				run( 'formatBlock', 'p' );
-			} ),
-			tool( 'heading', t.heading, function () {
-				run( 'formatBlock', 'h2' );
-			} ),
-			tool( 'editor-bold', t.bold, function () {
-				run( 'bold' );
-			} ),
-			tool( 'editor-italic', t.italic, function () {
-				run( 'italic' );
-			} ),
-			tool( 'editor-ul', t.bulletList, function () {
-				run( 'insertUnorderedList' );
-			} ),
-			tool( 'editor-ol', t.numberList, function () {
-				run( 'insertOrderedList' );
-			} ),
-			tool( 'admin-links', t.link, function () {
-				var url = window.prompt( t.linkPrompt, 'https://' );
-				if ( null !== url ) {
-					run( url.trim() && 'https://' !== url ? 'createLink' : 'unlink', url.trim() );
-				}
-			} ),
-		];
+		} );
 		var toggle = iconButton( 'editor-code', t.html, function () {
 			var toSource = source.hidden;
 			source.hidden = ! toSource;
@@ -3692,7 +4062,14 @@
 
 	/** The side panel: the layers list, the options of the selected element, the site styles or the Add panel. */
 	function buildSidebar() {
-		refs.layers = el( 'div', { class: 'zb-layers', mousemove: trackLayer, mouseleave: dropLayerPlace } );
+		refs.layers = el( 'div', { class: 'zb-layers', mousemove: trackLayer, mouseleave: dropLayerPlace, contextmenu: function ( event ) {
+			var line = event.target.closest( '.zb-layer__line' );
+			// The box for a new name keeps the browser's own menu, with its spelling and paste.
+			if ( line && ! event.target.closest( 'input' ) ) {
+				event.preventDefault();
+				openLayerMenu( line.querySelector( '.zb-layer__row' ).getAttribute( 'data-node' ), event.clientX, event.clientY );
+			}
+		} } );
 		refs.layerInsert = el( 'div', { class: 'zb-layer__insert' }, [
 			// Found with the pointer only: from the keyboard, "Add to …" and the Add button do the same.
 			el( 'button', { type: 'button', class: 'zb-layer__insert-btn', tabindex: '-1', title: t.addHere, 'aria-label': t.addHere, click: function () {
@@ -3731,15 +4108,19 @@
 		drawStatus();
 	}
 
-	/** Paste what was copied beside the selection. False when there is nothing to paste. */
-	function pasteNode() {
+	/** The element copied here or on another page, or null. */
+	function copied() {
 		var stored = null;
 		try {
 			stored = JSON.parse( window.localStorage.getItem( CLIPBOARD ) || 'null' );
-		} catch ( error ) {
-			stored = null;
-		}
-		if ( ! stored || 'object' !== typeof stored || ! defs[ stored.tag ] || ! Array.isArray( stored.children ) ) {
+		} catch ( error ) {}
+		return stored && 'object' === typeof stored && defs[ stored.tag ] && Array.isArray( stored.children ) ? stored : null;
+	}
+
+	/** Paste what was copied beside the selection. False when there is nothing to paste. */
+	function pasteNode() {
+		var stored = copied();
+		if ( ! stored ) {
 			return false;
 		}
 		finishInline();
@@ -3823,6 +4204,7 @@
 		] );
 		refs.dragLabel = el( 'div', { class: 'zb-drag-label', 'aria-hidden': 'true', hidden: true } );
 		refs.app.appendChild( refs.dragLabel );
+		refs.app.appendChild( buildLayerMenu() );
 		document.body.appendChild( refs.app );
 
 		document.addEventListener( 'dragover', function ( event ) {

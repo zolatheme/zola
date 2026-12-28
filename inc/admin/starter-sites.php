@@ -124,7 +124,7 @@ function zola_starter_links( array $node, string $url ): array {
 }
 
 /**
- * The content of one page: its sections, cleaned like the editor's, written as shortcodes.
+ * The content of one page: its sections, cleaned like the editor's, as it is stored.
  *
  * @param array  $page    The page from zola_starter_sites().
  * @param string $contact Where the sections' buttons lead, or '' to leave them.

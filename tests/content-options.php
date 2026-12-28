@@ -104,9 +104,6 @@ ob_start();
 zola_print_page_code( 'zola_code_footer' );
 zola_check( 'code: nothing is printed while empty', '' === ob_get_clean() );
 $opt_user = get_current_user_id();
-wp_set_current_user( 0 );
-zola_check( 'code: someone who may not post any HTML loses the script', ! str_contains( zola_sanitize_page_code( '<script>alert(1)</script><p>x</p>' ), '<script' ) && '' === zola_sanitize_page_code( array( 'x' ) ) );
-wp_set_current_user( $opt_user );
 
 /* ---------- maintenance ---------- */
 

@@ -93,6 +93,6 @@ export default async function ( ui, check ) {
 	await offcanvas.waitFor();
 	check( 'editor: the off-canvas panel is open in the page', await offcanvas.locator( '.zola-el-panel--preview' ).isVisible() );
 	const stored = await ui.save();
-	check( 'editor: the header is saved with its parts', /\[zola_header[^\]]*\]\[zola_site_logo\]\[\/zola_site_logo\]\[zola_navigation\]\[\/zola_navigation\]\[zola_search\]\[\/zola_search\]\[\/zola_header\]/.test( stored ), stored.slice( -600 ) );
+	check( 'editor: the header is saved with its parts', /<!-- wp:zola\/header[^\n]*-->\s+<!-- wp:zola\/site-logo \/-->\s+<!-- wp:zola\/navigation \/-->\s+<!-- wp:zola\/search \/-->\s+<!-- \/wp:zola\/header -->/.test( stored ), stored.slice( -600 ) );
 	check( 'editor: the menu name is in the interface language', ( await ui.page.locator( 'body' ).textContent() ).includes( t( 'Off-Canvas Menu' ) ) );
 }

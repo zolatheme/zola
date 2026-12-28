@@ -1346,8 +1346,7 @@ body.zola-header-builder-is-open {
 }
 
 .zola-header-builder__device-button,
-.zola-header-builder__action,
-.zola-header-builder__preset {
+.zola-header-builder__action {
 	min-height: 38px;
 	padding: 0 16px;
 	border: 1px solid var(--zola-builder-accent);
@@ -1379,9 +1378,7 @@ body.zola-header-builder-is-open {
 }
 
 .zola-header-builder__action:hover,
-.zola-header-builder__action:focus-visible,
-.zola-header-builder__preset:hover,
-.zola-header-builder__preset:focus-visible {
+.zola-header-builder__action:focus-visible {
 	background: rgba(var(--zola-builder-accent-rgb), .1);
 	color: var(--zola-builder-accent);
 }

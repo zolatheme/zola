@@ -45,6 +45,35 @@ export default async function ( ui, check ) {
 		await settled();
 	};
 	const selected = frame.locator( '.zb-selected' );
+	// The buttons of one option: how many, how many with an icon, and how many lines they take.
+	const row = ( key ) => page.locator( `.zb-inspector [data-field="${ key }"] .zb-choice` ).evaluateAll( ( buttons ) => [ buttons.length, buttons.filter( ( button ) => button.querySelector( 'svg' ) ).length, new Set( buttons.map( ( button ) => Math.round( button.getBoundingClientRect().top ) ) ).size ].join() );
+	const aligned = async ( name ) => {
+		await add( 'zola_text' );
+		const text = await row( 'align' );
+		if ( process.env.SHOTS ) {
+			await page.screenshot( { path: process.env.SHOTS + '/align-' + name + '.png', clip: { x: 0, y: 60, width: 360, height: 640 } } );
+		}
+		await add( 'zola_row' );
+		const across = await row( 'valign' );
+		check( 'languages: the alignment buttons have icons and stay on one line, ' + name, '4,4,1' === text && '3,3,1' === across, { text, across } );
+		// A Button has one more, across the whole panel under the others.
+		await add( 'zola_section' );
+		await add( 'zola_button' );
+		const button = await row( 'align' );
+		const last = await page.locator( '.zb-inspector [data-field="align"] .zb-choice' ).evaluateAll( ( buttons ) => buttons.filter( ( other ) => Math.abs( other.getBoundingClientRect().top - buttons[ 4 ].getBoundingClientRect().top ) < 2 ).length );
+		if ( process.env.SHOTS ) {
+			await page.screenshot( { path: process.env.SHOTS + '/button-' + name + '.png', clip: { x: 0, y: 60, width: 360, height: 640 } } );
+		}
+		await add( 'zola_posts' );
+		const posts = await row( 'layout' );
+		if ( process.env.SHOTS ) {
+			await page.screenshot( { path: process.env.SHOTS + '/posts-' + name + '.png', clip: { x: 0, y: 60, width: 360, height: 640 } } );
+		}
+		await add( 'zola_marquee' );
+		const moving = await row( 'direction' );
+		check( 'languages: and the layouts of a post list and the directions of a marquee, ' + name, '3,3,1' === posts && '2,2,1' === moving, { posts, moving } );
+		check( 'languages: so do those of a Button, Full width under the other four, ' + name, '5,5,2' === button && 1 === last, { button, last } );
+	};
 
 	/* ---------- an English editor ---------- */
 	fixture( 'speak', 'en_US' );
@@ -70,8 +99,9 @@ export default async function ( ui, check ) {
 	} );
 	check( 'languages: an element saved for reuse keeps them too', 'Nothing to show here yet.' === kept.tree?.atts?.empty, kept );
 	const stored = fixture( 'content', thai.id );
-	check( 'languages: English words typed on a Thai page stay, although they are the English default', stored.includes( 'empty="Nothing to show here yet."' ), stored );
+	check( 'languages: English words typed on a Thai page stay, although they are the English default', stored.includes( '"empty":"Nothing to show here yet."' ), stored );
 	check( 'languages: the Thai starting text is stored', stored.includes( 'หัวข้อของคุณ' ), stored );
+	await aligned( 'English' );
 
 	/* ---------- a Thai editor ---------- */
 	fixture( 'speak', 'th' );
@@ -84,6 +114,7 @@ export default async function ( ui, check ) {
 	await add( 'zola_gallery' );
 	const note = ( await selected.first().textContent() ).trim();
 	check( 'languages: the notes on it are Thai', /[ก-๙]/.test( note ) && ! /Gallery|not shown/.test( note ), note );
+	await aligned( 'Thai' );
 	fixture( 'speak', '' );
 
 	/* ---------- Load more, on the live page ---------- */

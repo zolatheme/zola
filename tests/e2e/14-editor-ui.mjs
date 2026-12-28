@@ -148,7 +148,7 @@ export default async function ( ui, check ) {
 	await page.keyboard.press( 'Enter' );
 	check( 'a layer can be renamed', 1 === await page.locator( '.zb-layer__row', { hasText: 'Welcome band' } ).count() );
 	const stored = await ui.save();
-	check( 'the name is stored with the element', stored.includes( 'layer="Welcome band"' ), stored );
+	check( 'the name is stored with the element', stored.includes( '"layer":"Welcome band"' ), stored );
 	const live = await ui.context.newPage();
 	await live.goto( ui.site.view );
 	check( 'the name never reaches the page', ! ( await live.content() ).includes( 'Welcome band' ) );
@@ -165,7 +165,7 @@ export default async function ( ui, check ) {
 	check( 'a layer with display conditions is marked', 1 === await page.locator( '.zb-layer__row', { hasText: 'Welcome band' } ).locator( '.zb-layer__conditional' ).count() );
 	check( 'the editor still shows an element with conditions', await frame.locator( '.zola-el-section' ).last().isVisible() );
 	const ruled = await ui.save();
-	check( 'the condition is stored with the element', ruled.includes( 'show_to="out"' ), ruled );
+	check( 'the condition is stored with the element', ruled.includes( '"showTo":"out"' ), ruled );
 	const member = await ui.context.newPage();
 	await member.goto( ui.site.view );
 	check( 'a signed-in visitor does not get an element for visitors who are not signed in', ! ( await member.content() ).includes( 'data-zb-id' ) && await member.locator( '.zola-el-section' ).count() < await frame.locator( '.zola-el-section' ).count() );

@@ -45,8 +45,8 @@ zola_check( 'colors: fully opaque is the plain color, more than that is not poss
 zola_check( 'colors: an opacity that is not one drops the color', '' === zola_builder_color( '#123456/4x' ) && '' === zola_builder_color( '#123456/' ) && '' === zola_builder_color( '#123456/40/50' ) && '' === zola_builder_color( "#123456/40\n" ) && '' === zola_builder_color( '/40' ) );
 zola_check( 'colors: the hex form of a see-through color lies between it and the page background', zola_builder_color_hex( '#000000/50' ) !== '#000000' && 1 === preg_match( '/^#[0-9a-f]{6}$/', zola_builder_color_hex( '#000000/50' ) ) && zola_builder_color_hex( '#000/0' ) === strtolower( zola_builder_color_hex( zola_builder_global_colors()['paper']['value'] . '/99' ) ), zola_builder_color_hex( '#000/0' ) );
 $out = zola_builder_serialize_tree( $tree( '[zola_section bg="global:accent/40" color="#fff/7" overlay="#000000/30"][/zola_section]' ) );
-zola_check( 'colors: the opacity is stored, but not on an overlay, which has its own', str_contains( $out, 'bg="global:accent/40"' ) && str_contains( $out, 'color="#fff/7"' ) && str_contains( $out, 'overlay="#000000"' ), $out );
-zola_check( 'colors: a theme color is stored by name', str_contains( zola_builder_serialize_tree( $tree( '[zola_section bg="global:accent"][/zola_section]' ) ), 'bg="global:accent"' ) );
+zola_check( 'colors: the opacity is stored, but not on an overlay, which has its own', str_contains( $out, '{"bg":"global:accent/40","color":"#fff/7","overlay":"#000000"}' ), $out );
+zola_check( 'colors: a theme color is stored by name', str_contains( zola_builder_serialize_tree( $tree( '[zola_section bg="global:accent"][/zola_section]' ) ), '{"bg":"global:accent"}' ) );
 
 // Animation.
 $out = $html( '[zola_text animation="up" animation_time="800" animation_delay="100"]<p>x</p>[/zola_text]' );

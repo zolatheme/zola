@@ -60,7 +60,7 @@ function zola_tests_delete(): void {
 		return;
 	}
 	$types = array( 'page', 'post', 'attachment', 'revision', 'wp_block', 'zola_template' );
-	foreach ( get_posts( array( 'author' => $user->ID, 'post_type' => $types, 'post_status' => array_keys( get_post_stati() ), 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => true ) ) as $id ) {
+	foreach ( get_posts( array( 'author' => $user->ID, 'post_type' => $types, 'post_status' => array_keys( get_post_stati() ), 'numberposts' => -1, 'fields' => 'ids', 'suppress_filters' => true, 'lang' => '' ) ) as $id ) { // In every language: a translation plugin gives one only.
 		wp_delete_post( $id, true );
 	}
 	wp_delete_user( $user->ID );

@@ -26,7 +26,7 @@ function zola_builder_register_marquee_element(): void {
 		'container' => true,
 		'options'   => array(
 			'speed'     => array( 'type' => 'number', 'label' => __( 'Seconds for one round (more is slower)', 'zola' ), 'default' => '30', 'min' => 5, 'max' => 180 ),
-			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'start', 'choices' => array( 'start' => __( 'Toward the start', 'zola' ), 'end' => __( 'Toward the end', 'zola' ) ), 'control' => 'buttons' ),
+			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'start', 'choices' => array( 'start' => __( 'Toward the start', 'zola' ), 'end' => __( 'Toward the end', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'start' => 'arrow-left', 'end' => 'arrow-right' ) ),
 			'gap'       => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '48px' ),
 			'fade'      => array( 'type' => 'toggle', 'label' => __( 'Fade out at the edges', 'zola' ), 'default' => '1' ),
 		),

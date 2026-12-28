@@ -8,15 +8,15 @@
 	outline-offset: -1px;
 }
 
-[data-zb-id].zb-selected {
+/* The same frame while its text is typed in. */
+[data-zb-id].zb-selected,
+[data-zb-inline][contenteditable="true"] {
 	outline: 2px solid #3858e9;
 	outline-offset: -2px;
 }
 
-[data-zb-id][contenteditable="true"] {
+[data-zb-inline][contenteditable="true"] {
 	cursor: text;
-	outline: 2px solid #16a34a;
-	outline-offset: 2px;
 }
 
 /*
@@ -67,6 +67,47 @@
 	width: 13px;
 	height: 13px;
 	stroke-width: 2;
+}
+
+/* The buttons that format rich text, over the one the pointer is on or that is being typed in. */
+.zb-tools {
+	position: absolute;
+	z-index: 2147483647;
+	display: flex;
+	gap: 2px;
+	box-sizing: border-box;
+	padding: 3px;
+	border: 1px solid #c9cbd1;
+	border-radius: 8px;
+	background: #fff;
+	box-shadow: 0 6px 18px -6px rgb(24 24 27 / 28%);
+	line-height: 0;
+}
+
+.zb-tools[hidden] {
+	display: none;
+}
+
+.zb-tools .zb-icon-btn.zb-icon-btn {
+	all: initial;
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	border-radius: 6px;
+	color: #52525b;
+	cursor: pointer;
+}
+
+.zb-tools .zb-icon-btn.zb-icon-btn:hover {
+	background: #f4f4f5;
+	color: #18181b;
+}
+
+.zb-tools svg {
+	display: block;
+	width: 18px;
+	height: 18px;
 }
 
 /* The place between two elements: a line, and a + to add something there. */

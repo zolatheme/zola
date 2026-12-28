@@ -1,10 +1,11 @@
 <?php
 /**
- * Zola Builder — a shortcode-based, live drag-and-drop page builder.
+ * Zola Builder — a live drag-and-drop page builder.
  *
  * The element engine. Each element registers a render callback and an options
- * schema; builder content is stored as nested shortcodes in post_content and
- * rendered on the front end without the editor being loaded.
+ * schema; builder content is stored in post_content as nested block markup
+ * (see markup.php) and rendered on the front end without the editor being
+ * loaded. Every element is a shortcode as well.
  *
  * @package Zola
  */
@@ -198,7 +199,8 @@ function zola_builder_preset_style( array $atts ): string {
 /**
  * Register one builder element.
  *
- * @param string $tag  Shortcode tag, e.g. "zola_section".
+ * @param string $tag  Shortcode tag, e.g. "zola_section". Lowercase letters, numbers and underscores, with a letter
+ *                     first after "zola_".
  * @param array  $args {
  *     @type string   $title      Name shown in the editor.
  *     @type string   $icon       An icon from the theme's set (inc/icons), or a Dashicon name without its prefix.
@@ -232,8 +234,9 @@ function zola_builder_preset_style( array $atts ): string {
  *     @type string   $var_prefix Goes in front of the CSS variables those bundles emit, so a nested element does
  *                                not read an ancestor's value: "slide" gives --zb-slide-pad. Empty for bare names.
  *     @type array    $content    For leaf elements with inner content: type ("rich", "text", or "html" for markup
- *                                kept as typed by people who may post unfiltered HTML), label, and target,
- *                                the class of the tag that holds it when that is not the root tag.
+ *                                kept as typed by people who may post unfiltered HTML), label, target, the class
+ *                                of the tag that holds it when that is not the root tag, and link, the option
+ *                                whose address the words lead to when they are a link.
  *     @type array    $styles     Extra stylesheet handles the element needs.
  *     @type array    $scripts    Script handles the element needs on the page. Loaded only where it is used.
  *     @type array    $parents    Tags it may sit in; '' is the page itself. Empty means anywhere.
@@ -637,7 +640,7 @@ add_action( 'wp_enqueue_scripts', 'zola_builder_enqueue_styles' );
 
 /** Enqueue what the elements in this content need. */
 function zola_builder_enqueue_used( string $content ): void {
-	foreach ( array_unique( array_column( zola_builder_tokenize( $content ), 'tag' ) ) as $tag ) {
+	foreach ( array_unique( zola_builder_used_elements( $content ) ) as $tag ) {
 		zola_builder_enqueue_element( zola_builder_get_element( $tag ) );
 	}
 }
@@ -732,6 +735,7 @@ function zola_sanitize_css_sides( mixed $value ): string {
 }
 
 require_once ZOLA_DIR . '/inc/builder/language.php';
+require_once ZOLA_DIR . '/inc/builder/markup.php';
 require_once ZOLA_DIR . '/inc/builder/content.php';
 require_once ZOLA_DIR . '/inc/builder/dynamic.php';
 require_once ZOLA_DIR . '/inc/builder/site-templates.php';

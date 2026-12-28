@@ -20,7 +20,7 @@ function zola_builder_register_flex_element(): void {
 		'bundles'    => array( 'colors', 'spacing', 'box' ),
 		'var_prefix' => 'flex',
 		'options'    => array(
-			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'row', 'choices' => array( 'row' => __( 'Side by side', 'zola' ), 'column' => __( 'Stacked', 'zola' ) ), 'responsive' => true, 'control' => 'buttons' ),
+			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'row', 'choices' => array( 'row' => __( 'Side by side', 'zola' ), 'column' => __( 'Stacked', 'zola' ) ), 'responsive' => true, 'control' => 'buttons', 'choice_icons' => array( 'row' => 'layout-columns', 'column' => 'layout-rows' ) ),
 			'justify'   => array( 'type' => 'select', 'label' => __( 'Spread', 'zola' ), 'default' => 'flex-start', 'choices' => zola_builder_flex_choices( 'justify' ), 'responsive' => true ),
 			'align'     => array( 'type' => 'select', 'label' => __( 'Line up', 'zola' ), 'default' => 'center', 'choices' => zola_builder_flex_choices( 'align' ), 'responsive' => true ),
 			'gap'       => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '16px', 'responsive' => true ),

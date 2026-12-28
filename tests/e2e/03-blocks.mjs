@@ -13,14 +13,14 @@ export default async function ( ui, check ) {
 	await page.locator( '[data-template="stats"]' ).click();
 	await ui.settled();
 	const stored = await ui.save( block.id );
-	check( 'the Block is stored', stored.includes( '[zola_counter' ) && stored.startsWith( '<!-- wp:shortcode -->' ), stored );
+	check( 'the Block is stored', stored.includes( '<!-- wp:zola/counter' ) && stored.startsWith( '<!-- wp:zola/section' ), stored );
 
 	// Used on a page through its shortcode, the elements render instead of showing as text.
 	fixture( 'append', site.page, '\n\n<!-- wp:shortcode -->\n[zola_block id="zola-builder-test-block"]\n<!-- /wp:shortcode -->' );
 	const live = await ui.context.newPage();
 	await live.goto( fixture( 'publish', site.page ) );
 	const counters = live.locator( '.zola-counter' );
-	check( 'a Block made in the builder renders where it is used', 1 === await live.locator( '.zola-counter', { hasText: t( 'Years of experience' ) } ).count() && ! ( await live.content() ).includes( '[zola_counter' ) );
+	check( 'a Block made in the builder renders where it is used', 1 === await live.locator( '.zola-counter', { hasText: t( 'Years of experience' ) } ).count() && ! ( await live.content() ).includes( 'zola/counter' ) );
 	check( 'its styles load', 'flex' === await counters.first().evaluate( ( node ) => getComputedStyle( node ).display ) );
 	await live.close();
 
