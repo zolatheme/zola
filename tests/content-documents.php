@@ -52,7 +52,7 @@ $doc_id = static function ( WP_REST_Response $response ) use ( &$doc_made ): int
 /* ---------- who may ---------- */
 
 wp_set_current_user( 0 );
-zola_check( 'documents: a visitor can make nothing, change no template and no homepage', 401 === $doc_ask( 'new', array( 'type' => 'page', 'title' => 'X' ) )->get_status() && 401 === $doc_ask( 'templates', array( 'do' => 'make', 'slot' => '404' ) )->get_status() && 401 === $doc_ask( get_option( 'page_on_front' ) . '/front', array() )->get_status() );
+zola_check( 'documents: a visitor can make nothing, change no template and no homepage', 401 === $doc_ask( 'new', array( 'type' => 'page', 'title' => 'X' ) )->get_status() && 401 === $doc_ask( 'templates', array( 'do' => 'make', 'slot' => '404' ) )->get_status() && 401 === $doc_ask( get_option( 'page_on_front' ) . '/front', array() )->get_status() && 401 === $doc_ask( get_option( 'page_on_front' ) . '/scheme', array( 'scheme' => 'dark' ) )->get_status() );
 $doc_editor = get_users( array( 'role' => 'editor', 'number' => 1, 'fields' => 'ID' ) );
 if ( $doc_editor ) {
 	wp_set_current_user( (int) $doc_editor[0] );
@@ -61,13 +61,55 @@ if ( $doc_editor ) {
 $doc_admin = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
 wp_set_current_user( (int) $doc_admin[0] );
 
-/* ---------- new pages, saving and publishing ---------- */
+/* ---------- new pages ---------- */
 
 zola_check( 'documents: no title, no page; no kind outside the list', 400 === $doc_ask( 'new', array( 'type' => 'page', 'title' => '  ' ) )->get_status() && 401 !== $doc_ask( 'new', array( 'type' => 'attachment', 'title' => 'X' ) )->get_status() && 400 <= $doc_ask( 'new', array( 'type' => 'attachment', 'title' => 'X' ) )->get_status() );
 $doc_res  = $doc_ask( 'new', array( 'type' => 'page', 'title' => 'Zola "new" <b>page</b>' ) );
 $doc_page = $doc_id( $doc_res );
 $doc_post = get_post( $doc_page );
 zola_check( 'documents: a new page is a draft on the full-width template, opened in the builder', 201 === $doc_res->get_status() && 'draft' === $doc_post->post_status && 'Zola "new" page' === $doc_post->post_title && 'templates/template-full-width.php' === get_page_template_slug( $doc_page ), wp_json_encode( $doc_res->get_data() ) );
+/* ---------- how the editor looks for each person ---------- */
+
+// Kept in memory: the account used here is a real one.
+$doc_scheme = '';
+$doc_look   = array(
+	'get_user_metadata'    => static function ( $value, $user, $key ) use ( &$doc_scheme ) {
+		return 'zola_builder_scheme' === $key ? array( $doc_scheme ) : $value;
+	},
+	'update_user_metadata' => static function ( $value, $user, $key, $new ) use ( &$doc_scheme ) {
+		if ( 'zola_builder_scheme' !== $key ) {
+			return $value;
+		}
+		$doc_scheme = $new;
+		return true;
+	},
+	'delete_user_metadata' => static function ( $value, $user, $key ) use ( &$doc_scheme ) {
+		if ( 'zola_builder_scheme' !== $key ) {
+			return $value;
+		}
+		$doc_scheme = '';
+		return true;
+	},
+);
+foreach ( $doc_look as $doc_hook => $doc_call ) {
+	add_filter( $doc_hook, $doc_call, 10, 4 );
+}
+$doc_default = zola_builder_user_scheme();
+$doc_dark    = $doc_ask( $doc_page . '/scheme', array( 'scheme' => 'dark' ) );
+zola_check( 'documents: the editor is light until its user chooses another look, which is kept', 'light' === $doc_default && 200 === $doc_dark->get_status() && 'dark' === $doc_scheme && 'dark' === zola_builder_user_scheme() );
+zola_check( 'documents: a look outside the list is refused', 400 === $doc_ask( $doc_page . '/scheme', array( 'scheme' => 'pink' ) )->get_status() && 'dark' === $doc_scheme );
+$doc_scheme = '"><script>';
+zola_check( 'documents: a stored look outside the list counts as light', 'light' === zola_builder_user_scheme() );
+$doc_ask( $doc_page . '/scheme', array( 'scheme' => 'auto' ) );
+$doc_auto = $doc_scheme;
+$doc_ask( $doc_page . '/scheme', array( 'scheme' => 'light' ) );
+zola_check( 'documents: back to light, nothing is stored', 'auto' === $doc_auto && '' === $doc_scheme );
+foreach ( $doc_look as $doc_hook => $doc_call ) {
+	remove_filter( $doc_hook, $doc_call, 10 );
+}
+
+/* ---------- saving and publishing ---------- */
+
 $doc_status = zola_builder_status_for_ui( $doc_post );
 zola_check( 'documents: a draft offers Publish', ! $doc_status['published'] && $doc_status['canPublish'] );
 

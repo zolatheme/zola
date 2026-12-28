@@ -461,6 +461,10 @@ function zola_builder_ui_strings(): array {
 		'documents'    => __( 'Open another page, post or template', 'zola' ),
 		'back'         => __( 'Back', 'zola' ),
 		'settings'     => __( 'Page settings', 'zola' ),
+		'scheme'       => __( 'Look of the editor', 'zola' ),
+		'scheme_light' => _x( 'Light', 'look of the editor', 'zola' ),
+		'scheme_dark'  => _x( 'Dark', 'look of the editor', 'zola' ),
+		'scheme_auto'  => _x( 'As the device', 'look of the editor', 'zola' ),
 		'panel'        => __( 'Show or hide the side panel', 'zola' ),
 		'add'          => __( 'Add', 'zola' ),
 		'addBlock'     => __( 'Add block', 'zola' ),
@@ -748,6 +752,28 @@ function zola_builder_samples_for_ui( WP_Post $post, string $search = '' ): arra
 	return array( 'items' => $items, 'chosen' => $items ? $items[0]['id'] : 0 );
 }
 
+/* ---------- how the screen looks ---------- */
+
+/** What the editor's own screen can look like; the first is the default. "auto" is as the device is set. */
+const ZOLA_BUILDER_SCHEMES = array( 'light', 'dark', 'auto' );
+
+/** How the current user likes the editor's screen. It says nothing about the site: that is zola_color_scheme(). */
+function zola_builder_user_scheme(): string {
+	$scheme = get_user_meta( get_current_user_id(), 'zola_builder_scheme', true );
+	return in_array( $scheme, ZOLA_BUILDER_SCHEMES, true ) ? $scheme : ZOLA_BUILDER_SCHEMES[0];
+}
+
+/** Keep how the current user likes it; the default is not stored. */
+function zola_builder_rest_scheme( WP_REST_Request $request ): WP_REST_Response {
+	$scheme = (string) $request['scheme'];
+	if ( ZOLA_BUILDER_SCHEMES[0] === $scheme ) {
+		delete_user_meta( get_current_user_id(), 'zola_builder_scheme' );
+	} else {
+		update_user_meta( get_current_user_id(), 'zola_builder_scheme', $scheme );
+	}
+	return new WP_REST_Response( array( 'scheme' => zola_builder_user_scheme() ) );
+}
+
 /* ---------- shell renderer ---------- */
 
 /** Output the full-screen builder shell for a post, then the caller exits. */
@@ -837,7 +863,7 @@ function zola_builder_render_shell( int $post_id ): void {
 	header( 'X-Frame-Options: SAMEORIGIN' );
 
 	?><!DOCTYPE html>
-<html <?php language_attributes(); ?>>
+<html <?php language_attributes(); ?> data-zb-scheme="<?php echo esc_attr( zola_builder_user_scheme() ); ?>">
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">

@@ -189,6 +189,13 @@ function zola_builder_register_routes(): void {
 		),
 	) + $shared );
 
+	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/scheme', array(
+		'callback' => 'zola_builder_rest_scheme',
+		'args'     => array(
+			'scheme' => array( 'type' => 'string', 'enum' => ZOLA_BUILDER_SCHEMES, 'required' => true ),
+		),
+	) + $shared );
+
 	// The next page of a Posts or Products element. Public, read-only, and the
 	// query comes from the element's own stored options: the request only says
 	// which element on which page, and which page of its list.

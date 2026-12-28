@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Zola 1.0.0\n"
 "Report-Msgid-Bugs-To: https://zairosoft.com\n"
-"POT-Creation-Date: 2026-12-28 15:39+0700\n"
+"POT-Creation-Date: 2026-12-28 16:19+0700\n"
 "PO-Revision-Date: 2026-12-18 00:00+0000\n"
 "Last-Translator: Zola\n"
 "Language-Team: Thai\n"
@@ -106,7 +106,7 @@ msgstr "สี ตัวอักษร ความกว้าง เลย์
 msgid "Open Customizer"
 msgstr "เปิด Customizer"
 
-#: inc/admin/admin.php:73 inc/admin/admin.php:87 inc/builder/admin.php:701
+#: inc/admin/admin.php:73 inc/admin/admin.php:87 inc/builder/admin.php:705
 msgid "Site templates"
 msgstr "เทมเพลตของเว็บไซต์"
 
@@ -131,7 +131,7 @@ msgid "Manage Menus"
 msgstr "จัดการเมนู"
 
 #: inc/admin/admin.php:86 inc/builder/admin.php:97 inc/builder/admin.php:116
-#: inc/builder/admin.php:845
+#: inc/builder/admin.php:871
 msgid "Zola Builder"
 msgstr "Zola Builder"
 
@@ -285,7 +285,7 @@ msgstr "ตอนนี้เว็บแสดงโพสต์ล่าสุ
 msgid "Homepage settings"
 msgstr "การตั้งค่าหน้าแรก"
 
-#: inc/admin/admin.php:178 inc/builder/admin.php:619
+#: inc/admin/admin.php:178 inc/builder/admin.php:623
 msgid "Blog page"
 msgstr "หน้าบล็อก"
 
@@ -400,7 +400,7 @@ msgstr "เปิด"
 msgid "Copied"
 msgstr "คัดลอกแล้ว"
 
-#: inc/admin/ai.php:94 inc/admin/settings.php:571 inc/builder/admin.php:534
+#: inc/admin/ai.php:94 inc/admin/settings.php:571 inc/builder/admin.php:538
 msgid "Copy"
 msgstr "คัดลอก"
 
@@ -652,7 +652,7 @@ msgstr "เหมือนฟอนต์ข้อความหลัก"
 #: inc/admin/customizer/customizer.php:1255
 #: inc/admin/customizer/customizer.php:1799
 #: inc/admin/customizer/customizer.php:1816
-#: inc/admin/customizer/customizer.php:1991 inc/builder/admin.php:678
+#: inc/admin/customizer/customizer.php:1991 inc/builder/admin.php:682
 #: inc/builder/elements.php:22 inc/builder/elements/button.php:22
 #: inc/builder/looks.php:120 inc/builder/looks.php:121
 #: inc/builder/looks.php:122 inc/builder/looks.php:123
@@ -699,7 +699,7 @@ msgstr "เงามัน"
 
 #: inc/admin/customizer/customizer.php:161
 #: inc/admin/customizer/customizer.php:1805
-#: inc/admin/customizer/customizer.php:1829 inc/builder/admin.php:568
+#: inc/admin/customizer/customizer.php:1829 inc/builder/admin.php:572
 #: inc/builder/elements/badge.php:28 inc/builder/elements/button.php:20
 #: inc/builder/elements/icon.php:25 inc/builder/elements/image.php:26
 #: inc/builder/elements/list.php:52 inc/builder/elements/logo.php:23
@@ -757,7 +757,7 @@ msgstr "เติมสี"
 msgid "Vertical"
 msgstr "แนวตั้ง"
 
-#: inc/admin/customizer/customizer.php:195 inc/builder/admin.php:564
+#: inc/admin/customizer/customizer.php:195 inc/builder/admin.php:568
 msgid "Bold"
 msgstr "ตัวหนา"
 
@@ -979,7 +979,7 @@ msgid "Buttons"
 msgstr "ปุ่ม"
 
 #: inc/admin/customizer/customizer.php:784
-#: inc/admin/customizer/customizer.php:2617 inc/builder/admin.php:492
+#: inc/admin/customizer/customizer.php:2617 inc/builder/admin.php:496
 #: inc/builder/elements/search.php:16 inc/builder/elements/search.php:32
 #: inc/builder/elements/search.php:37 inc/builder/navigation.php:320
 #: search.php:17
@@ -1020,7 +1020,7 @@ msgstr "เลือกว่าบทความจะแสดงอย่า
 #: inc/admin/customizer/customizer.php:1196
 #: inc/admin/customizer/customizer.php:1883
 #: inc/admin/customizer/customizer.php:1954 inc/builder/admin.php:240
-#: inc/builder/admin.php:701 inc/builder/elements/account.php:46
+#: inc/builder/admin.php:705 inc/builder/elements/account.php:46
 #: inc/builder/elements/banner-grid.php:30
 #: inc/builder/elements/call-to-action.php:26
 #: inc/builder/elements/checkout.php:86 inc/builder/elements/form.php:50
@@ -1041,7 +1041,7 @@ msgid "Set the footer menu, copyright text and back to top link."
 msgstr "ตั้งเมนูส่วนท้าย ข้อความลิขสิทธิ์ และลิงก์กลับขึ้นด้านบน"
 
 #: inc/admin/customizer/customizer.php:829 inc/admin/setup.php:23
-#: inc/builder/admin.php:697
+#: inc/builder/admin.php:701
 msgid "Pages"
 msgstr "หน้า"
 
@@ -1852,7 +1852,7 @@ msgstr "ตำแหน่งโลโก้"
 #: inc/admin/customizer/customizer.php:2064
 #: inc/admin/customizer/customizer.php:2095
 #: inc/admin/customizer/customizer.php:2507
-#: inc/admin/customizer/customizer.php:2604 inc/builder/admin.php:545
+#: inc/admin/customizer/customizer.php:2604 inc/builder/admin.php:549
 #: inc/builder/elements.php:20 inc/builder/elements/countdown.php:14
 #: inc/builder/elements/header.php:68 inc/builder/elements/icon-box.php:22
 #: inc/builder/elements/payment-icons.php:46
@@ -1903,7 +1903,7 @@ msgid "Menu Overlay"
 msgstr "เมนูแบบซ้อนทับ"
 
 #: inc/admin/customizer/customizer.php:2095
-#: inc/admin/customizer/customizer.php:2606 inc/builder/admin.php:543
+#: inc/admin/customizer/customizer.php:2606 inc/builder/admin.php:547
 #: inc/builder/elements.php:20 inc/builder/elements/header.php:68
 #: inc/builder/elements/icon-box.php:22
 #: inc/builder/elements/payment-icons.php:46
@@ -2192,7 +2192,7 @@ msgstr "ลิงก์ของโลโก้"
 msgid "Custom logo link. Leave blank to link to the home page."
 msgstr "ลิงก์ของโลโก้แบบกำหนดเอง เว้นว่างไว้เพื่อลิงก์ไปหน้าแรก"
 
-#: inc/admin/customizer/customizer.php:2609 inc/builder/admin.php:529
+#: inc/admin/customizer/customizer.php:2609 inc/builder/admin.php:533
 msgid "Desktop"
 msgstr "เดสก์ท็อป"
 
@@ -2249,7 +2249,7 @@ msgstr "เลย์เอาต์ปัจจุบัน"
 msgid "Custom"
 msgstr "กำหนดเอง"
 
-#: inc/admin/customizer/customizer.php:2634 inc/builder/admin.php:485
+#: inc/admin/customizer/customizer.php:2634 inc/builder/admin.php:489
 #: inc/builder/elements/announcement.php:53 inc/builder/elements/popover.php:74
 #: inc/builder/navigation.php:271 inc/extensions/lightbox/lightbox.php:88
 #: inc/extensions/popups/popups.php:228 inc/woocommerce/filters.php:95
@@ -3219,19 +3219,19 @@ msgstr "ตอนนี้"
 msgid "Actions"
 msgstr "การทำงาน"
 
-#: inc/admin/shop-rules.php:378 inc/builder/admin.php:532
+#: inc/admin/shop-rules.php:378 inc/builder/admin.php:536
 msgid "Move up"
 msgstr "เลื่อนขึ้น"
 
-#: inc/admin/shop-rules.php:379 inc/builder/admin.php:533
+#: inc/admin/shop-rules.php:379 inc/builder/admin.php:537
 msgid "Move down"
 msgstr "เลื่อนลง"
 
-#: inc/admin/shop-rules.php:380 inc/builder/admin.php:536
+#: inc/admin/shop-rules.php:380 inc/builder/admin.php:540
 msgid "Duplicate"
 msgstr "ทำสำเนา"
 
-#: inc/admin/shop-rules.php:381 inc/builder/admin.php:537
+#: inc/admin/shop-rules.php:381 inc/builder/admin.php:541
 msgid "Delete"
 msgstr "ลบ"
 
@@ -4808,7 +4808,7 @@ msgstr "ขาว"
 
 #: inc/blocks/blocks.php:88 inc/blocks/blocks.php:89 inc/blocks/blocks.php:90
 #: inc/blocks/blocks.php:106 inc/blocks/blocks.php:107
-#: inc/builder/admin.php:699
+#: inc/builder/admin.php:703
 msgid "Blocks"
 msgstr "บล็อก"
 
@@ -5496,330 +5496,349 @@ msgid "Page settings"
 msgstr "ตั้งค่าหน้า"
 
 #: inc/builder/admin.php:464
+msgid "Look of the editor"
+msgstr "โหมดสีของหน้าจอ Builder"
+
+#: inc/builder/admin.php:465
+msgctxt "look of the editor"
+msgid "Light"
+msgstr "สว่าง"
+
+#: inc/builder/admin.php:466
+msgctxt "look of the editor"
+msgid "Dark"
+msgstr "มืด"
+
+#: inc/builder/admin.php:467
+msgctxt "look of the editor"
+msgid "As the device"
+msgstr "ตามเครื่อง"
+
+#: inc/builder/admin.php:468
 msgid "Show or hide the side panel"
 msgstr "แสดงหรือซ่อนแผงด้านข้าง"
 
-#: inc/builder/admin.php:465
+#: inc/builder/admin.php:469
 msgid "Add"
 msgstr "เพิ่ม"
 
-#: inc/builder/admin.php:466
+#: inc/builder/admin.php:470
 msgid "Add block"
 msgstr "เพิ่มบล็อก"
 
-#: inc/builder/admin.php:468
+#: inc/builder/admin.php:472
 #, php-format
 msgid "Add to %s"
 msgstr "เพิ่มใน %s"
 
-#: inc/builder/admin.php:470
+#: inc/builder/admin.php:474
 #, php-format
 msgid "Add %s"
 msgstr "เพิ่ม %s"
 
-#: inc/builder/admin.php:472
+#: inc/builder/admin.php:476
 #, php-format
 msgid "Adding to: %s"
 msgstr "กำลังเพิ่มใน: %s"
 
-#: inc/builder/admin.php:473
+#: inc/builder/admin.php:477
 msgid "Add beside the selection instead"
 msgstr "เพิ่มข้างสิ่งที่เลือกแทน"
 
-#: inc/builder/admin.php:474
+#: inc/builder/admin.php:478
 msgid "Add here"
 msgstr "เพิ่มตรงนี้"
 
-#: inc/builder/admin.php:476
+#: inc/builder/admin.php:480
 #, php-format
 msgid "Adding before: %s"
 msgstr "กำลังเพิ่มก่อน: %s"
 
-#: inc/builder/admin.php:478
+#: inc/builder/admin.php:482
 #, php-format
 msgid "Adding after: %s"
 msgstr "กำลังเพิ่มหลัง: %s"
 
-#: inc/builder/admin.php:479
+#: inc/builder/admin.php:483
 msgid "Used lately"
 msgstr "ใช้ล่าสุด"
 
-#: inc/builder/admin.php:480
+#: inc/builder/admin.php:484
 msgid "the page"
 msgstr "หน้านี้"
 
-#: inc/builder/admin.php:482
+#: inc/builder/admin.php:486
 #, php-format
 msgid "Move %1$s to %2$s"
 msgstr "ย้าย %1$s ไปที่ %2$s"
 
-#: inc/builder/admin.php:484
+#: inc/builder/admin.php:488
 #, php-format
 msgid "Add %1$s to %2$s"
 msgstr "เพิ่ม %1$s ลงใน %2$s"
 
-#: inc/builder/admin.php:486
+#: inc/builder/admin.php:490
 msgid "Sections"
 msgstr "ส่วน"
 
-#: inc/builder/admin.php:487
+#: inc/builder/admin.php:491
 msgid "Search elements"
 msgstr "ค้นหาองค์ประกอบ"
 
-#: inc/builder/admin.php:488
+#: inc/builder/admin.php:492
 msgid "No element has that name."
 msgstr "ไม่มีองค์ประกอบชื่อนี้"
 
-#: inc/builder/admin.php:490
+#: inc/builder/admin.php:494
 #, php-format
 msgid "Preview: %s"
 msgstr "ตัวอย่าง: %s"
 
-#: inc/builder/admin.php:491
+#: inc/builder/admin.php:495
 msgid "Show the template with"
 msgstr "แสดงเทมเพลตด้วย"
 
-#: inc/builder/admin.php:493
+#: inc/builder/admin.php:497
 msgid "Searching…"
 msgstr "กำลังค้นหา…"
 
-#: inc/builder/admin.php:494
+#: inc/builder/admin.php:498
 msgid "Nothing has that name."
 msgstr "ไม่พบรายการที่ใช้ชื่อนี้"
 
-#: inc/builder/admin.php:495
+#: inc/builder/admin.php:499
 msgid "The search did not work. Try again."
 msgstr "ค้นหาไม่สำเร็จ ลองอีกครั้ง"
 
-#: inc/builder/admin.php:496
+#: inc/builder/admin.php:500
 msgid "Rename"
 msgstr "เปลี่ยนชื่อ"
 
-#: inc/builder/admin.php:497 inc/builder/builder.php:226
+#: inc/builder/admin.php:501 inc/builder/builder.php:226
 msgid "Name in the layers list"
 msgstr "ชื่อในรายการเลเยอร์"
 
-#: inc/builder/admin.php:498
+#: inc/builder/admin.php:502
 msgid "Draft"
 msgstr "ฉบับร่าง"
 
-#: inc/builder/admin.php:500
+#: inc/builder/admin.php:504
 #, php-format
 msgid "Shown when: %s"
 msgstr "แสดงเมื่อ: %s"
 
-#: inc/builder/admin.php:501
+#: inc/builder/admin.php:505
 msgid "and"
 msgstr "และ"
 
-#: inc/builder/admin.php:502
+#: inc/builder/admin.php:506
 msgid "or"
 msgstr "หรือ"
 
-#: inc/builder/admin.php:503
+#: inc/builder/admin.php:507
 msgid "Add a condition"
 msgstr "เพิ่มเงื่อนไข"
 
-#: inc/builder/admin.php:504
+#: inc/builder/admin.php:508
 msgid "And …"
 msgstr "และ …"
 
-#: inc/builder/admin.php:505
+#: inc/builder/admin.php:509
 msgid "Or …"
 msgstr "หรือ …"
 
-#: inc/builder/admin.php:506 inc/builder/elements/product-title.php:25
+#: inc/builder/admin.php:510 inc/builder/elements/product-title.php:25
 #: inc/builder/slides.php:50 inc/functions/site-styles.php:143
 msgid "Always"
 msgstr "เสมอ"
 
-#: inc/builder/admin.php:508
+#: inc/builder/admin.php:512
 #, php-format
 msgid "After an answer to “%s”"
 msgstr "หลังตอบ “%s”"
 
-#: inc/builder/admin.php:509
+#: inc/builder/admin.php:513
 msgid "The answer it waits for"
 msgstr "คำตอบที่รอ"
 
-#: inc/builder/admin.php:510
+#: inc/builder/admin.php:514
 msgid "Any answer"
 msgstr "คำตอบใดก็ได้"
 
-#: inc/builder/admin.php:511
+#: inc/builder/admin.php:515
 msgid "A field can wait for the answer to one before it."
 msgstr "ช่องนี้รอคำตอบจากช่องก่อนหน้าได้"
 
-#: inc/builder/admin.php:513
+#: inc/builder/admin.php:517
 #, php-format
 msgid "No field before this one gives “%s”, so it always shows."
 msgstr "ไม่มีช่องก่อนหน้านี้ที่ให้ค่า “%s” ช่องนี้จึงแสดงเสมอ"
 
-#: inc/builder/admin.php:514
+#: inc/builder/admin.php:518
 msgid "What is checked"
 msgstr "สิ่งที่ตรวจ"
 
-#: inc/builder/admin.php:515 inc/builder/elements/header.php:41
+#: inc/builder/admin.php:519 inc/builder/elements/header.php:41
 msgid "How"
 msgstr "วิธีตรวจ"
 
-#: inc/builder/admin.php:516
+#: inc/builder/admin.php:520
 msgid "Value"
 msgstr "ค่า"
 
-#: inc/builder/admin.php:517
+#: inc/builder/admin.php:521
 msgid "Remove this condition"
 msgstr "ลบเงื่อนไขนี้"
 
-#: inc/builder/admin.php:518
+#: inc/builder/admin.php:522
 msgid "Left out for what the page is shown with now, so it is faded here."
 msgstr "ไม่แสดงตามข้อมูลที่หน้านี้ใช้อยู่ตอนนี้ จึงเห็นเป็นสีจาง"
 
-#: inc/builder/admin.php:519
+#: inc/builder/admin.php:523
 msgid "Hidden on desktop"
 msgstr "ซ่อนบนเดสก์ท็อป"
 
-#: inc/builder/admin.php:520
+#: inc/builder/admin.php:524
 msgid "Hidden on tablet"
 msgstr "ซ่อนบนแท็บเล็ต"
 
-#: inc/builder/admin.php:521
+#: inc/builder/admin.php:525
 msgid "Hidden on mobile"
 msgstr "ซ่อนบนมือถือ"
 
-#: inc/builder/admin.php:523
+#: inc/builder/admin.php:527
 #, php-format
 msgid "%s: the selected element has values of its own"
 msgstr "%s: องค์ประกอบที่เลือกมีค่าของตัวเอง"
 
-#: inc/builder/admin.php:524
+#: inc/builder/admin.php:528
 msgid "Saving…"
 msgstr "กำลังบันทึก…"
 
-#: inc/builder/admin.php:525
+#: inc/builder/admin.php:529
 msgid "Saved"
 msgstr "บันทึกแล้ว"
 
-#: inc/builder/admin.php:526
+#: inc/builder/admin.php:530
 msgid "Unsaved changes"
 msgstr "มีการเปลี่ยนแปลงที่ยังไม่บันทึก"
 
-#: inc/builder/admin.php:527
+#: inc/builder/admin.php:531
 msgid "Undo"
 msgstr "เลิกทำ"
 
-#: inc/builder/admin.php:528
+#: inc/builder/admin.php:532
 msgid "Redo"
 msgstr "ทำซ้ำ"
 
-#: inc/builder/admin.php:530
+#: inc/builder/admin.php:534
 msgid "Tablet"
 msgstr "แท็บเล็ต"
 
-#: inc/builder/admin.php:531
+#: inc/builder/admin.php:535
 msgid "Mobile"
 msgstr "มือถือ"
 
-#: inc/builder/admin.php:535
+#: inc/builder/admin.php:539
 msgid "Paste"
 msgstr "วาง"
 
-#: inc/builder/admin.php:538
+#: inc/builder/admin.php:542
 msgid "Select the parent element"
 msgstr "เลือกองค์ประกอบที่ครอบอยู่"
 
-#: inc/builder/admin.php:539
+#: inc/builder/admin.php:543
 msgid "Clear"
 msgstr "ล้าง"
 
-#: inc/builder/admin.php:540
+#: inc/builder/admin.php:544
 msgid "Choose image"
 msgstr "เลือกรูปภาพ"
 
-#: inc/builder/admin.php:541
+#: inc/builder/admin.php:545
 msgid "Choose file"
 msgstr "เลือกไฟล์"
 
-#: inc/builder/admin.php:542 inc/builder/elements/icon-box.php:22
+#: inc/builder/admin.php:546 inc/builder/elements/icon-box.php:22
 #: inc/builder/elements/row.php:21 inc/builder/elements/slider.php:46
 msgid "Top"
 msgstr "บน"
 
-#: inc/builder/admin.php:544 inc/builder/elements/row.php:21
+#: inc/builder/admin.php:548 inc/builder/elements/row.php:21
 #: inc/builder/elements/slider.php:46
 msgid "Bottom"
 msgstr "ล่าง"
 
-#: inc/builder/admin.php:546
+#: inc/builder/admin.php:550
 msgid "Replace image"
 msgstr "เปลี่ยนรูปภาพ"
 
-#: inc/builder/admin.php:547
+#: inc/builder/admin.php:551
 msgid "Remove image"
 msgstr "นำรูปภาพออก"
 
-#: inc/builder/admin.php:548
+#: inc/builder/admin.php:552
 msgid "Choose an icon"
 msgstr "เลือกไอคอน"
 
-#: inc/builder/admin.php:549
+#: inc/builder/admin.php:553
 msgid "No icon"
 msgstr "ไม่มีไอคอน"
 
-#: inc/builder/admin.php:550
+#: inc/builder/admin.php:554
 msgid "Search icons"
 msgstr "ค้นหาไอคอน"
 
-#: inc/builder/admin.php:551
+#: inc/builder/admin.php:555
 msgid "No icon has that name."
 msgstr "ไม่มีไอคอนชื่อนี้"
 
-#: inc/builder/admin.php:552
+#: inc/builder/admin.php:556
 msgid "Show 3,000 more"
 msgstr "แสดงเพิ่มอีก 3,000 ไอคอน"
 
-#: inc/builder/admin.php:553
+#: inc/builder/admin.php:557
 msgid "Opening the icon library…"
 msgstr "กำลังเปิดคลังไอคอน…"
 
-#: inc/builder/admin.php:554
+#: inc/builder/admin.php:558
 msgid "Your own"
 msgstr "ของคุณเอง"
 
-#: inc/builder/admin.php:555
+#: inc/builder/admin.php:559
 msgid "A picture"
 msgstr "รูปภาพ"
 
-#: inc/builder/admin.php:556
+#: inc/builder/admin.php:560
 msgid "Upload an SVG"
 msgstr "อัปโหลด SVG"
 
-#: inc/builder/admin.php:557
+#: inc/builder/admin.php:561
 msgid "Use a picture"
 msgstr "ใช้รูปภาพ"
 
-#: inc/builder/admin.php:558
+#: inc/builder/admin.php:562
 msgid "Delete this icon"
 msgstr "ลบไอคอนนี้"
 
-#: inc/builder/admin.php:559
+#: inc/builder/admin.php:563
 msgid "Really delete it from the site?"
 msgstr "ลบออกจากเว็บจริงไหม"
 
-#: inc/builder/admin.php:560
+#: inc/builder/admin.php:564
 msgid "Use a size such as 24px, 2rem or 50%."
 msgstr "ใช้ขนาดเช่น 24px, 2rem หรือ 50%"
 
-#: inc/builder/admin.php:561
+#: inc/builder/admin.php:565
 msgid "Text formatting"
 msgstr "จัดรูปแบบข้อความ"
 
-#: inc/builder/admin.php:562 inc/builder/elements/paragraph.php:16
+#: inc/builder/admin.php:566 inc/builder/elements/paragraph.php:16
 #: inc/builder/elements/product-title.php:24
 msgid "Paragraph"
 msgstr "ย่อหน้า"
 
-#: inc/builder/admin.php:563 inc/builder/elements/call-to-action.php:19
+#: inc/builder/admin.php:567 inc/builder/elements/call-to-action.php:19
 #: inc/builder/elements/heading.php:15 inc/builder/elements/heading.php:22
 #: inc/builder/elements/product-deals.php:29
 #: inc/builder/elements/product-related.php:27
@@ -5827,62 +5846,62 @@ msgstr "ย่อหน้า"
 msgid "Heading"
 msgstr "หัวข้อ"
 
-#: inc/builder/admin.php:565
+#: inc/builder/admin.php:569
 msgid "Italic"
 msgstr "ตัวเอียง"
 
-#: inc/builder/admin.php:566
+#: inc/builder/admin.php:570
 msgid "Bulleted list"
 msgstr "รายการแบบจุด"
 
-#: inc/builder/admin.php:567
+#: inc/builder/admin.php:571
 msgid "Numbered list"
 msgstr "รายการแบบตัวเลข"
 
-#: inc/builder/admin.php:569
+#: inc/builder/admin.php:573
 msgid "Link address (leave empty to remove the link)"
 msgstr "ที่อยู่ลิงก์ (เว้นว่างเพื่อเอาลิงก์ออก)"
 
-#: inc/builder/admin.php:570
+#: inc/builder/admin.php:574
 msgid "Edit as HTML"
 msgstr "แก้ไขเป็น HTML"
 
-#: inc/builder/admin.php:571
+#: inc/builder/admin.php:575
 msgid "The preview could not be updated."
 msgstr "อัปเดตตัวอย่างไม่สำเร็จ"
 
-#: inc/builder/admin.php:572
+#: inc/builder/admin.php:576
 msgid "The preview page does not show this content, so it cannot be edited on the page. Use the Layers tab instead."
 msgstr "หน้าตัวอย่างไม่ได้แสดงเนื้อหานี้ จึงแก้ไขบนหน้าไม่ได้ ใช้แท็บเลเยอร์แทน"
 
-#: inc/builder/admin.php:573
+#: inc/builder/admin.php:577
 msgid "Saving failed. Your changes are still here; please try again."
 msgstr "บันทึกไม่สำเร็จ การเปลี่ยนแปลงของคุณยังอยู่ กรุณาลองอีกครั้ง"
 
-#: inc/builder/admin.php:574
+#: inc/builder/admin.php:578
 msgid "This content was changed somewhere else since you opened it. Overwrite it with your version?"
 msgstr "เนื้อหานี้ถูกแก้ไขจากที่อื่นหลังจากที่คุณเปิด ต้องการเขียนทับด้วยเวอร์ชันของคุณหรือไม่?"
 
-#: inc/builder/admin.php:628 inc/builder/elements/synced.php:87
+#: inc/builder/admin.php:632 inc/builder/elements/synced.php:87
 msgid "(no title)"
 msgstr "(ไม่มีชื่อ)"
 
-#: inc/builder/admin.php:698 inc/builder/elements/posts.php:15
+#: inc/builder/admin.php:702 inc/builder/elements/posts.php:15
 #: inc/builder/elements/posts.php:42
 msgid "Posts"
 msgstr "โพสต์"
 
-#: inc/builder/admin.php:699
+#: inc/builder/admin.php:703
 msgid "Reusable"
 msgstr "ใช้ซ้ำได้"
 
-#: inc/builder/admin.php:700 inc/builder/designs.php:86
+#: inc/builder/admin.php:704 inc/builder/designs.php:86
 #: inc/extensions/popups/popups.php:24 inc/extensions/popups/popups.php:33
 #: inc/extensions/popups/popups.php:34
 msgid "Popups"
 msgstr "ป๊อปอัป"
 
-#: inc/builder/admin.php:794
+#: inc/builder/admin.php:820
 msgid "Turn on WooCommerce in Plugins to use these elements."
 msgstr "เปิดใช้ WooCommerce ในหน้าปลั๊กอินก่อน จึงจะใช้องค์ประกอบเหล่านี้ได้"
 
@@ -12784,15 +12803,15 @@ msgstr "ถูกตัดออกด้านซ้ายขวา"
 msgid "Is cut off above and below"
 msgstr "ถูกตัดออกด้านบนล่าง"
 
-#: inc/builder/rest.php:216
+#: inc/builder/rest.php:223
 msgid "There are no more posts to show."
 msgstr "ไม่มีโพสต์ให้แสดงเพิ่มแล้ว"
 
-#: inc/builder/rest.php:290
+#: inc/builder/rest.php:297
 msgid "This content was changed somewhere else."
 msgstr "เนื้อหานี้ถูกแก้ไขจากที่อื่น"
 
-#: inc/builder/rest.php:304
+#: inc/builder/rest.php:311
 msgid "You are not allowed to publish this."
 msgstr "คุณไม่มีสิทธิ์เผยแพร่รายการนี้"
 

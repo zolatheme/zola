@@ -251,4 +251,63 @@ export default async function ( ui, check ) {
 	check( 'what is dropped is added, and the panel is hidden again', items < await frame.locator( '[data-zb-id]' ).count() && ! await page.locator( '.zb-sidebar' ).isVisible() );
 	await ui.undo();
 	await page.locator( '.zb-panel-toggle' ).click();
+
+	// The look of the editor: light, dark or as the device, kept with the user. The page being edited keeps its colors.
+	const looks = () => page.evaluate( () => {
+		const rgb = ( color ) => color.match( /[\d.]+/g ).slice( 0, 3 ).map( Number );
+		const light = ( color ) => rgb( color ).map( ( part ) => part / 255 ).map( ( part ) => part <= 0.03928 ? part / 12.92 : ( ( part + 0.055 ) / 1.055 ) ** 2.4 ).reduce( ( sum, part, index ) => sum + part * [ 0.2126, 0.7152, 0.0722 ][ index ], 0 );
+		const ground = ( node ) => {
+			const color = getComputedStyle( node ).backgroundColor;
+			return /, 0\)$/.test( color ) && node.parentElement ? ground( node.parentElement ) : color;
+		};
+		const hard = [];
+		document.querySelectorAll( '.zb-app *' ).forEach( ( node ) => {
+			const words = [ ...node.childNodes ].some( ( child ) => 3 === child.nodeType && child.textContent.trim() );
+			// A sample of a color is what it is, and what is turned off may be faint.
+			if ( words && node.checkVisibility( { opacityProperty: true } ) && ! node.closest( ':disabled, .zb-letters, .is-locked' ) ) {
+				const [ a, b ] = [ light( getComputedStyle( node ).color ), light( ground( node ) ) ].sort( ( one, two ) => two - one );
+				if ( ( a + 0.05 ) / ( b + 0.05 ) < 4.5 ) {
+					hard.push( node.textContent.trim().slice( 0, 30 ) + ' ' + ( ( a + 0.05 ) / ( b + 0.05 ) ).toFixed( 1 ) );
+				}
+			}
+		} );
+		const inside = document.querySelector( '.zb-preview' ).contentDocument;
+		return {
+			panel: getComputedStyle( document.querySelector( '.zb-topbar' ) ).backgroundColor,
+			page: [ inside.documentElement, inside.body, inside.querySelector( 'h1, h2, p' ) ].map( ( node ) => getComputedStyle( node ).color + getComputedStyle( node ).backgroundColor + getComputedStyle( node ).colorScheme ).join(),
+			hard,
+		};
+	} );
+	const settings = page.locator( '[popovertarget="zb-settings"]' );
+	const look = ( name ) => page.locator( `[data-scheme="${ name }"]` );
+	const choose = async ( name ) => {
+		await settings.click();
+		await Promise.all( [ page.waitForResponse( ( response ) => /\/scheme(\?|$)/.test( decodeURIComponent( response.url() ) ) && response.ok() ), look( name ).click() ] );
+	};
+	const WHITE = 'rgb(255, 255, 255)';
+	const DARK = 'rgb(28, 28, 32)';
+	await page.locator( '.zb-back' ).click();
+	const first = await looks();
+	await choose( 'dark' );
+	const dark = await looks();
+	check( 'the editor is light until the dark look is chosen, which shows at once', WHITE === first.panel && DARK === dark.panel && 'true' === await look( 'dark' ).getAttribute( 'aria-pressed' ) && 'false' === await look( 'light' ).getAttribute( 'aria-pressed' ), [ first.panel, dark.panel ] );
+	check( 'the page being edited keeps its colors', first.page === dark.page, [ first.page, dark.page ] );
+	check( 'words are easy to read on the dark screen', ! dark.hard.length, dark.hard );
+	await page.keyboard.press( 'Escape' );
+	await page.locator( '.zb-layer__row' ).last().click();
+	const options = await looks();
+	await page.locator( '.zb-add-toggle' ).click();
+	const addPanel = await looks();
+	await page.keyboard.press( 'Escape' );
+	check( 'so they are in the Add panel and the options', ! addPanel.hard.length && ! options.hard.length, addPanel.hard.concat( options.hard ) );
+	await ui.open();
+	check( 'the dark look is kept', DARK === ( await looks() ).panel );
+	await choose( 'auto' );
+	const byDay = ( await looks() ).panel;
+	await page.emulateMedia( { colorScheme: 'dark' } );
+	const byNight = ( await looks() ).panel;
+	await page.emulateMedia( { colorScheme: null } );
+	check( 'as the device: light or dark as it is set', WHITE === byDay && DARK === byNight, [ byDay, byNight ] );
+	await look( 'light' ).click();
+	await page.keyboard.press( 'Escape' );
 }

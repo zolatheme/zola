@@ -1,7 +1,8 @@
 /*
  * The designs library: every design of a group, drawn small on a page that the
  * editor shows in a window (zola_builder_library_page()). The page is always
- * 1400px wide, so the designs look as they do on a desktop.
+ * 1400px wide, so the designs look as they do on a desktop. The editor gives it
+ * the ground of its window (openLibrary()).
  */
 
 body.zola-library {
@@ -9,7 +10,6 @@ body.zola-library {
 	min-height: 100vh;
 	margin: 0;
 	padding: 24px;
-	background: #eef0f3;
 	columns: 2;
 	column-gap: 24px;
 }

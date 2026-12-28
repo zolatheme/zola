@@ -2158,6 +2158,8 @@
 	function openLibrary() {
 		var frame = el( 'iframe', { title: t.designs, load: function () {
 			var doc = frame.contentDocument;
+			// Around the designs is the ground of this window.
+			doc.body.style.background = window.getComputedStyle( view ).backgroundColor;
 			view.classList.remove( 'is-loading' );
 			doc.addEventListener( 'click', function ( event ) {
 				var button = event.target.closest( '[data-design]' );
@@ -5598,11 +5600,32 @@
 	}
 
 	/** Page settings: the page template, the homepage, reloading the preview, the live page and the way back. */
+	/** How this screen looks for the person using it, kept with their account. The page being edited keeps its own colors. */
+	function schemeField() {
+		var html = document.documentElement;
+		var buttons = [ [ 'light', 'sun' ], [ 'dark', 'moon' ], [ 'auto', 'device-desktop' ] ].map( function ( scheme ) {
+			return el( 'button', { type: 'button', class: 'zb-choice', 'data-scheme': scheme[ 0 ], 'aria-pressed': String( scheme[ 0 ] === html.dataset.zbScheme ), click: function () {
+				html.dataset.zbScheme = scheme[ 0 ];
+				buttons.forEach( function ( button ) {
+					button.setAttribute( 'aria-pressed', String( button.dataset.scheme === scheme[ 0 ] ) );
+				} );
+				post( 'scheme', { scheme: scheme[ 0 ] } ).catch( function ( error ) {
+					showError( error.message );
+				} );
+			} }, [ icon( scheme[ 1 ] ), el( 'span', { text: t[ 'scheme_' + scheme[ 0 ] ] } ) ] );
+		} );
+		return el( 'div', { class: 'zb-menu__field' }, [
+			el( 'span', { class: 'zb-menu__heading', text: t.scheme } ),
+			el( 'div', { class: 'zb-choices', role: 'group', 'aria-label': t.scheme }, buttons ),
+		] );
+	}
+
 	function buildSettings( button ) {
 		var select = templateSelect();
 		return menu( 'zb-settings', button, [
 			select ? el( 'div', { class: 'zb-menu__field' }, [ el( 'span', { class: 'zb-menu__heading', text: t.pageTemplate } ), select ] ) : null,
 		].concat( headerFields(), [
+			schemeField(),
 			frontItem(),
 			menuItem( 'update', t.reload, { click: function () {
 				finishInline();
@@ -5623,7 +5646,7 @@
 		return isPart ? 'template' : { page: 'file-text', post: 'news', block: 'components', popup: 'app-window' }[ data.kind ] || 'file-text';
 	}
 
-	var LOGO = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10.5 10.5h11l-11 11h11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+	var LOGO = '<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M10.5 10.5h11l-11 11h11" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 	function buildTopbar() {
 		refs.status = el( 'span', { class: 'zb-status', role: 'status' } );
