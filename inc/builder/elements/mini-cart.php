@@ -29,18 +29,19 @@ function zola_builder_register_mini_cart_element(): void {
 add_action( 'init', 'zola_builder_register_mini_cart_element', 9 );
 
 function zola_builder_render_mini_cart( array $atts ): string {
-	if ( ! function_exists( 'WC' ) || ! function_exists( 'wc_get_cart_url' ) ) {
+	if ( ! zola_builder_has_shop() ) {
 		return zola_builder_dynamic_placeholder( 'zola-el-mini-cart', __( 'Cart (WooCommerce)', 'zola' ) );
 	}
 	// Catalog mode takes no orders: no cart on the live page (the editor still shows where it sits).
-	if ( function_exists( 'zola_catalog_mode' ) && 'off' !== zola_catalog_mode() && ! zola_builder_is_preview() ) {
+	if ( 'off' !== zola_catalog_mode() && ! zola_builder_is_preview() ) {
 		return '<div class="zola-el-mini-cart" hidden></div>';
 	}
-	$count = function_exists( 'zola_cart_count_html' ) && WC()->cart ? zola_cart_count_html() : '<span class="zola-cart__count">0</span>';
+	$count = WC()->cart ? zola_cart_count_html() : '<span class="zola-cart__count">0</span>';
 	$total = '' !== $atts['total'] && WC()->cart ? '<span class="zola-el-mini-cart__total">' . wp_kses_post( WC()->cart->get_cart_subtotal() ) . '</span>' : '';
-	// The cart and checkout pages show the cart already, and the editor has no cart to show.
-	if ( zola_builder_is_preview() || ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() ) ) ) {
-		return '<div class="zola-el-mini-cart"><a class="zola-el-icon-link zola-el-mini-cart__open" href="' . esc_url( wc_get_cart_url() ) . '">' . zola_icon( $atts['icon'] ) . '<span class="screen-reader-text">' . esc_html__( 'Cart', 'zola' ) . '</span>' . $count . $total . '</a></div>';
+	// The cart and checkout pages show the cart already, the editor has no cart to show, and the side cart opens instead.
+	$side = zola_side_cart_on();
+	if ( $side || zola_builder_is_preview() || is_cart() || is_checkout() ) {
+		return '<div class="zola-el-mini-cart"><a class="zola-el-icon-link zola-el-mini-cart__open" href="' . esc_url( wc_get_cart_url() ) . '"' . ( $side ? ' data-zola-side-cart' : '' ) . '>' . zola_icon( $atts['icon'] ) . '<span class="screen-reader-text">' . esc_html__( 'Cart', 'zola' ) . '</span>' . $count . $total . '</a></div>';
 	}
 	ob_start();
 	woocommerce_mini_cart();

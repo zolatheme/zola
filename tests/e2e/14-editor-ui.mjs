@@ -16,33 +16,34 @@ export default async function ( ui, check ) {
 	check( 'the Add panel takes the place of the layers and the page keeps its width', width === await pageWidth() && ! await page.locator( '.zb-layers-view' ).isVisible(), await pageWidth() );
 	check( 'Add block opens the Add panel at the search box', await page.locator( '.zb-inserter' ).isVisible() && await page.locator( '.zb-inserter .zb-search' ).evaluate( ( node ) => node === document.activeElement ) );
 	check( 'adding at the end of the page needs no note', ! await page.locator( '.zb-adding' ).isVisible() );
-	await ui.tab( 1 );
-	// With the shop on, four product page layouts sit under their own heading; without it, none.
+	const design = await ui.design( 'hero' );
+	// With the shop on, there are designs with products; designs of whole headers and product pages are for those only.
 	const shopOn = await page.locator( '.zb-element[data-tag="zola_product_title"]:not(.is-locked)' ).count();
-	check( 'the product page layouts are offered only with the shop', ( shopOn ? 4 : 0 ) === await page.locator( '[data-ready-group="shop"] [data-template]' ).count() );
-	// Other tests may have left a Hero on the page already: the new one is the last.
-	const heroes = page.locator( '.zb-layer__row', { hasText: t( 'Hero' ) } );
+	check( 'a page is offered sections, those with products only with the shop', ( shopOn ? 1 : 0 ) === await page.locator( '[data-designs="products"]' ).count() && 0 === await page.locator( '[data-designs="header"], [data-designs="product"]' ).count() );
+	// Other tests may have left one on the page already: the new one is the last.
+	const title = ( await design.textContent() ).trim();
+	const heroes = page.locator( '.zb-layer__row', { hasText: title } );
 	const before = await heroes.count();
-	await page.locator( '[data-template="hero"]' ).click();
+	await design.click();
 	await ui.settled();
 	const hero = heroes.last();
-	check( 'a ready-made section keeps its name in the layers', before + 1 === await heroes.count() );
+	check( 'a design keeps its name in the layers', before + 1 === await heroes.count() );
 
 	// Selecting shows the options; the back button shows the layers again, the element still chosen.
 	check( 'the new section is selected and its options show', await page.locator( '.zb-inspector__head' ).isVisible() && ! await page.locator( '.zb-layers-view' ).isVisible() );
 	await page.locator( '.zb-back' ).click();
-	check( 'back shows the layers, the section still chosen', await page.locator( '.zb-layers-view' ).isVisible() && 1 === await page.locator( '.zb-layer__row.is-active', { hasText: t( 'Hero' ) } ).count() );
+	check( 'back shows the layers, the section still chosen', await page.locator( '.zb-layers-view' ).isVisible() && 1 === await page.locator( '.zb-layer__row.is-active', { hasText: title } ).count() );
 
 	// The name of the selected element shows on the page.
 	const tag = frame.locator( '.zb-tag--selected' );
-	check( 'the selected element is named on the page', await tag.isVisible() && t( 'Hero' ) === ( await tag.textContent() ).trim() );
+	check( 'the selected element is named on the page', await tag.isVisible() && title === ( await tag.textContent() ).trim() );
 
 	// Open the section in the layers list and add into it with "Add to …".
 	await page.locator( '.zb-layer__line', { has: page.locator( '.zb-layer__row.is-active' ) } ).locator( '.zb-layer__toggle' ).click();
-	const addTo = page.locator( '.zb-layer__add', { hasText: t( 'Add to %s' ).replace( '%s', t( 'Hero' ) ) } );
+	const addTo = page.locator( '.zb-layer__add', { hasText: t( 'Add to %s' ).replace( '%s', title ) } );
 	check( 'an open container offers Add to …', await addTo.isVisible() );
 	await addTo.click();
-	check( 'it says which container new elements go in', ( await page.locator( '.zb-adding' ).textContent() ).includes( t( 'Hero' ) ) );
+	check( 'it says which container new elements go in', ( await page.locator( '.zb-adding' ).textContent() ).includes( title ) );
 	await ui.tab( 0 );
 	await page.locator( '.zb-inserter .zb-search' ).fill( t( 'Divider' ) );
 	check( 'the search leaves only the matching elements', 1 === await page.locator( '.zb-element:visible' ).count() && await ui.palette( 'zola_divider' ).isVisible() );
@@ -104,7 +105,7 @@ export default async function ( ui, check ) {
 	const between = await insert.boundingBox();
 	check( 'one between two layers of the page', between.y < heroBox.y && between.y > heroBox.y - 6 && Math.abs( between.width - heroBox.width ) < 1, between );
 	await plus.click();
-	check( 'its + adds a section there', t( 'Adding before: %s' ).replace( '%s', t( 'Hero' ) ) === ( await adding.textContent() ).trim(), await adding.textContent() );
+	check( 'its + adds a section there', t( 'Adding before: %s' ).replace( '%s', title ) === ( await adding.textContent() ).trim(), await adding.textContent() );
 	await page.keyboard.press( 'Escape' );
 	const inner = page.locator( '.zb-layer__row', { hasText: t( 'Divider' ) } ).last();
 	const innerBox = await over( inner, 0.2 );
@@ -159,13 +160,14 @@ export default async function ( ui, check ) {
 		await page.locator( '.zb-layer__row', { hasText: 'Welcome band' } ).click();
 	}
 	await page.locator( '.zb-advanced summary', { hasText: t( 'Display conditions' ) } ).click();
-	await page.locator( '[data-field="show_to"] select' ).selectOption( 'out' );
+	await page.locator( '[data-field="show_if"] .zb-btn' ).click();
+	await page.locator( '[data-field="show_if"] .zb-when__check select' ).nth( 1 ).selectOption( 'out' );
 	await ui.settled();
 	await page.locator( '.zb-back' ).click();
 	check( 'a layer with display conditions is marked', 1 === await page.locator( '.zb-layer__row', { hasText: 'Welcome band' } ).locator( '.zb-layer__conditional' ).count() );
 	check( 'the editor still shows an element with conditions', await frame.locator( '.zola-el-section' ).last().isVisible() );
 	const ruled = await ui.save();
-	check( 'the condition is stored with the element', ruled.includes( '"showTo":"out"' ), ruled );
+	check( 'the condition is stored with the element', ruled.includes( '"showIf":"visitor out"' ), ruled );
 	const member = await ui.context.newPage();
 	await member.goto( ui.site.view );
 	check( 'a signed-in visitor does not get an element for visitors who are not signed in', ! ( await member.content() ).includes( 'data-zb-id' ) && await member.locator( '.zola-el-section' ).count() < await frame.locator( '.zola-el-section' ).count() );
@@ -219,7 +221,7 @@ export default async function ( ui, check ) {
 	await bare.waitForTimeout( 400 );
 	await bare.waitForFunction( () => ! document.querySelector( '.zb-canvas.is-loading' ) );
 	const nodes = await bare.locator( '.zb-layer__row' ).count();
-	check( 'without the shop, its elements show greyed out under a note', 45 === await locked.count() && 'true' === await locked.first().getAttribute( 'aria-disabled' ) && await bare.locator( '.zb-locked-note' ).first().isVisible() );
+	check( 'without the shop, its elements show greyed out under a note', 47 === await locked.count() && 'true' === await locked.first().getAttribute( 'aria-disabled' ) && await bare.locator( '.zb-locked-note' ).first().isVisible() );
 	await locked.first().click( { force: true } );
 	await bare.waitForTimeout( 400 );
 	check( 'a greyed-out element adds nothing', nodes === await bare.locator( '.zb-layer__row' ).count(), nodes );

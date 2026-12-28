@@ -25,6 +25,8 @@ function zola_builder_register_cookie_notice_element(): void {
 		'styles'     => array( 'zola-builder-cookie' ),
 		'content'    => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ) ),
 		'options'    => array(
+			// The notice's background is a variable the theme's own notice reads, which takes a color only.
+			'bg'      => array( 'gradient' => false ),
 			'look'    => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'bar', 'choices' => array( 'bar' => __( 'A bar along the bottom', 'zola' ), 'box' => __( 'A box in a corner', 'zola' ), 'inline' => __( 'A panel in the page that stays', 'zola' ) ) ),
 			'place'   => array( 'type' => 'select', 'label' => __( 'Corner', 'zola' ), 'default' => 'left', 'choices' => array( 'left' => __( 'Bottom left', 'zola' ), 'right' => __( 'Bottom right', 'zola' ) ), 'control' => 'buttons' ),
 			'accept'  => array( 'type' => 'text', 'label' => __( 'Accept button', 'zola' ), 'default' => __( 'Accept', 'zola' ) ),
@@ -66,11 +68,12 @@ function zola_builder_render_cookie_notice( array $atts, string $inner ): string
 		$actions .= '<button class="zola-cookie-notice__button" type="button" data-zola-cookie-choice="' . esc_attr( $choice ) . '"' . ( $inline ? ' aria-pressed="false"' : '' ) . '>' . esc_html( $text ) . '</button>';
 	}
 	return sprintf(
-		'<section class="%s" aria-label="%s" data-zola-cookie-notice data-version="%s" data-storage-key="%s" data-preview="%s" data-inline="%s"%s%s><div class="zola-cookie-notice__content">%s</div><div class="zola-cookie-notice__actions">%s</div></section>',
+		'<section class="%s" aria-label="%s" data-zola-cookie-notice data-version="%s" data-storage-key="%s" data-delay="%d" data-preview="%s" data-inline="%s"%s%s><div class="zola-cookie-notice__content">%s</div><div class="zola-cookie-notice__actions">%s</div></section>',
 		esc_attr( $class ),
 		esc_attr__( 'Cookie notice', 'zola' ),
 		esc_attr( $storage['version'] ),
 		esc_attr( $storage['key'] ),
+		$storage['delay'],
 		$preview ? '1' : '0',
 		$inline || $preview ? '1' : '0',
 		zola_builder_style_attr( zola_builder_style( $style ) ),

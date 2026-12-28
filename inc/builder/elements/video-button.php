@@ -46,6 +46,7 @@ function zola_builder_render_video_button( array $atts ): string {
 	$style = zola_builder_style( array(
 		'--zb-vb-size'  => zola_sanitize_css_length( $atts['size'] ),
 		'--zb-vb-color' => zola_builder_color( $atts['color'] ),
+		'--zb-vb-on'    => zola_builder_letters_on( $atts['color'] ),
 	) );
 	return sprintf(
 		'<div class="zola-el-video-button zola-el-video-button--%1$s%2$s"%3$s><a class="zola-el-video-button__link" href="%4$s" data-embed="%5$s" data-title="%6$s"%7$s%8$s><span class="zola-el-video-button__play">%9$s</span>%10$s</a></div>',

@@ -31,12 +31,6 @@ function zola_builder_text_wrap( string $html, string $class ): string {
 	return '<' . $tag . ' class="' . esc_attr( $class ) . '">' . $html . '</' . $tag . '>';
 }
 
-/** A picture from the media library, or nothing when the id is not an image. */
-function zola_builder_attachment_image( string $id, string $size, array $attr ): string {
-	$id = absint( $id );
-	return $id && wp_attachment_is_image( $id ) ? (string) wp_get_attachment_image( $id, $size, false, $attr ) : '';
-}
-
 /** Rich text the way the Text element prints it. */
 function zola_builder_rich( string $inner ): string {
 	return do_shortcode( shortcode_unautop( wpautop( wp_kses_post( $inner ) ) ) );
@@ -49,12 +43,12 @@ function zola_builder_rich( string $inner ): string {
  * inline in the head, so it costs no request of its own.
  */
 function zola_builder_register_element_styles(): void {
-	foreach ( array( 'icon-box', 'testimonial', 'counter', 'cta', 'list', 'icon', 'section-title', 'message-box', 'rating', 'progress', 'video-button', 'compare', 'marquee', 'popover', 'switcher', 'age-gate', 'loop', 'banner', 'cookie' ) as $name ) {
+	foreach ( array( 'icon-box', 'accordion', 'tabs', 'image', 'badge', 'testimonial', 'counter', 'cta', 'list', 'icon', 'section-title', 'message-box', 'rating', 'progress', 'video-button', 'compare', 'marquee', 'popover', 'switcher', 'age-gate', 'loop', 'banner', 'cookie' ) as $name ) {
 		$file = '/assets/css/builder/elements/' . $name . '.css';
 		wp_register_style( 'zola-builder-' . $name, ZOLA_URI . $file, array( 'zola-builder' ), (string) filemtime( ZOLA_DIR . $file ) );
 		wp_style_add_data( 'zola-builder-' . $name, 'path', ZOLA_DIR . $file );
 	}
-	// The few lines the Image Comparer and the Age Gate need.
+	// The few lines the Image Comparer, the Age Gate and background videos need.
 	$script = '/assets/js/builder/interactive.js';
 	wp_register_script( 'zola-builder-interactive', ZOLA_URI . $script, array(), (string) filemtime( ZOLA_DIR . $script ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 }
@@ -87,11 +81,13 @@ foreach ( array(
 	'spacer',
 	'divider',
 	'widget-area',
+	'synced',
 	'heading',
 	'paragraph',
 	'text',
 	'list',
 	'button',
+	'badge',
 	'icon',
 	'icon-box',
 	'section-title',
@@ -129,6 +125,7 @@ foreach ( array(
 	'product-add-to-cart',
 	'product-buy-now',
 	'product-view',
+	'product-quick-view',
 	'product-meta',
 	'product-tabs',
 	'product-accordion',
@@ -137,6 +134,7 @@ foreach ( array(
 	'product-related',
 	'product-upsells',
 	'product-wishlist',
+	'product-offers',
 	'product-deal-price',
 	'product-deal-tiers',
 	'product-deals',
@@ -172,6 +170,7 @@ foreach ( array(
 	'hotspot-image',
 	'form',
 	'header',
+	'announcement',
 	'site-logo',
 	'logo',
 	'navigation',
@@ -184,10 +183,12 @@ foreach ( array(
 	'search',
 	'search-form',
 	'language-switcher',
+	'scheme-switch',
 	'account-menu',
 	'account-item',
 	'mini-cart',
 	'wishlist-nav',
+	'copyright',
 	'archive-title',
 ) as $zola_element ) {
 	require_once ZOLA_DIR . '/inc/builder/elements/' . $zola_element . '.php';

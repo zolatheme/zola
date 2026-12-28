@@ -20,6 +20,7 @@ function zola_builder_register_product_related_element(): void {
 		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),
 		'help'      => __( 'Products like the one shown, by category and tag, as the shop picks them.', 'zola' ),
 		'options'   => array(

@@ -73,9 +73,17 @@ $answer = static function ( $pre, $args, $url ) use ( &$asked ) {
 	) ) ) );
 };
 add_filter( 'pre_http_request', $answer, 10, 3 );
-$saved_token = get_theme_mod( 'zola_instagram_token', '' );
-$saved_flag  = get_transient( 'zola_instagram_renewed' );
-set_theme_mod( 'zola_instagram_token', 'test-token' );
+// The token as the site would have it: what the theme writes is caught, so nothing is stored.
+$token      = 'test-token';
+$token_mods = 'theme_mods_' . get_option( 'stylesheet' );
+$token_read = static function () use ( &$token ): string { return $token; };
+$token_kept = static function ( $new, $old ) use ( &$token ) {
+	$token = $new['zola_instagram_token'] ?? '';
+	return $old;
+};
+add_filter( 'theme_mod_zola_instagram_token', $token_read );
+add_filter( 'pre_update_option_' . $token_mods, $token_kept, 10, 2 );
+$saved_flag = get_transient( 'zola_instagram_renewed' );
 delete_transient( 'zola_instagram_renewed' );
 delete_transient( 'zola_instagram_' . md5( 'test-token|6' ) );
 $out = $html( '[zola_instagram profile="https://www.instagram.com/shop/"]' );
@@ -86,25 +94,22 @@ zola_check( 'instagram: pictures are lazy and keep their place', 2 === substr_co
 zola_check( 'instagram: the profile button', str_contains( $out, 'href="https://www.instagram.com/shop/">' . esc_html( __( 'Follow us on Instagram', 'zola' ) ) . '</a>' ), $out );
 zola_check( 'instagram: the token is renewed before it runs out', 'fresh-token' === get_theme_mod( 'zola_instagram_token' ) );
 $count = count( $asked );
-set_theme_mod( 'zola_instagram_token', 'test-token' );
+$token = 'test-token';
 $html( '[zola_instagram]' );
 zola_check( 'instagram: posts are kept for a while, not fetched for every visitor', $count === count( $asked ), (string) count( $asked ) );
 zola_check( 'instagram: the token never goes into the page', ! str_contains( $out, 'test-token' ) && ! str_contains( $out, 'fresh-token' ) );
 remove_filter( 'pre_http_request', $answer, 10 );
 delete_transient( 'zola_instagram_' . md5( 'test-token|6' ) );
 delete_transient( 'zola_instagram_' . md5( 'fresh-token|6' ) );
-set_theme_mod( 'zola_instagram_token', '' );
+$token    = '';
 $fallback = $media_pic ? $html( '[zola_instagram images="' . $media_pic . ',999999" profile="https://www.instagram.com/shop/"]' ) : '';
 if ( $media_pic ) {
 	zola_check( 'instagram: without an account, the pictures chosen, linked to the profile', 1 === substr_count( $fallback, '<img' ) && str_contains( $fallback, 'href="https://www.instagram.com/shop/"' ), $fallback );
 }
 zola_check( 'instagram: with nothing to show, nothing on the page', ! str_contains( $html( '[zola_instagram]' ), 'zola-el-instagram' ) );
 zola_check( 'instagram: a token keeps only the signs a token has', 'abc-1.2_3script' === zola_instagram_sanitize_token( 'abc-1.2_3"><script>' ) );
-if ( '' === $saved_token ) {
-	remove_theme_mod( 'zola_instagram_token' );
-} else {
-	set_theme_mod( 'zola_instagram_token', $saved_token );
-}
+remove_filter( 'theme_mod_zola_instagram_token', $token_read );
+remove_filter( 'pre_update_option_' . $token_mods, $token_kept, 10 );
 if ( $saved_flag ) {
 	set_transient( 'zola_instagram_renewed', 1, WEEK_IN_SECONDS );
 } else {

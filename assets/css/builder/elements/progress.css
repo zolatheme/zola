@@ -12,7 +12,7 @@
 	overflow: hidden;
 	height: var(--zb-progress-height, 10px);
 	border-radius: 999px;
-	background: var(--zb-progress-track, #e5e7eb);
+	background: var(--zb-progress-track, var(--zola-faint, #e5e7eb));
 }
 
 .zola-el-progress__fill {

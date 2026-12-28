@@ -55,12 +55,11 @@ function zola_builder_register_hotspot_image_element(): void {
 add_action( 'init', 'zola_builder_register_hotspot_image_element', 9 );
 
 function zola_builder_render_hotspot( array $atts, string $inner ): string {
-	$id = absint( $atts['id'] );
-	if ( ! $id || ! wp_attachment_is_image( $id ) ) {
+	$image = zola_builder_picture( $atts['id'], 'large', array( 'class' => 'zola-el-hotspot__img', 'sizes' => zola_builder_image_sizes() ) );
+	if ( '' === $image ) {
 		// Without an image the points have nothing to sit on; the editor still shows them.
 		return zola_builder_is_preview() ? '<div class="zola-el-hotspot zola-el-hotspot--empty">' . $inner . '</div>' : '';
 	}
-	$image = wp_get_attachment_image( $id, 'large', false, array( 'class' => 'zola-el-hotspot__img', 'sizes' => zola_builder_image_sizes() ) );
 	$style = zola_builder_style_attr( zola_builder_style( array( '--zb-point' => zola_builder_color( $atts['color'] ) ) ) );
 	return '<div class="zola-el-hotspot"' . $style . '>' . $image . $inner . '</div>';
 }

@@ -30,7 +30,7 @@ function zola_builder_node( string $tag, array $atts = array(), string $content 
 	return array(
 		'id'       => '',
 		'tag'      => $tag,
-		'atts'     => $atts,
+		'atts'     => zola_builder_former_conditions( $atts ),
 		'content'  => $content,
 		'children' => $children,
 	);
@@ -204,6 +204,7 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 	switch ( $field['type'] ?? 'text' ) {
 		case 'color':
 		case 'length':
+		case 'offset':
 		case 'sides':
 			if ( '' === $value ) {
 				return '';
@@ -211,8 +212,15 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 			if ( 'color' === $field['type'] ) {
 				// One of the theme's own colors, by name, or a hex color; either may be see-through.
 				$clean = zola_builder_sanitize_color( $value, (bool) ( $field['alpha'] ?? true ) );
+				if ( '' === $clean && ! empty( $field['gradient'] ) ) {
+					$clean = zola_builder_sanitize_gradient( $value );
+				}
 			} else {
-				$clean = 'sides' === $field['type'] ? zola_sanitize_css_sides( $value ) : zola_sanitize_css_length( $value );
+				$clean = array( 'length' => 'zola_sanitize_css_length', 'offset' => 'zola_sanitize_css_offset', 'sides' => 'zola_sanitize_css_sides' )[ $field['type'] ]( $value );
+				// Above and below only: one length for both, or one for each.
+				if ( 'block' === ( $field['sides'] ?? '' ) && substr_count( $clean, ' ' ) > 1 ) {
+					$clean = '';
+				}
 			}
 			return '' === $clean ? $default : $clean;
 		case 'select':
@@ -222,13 +230,19 @@ function zola_builder_sanitize_value( array $field, $value ): string {
 				return $default;
 			}
 			return (string) max( (int) ( $field['min'] ?? 0 ), min( (int) ( $field['max'] ?? PHP_INT_MAX ), (int) $value ) );
+		case 'amount':
+			return is_numeric( $value ) ? (string) (float) $value : $default;
+		case 'conditions':
+			return zola_builder_clean_conditions( $value );
 		case 'toggle':
 			return in_array( strtolower( $value ), array( '1', 'true', 'yes', 'on' ), true ) ? '1' : '';
 		case 'image':
+			return zola_builder_sanitize_picture( $value );
+		case 'images':
+			return implode( ',', zola_builder_picture_list( $value ) );
+		case 'block':
 			$id = absint( $value );
 			return $id ? (string) $id : '';
-		case 'images':
-			return implode( ',', array_filter( wp_parse_id_list( $value ) ) );
 		case 'url':
 			return esc_url_raw( $value );
 		case 'class':
@@ -438,9 +452,13 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 		}
 		$inner = '';
 		if ( ! $element['loop'] ) {
-			foreach ( $node['children'] as $child ) {
+			$text       =& zola_builder_text_around();
+			$outer_text = $text;
+			$text       = zola_builder_text_inside( $atts );
+			foreach ( zola_builder_hand_down( $atts, $node['children'] ) as $child ) {
 				$inner .= zola_builder_render_node( $child, $preview );
 			}
+			$text = $outer_text;
 		}
 		$share = $outer_share;
 	} else {
@@ -450,11 +468,12 @@ function zola_builder_render_node( array $node, bool $preview = false ): string 
 	zola_builder_enqueue_element( $element );
 	$flag       =& zola_builder_rendering_preview();
 	$outer_flag = $flag;
-	$flag       = $preview;
+	// What a Synced Block holds is part of what the editor shows too.
+	$flag       = $preview || $outer_flag;
 	$html       = (string) call_user_func( $element['render'], $atts, $inner, $tag, $node );
 	$flag       = $outer_flag;
-	$html = zola_builder_apply_common( $html, $atts, $preview );
-	return $preview ? zola_builder_mark_element( $html, $node, $element ) : $html;
+	$html       = zola_builder_apply_common( $html, $atts, $preview, $element, zola_builder_holds( $node['children'] ) );
+	return $preview ? zola_builder_mark_element( $html, $node, $element, zola_builder_conditions_met( $atts, true ) ) : $html;
 }
 
 /** Render a container's children, for a loop container that draws them itself, later than the engine would. */
@@ -480,20 +499,29 @@ function zola_builder_find_node( array $node, string $tag ): ?array {
 	return null;
 }
 
-/** Put the options every element has (spacing, visibility, anchor, classes) on its root tag. */
-function zola_builder_apply_common( string $html, array $atts, bool $preview ): string {
-	$common = array( 'mt', 'mt_t', 'mt_m', 'mb', 'mb_t', 'mb_m', 'animation', 'animation_time', 'animation_delay', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'anchor', 'class' );
-	$used   = array_filter( array_intersect_key( $atts, array_flip( $common ) ), 'strlen' );
-	if ( '' === (string) ( $atts['animation'] ?? '' ) ) {
-		// How long it takes and how long it waits mean nothing without an animation to time.
-		unset( $used['animation_time'], $used['animation_delay'] );
+/**
+ * Put the options every element has (spacing, visibility, movement, position,
+ * anchor, classes) on its root tag.
+ *
+ * @param bool $holds Whether something inside is laid over it.
+ */
+function zola_builder_apply_common( string $html, array $atts, bool $preview, array $element, bool $holds ): string {
+	if ( '' !== $element['part'] && '' !== $atts['animation'] && '' !== $atts['animation_each'] ) {
+		$html = zola_builder_animate_parts( $html, $atts, $element['part'] );
 	}
-	$tags = $used ? new WP_HTML_Tag_Processor( $html ) : null;
+	$common = array( 'mt', 'mt_t', 'mt_m', 'mb', 'mb_t', 'mb_m', 'hide_desktop', 'hide_tablet', 'hide_mobile', 'anchor', 'class' );
+	$used   = array_filter( array_intersect_key( $atts, array_flip( $common ) ), 'strlen' );
+	$motion = zola_builder_motion( $atts );
+	$place  = zola_builder_place( $atts );
+	$hover  = zola_builder_hover( $atts );
+	$class  = array_merge( $motion['class'], $place['class'], $holds ? array( 'zola-holds' ) : array() );
+	$tags   = $used || $class || $hover['class'] ? new WP_HTML_Tag_Processor( $html ) : null;
 	if ( ! $tags || ! $tags->next_tag() ) {
 		return $html;
 	}
 
-	$style = '';
+	array_map( array( $tags, 'add_class' ), $class );
+	$style = $motion['style'] . $place['style'];
 	foreach ( $used as $key => $value ) {
 		if ( 'anchor' === $key ) {
 			$tags->set_attribute( 'id', $value );
@@ -501,12 +529,6 @@ function zola_builder_apply_common( string $html, array $atts, bool $preview ): 
 			foreach ( explode( ' ', $value ) as $class ) {
 				$tags->add_class( $class );
 			}
-		} elseif ( 'animation' === $key ) {
-			// theme.js watches for this class and adds is-visible once the element is in view.
-			$tags->add_class( 'zola-anim' );
-			$tags->add_class( 'zola-anim--' . $value );
-		} elseif ( 'animation_time' === $key || 'animation_delay' === $key ) {
-			$style .= '--zb-anim-' . ( 'animation_time' === $key ? 'dur' : 'delay' ) . ':' . (int) $value . 'ms;';
 		} elseif ( str_starts_with( $key, 'hide_' ) ) {
 			// The editor only fades the element, so it can still be selected.
 			$tags->add_class( ( $preview ? 'zb-hide-' : 'zola-hide-' ) . substr( $key, 5 ) );
@@ -516,11 +538,22 @@ function zola_builder_apply_common( string $html, array $atts, bool $preview ): 
 			$tags->add_class( 'zola-' . $name );
 		}
 	}
+	zola_builder_add_style( $tags, $style );
+	// The look under the pointer goes on the tag that has the element's own look.
+	$skin = $element['skin'];
+	if ( $hover['class'] && ( '' === $skin || $tags->has_class( $skin ) || $tags->next_tag( array( 'class_name' => $skin ) ) ) ) {
+		array_map( array( $tags, 'add_class' ), $hover['class'] );
+		zola_builder_add_style( $tags, $hover['style'] );
+	}
+	return $tags->get_updated_html();
+}
+
+/** Add to the inline style of the tag the processor is at. */
+function zola_builder_add_style( WP_HTML_Tag_Processor $tags, string $style ): void {
 	if ( '' !== $style ) {
 		$own = rtrim( (string) $tags->get_attribute( 'style' ), '; ' );
 		$tags->set_attribute( 'style', ( '' === $own ? '' : $own . ';' ) . $style );
 	}
-	return $tags->get_updated_html();
 }
 
 /** Wrap verbatim content in markers so the editor can tell which nodes it made. */
@@ -531,8 +564,12 @@ function zola_builder_mark_raw( string $html, array $node, bool $preview ): stri
 	return '<template data-zb-raw="' . esc_attr( $node['id'] ) . '"></template>' . $html . '<template data-zb-raw-end></template>';
 }
 
-/** Put the node id on an element's root tag, or stand in for one that renders nothing. */
-function zola_builder_mark_element( string $html, array $node, array $element ): string {
+/**
+ * Put the node id on an element's root tag, or stand in for one that renders nothing.
+ *
+ * @param bool $met Whether its display conditions let it show for what the page is shown with.
+ */
+function zola_builder_mark_element( string $html, array $node, array $element, bool $met ): string {
 	if ( '' === trim( $html ) ) {
 		/* translators: %s: element name, e.g. "Image". */
 		$label = sprintf( zola_builder_note( __( '%s: not shown until it is filled in', 'zola' ) ), zola_builder_note( $element['title'] ) );
@@ -543,6 +580,9 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
 		return $html;
 	}
 	$tags->set_attribute( 'data-zb-id', $node['id'] );
+	if ( ! $met ) {
+		$tags->set_attribute( 'data-zb-unmet', true );
+	}
 	if ( $element['container'] && $element['drop_hint'] && ! $node['children'] ) {
 		$tags->set_attribute( 'data-zb-empty', zola_builder_note( $element['title'] ) );
 	}
@@ -570,9 +610,9 @@ function zola_builder_mark_element( string $html, array $node, array $element ):
  */
 function zola_builder_plain_text( string $content ): string {
 	$tags = implode( '|', array_map( static fn( string $tag ): string => preg_quote( $tag, '~' ), array_keys( zola_builder_get_elements() ) ) );
-	$text = strip_shortcodes( (string) preg_replace( '~<!--.*?-->|\[/?(?:' . $tags . ')(?![\w-])[^\]]*\]~s', ' ', $content ) );
-	// A space before every tag keeps "<h2>Title</h2><p>Text" from running together as "TitleText".
-	$text = html_entity_decode( wp_strip_all_tags( str_replace( '<', ' <', $text ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	$text = strip_shortcodes( (string) preg_replace( '~<!--.*?-->|\[/?(?:' . $tags . ')(?![\w-])[^\]]*\]~s', ' ', zola_builder_with_synced( $content ) ) );
+	// A space before every tag but those inside a sentence keeps "<h2>Title</h2><p>Text" from running together as "TitleText".
+	$text = html_entity_decode( wp_strip_all_tags( preg_replace( '~<(?!/?(?:a|b|i|u|s|em|strong|span|mark|small|sub|sup|code|abbr)\b)~i', ' <', $text ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	return trim( (string) preg_replace( '/\s+/u', ' ', $text ) );
 }
 

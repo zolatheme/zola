@@ -45,9 +45,10 @@ function zola_builder_block_tag( string $name ): string {
 	return $tags[ $name ] ?? '';
 }
 
-/** The tag of every element in some stored content, once for each time it is used, in either form. */
+/** The tag of every element in some stored content and the Blocks it shows, once for each time it is used, in either form. */
 function zola_builder_used_elements( string $content ): array {
-	$used = array();
+	$used    = array();
+	$content = zola_builder_with_synced( $content );
 	foreach ( zola_builder_tokenize( $content ) as $token ) {
 		if ( ! $token['close'] ) {
 			$used[] = $token['tag'];
@@ -75,8 +76,9 @@ function zola_builder_write_value( array $field, string $value ) {
 		case 'toggle':
 			return '1' === $value;
 		case 'images':
-			return wp_parse_id_list( $value );
+			return array_map( static fn( string $one ) => ctype_digit( $one ) ? (int) $one : $one, zola_builder_picture_list( $value ) );
 		case 'image':
+		case 'block':
 		case 'number':
 		case 'select':
 			return (string) (int) $value === $value ? (int) $value : $value;

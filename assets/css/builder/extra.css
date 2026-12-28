@@ -31,7 +31,7 @@
 	padding: 4px 12px;
 	border-radius: 999px;
 	background-color: var(--zola-accent, #2563eb);
-	color: #fff;
+	color: var(--zola-on-accent, #fff);
 	font-size: .8125rem;
 	font-weight: 600;
 }
@@ -283,7 +283,7 @@
 	gap: 8px;
 	padding: 24px;
 	background-image:
-		linear-gradient(rgb(255 255 255 / 70%), rgb(255 255 255 / 70%)),
+		linear-gradient(color-mix(in srgb, var(--zola-paper, #fff) 70%, transparent) 0 100%),
 		repeating-linear-gradient(0deg, transparent 0 39px, var(--zola-line, rgba(32, 33, 36, .14)) 39px 40px),
 		repeating-linear-gradient(90deg, transparent 0 39px, var(--zola-line, rgba(32, 33, 36, .14)) 39px 40px);
 	color: var(--zola-text, #202124);
@@ -315,7 +315,7 @@
 	padding: 8px 16px;
 	border-radius: var(--zola-button-radius, 3px);
 	background-color: var(--zola-ink, #202124);
-	color: #fff;
+	color: var(--zola-on-ink, #fff);
 	font-size: .875rem;
 }
 
@@ -483,6 +483,51 @@
 	}
 }
 
+.zola-el-form > [hidden] {
+	display: none;
+}
+
+/* In one line with the button, for as long as there is room. */
+.zola-el-form--line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+}
+
+.zola-el-form--line > .zola-el-form__pair {
+	display: flex;
+	flex: 1 1 240px;
+	gap: 12px;
+}
+
+.zola-el-form--line .zola-el-form__field {
+	flex: 1 1 160px;
+	min-width: 0;
+}
+
+.zola-el-form--line > :is(.zola-el-form__field--consent, .zola-el-form__field--message, .zola-el-form__status) {
+	flex-basis: 100%;
+}
+
+.zola-el-form--line > .zola-el-form__actions {
+	flex: none;
+}
+
+.zola-el-form--line :is(input:not([type="checkbox"], [type="radio"]), select, button) {
+	min-height: 50px;
+}
+
+/* The label is the hint in the field; screen readers still get it. */
+.zola-el-form--inside .zola-el-form__field:not(.zola-el-form__field--date, .zola-el-form__field--time, .zola-el-form__field--checkbox, .zola-el-form__field--consent) > label:not(.zola-el-form__choice) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
 .zola-el-form > p,
 .zola-el-form__pair > p {
 	margin: 0;
@@ -531,24 +576,24 @@ fieldset.zola-el-form__field legend {
 }
 
 .zola-el-form__required {
-	color: #b42318;
+	color: var(--zola-danger, #b42318);
 }
 
-.zola-el-form :is(input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="date"], select, textarea) {
+.zola-el-form :is(input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="date"], input[type="time"], select, textarea) {
 	box-sizing: border-box;
 	width: 100%;
-	padding: 11px 13px;
-	border: 1px solid var(--zola-border, #dcdcde);
-	border-radius: var(--zola-radius, 4px);
-	background-color: var(--zola-paper, #fff);
-	color: var(--zola-text, #202124);
+	padding: var(--zola-field-pad, 11px) var(--zola-field-pad, 13px);
+	border: var(--zola-field-line, 1px) solid var(--zola-field-border, var(--zola-border, #dcdcde));
+	border-radius: var(--zola-field-radius, var(--zola-radius, 4px));
+	background-color: var(--zola-field-bg, var(--zola-paper, #fff));
+	color: var(--zola-field-color, var(--zola-text, #202124));
 	font: inherit;
 }
 
 .zola-el-form :is(input, select, textarea):focus-visible {
 	outline: 2px solid var(--zola-accent, #2563eb);
 	outline-offset: 1px;
-	border-color: var(--zola-accent, #2563eb);
+	border-color: var(--zola-field-focus, var(--zola-accent, #2563eb));
 }
 
 .zola-el-form textarea {

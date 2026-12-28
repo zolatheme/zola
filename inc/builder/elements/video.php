@@ -120,14 +120,11 @@ function zola_builder_video_source( string $url ): array {
 
 /** The cover that stands in for a YouTube or Vimeo player until the visitor clicks it. */
 function zola_builder_video_cover( array $atts, array $source ): string {
-	$poster = absint( $atts['poster'] );
-	$image  = $poster && wp_attachment_is_image( $poster )
-		? wp_get_attachment_image( $poster, 'large', false, array(
-			'class' => 'zola-el-video__poster',
-			'alt'   => '',
-			'sizes' => zola_builder_image_sizes(),
-		) )
-		: '';
+	$image = zola_builder_picture( $atts['poster'], 'large', array(
+		'class' => 'zola-el-video__poster',
+		'alt'   => '',
+		'sizes' => zola_builder_image_sizes(),
+	) );
 	if ( '' === $atts['label'] ) {
 		$label = __( 'Play the video', 'zola' );
 		$title = __( 'Video', 'zola' );
@@ -167,8 +164,7 @@ function zola_builder_video_file( array $atts, array $source ): string {
 		$flags .= ' data-autoplay="1"';
 	}
 
-	$poster = absint( $atts['poster'] );
-	$cover  = $poster && wp_attachment_is_image( $poster ) ? (string) wp_get_attachment_image_url( $poster, 'large' ) : '';
+	$cover = zola_builder_picture_url( $atts['poster'], 'large' );
 
 	return sprintf(
 		'<video class="zola-el-video__media" src="%s"%s%s%s></video>',

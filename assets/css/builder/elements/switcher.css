@@ -22,7 +22,7 @@
 	min-height: 40px;
 	padding: 8px 20px;
 	border-radius: 999px;
-	background: #f1f3f6;
+	background: var(--zola-surface-soft, #f1f3f6);
 	font-weight: 600;
 	cursor: pointer;
 	transition: background-color .2s ease, color .2s ease;
@@ -38,7 +38,7 @@
 
 .zola-el-switcher__choice:has(:checked) {
 	background: var(--zb-switcher-color, var(--zola-accent, #2563eb));
-	color: #fff;
+	color: var(--zb-switcher-on, var(--zola-on-accent, #fff));
 }
 
 .zola-el-switcher__choice:has(:focus-visible) {
@@ -62,7 +62,7 @@
 .zola-el-switcher--all > .zola-el-state + .zola-el-state {
 	margin-top: 24px;
 	padding-top: 24px;
-	border-top: 1px dashed #d1d5db;
+	border-top: 1px dashed var(--zola-border, #d1d5db);
 }
 
 /* Only the chosen state shows. A browser that cannot tell shows them all. */

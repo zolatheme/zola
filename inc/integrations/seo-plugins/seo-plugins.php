@@ -83,7 +83,7 @@ function zola_rank_math_share_image( $image ): void {
 	if ( ! $post instanceof WP_Post || post_password_required( $post ) || ! zola_seo_has_builder_content( $post->post_content ) ) {
 		return;
 	}
-	$id = zola_builder_first_image( zola_builder_parse_content( $post->post_content ) );
+	$id = zola_builder_first_image( zola_builder_parse_content( zola_builder_with_synced( $post->post_content ) ) );
 	if ( $id ) {
 		$image->add_image_by_id( $id );
 	}
@@ -104,7 +104,7 @@ function zola_rank_math_sitemap_images( $images, $post_id ) {
 		return $images;
 	}
 	$listed = array_column( $images, 'src' );
-	foreach ( zola_builder_image_ids( zola_builder_parse_content( $content ) ) as $id ) {
+	foreach ( zola_builder_image_ids( zola_builder_parse_content( zola_builder_with_synced( $content ) ) ) as $id ) {
 		$src = wp_get_attachment_image_url( $id, 'full' );
 		if ( $src && ! in_array( $src, $listed, true ) ) {
 			$images[] = array(

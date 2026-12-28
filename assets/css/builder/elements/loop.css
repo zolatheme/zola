@@ -157,7 +157,7 @@
 	padding: 8px;
 	border-radius: var(--zb-badge-radius, 8px);
 	background: var(--zb-badge-bg, var(--zola-accent, #2563eb));
-	color: var(--zb-badge-color, #fff);
+	color: var(--zb-badge-color, var(--zola-on-accent, #fff));
 	line-height: 1;
 	text-align: center;
 }

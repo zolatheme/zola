@@ -11,39 +11,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Register the Slider element and its slides. */
 function zola_builder_register_slider_element(): void {
+	$slides = array( 'effect' => array( '' ) );
+	// Fading slides lie on one another: there is no next one to show and nowhere to stop between them.
+	$moves  = array_replace_recursive( zola_builder_slider_motion_options(), array_fill_keys( array( 'peek', 'peek_at', 'free' ), array( 'needs' => $slides ) ) );
 	zola_builder_register_element( 'zola_slider', array(
 		'title'     => __( 'Slider', 'zola' ),
 		'icon'      => 'slideshow',
 		'group'     => 'media',
 		'container' => true,
 		'options'   => array(
-			'per_view' => array( 'type' => 'number', 'label' => __( 'Slides at a time', 'zola' ), 'default' => '1', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1' ),
-			'gap'      => array( 'type' => 'length', 'label' => __( 'Space between slides', 'zola' ), 'default' => '24px', 'responsive' => true ),
-			'arrows'   => array( 'type' => 'toggle', 'label' => __( 'Show the arrows', 'zola' ), 'default' => '1' ),
-			'dots'     => array( 'type' => 'toggle', 'label' => __( 'Show the dots', 'zola' ), 'default' => '1' ),
-			'loop'     => array( 'type' => 'toggle', 'label' => __( 'Start again after the last slide', 'zola' ), 'default' => '1' ),
-			'autoplay' => array( 'type' => 'toggle', 'label' => __( 'Move on its own', 'zola' ) ),
-			'interval' => array( 'type' => 'number', 'label' => __( 'Seconds between slides', 'zola' ), 'default' => '5', 'min' => 2, 'max' => 30, 'control' => 'range' ),
-		),
+			'effect'    => array( 'type' => 'select', 'label' => __( 'From one slide to the next', 'zola' ), 'choices' => array( '' => __( 'Slide', 'zola' ), 'fade' => __( 'Fade', 'zola' ) ), 'control' => 'buttons' ),
+			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'choices' => array( '' => __( 'Sideways', 'zola' ), 'vertical' => __( 'Up and down', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'arrows-horizontal', 'vertical' => 'arrows-vertical' ), 'needs' => $slides ),
+			'height'    => array( 'type' => 'length', 'label' => __( 'Height of the slider', 'zola' ), 'placeholder' => '420px', 'responsive' => true, 'needs' => $slides + array( 'direction' => array( 'vertical' ) ) ),
+			'per_view'  => array( 'type' => 'number', 'label' => __( 'Slides at a time', 'zola' ), 'default' => '1', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1', 'needs' => $slides ),
+			'gap'       => array( 'type' => 'length', 'label' => __( 'Space between slides', 'zola' ), 'default' => '24px', 'responsive' => true, 'needs' => $slides ),
+			'dim'       => array( 'type' => 'toggle', 'label' => __( 'Fade the slides at the sides', 'zola' ), 'needs' => $slides ),
+		) + $moves + zola_builder_slider_button_options( 'arrows' ),
 		'children'  => array( 'zola_slide' ),
-		'preset'    => array(
-			'children' => array(
-				array(
-					'tag'      => 'zola_slide',
-					'children' => array(
-						array( 'tag' => 'zola_heading', 'content' => __( 'First slide', 'zola' ) ),
-						array( 'tag' => 'zola_text', 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ),
-					),
-				),
-				array(
-					'tag'      => 'zola_slide',
-					'children' => array(
-						array( 'tag' => 'zola_heading', 'content' => __( 'Second slide', 'zola' ) ),
-						array( 'tag' => 'zola_text', 'content' => '<p>' . esc_html__( 'Write your text here.', 'zola' ) . '</p>' ),
-					),
-				),
-			),
-		),
+		'styles'    => array( 'zola-builder-slider' ),
+		'scripts'   => array( 'zola-builder-slider' ),
+		'starts'    => zola_builder_slider_starts(),
 		'render'    => 'zola_builder_render_slider',
 	) );
 
@@ -73,97 +60,84 @@ function zola_builder_register_slider_element(): void {
 }
 add_action( 'init', 'zola_builder_register_slider_element', 9 );
 
-/**
- * A slider is a strip of slides that snaps as it scrolls, so swiping and
- * scrolling work with no script at all. The script in theme.js adds the
- * arrows, the dots and moving on its own; CSS hides those until it runs.
- */
-function zola_builder_render_slider( array $atts, string $inner ): string {
-	$count = zola_builder_slider_count( $inner );
-	if ( $count > 0 ) {
-		$tags  = new WP_HTML_Tag_Processor( $inner );
-		$index = 0;
-		while ( $tags->next_tag( array( 'class_name' => 'zola-el-slide' ) ) ) {
-			// Slides of a slider inside this one already carry their label.
-			if ( null !== $tags->get_attribute( 'aria-roledescription' ) ) {
-				continue;
-			}
-			++$index;
-			$tags->set_attribute( 'role', 'group' );
-			$tags->set_attribute( 'aria-roledescription', __( 'slide', 'zola' ) );
-			/* translators: 1: number of this slide, 2: how many slides there are. */
-			$tags->set_attribute( 'aria-label', sprintf( __( '%1$d of %2$d', 'zola' ), $index, $count ) );
-		}
-		$inner = $tags->get_updated_html();
-	}
+/** What a new slider can start as. */
+function zola_builder_slider_starts(): array {
+	$heading = static fn( string $text, string $level = '2' ): array => array( 'tag' => 'zola_heading', 'atts' => array( 'level' => $level ), 'content' => $text );
+	$text    = static fn( string $text ): array => array( 'tag' => 'zola_text', 'content' => '<p>' . esc_html( $text ) . '</p>' );
+	$slide   = static fn( array $children, array $atts = array() ): array => array( 'tag' => 'zola_slide', 'atts' => $atts, 'children' => $children );
+	$write   = __( 'Write your text here.', 'zola' );
+	$banner  = static fn( string $title, string $words, string $bg ): array => $slide(
+		array( $heading( $title ), $text( $words ), array( 'tag' => 'zola_button', 'atts' => array( 'link' => '#' ), 'content' => __( 'See the collection', 'zola' ) ) ),
+		array( 'bg' => $bg, 'color' => '#ffffff', 'padding' => '48px 64px', 'padding_m' => '32px 24px', 'min_height' => '440px', 'min_height_m' => '360px', 'valign' => 'center' )
+	);
+	$card    = static fn( string $title ): array => $slide( array( $heading( $title, '3' ), $text( $write ) ), array( 'padding' => '28px', 'radius' => '12px', 'border_width' => '1px', 'border_color' => 'global:divider' ) );
+	$said    = static fn( string $words, string $name ): array => $slide( array( array( 'tag' => 'zola_testimonial', 'atts' => array( 'name' => $name ), 'content' => '<p>' . esc_html( $words ) . '</p>' ) ) );
 
-	$style = zola_builder_style( zola_builder_device_vars( 'per', $atts, 'per_view' ) + zola_builder_device_vars( 'slider-gap', $atts, 'gap' ) );
-	$data  = '' === $atts['loop'] ? '' : ' data-loop="1"';
-	if ( '' !== $atts['autoplay'] ) {
-		$data .= ' data-interval="' . max( 2, (int) $atts['interval'] ) . '"';
-	}
-
-	return sprintf(
-		'<div class="zola-el-slider%s" role="group" aria-roledescription="%s" aria-label="%s"%s%s><div class="zola-el-slider__track" tabindex="0">%s</div>%s</div>',
-		'' === $atts['autoplay'] ? '' : ' zola-el-slider--autoplay',
-		esc_attr__( 'carousel', 'zola' ),
-		esc_attr__( 'Slider', 'zola' ),
-		$data,
-		zola_builder_style_attr( $style ),
-		$inner,
-		$count > 1 ? zola_builder_slider_controls( $atts, $count ) : ''
+	return array(
+		'slides'  => array( 'label' => __( 'Slides', 'zola' ), 'icon' => 'slideshow', 'atts' => array( 'arrows_place' => 'under' ), 'children' => array( $slide( array( $heading( __( 'First slide', 'zola' ) ), $text( $write ) ) ), $slide( array( $heading( __( 'Second slide', 'zola' ) ), $text( $write ) ) ) ) ),
+		'banners' => array(
+			'label'    => __( 'Large banners', 'zola' ),
+			'icon'     => 'photo',
+			'atts'     => array( 'effect' => 'fade', 'autoplay' => '1', 'arrows_show' => 'hover', 'dots_style' => 'pill', 'dots_place' => 'over', 'dots_color' => '#ffffff', 'dots_rest' => '#ffffff/50' ),
+			'children' => array(
+				$banner( __( 'New in this season', 'zola' ), __( 'Say what is new and why it matters.', 'zola' ), 'linear-gradient(120deg, #111827 0%, #374151 100%)' ),
+				$banner( __( 'Made to last', 'zola' ), __( 'Tell what makes it good.', 'zola' ), 'linear-gradient(120deg, #1e3a8a 0%, #2563eb 100%)' ),
+				$banner( __( 'Free delivery this week', 'zola' ), __( 'Give a reason to order today.', 'zola' ), 'linear-gradient(120deg, #134e4a 0%, #0f766e 100%)' ),
+			),
+		),
+		'cards'   => array(
+			'label'    => __( 'Row of cards', 'zola' ),
+			'icon'     => 'layout-columns',
+			'atts'     => array( 'per_view' => '3', 'per_view_t' => '2', 'peek' => '40px', 'drag' => '1', 'loop' => '', 'arrows_place' => 'top', 'arrows_style' => 'outline', 'dots' => '' ),
+			'children' => array_map( $card, array( __( 'First card', 'zola' ), __( 'Second card', 'zola' ), __( 'Third card', 'zola' ), __( 'Fourth card', 'zola' ), __( 'Fifth card', 'zola' ) ) ),
+		),
+		'quotes'  => array(
+			'label'    => __( 'What customers say', 'zola' ),
+			'icon'     => 'quote',
+			'atts'     => array( 'arrows_place' => 'under', 'arrows_style' => 'plain', 'dots_style' => 'pill' ),
+			'children' => array(
+				$said( __( 'Everything arrived on time, and it is better than in the pictures.', 'zola' ), __( 'Name of a customer', 'zola' ) ),
+				$said( __( 'They answered every question within the hour.', 'zola' ), __( 'Name of a customer', 'zola' ) ),
+				$said( __( 'I have ordered three times and will again.', 'zola' ), __( 'Name of a customer', 'zola' ) ),
+			),
+		),
 	);
 }
 
-/** How many slides this slider has of its own, leaving out those of a slider inside it. */
-function zola_builder_slider_count( string $inner ): int {
+function zola_builder_render_slider( array $atts, string $inner ): string {
+	// Slides of a slider inside this one already carry their label.
+	$own = static function ( callable $each ) use ( $inner ): string {
+		$tags = new WP_HTML_Tag_Processor( $inner );
+		while ( $tags->next_tag( array( 'class_name' => 'zola-el-slide' ) ) ) {
+			if ( null === $tags->get_attribute( 'aria-roledescription' ) ) {
+				$each( $tags );
+			}
+		}
+		return $tags->get_updated_html();
+	};
+
 	$count = 0;
-	$tags  = new WP_HTML_Tag_Processor( $inner );
-	while ( $tags->next_tag( array( 'class_name' => 'zola-el-slide' ) ) ) {
-		if ( null === $tags->get_attribute( 'aria-roledescription' ) ) {
-			++$count;
+	$own( static function () use ( &$count ): void {
+		++$count;
+	} );
+	$index = 0;
+	$inner = $own( static function ( WP_HTML_Tag_Processor $tags ) use ( &$index, $count ): void {
+		++$index;
+		$tags->set_attribute( 'role', 'group' );
+		$tags->set_attribute( 'aria-roledescription', __( 'slide', 'zola' ) );
+		/* translators: 1: number of this slide, 2: how many slides there are. */
+		$tags->set_attribute( 'aria-label', sprintf( __( '%1$d of %2$d', 'zola' ), $index, $count ) );
+		if ( 1 === $index ) {
+			$tags->add_class( 'is-current' );
 		}
-	}
-	return $count;
-}
+	} );
 
-/** The arrows, the dots and the pause button. They stay hidden until the script runs. */
-function zola_builder_slider_controls( array $atts, int $count ): string {
-	$html = '';
-	if ( '' !== $atts['arrows'] ) {
-		foreach ( array( 'prev' => __( 'Previous slide', 'zola' ), 'next' => __( 'Next slide', 'zola' ) ) as $way => $label ) {
-			$html .= sprintf(
-				'<button type="button" class="zola-el-slider__arrow zola-el-slider__arrow--%s" aria-label="%s"></button>',
-				esc_attr( $way ),
-				esc_attr( $label )
-			);
-		}
-	}
-
-	$row = '';
-	if ( '' !== $atts['dots'] ) {
-		$dots = '';
-		for ( $i = 1; $i <= $count; $i++ ) {
-			/* translators: %d: number of the slide the button goes to. */
-			$label = sprintf( __( 'Go to slide %d', 'zola' ), $i );
-			$dots .= sprintf(
-				'<button type="button" class="zola-el-slider__dot%s" aria-label="%s"%s></button>',
-				1 === $i ? ' is-active' : '',
-				esc_attr( $label ),
-				1 === $i ? ' aria-current="true"' : ''
-			);
-		}
-		$row .= '<div class="zola-el-slider__dots">' . $dots . '</div>';
-	}
-	if ( '' !== $atts['autoplay'] ) {
-		$row .= sprintf(
-			'<button type="button" class="zola-el-slider__pause" aria-label="%1$s" aria-pressed="false" data-pause="%1$s" data-play="%2$s"></button>',
-			esc_attr__( 'Pause the slider', 'zola' ),
-			esc_attr__( 'Start the slider', 'zola' )
-		);
-	}
-
-	return '' === $row ? $html : $html . '<div class="zola-el-slider__controls">' . $row . '</div>';
+	return zola_builder_slider(
+		'<div class="zola-el-slider__track" tabindex="0">' . $inner . '</div>',
+		$atts,
+		$count,
+		'fade' === $atts['effect'] ? array() : zola_builder_device_vars( 'per', $atts, 'per_view' ) + zola_builder_device_vars( 'slider-gap', $atts, 'gap' )
+	);
 }
 
 function zola_builder_render_slide( array $atts, string $inner ): string {

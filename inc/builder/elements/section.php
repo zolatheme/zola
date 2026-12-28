@@ -20,7 +20,7 @@ function zola_builder_register_section_element(): void {
 		'options'   => array(
 			'width'   => array( 'type' => 'select', 'label' => __( 'Content width', 'zola' ), 'default' => 'wide', 'choices' => array( 'wide' => __( 'Wide', 'zola' ), 'content' => __( 'Reading width', 'zola' ), 'full' => __( 'Full width', 'zola' ) ) ),
 			// The shared field takes all four sides; a section pads the top and bottom only.
-			'padding' => array( 'type' => 'length', 'label' => __( 'Vertical padding', 'zola' ), 'default' => '72px' ),
+			'padding' => array( 'type' => 'sides', 'sides' => 'block', 'label' => __( 'Space above and below', 'zola' ) ),
 		),
 		'parents'   => array( '' ),
 		'presets'   => array(

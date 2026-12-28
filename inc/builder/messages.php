@@ -57,7 +57,7 @@ add_action( 'init', 'zola_messages_register_type' );
 /**
  * Keep one message. Returns its post id, or 0 when it could not be kept.
  *
- * @param array $data name, email, phone, topic, message, fields (label/value pairs), subject, page and to.
+ * @param array $data name, email, phone, topic, message, fields (label/value pairs), form (its name), subject, page and to.
  */
 function zola_messages_store( array $data ): int {
 	$id = wp_insert_post( array(
@@ -71,7 +71,7 @@ function zola_messages_store( array $data ): int {
 			'_zola_message' => $data,
 			'_zola_email'   => (string) $data['email'],
 			'_zola_unread'  => '1',
-		),
+		) + ( '' === $data['form'] ? array() : array( '_zola_form_name' => $data['form'] ) ),
 	), true );
 	return is_wp_error( $id ) ? 0 : (int) $id;
 }
@@ -86,6 +86,7 @@ function zola_messages_data( int $id ): array {
 		'topic'   => '',
 		'message' => '',
 		'fields'  => array(),
+		'form'    => '',
 		'subject' => '',
 		'page'    => '',
 		'to'      => '',
@@ -107,6 +108,7 @@ function zola_messages_rows( int $id ): array {
 		}
 	}
 	$rows[ __( 'Message', 'zola' ) ] = $data['message'];
+	$rows[ __( 'Form', 'zola' ) ]    = $data['form'];
 	$rows[ __( 'Page', 'zola' ) ]    = $data['page'];
 	return array_filter( $rows, 'strlen' );
 }
@@ -156,6 +158,7 @@ function zola_messages_columns(): array {
 		'cb'        => '<input type="checkbox">',
 		'title'     => __( 'Subject', 'zola' ),
 		'zola_from' => __( 'From', 'zola' ),
+		'zola_form' => __( 'Form', 'zola' ),
 		'zola_page' => __( 'Page', 'zola' ),
 		'date'      => __( 'Received', 'zola' ),
 	);
@@ -165,13 +168,54 @@ add_filter( 'manage_' . ZOLA_MESSAGE_TYPE . '_posts_columns', 'zola_messages_col
 function zola_messages_column( string $column, int $id ): void {
 	$data = zola_messages_data( $id );
 	if ( 'zola_from' === $column ) {
-		printf( '%s<br><a href="mailto:%s">%s</a>', esc_html( $data['name'] ), esc_attr( $data['email'] ), esc_html( $data['email'] ) );
+		printf( '%s<a href="mailto:%s">%s</a>', '' === $data['name'] ? '' : esc_html( $data['name'] ) . '<br>', esc_attr( $data['email'] ), esc_html( $data['email'] ) );
+	} elseif ( 'zola_form' === $column ) {
+		echo '' === $data['form'] ? '<span aria-hidden="true">—</span>' : esc_html( $data['form'] );
 	} elseif ( 'zola_page' === $column && '' !== $data['page'] ) {
 		$path = (string) wp_parse_url( $data['page'], PHP_URL_PATH );
 		printf( '<a href="%s">%s</a>', esc_url( $data['page'] ), esc_html( '' === $path ? '/' : $path ) );
 	}
 }
 add_action( 'manage_' . ZOLA_MESSAGE_TYPE . '_posts_custom_column', 'zola_messages_column', 10, 2 );
+
+/** The names of the forms messages came from, in order. */
+function zola_messages_forms(): array {
+	global $wpdb;
+	return $wpdb->get_col( "SELECT DISTINCT meta_value FROM {$wpdb->postmeta} WHERE meta_key = '_zola_form_name' ORDER BY meta_value" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Only on the Messages screen; WordPress has no function for it.
+}
+
+/** The form whose messages the list is showing, or an empty string for all of them. */
+function zola_messages_form_shown(): string {
+	return isset( $_GET['zola_form_name'] ) && is_string( $_GET['zola_form_name'] ) ? sanitize_text_field( wp_unslash( $_GET['zola_form_name'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only picks what is listed.
+}
+
+/** A query for the messages of one form, or of every form. */
+function zola_messages_form_query( string $form ): array {
+	return '' === $form ? array() : array( 'meta_key' => '_zola_form_name', 'meta_value' => $form ); // phpcs:ignore WordPress.DB.SlowDBQuery -- Only in the dashboard.
+}
+
+/** A list of the forms above the messages, once one has a name. */
+function zola_messages_form_filter( string $type ): void {
+	$forms = ZOLA_MESSAGE_TYPE === $type ? zola_messages_forms() : array();
+	if ( ! $forms ) {
+		return;
+	}
+	$options = '';
+	foreach ( $forms as $form ) {
+		$options .= sprintf( '<option%s>%s</option>', selected( $form, zola_messages_form_shown(), false ), esc_html( $form ) );
+	}
+	printf( '<label class="screen-reader-text" for="zola-form-name">%s</label><select name="zola_form_name" id="zola-form-name"><option value="">%s</option>%s</select>', esc_html__( 'Show the messages of', 'zola' ), esc_html__( 'All forms', 'zola' ), $options ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped above.
+}
+add_action( 'restrict_manage_posts', 'zola_messages_form_filter' );
+
+function zola_messages_filter_list( WP_Query $query ): void {
+	if ( is_admin() && $query->is_main_query() && ZOLA_MESSAGE_TYPE === $query->get( 'post_type' ) ) {
+		foreach ( zola_messages_form_query( zola_messages_form_shown() ) as $key => $value ) {
+			$query->set( $key, $value );
+		}
+	}
+}
+add_action( 'pre_get_posts', 'zola_messages_filter_list' );
 
 /** Opening a message is the only thing to do with one from the list, besides throwing it away. */
 function zola_messages_row_actions( array $actions, WP_Post $post ): array {
@@ -365,7 +409,7 @@ function zola_messages_csv_table( array $ids ): array {
 		array_merge(
 			array( __( 'Received', 'zola' ), __( 'Name', 'zola' ), __( 'Email', 'zola' ), __( 'Phone', 'zola' ), __( 'Subject', 'zola' ) ),
 			array_keys( $fields ),
-			array( __( 'Message', 'zola' ), __( 'Page', 'zola' ) )
+			array( __( 'Message', 'zola' ), __( 'Form', 'zola' ), __( 'Page', 'zola' ) )
 		),
 	);
 	foreach ( $messages as list( $id, $data, $values ) ) {
@@ -374,6 +418,7 @@ function zola_messages_csv_table( array $ids ): array {
 			$row[] = $values[ $label ] ?? '';
 		}
 		$row[]   = $data['message'];
+		$row[]   = $data['form'];
 		$row[]   = $data['page'];
 		$table[] = $row;
 	}
@@ -386,12 +431,12 @@ function zola_messages_csv_button( string $which ): void {
 	if ( 'top' !== $which || ! $screen || ZOLA_MESSAGE_TYPE !== $screen->post_type || ! zola_messages_csv_allowed() || ! zola_messages_exist() ) {
 		return;
 	}
-	$url = wp_nonce_url( admin_url( 'admin-post.php?action=zola_messages_csv' ), 'zola_messages_csv' );
+	$url = wp_nonce_url( add_query_arg( array_filter( array( 'action' => 'zola_messages_csv', 'zola_form_name' => rawurlencode( zola_messages_form_shown() ) ) ), admin_url( 'admin-post.php' ) ), 'zola_messages_csv' );
 	printf( '<div class="alignleft actions"><a class="button zola-messages-csv" href="%s">%s</a></div>', esc_url( $url ), esc_html__( 'Download CSV', 'zola' ) );
 }
 add_action( 'manage_posts_extra_tablenav', 'zola_messages_csv_button' );
 
-/** Send every message (not those in the trash) as a CSV file, newest first. */
+/** Send every message (not those in the trash), or those of the form listed, as a CSV file, newest first. */
 function zola_messages_csv_download(): void {
 	if ( ! zola_messages_csv_allowed() ) {
 		wp_die( esc_html__( 'Sorry, you are not allowed to download the messages.', 'zola' ), '', array( 'response' => 403 ) );
@@ -405,7 +450,7 @@ function zola_messages_csv_download(): void {
 		'orderby'        => 'date',
 		'order'          => 'DESC',
 		'no_found_rows'  => true,
-	) );
+	) + zola_messages_form_query( zola_messages_form_shown() ) );
 	nocache_headers();
 	header( 'Content-Type: text/csv; charset=utf-8' );
 	header( 'Content-Disposition: attachment; filename="messages-' . wp_date( 'Y-m-d' ) . '.csv"' );
@@ -418,6 +463,52 @@ function zola_messages_csv_download(): void {
 	exit;
 }
 add_action( 'admin_post_zola_messages_csv', 'zola_messages_csv_download' );
+
+/* ---------- how long messages are kept ---------- */
+
+/** After how many days messages are deleted; 0 keeps them until someone does. */
+function zola_messages_days(): int {
+	return max( 0, (int) get_theme_mod( 'zola_messages_days', 0 ) );
+}
+
+/** Look for old messages once a day, only while the site has a limit. */
+function zola_messages_schedule(): void {
+	$next = wp_next_scheduled( 'zola_messages_tidy' );
+	if ( zola_messages_days() && ! $next ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'zola_messages_tidy' );
+	} elseif ( $next && ! zola_messages_days() ) {
+		wp_unschedule_hook( 'zola_messages_tidy' );
+	}
+}
+add_action( 'init', 'zola_messages_schedule' );
+
+/** Leave nothing behind for a theme that does not know what to do with it. */
+function zola_messages_unschedule(): void {
+	wp_unschedule_hook( 'zola_messages_tidy' );
+}
+add_action( 'switch_theme', 'zola_messages_unschedule' );
+
+/** Delete messages, those in the trash too, older than the site keeps them. */
+function zola_messages_tidy(): void {
+	$days = zola_messages_days();
+	if ( ! $days ) {
+		return;
+	}
+	$old = get_posts( array(
+		'post_type'      => ZOLA_MESSAGE_TYPE,
+		'post_status'    => array( 'private', 'trash' ),
+		'posts_per_page' => 500,
+		'fields'         => 'ids',
+		'orderby'        => 'date',
+		'order'          => 'ASC',
+		'no_found_rows'  => true,
+		'date_query'     => array( array( 'column' => 'post_date_gmt', 'before' => gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) ),
+	) );
+	foreach ( $old as $id ) {
+		wp_delete_post( $id, true );
+	}
+}
+add_action( 'zola_messages_tidy', 'zola_messages_tidy' );
 
 /* ---------- privacy ---------- */
 

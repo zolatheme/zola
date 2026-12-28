@@ -1,10 +1,15 @@
 <?php
 /**
- * Zola Builder: site templates. A saved Block (Appearance > Blocks, edited in
- * the builder) can stand in for a part of the site: the header, single posts,
- * the blog and its archives, search results or the page-not-found page. Each
- * is chosen in the theme mod zola_template_<slot>; the footer is chosen in
- * Customizer > Footer, as before.
+ * Zola Builder: site templates. A saved Block, edited in the builder, can stand
+ * in for a part of the site: the header, the footer, single posts, the blog and
+ * its archives, search results or the page-not-found page. The Block of each is
+ * the theme mod zola_template_<slot> (the footer's is zola_footer_block), made
+ * and chosen in the editor's document menu or in Zola > Site Builder.
+ *
+ * Some parts can have a template of their own for a category, or for one post or
+ * product: the theme mod zola_template_rules, slot => target => Block, where a
+ * target is "term-12" or "item-45". The closest one wins: the item itself, then
+ * its deepest category, then the categories above it, then the part's template.
  *
  * Inside a template the dynamic elements show what the page is about: Post
  * Title the post viewed, Archive Title the list's name, a Posts Query set to
@@ -19,32 +24,87 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * The parts of the site a Block can stand in for. The shop adds its own
- * (product, shop) through the filter.
+ * (product, shop) through the filter. "terms" names the taxonomy whose terms,
+ * and "items" the post type whose posts, can have a template of their own.
  *
- * @return array<string, array{label: string, where: string}>
+ * @return array<string, array{label: string, where: string, terms?: string, items?: string}>
  */
 function zola_site_template_slots(): array {
 	return (array) apply_filters( 'zola_site_template_slots', array(
 		'header'  => array( 'label' => __( 'Header', 'zola' ), 'where' => __( 'The top of every page.', 'zola' ) ),
-		'single'  => array( 'label' => __( 'Single post', 'zola' ), 'where' => __( 'Each blog post. Use Post Title, Post Content and the other post elements.', 'zola' ) ),
-		'archive' => array( 'label' => __( 'Blog and archives', 'zola' ), 'where' => __( 'The blog, categories, tags, authors and dates. Use Archive Title and a Posts Query set to the ones the page is listing.', 'zola' ) ),
+		'footer'  => array( 'label' => __( 'Footer', 'zola' ), 'where' => __( 'The end of every page.', 'zola' ) ),
+		'single'  => array( 'label' => __( 'Single post', 'zola' ), 'where' => __( 'Each blog post. Use Post Title, Post Content and the other post elements.', 'zola' ), 'terms' => 'category', 'items' => 'post' ),
+		'archive' => array( 'label' => __( 'Blog and archives', 'zola' ), 'where' => __( 'The blog, categories, tags, authors and dates. Use Archive Title and a Posts Query set to the ones the page is listing.', 'zola' ), 'terms' => 'category' ),
 		'search'  => array( 'label' => __( 'Search results', 'zola' ), 'where' => __( 'The search results page.', 'zola' ) ),
 		'404'     => array( 'label' => __( 'Page not found', 'zola' ), 'where' => __( 'The page shown for an address that does not exist.', 'zola' ) ),
 	) );
 }
 
-/** The Block chosen for a part of the site, in the visitor's language, or 0 for the theme's own. */
+/** The theme mod that holds a part's Block. */
+function zola_site_template_setting( string $slot ): string {
+	return 'footer' === $slot ? 'zola_footer_block' : 'zola_template_' . $slot;
+}
+
+/** A Block chosen as a template, in the visitor's language, or 0 when it cannot be shown. */
+function zola_site_template_block( int $id ): int {
+	$id    = $id ? zola_get_translated_post_id( $id ) : 0;
+	$block = $id ? get_post( $id ) : null;
+	return $block && 'wp_block' === $block->post_type && 'publish' === $block->post_status ? $id : 0;
+}
+
+/** The templates a part has for a category or an item only: target => Block. */
+function zola_site_template_rules( string $slot ): array {
+	$stored = get_theme_mod( 'zola_template_rules', array() );
+	$rules  = is_array( $stored ) && is_array( $stored[ $slot ] ?? null ) ? $stored[ $slot ] : array();
+	return array_filter( array_map( 'absint', $rules ), static fn( int $id, $target ): bool => $id && preg_match( '~^(term|item)-\d+$~', (string) $target ), ARRAY_FILTER_USE_BOTH );
+}
+
+/**
+ * What the page viewed could have a template of its own for, the closest first:
+ * the item itself, its deepest category, then the ones above. With Polylang, a
+ * rule made for one language counts for the translations too.
+ */
+function zola_site_template_targets( string $slot ): array {
+	$object = get_queried_object();
+	$info   = zola_site_template_slots()[ $slot ];
+	$ids    = static fn( string $kind, int $id ): array => array_map( static fn( int $one ): string => $kind . '-' . $one, zola_with_translations( 'item' === $kind ? 'post' : 'term', array( $id ) ) );
+	$targets = array();
+	$terms   = array();
+	if ( $object instanceof WP_Post && ( $info['items'] ?? '' ) === $object->post_type ) {
+		$targets = $ids( 'item', $object->ID );
+		$terms   = get_the_terms( $object, $info['terms'] ?? '' );
+	} elseif ( $object instanceof WP_Term && ( $info['terms'] ?? '' ) === $object->taxonomy ) {
+		$terms = array( $object );
+	}
+	$depths = array();
+	foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+		$above = get_ancestors( $term->term_id, $term->taxonomy, 'taxonomy' );
+		foreach ( array( $term->term_id, ...$above ) as $step => $id ) {
+			$depths[ $id ] = count( $above ) - $step;
+		}
+	}
+	arsort( $depths );
+	foreach ( array_keys( $depths ) as $id ) {
+		$targets = array_merge( $targets, $ids( 'term', $id ) );
+	}
+	return $targets;
+}
+
+/** The Block that stands in for a part of the page viewed, in the visitor's language, or 0 for the theme's own. */
 function zola_site_template_id( string $slot ): int {
 	if ( ! isset( zola_site_template_slots()[ $slot ] ) ) {
 		return 0;
 	}
-	$id = absint( get_theme_mod( 'zola_template_' . $slot, 0 ) );
-	if ( ! $id ) {
-		return 0;
+	$rules = zola_site_template_rules( $slot );
+	if ( $rules && $slot === zola_site_template_for_request() ) {
+		foreach ( array_intersect( zola_site_template_targets( $slot ), array_keys( $rules ) ) as $target ) {
+			$id = zola_site_template_block( $rules[ $target ] );
+			if ( $id ) {
+				return $id;
+			}
+		}
 	}
-	$id    = zola_get_translated_post_id( $id );
-	$block = get_post( $id );
-	return $block && 'wp_block' === $block->post_type && 'publish' === $block->post_status ? $id : 0;
+	return zola_site_template_block( absint( get_theme_mod( zola_site_template_setting( $slot ), 0 ) ) );
 }
 
 /** Which template the page being viewed uses, besides the header: single, archive, search, 404 or ''. */
@@ -62,29 +122,39 @@ function zola_site_template_for_request(): string {
 	return (string) apply_filters( 'zola_site_template_for_request', $slot );
 }
 
-/** The Blocks that are some part's template, slot => id. */
-function zola_site_template_blocks(): array {
-	$blocks = array();
+/**
+ * Every Block that is some part's template, published or not.
+ *
+ * @return array<int, array{slot: string, target: string, id: int}> The target is '' for a part's own template.
+ */
+function zola_site_template_uses(): array {
+	$uses = array();
 	foreach ( array_keys( zola_site_template_slots() ) as $slot ) {
-		$id = absint( get_theme_mod( 'zola_template_' . $slot, 0 ) );
-		if ( $id ) {
-			$blocks[ $slot ] = $id;
+		foreach ( array( '' => absint( get_theme_mod( zola_site_template_setting( $slot ), 0 ) ) ) + zola_site_template_rules( $slot ) as $target => $id ) {
+			if ( $id ) {
+				$uses[] = array( 'slot' => (string) $slot, 'target' => (string) $target, 'id' => $id );
+			}
 		}
 	}
-	return $blocks;
+	return $uses;
+}
+
+/** What a Block is the template of, in any language, or null. */
+function zola_site_template_use_of( int $block_id ): ?array {
+	foreach ( zola_site_template_uses() as $use ) {
+		if ( $use['id'] === $block_id || zola_get_translated_post_id( $use['id'] ) === $block_id ) {
+			return $use;
+		}
+		if ( function_exists( 'pll_get_post_translations' ) && in_array( $block_id, array_map( 'intval', (array) pll_get_post_translations( $use['id'] ) ), true ) ) {
+			return $use;
+		}
+	}
+	return null;
 }
 
 /** The part a Block is the template of ('header', 'single' …), in any language, or ''. */
 function zola_site_template_slot_of( int $block_id ): string {
-	foreach ( zola_site_template_blocks() as $slot => $id ) {
-		if ( $id === $block_id || zola_get_translated_post_id( $id ) === $block_id ) {
-			return $slot;
-		}
-		if ( function_exists( 'pll_get_post_translations' ) && in_array( $block_id, array_map( 'intval', (array) pll_get_post_translations( $id ) ), true ) ) {
-			return $slot;
-		}
-	}
-	return '';
+	return zola_site_template_use_of( $block_id )['slot'] ?? '';
 }
 
 /**
@@ -100,8 +170,8 @@ function zola_render_site_template( string $slot ): bool {
 	}
 	$html = do_blocks( '<!-- wp:block {"ref":' . $id . '} /-->' );
 	if ( 'header' === $slot ) {
-		$html = '<header class="zola-site-header">' . $html . '</header>';
-	} elseif ( 'footer' !== $slot ) {
+		$html = zola_site_header_open() . $html . '</header>';
+	} else {
 		// Every page keeps one main heading: a template without one gets the page's name as a hidden one.
 		if ( ! preg_match( '~<h1[\s>]~i', $html ) ) {
 			$html = '<h1 class="screen-reader-text">' . esc_html( zola_site_template_page_name() ) . '</h1>' . $html;
@@ -116,6 +186,35 @@ function zola_render_site_template( string $slot ): bool {
 	 */
 	echo apply_filters( 'zola_site_template_html', $html, $slot ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Builder elements escape their own output.
 	return true;
+}
+
+/**
+ * The tag around a header built in Zola Builder. On a page whose header lies
+ * over its content it says so, with the text that reads on the first section.
+ */
+function zola_site_header_open(): string {
+	$page = zola_page_header();
+	$text = '' === $page['text'] ? ( 'light' === get_theme_mod( 'zola_header_text_mode', 'dark' ) ? 'light' : 'dark' ) : $page['text'];
+	return '<header class="zola-site-header' . ( $page['overlay'] ? ' zola-site-header--overlay zola-site-header--over-' . $text : '' ) . '">';
+}
+
+/** A header of the builder's stands in the page, not over its top: the room the theme's own fixed header needs is not kept. */
+function zola_site_header_body_class( array $classes ): array {
+	if ( zola_site_header_in_use() && ! zola_page_header()['overlay'] ) {
+		$classes[] = 'zola-header-template';
+	}
+	return $classes;
+}
+add_filter( 'body_class', 'zola_site_header_body_class' );
+
+/** Whether the page viewed has a header built in Zola Builder, or is where one is edited. */
+function zola_site_header_in_use(): bool {
+	return zola_site_header_edited() || zola_site_template_id( 'header' );
+}
+
+/** Whether this is the builder's preview of the header template. */
+function zola_site_header_edited(): bool {
+	return zola_builder_is_preview() && zola_builder_preview_block_id() && 'header' === zola_site_template_slot_of( zola_builder_preview_block_id() );
 }
 
 /** The name of the page viewed, as its main heading would say it. */
@@ -141,8 +240,8 @@ function zola_site_template_page_name(): string {
  * else the chosen template, else nothing (the theme's Header Builder runs).
  */
 function zola_render_site_header(): bool {
-	if ( function_exists( 'zola_builder_preview_block_id' ) && zola_builder_is_preview() && zola_builder_preview_block_id() && 'header' === zola_site_template_slot_of( zola_builder_preview_block_id() ) ) {
-		echo '<header class="zola-site-header">' . zola_builder_preview_canvas_markers() . '</header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
+	if ( zola_site_header_edited() ) {
+		echo zola_site_header_open() . zola_builder_preview_canvas_markers() . '</header>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
 		return true;
 	}
 	return zola_render_site_template( 'header' );
@@ -193,6 +292,32 @@ function zola_site_template_sample( WP_Post $block, int $chosen = 0 ): ?WP_Post 
 	if ( $post && $type === $post->post_type && 'publish' === $post->post_status && ! post_password_required( $post ) ) {
 		return $post;
 	}
-	$latest = get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 1, 'has_password' => false ) );
+	$find   = array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 1, 'has_password' => false );
+	$only   = zola_site_template_sample_args( $block );
+	$latest = $only ? get_posts( $only + $find ) : array();
+	$latest = $latest ? $latest : get_posts( $find );
 	return $latest ? $latest[0] : null;
 }
+
+/** Query arguments for the posts a template made for one category or item is about; none for any other. */
+function zola_site_template_sample_args( WP_Post $block ): array {
+	$use = zola_site_template_use_of( $block->ID );
+	if ( ! $use || '' === $use['target'] ) {
+		return array();
+	}
+	list( $kind, $id ) = explode( '-', $use['target'] );
+	if ( 'item' === $kind ) {
+		return array( 'post__in' => array( (int) $id ) );
+	}
+	return array( 'tax_query' => array( array( 'taxonomy' => zola_site_template_slots()[ $use['slot'] ]['terms'], 'terms' => (int) $id ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- One post, in the editor only.
+}
+
+/** Tell the cache plugin that pages look different now: a template shows on many of them. */
+function zola_site_templates_changed(): void {
+	do_action( 'litespeed_purge_all', 'zola templates' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- LiteSpeed Cache's own hook.
+}
+add_action( 'save_post_wp_block', static function ( int $block_id ): void {
+	if ( '' !== zola_site_template_slot_of( $block_id ) ) {
+		zola_site_templates_changed();
+	}
+} );

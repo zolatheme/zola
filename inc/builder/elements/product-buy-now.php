@@ -48,5 +48,5 @@ function zola_builder_render_product_buy_now( array $atts ): string {
 		return '<div class="zola-el-buy-now"><a class="' . esc_attr( $class ) . '" href="' . esc_url( $product->get_permalink() ) . '">' . esc_html( $text ) . $name . '</a></div>';
 	}
 	// On the product page the quantity chosen in the cart form is sent with it.
-	return '<form class="zola-el-buy-now" method="post" action="' . esc_url( wc_get_checkout_url() ) . '" data-zola-buy-now><input type="hidden" name="add-to-cart" value="' . absint( $product->get_id() ) . '"><input type="hidden" name="quantity" value="1"><button class="' . esc_attr( $class ) . '" type="submit">' . esc_html( $text ) . $name . '</button></form>';
+	return '<form class="zola-el-buy-now" method="post" action="' . esc_url( wc_get_checkout_url() ) . '" data-zola-buy-now><input type="hidden" name="add-to-cart" value="' . absint( $product->get_id() ) . '"><input type="hidden" name="quantity" value="' . esc_attr( (string) $product->get_min_purchase_quantity() ) . '"><button class="' . esc_attr( $class ) . '" type="submit">' . esc_html( $text ) . $name . '</button></form>';
 }

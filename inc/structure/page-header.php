@@ -75,20 +75,11 @@ function zola_page_header_post(): ?WP_Post {
 	return $post instanceof WP_Post && in_array( $post->post_type, zola_page_header_types(), true ) ? $post : null;
 }
 
-/** How light a colour is, from 0 (black) to 1 (white), or -1 when it is not one. */
+/** How light a stored colour is, or the colours of a gradient together, from 0 (black) to 1 (white); -1 when it is neither. */
 function zola_page_header_lightness( string $color ): float {
-	$hex = ltrim( function_exists( 'zola_builder_color_hex' ) ? zola_builder_color_hex( $color ) : (string) sanitize_hex_color( $color ), '#' );
-	if ( 3 === strlen( $hex ) ) {
-		$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
-	}
-	if ( 6 !== strlen( $hex ) || ! ctype_xdigit( $hex ) ) {
-		return -1.0;
-	}
-	$channel = static function ( string $pair ): float {
-		$value = hexdec( $pair ) / 255;
-		return $value <= 0.04045 ? $value / 12.92 : ( ( $value + 0.055 ) / 1.055 ) ** 2.4;
-	};
-	return 0.2126 * $channel( substr( $hex, 0, 2 ) ) + 0.7152 * $channel( substr( $hex, 2, 2 ) ) + 0.0722 * $channel( substr( $hex, 4, 2 ) );
+	$stops = array_column( zola_builder_gradient_parts( $color )['stops'] ?? array( array( $color ) ), 0 );
+	$hexes = array_filter( array_map( 'zola_builder_color_hex', $stops ) );
+	return $hexes ? array_sum( array_map( 'zola_color_lightness', $hexes ) ) / count( $hexes ) : -1.0;
 }
 
 /**
@@ -96,7 +87,7 @@ function zola_page_header_lightness( string $color ): float {
  * section, 'dark' over a light one, '' when it cannot tell (no builder section first).
  */
 function zola_page_header_auto_text( WP_Post $post ): string {
-	if ( ! function_exists( 'zola_builder_parse_content' ) || ! zola_builder_used_elements( $post->post_content ) ) {
+	if ( ! zola_builder_used_elements( $post->post_content ) ) {
 		return '';
 	}
 	$first = null;
@@ -131,7 +122,7 @@ function zola_page_header_auto_text( WP_Post $post ): string {
 			return $overlay < 0.4 ? 'light' : 'dark';
 		}
 	}
-	if ( '' !== ( $atts['bg_image'] ?? '' ) || ( 'zola_banner' === $first['tag'] && '' !== ( $atts['image'] ?? '' ) ) ) {
+	if ( '' !== ( $atts['bg_image'] ?? '' ) . ( $atts['bg_video'] ?? '' ) || ( 'zola_banner' === $first['tag'] && '' !== ( $atts['image'] ?? '' ) ) ) {
 		return 'light';
 	}
 	if ( '' !== ( $atts['bg'] ?? '' ) ) {

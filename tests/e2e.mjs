@@ -9,7 +9,7 @@ const browser = await launch();
 
 try {
 	const context = await browser.newContext( { ignoreHTTPSErrors: true, viewport: { width: 1600, height: 1000 } } );
-	await context.addCookies( site.cookies.map( ( cookie ) => ( { ...cookie, secure: true } ) ) );
+	await context.addCookies( site.cookies.map( ( cookie ) => ( { ...cookie, secure: site.home.startsWith( 'https:' ) } ) ) );
 	// The page that gets every element has an Age Gate: answered once, as a visitor would, so it stays out of the way.
 	// 10-blocks.mjs checks the gate itself in a browser that has not answered.
 	await context.addInitScript( () => {
@@ -57,6 +57,15 @@ try {
 			}
 			await page.locator( '.zb-tab' ).nth( index ).click();
 		},
+		/** The entry of a design in the Sections tab, its group open. */
+		async design( name ) {
+			await ui.tab( 1 );
+			const entry = page.locator( `[data-designs] [data-template="${ name }"]` );
+			await entry.evaluate( ( node ) => {
+				node.closest( 'details' ).open = true;
+			} );
+			return entry;
+		},
 		device: ( name ) => page.locator( `.zb-device-btn[data-device="${ name }"]` ),
 		palette: ( tag ) => page.locator( `.zb-element[data-tag="${ tag }"]` ),
 		async add( tag ) {
@@ -66,8 +75,8 @@ try {
 		},
 		field: ( key ) => page.locator( `.zb-inspector [data-field="${ key }"]` ),
 		async save( id = site.page ) {
-			await page.locator( '.zb-btn--primary' ).click();
-			await page.waitForFunction( () => document.querySelector( '.zb-btn--primary' ).disabled && ! /…$/.test( document.querySelector( '.zb-status' ).textContent ) );
+			await page.locator( '.zb-save' ).click();
+			await page.waitForFunction( () => document.querySelector( '.zb-save' ).disabled && ! /…$/.test( document.querySelector( '.zb-status' ).textContent ) );
 			return fixture( 'content', id );
 		},
 		async undo( times = 1 ) {

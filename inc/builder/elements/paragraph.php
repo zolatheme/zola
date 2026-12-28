@@ -17,7 +17,8 @@ function zola_builder_register_paragraph_element(): void {
 		'icon'    => 'pilcrow',
 		'bundles' => array( 'typography' ),
 		'options' => array(
-			'lead' => array( 'type' => 'toggle', 'label' => __( 'Larger, as an introduction', 'zola' ) ),
+			'lead'  => array( 'type' => 'toggle', 'label' => __( 'Larger, as an introduction', 'zola' ) ),
+			'color' => array( 'gradient' => true ),
 		),
 		'content' => array( 'type' => 'text', 'label' => __( 'Text', 'zola' ) ),
 		'preset'  => array( 'content' => __( 'Write a short paragraph here.', 'zola' ) ),
@@ -36,6 +37,6 @@ function zola_builder_render_paragraph( array $atts, string $inner ): string {
 		'' === $atts['lead'] ? '' : ' zola-el-paragraph--lead',
 		$parts['class'],
 		zola_builder_style_attr( zola_builder_style( $parts['style'] ) ),
-		$inner
+		zola_builder_gradient_words( $atts['color'], $inner )
 	);
 }

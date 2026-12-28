@@ -19,7 +19,8 @@ function zola_builder_register_product_tabs_element(): void {
 		'group'   => 'shop',
 		'listed'  => zola_builder_has_shop(),
 		'needs'   => 'shop',
-		'styles'  => array( 'zola-builder-shop' ),
+		'styles'  => array( 'zola-builder-tabs', 'zola-builder-shop' ),
+		'scripts' => array( 'zola-builder-tabs' ),
 		'options' => array(
 			'align' => array( 'type' => 'select', 'label' => __( 'Tabs', 'zola' ), 'default' => 'left', 'choices' => array( 'left' => __( 'Left', 'zola' ), 'center' => __( 'Center', 'zola' ) ), 'control' => 'buttons' ),
 		),

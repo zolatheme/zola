@@ -20,125 +20,6 @@ function &zola_builder_elements_store(): array {
 	return $elements;
 }
 
-/**
- * The theme colors every color option may point at instead of a fixed value.
- *
- * Storing "global:accent" instead of a hex keeps the element tied to the
- * Customizer, so changing the theme's primary color moves every element that
- * named it. The names match the CSS variables the theme prints, so the value
- * never has to be looked up again on the front end.
- *
- * @return array<string, array{label: string, value: string}>
- */
-function zola_builder_global_colors(): array {
-	$colors = array(
-		'accent'    => array( __( 'Primary', 'zola' ), 'zola_accent_color', '#2563eb' ),
-		'secondary' => array( __( 'Secondary', 'zola' ), 'zola_secondary_color', '#202124' ),
-		'text'      => array( __( 'Text', 'zola' ), 'zola_text_color', '#202126' ),
-		'headline'  => array( __( 'Headline', 'zola' ), 'zola_headline_color', '#202126' ),
-		'ink'       => array( __( 'Dark surface', 'zola' ), 'zola_ink_color', '#202124' ),
-		'paper'     => array( __( 'Page background', 'zola' ), 'zola_paper_color', '#ffffff' ),
-		'divider'   => array( __( 'Divider', 'zola' ), 'zola_divider_color', '#dcdcde' ),
-		'success'   => array( __( 'Success', 'zola' ), 'zola_success_color', '#198754' ),
-		'alert'     => array( __( 'Alert', 'zola' ), 'zola_alert_color', '#dc3545' ),
-	);
-	return array_map(
-		static fn( array $color ): array => array(
-			'label' => $color[0],
-			'value' => zola_get_theme_mod_color_value( $color[1], $color[2] ),
-		),
-		$colors
-	);
-}
-
-/**
- * A stored color option in its two parts: the color itself (a hex, or "global:"
- * and a theme color's name) and how opaque it is, in percent. "#112233/40" is
- * that color at 40%; a color with nothing behind it is solid.
- *
- * @return array{0: string, 1: int}
- */
-function zola_builder_color_parts( string $value ): array {
-	return 1 === preg_match( '#^([^/]+)/(\d{1,3})$#D', $value, $parts )
-		? array( $parts[1], min( 100, (int) $parts[2] ) )
-		: array( $value, 100 );
-}
-
-/** The theme color a stored option names, or an empty string when it holds a plain color. */
-function zola_builder_global_color_name( string $value ): string {
-	list( $color ) = zola_builder_color_parts( $value );
-	$name = str_starts_with( $color, 'global:' ) ? substr( $color, 7 ) : '';
-	return isset( zola_builder_global_colors()[ $name ] ) ? $name : '';
-}
-
-/**
- * Clean a color option as it is stored: one of the theme's own colors by name,
- * or a hex color, either with its opacity behind it. Empty when it is neither.
- *
- * @param string $value The option as it was sent.
- * @param bool   $alpha Whether this option may be see-through.
- */
-function zola_builder_sanitize_color( string $value, bool $alpha = true ): string {
-	list( $color, $opacity ) = zola_builder_color_parts( $value );
-	$clean = '' === zola_builder_global_color_name( $color ) ? (string) sanitize_hex_color( $color ) : $color;
-	return '' === $clean || 100 === $opacity || ! $alpha ? $clean : $clean . '/' . $opacity;
-}
-
-/**
- * A stored color option as a CSS value.
- *
- * A theme color becomes its variable, so the page follows the Customizer, with
- * the color it holds right now written behind it for anywhere the theme's own
- * variables are not in scope, such as the options panel. Anything else has to
- * be a plain color, here as well as where it was stored, because these values
- * are written straight into a style attribute. A see-through color is mixed
- * with nothing by that much, so a theme color stays tied to its variable.
- */
-function zola_builder_color( string $value ): string {
-	list( $color, $opacity ) = zola_builder_color_parts( $value );
-	$name = zola_builder_global_color_name( $color );
-	$css  = '' === $name
-		? (string) sanitize_hex_color( $color )
-		: 'var(--zola-' . $name . ',' . zola_builder_global_colors()[ $name ]['value'] . ')';
-	return '' === $css || 100 === $opacity ? $css : 'color-mix(in srgb,' . $css . ' ' . $opacity . '%,transparent)';
-}
-
-/**
- * The plain color behind a stored option, for the few places that cannot hold a
- * variable. A see-through one is given as it looks over the page's background.
- */
-function zola_builder_color_hex( string $value ): string {
-	list( $color, $opacity ) = zola_builder_color_parts( $value );
-	$name = zola_builder_global_color_name( $color );
-	$hex  = '' === $name ? (string) sanitize_hex_color( $color ) : zola_builder_global_colors()[ $name ]['value'];
-	if ( '' === $hex || 100 === $opacity ) {
-		return $hex;
-	}
-	$channels = static function ( string $one ): array {
-		$one = ltrim( $one, '#' );
-		return array_map( 'hexdec', str_split( 3 === strlen( $one ) ? $one[0] . $one[0] . $one[1] . $one[1] . $one[2] . $one[2] : $one, 2 ) );
-	};
-	$over  = $channels( zola_builder_global_colors()['paper']['value'] );
-	$mixed = '#';
-	foreach ( $channels( $hex ) as $i => $channel ) {
-		$mixed .= sprintf( '%02x', (int) round( ( $channel * $opacity + $over[ $i ] * ( 100 - $opacity ) ) / 100 ) );
-	}
-	return $mixed;
-}
-
-/** The ways an element can come into view, for the animation every element has. */
-function zola_builder_animation_choices(): array {
-	return array(
-		''      => __( 'None', 'zola' ),
-		'fade'  => __( 'Fade in', 'zola' ),
-		'up'    => __( 'Rise', 'zola' ),
-		'down'  => __( 'Drop', 'zola' ),
-		'left'  => __( 'From the left', 'zola' ),
-		'right' => __( 'From the right', 'zola' ),
-		'zoom'  => __( 'Zoom in', 'zola' ),
-	);
-}
-
 /** The shapes an edge can be cut into, for the shapes bundle. */
 function zola_builder_shape_choices(): array {
 	return array(
@@ -188,6 +69,7 @@ function zola_builder_shape( array $atts, string $where ): string {
 function zola_builder_preset_style( array $atts ): string {
 	return zola_builder_style( array(
 		'background-color' => zola_builder_color( (string) ( $atts['bg'] ?? '' ) ),
+		'background-image' => zola_builder_gradient( (string) ( $atts['bg'] ?? '' ) ),
 		'color'            => zola_builder_color( (string) ( $atts['color'] ?? '' ) ),
 		'border-radius'    => zola_sanitize_css_length( (string) ( $atts['radius'] ?? '' ) ),
 		'border-style'     => empty( $atts['border_width'] ) ? '' : 'solid',
@@ -216,7 +98,7 @@ function zola_builder_preset_style( array $atts ): string {
  *     @type array    $options    Option key => field: type, label, default, choices (value => label), min, max, and
  *                                "responsive" for a value per device, stored as key, key_t (tablet) and key_m
  *                                (mobile). "mobile" is the value phones use when none is set. Types: text, url,
- *                                color, length, sides (one to four lengths, as CSS writes padding), select,
+ *                                color, length, sides (one to four lengths, as CSS writes padding; with 'sides' => 'block' above and below only), select,
  *                                number, toggle, image, images, class, anchor, email, textarea (plain text on
  *                                several lines), datetime (a local date
  *                                and time, YYYY-MM-DDTHH:MM, in the site's time zone), icon (a name from the
@@ -244,13 +126,22 @@ function zola_builder_preset_style( array $atts ): string {
  *     @type array    $preset     Starting atts, content and children for a newly added element.
  *     @type string   $help       A line shown at the top of the element's options, for what the options cannot say,
  *                                such as editing it on the page.
+ *     @type bool     $reuse      Whether its options offer to show this one element on other pages too, as a Synced
+ *                                Block. For what is set up once, like a form.
  *     @type bool     $drop_hint  Whether the editor frames the container as a place to drop into while it has no
  *                                children. Turn it off for one that shows enough on its own, like a form.
+ *     @type string   $skin       Class of the tag inside the root that wears the hover look, when the root is only a
+ *                                line around it, as for an aligned Button.
+ *     @type string   $part       Class of the tags inside that stand side by side and are not elements of their own,
+ *                                such as the pictures of a Gallery, for the animation played on one after another.
  *     @type bool     $loop       A container that repeats its children (Repeater, Posts Query …): the engine does not
  *                                render them, the renderer does, once per item, with zola_builder_render_items().
  *     @type callable $share      For a container that lays its children side by side (Banner Grid): gets its clean
  *                                atts and returns how many children share a row per screen (desktop, tablet,
  *                                mobile), so pictures inside are fetched for the width of one.
+ *     @type array    $starts     What a new one can start as, name => array( label, icon, atts, content, children ).
+ *                                The first is what is added, so $preset is not needed; the options panel offers the
+ *                                others for as long as nothing was changed in it.
  *     @type array    $presets    Ready-made looks, name => array( label, atts ). The options panel shows one tile
  *                                each, drawn from the options the look sets, and a click applies them in one step.
  *                                Name the same keys in every look of an element, so switching between them leaves
@@ -276,11 +167,19 @@ function zola_builder_register_element( string $tag, array $args ): void {
 		'children'   => array(),
 		'preset'     => array(),
 		'presets'    => array(),
+		'starts'     => array(),
+		'reuse'      => false,
 		'help'       => '',
 		'drop_hint'  => true,
+		'skin'       => '',
+		'part'       => '',
 		'loop'       => false,
 		'share'      => null,
 	) );
+
+	if ( $args['starts'] && ! $args['preset'] ) {
+		$args['preset'] = array_diff_key( reset( $args['starts'] ), array( 'label' => 1, 'icon' => 1 ) );
+	}
 
 	// A bundle field the element also lists is merged with that list's entry, so an element can change
 	// one part of it, such as a default, without writing the whole field out again.
@@ -294,7 +193,7 @@ function zola_builder_register_element( string $tag, array $args ): void {
 	}
 
 	$options = array();
-	foreach ( $own + $shared + zola_builder_common_options() as $key => $field ) {
+	foreach ( $own + $shared + zola_builder_common_options( $args ) as $key => $field ) {
 		$options[ $key ] = $field;
 		if ( ! empty( $field['responsive'] ) ) {
 			foreach ( array( '_t', '_m' ) as $suffix ) {
@@ -303,20 +202,21 @@ function zola_builder_register_element( string $tag, array $args ): void {
 			}
 		}
 	}
-	$args['options'] = $options;
+	$args['options'] = zola_builder_site_defaults( $tag, $options );
 
 	$store =& zola_builder_elements_store();
 	$store[ $tag ] = $args;
 }
 
-/** Options every element has. They are applied to its root tag by zola_builder_apply_common(). */
-function zola_builder_common_options(): array {
+/**
+ * Options every element has. They are applied to its root tag by zola_builder_apply_common().
+ *
+ * @param array $args The element's definition.
+ */
+function zola_builder_common_options( array $args ): array {
 	$common = array(
 		'mt'           => array( 'type' => 'length', 'label' => __( 'Space above', 'zola' ), 'responsive' => true ),
 		'mb'           => array( 'type' => 'length', 'label' => __( 'Space below', 'zola' ), 'responsive' => true ),
-		'animation'       => array( 'type' => 'select', 'label' => __( 'Animation when it scrolls into view', 'zola' ), 'choices' => zola_builder_animation_choices(), 'group' => 'motion' ),
-		'animation_time'  => array( 'type' => 'number', 'label' => __( 'How long it takes (ms)', 'zola' ), 'default' => '500', 'min' => 100, 'max' => 2000, 'control' => 'range', 'group' => 'motion' ),
-		'animation_delay' => array( 'type' => 'number', 'label' => __( 'Wait before it starts (ms)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 2000, 'control' => 'range', 'group' => 'motion' ),
 		'hide_desktop' => array( 'type' => 'toggle', 'label' => __( 'Hide on desktop', 'zola' ) ),
 		'hide_tablet'  => array( 'type' => 'toggle', 'label' => __( 'Hide on tablet', 'zola' ) ),
 		'hide_mobile'  => array( 'type' => 'toggle', 'label' => __( 'Hide on mobile', 'zola' ) ),
@@ -325,96 +225,11 @@ function zola_builder_common_options(): array {
 		// Only the editor reads it: the element's name in the layers list.
 		'layer'        => array( 'type' => 'text', 'label' => __( 'Name in the layers list', 'zola' ) ),
 	);
-	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common + zola_builder_condition_options() );
-}
-
-/**
- * The options that say when an element is shown, in the "Display conditions" group.
- *
- * Read by zola_builder_conditions_met(): an element whose conditions are not met is
- * left out of the page, so nothing of it reaches the visitor. The editor always shows it.
- */
-function zola_builder_condition_options(): array {
-	static $options = null;
-	if ( null !== $options ) {
-		return $options;
-	}
-	$roles = array( '' => __( 'Any role', 'zola' ) );
-	foreach ( wp_roles()->get_names() as $role => $name ) {
-		$roles[ $role ] = translate_user_role( $name );
-	}
-	$options = array(
-		'show_to'    => array( 'type' => 'select', 'label' => __( 'Show to', 'zola' ), 'choices' => array(
-			''    => __( 'Everyone', 'zola' ),
-			'in'  => __( 'Signed-in visitors', 'zola' ),
-			'out' => __( 'Visitors who are not signed in', 'zola' ),
-		) ),
-		'show_role'  => array( 'type' => 'select', 'label' => __( 'Only this role', 'zola' ), 'choices' => $roles ),
-		'show_from'  => array( 'type' => 'datetime', 'label' => __( 'Show from', 'zola' ) ),
-		'show_until' => array( 'type' => 'datetime', 'label' => __( 'Show until', 'zola' ) ),
-	);
-	$languages = zola_builder_condition_languages();
-	if ( $languages ) {
-		$options['show_lang'] = array( 'type' => 'select', 'label' => __( 'Only in this language', 'zola' ), 'choices' => array( '' => __( 'Every language', 'zola' ) ) + $languages );
-	}
-	$options = array_map( static fn( array $field ): array => $field + array( 'group' => 'conditions' ), $options );
-	return $options;
-}
-
-/** The site's languages (code => name) when a translation plugin offers them, else an empty list. */
-function zola_builder_condition_languages(): array {
-	if ( ! function_exists( 'pll_languages_list' ) ) {
-		return array();
-	}
-	$codes = (array) pll_languages_list( array( 'fields' => 'slug' ) );
-	$names = (array) pll_languages_list( array( 'fields' => 'name' ) );
-	return count( $codes ) === count( $names ) ? array_combine( array_map( 'strval', $codes ), array_map( 'strval', $names ) ) : array();
-}
-
-/** The keys of the display conditions, which the editor marks in the layers list. */
-function zola_builder_condition_keys(): array {
-	return array( 'show_to', 'show_role', 'show_from', 'show_until', 'show_lang' );
-}
-
-/**
- * Whether an element's display conditions allow it on this request.
- *
- * Dates are the site's time, compared as written (YYYY-MM-DDTHH:MM), so "until" ends the
- * minute it names. A role implies a signed-in visitor. Filter zola_builder_conditions_met
- * to add conditions of your own.
- *
- * @param array $atts The element's clean atts.
- */
-function zola_builder_conditions_met( array $atts ): bool {
-	$to   = (string) ( $atts['show_to'] ?? '' );
-	$role = (string) ( $atts['show_role'] ?? '' );
-	$from = (string) ( $atts['show_from'] ?? '' );
-	$end  = (string) ( $atts['show_until'] ?? '' );
-	$lang = (string) ( $atts['show_lang'] ?? '' );
-	$met  = true;
-
-	if ( ( 'in' === $to || '' !== $role ) && ! is_user_logged_in() ) {
-		$met = false;
-	} elseif ( 'out' === $to && is_user_logged_in() ) {
-		$met = false;
-	} elseif ( '' !== $role && ! in_array( $role, (array) wp_get_current_user()->roles, true ) ) {
-		$met = false;
-	}
-	if ( $met && ( '' !== $from || '' !== $end ) ) {
-		$now = current_datetime()->format( 'Y-m-d\TH:i' );
-		$met = ( '' === $from || $now >= $from ) && ( '' === $end || $now < $end );
-	}
-	if ( $met && '' !== $lang && function_exists( 'pll_current_language' ) ) {
-		$met = pll_current_language( 'slug' ) === $lang;
-	}
-
-	/**
-	 * Filters whether an element is shown on this request.
-	 *
-	 * @param bool  $met  Whether the element's own conditions are met.
-	 * @param array $atts The element's clean atts.
-	 */
-	return (bool) apply_filters( 'zola_builder_conditions_met', $met, $atts );
+	return array_map( static fn( array $field ): array => $field + array( 'default' => '', 'group' => 'advanced' ), $common
+		+ zola_builder_motion_options( '' !== $args['part'] || ( $args['container'] && ! $args['loop'] ) )
+		+ zola_builder_place_options( $args['container'], ! isset( $args['options']['place'] ) )
+		+ zola_builder_hover_options()
+		+ array( 'show_if' => array( 'type' => 'conditions', 'label' => __( 'Show it when', 'zola' ), 'group' => 'conditions' ) ) );
 }
 
 /**
@@ -426,30 +241,25 @@ function zola_builder_conditions_met( array $atts ): bool {
  */
 function zola_builder_option_bundles(): array {
 	$colors = array(
-		'bg'    => array( 'type' => 'color', 'label' => __( 'Background', 'zola' ) ),
+		'bg'    => array( 'type' => 'color', 'gradient' => true, 'label' => __( 'Background', 'zola' ) ),
 		'color' => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
 	);
-	$behind = array( 'group' => 'background' );
 	return array(
 		// A background colour and text colour.
 		'colors'     => $colors,
-		// The same, plus an image behind the content with a colour over it.
-		'background' => $colors + array(
-			'bg_image'        => array( 'type' => 'image', 'label' => __( 'Background image', 'zola' ) ) + $behind,
-			// The overlay's opacity is an option of its own, below.
-			'overlay'         => array( 'type' => 'color', 'alpha' => false, 'label' => __( 'Overlay color', 'zola' ) ) + $behind,
-			'overlay_opacity' => array( 'type' => 'number', 'label' => __( 'Overlay opacity (0-100)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 100, 'control' => 'range' ) + $behind,
-		),
+		// The same, plus what lies behind the content: a picture, a video, an overlay and a pattern.
+		'background' => $colors + zola_builder_background_options(),
 		// Room inside the element and how short it may get.
 		'spacing'    => array(
 			'padding'    => array( 'type' => 'sides', 'label' => __( 'Padding', 'zola' ), 'responsive' => true ),
 			'min_height' => array( 'type' => 'length', 'label' => __( 'Minimum height', 'zola' ), 'responsive' => true ),
 		),
-		// Corners and a border around the element.
+		// Corners, a border around the element and the shadow under it.
 		'box'        => array(
 			'radius'       => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ), 'group' => 'border' ),
 			'border_width' => array( 'type' => 'length', 'label' => __( 'Border width', 'zola' ), 'group' => 'border' ),
 			'border_color' => array( 'type' => 'color', 'label' => __( 'Border color', 'zola' ), 'group' => 'border' ),
+			'shadow'       => array( 'type' => 'select', 'label' => __( 'Shadow', 'zola' ), 'choices' => zola_builder_shadow_choices(), 'control' => 'buttons', 'group' => 'border' ),
 		),
 		// A shape cut into the top or bottom edge.
 		'shapes'     => array(
@@ -463,7 +273,9 @@ function zola_builder_option_bundles(): array {
 			'align' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'choices' => zola_builder_choices( 'align_or_default' ), 'responsive' => true, 'control' => 'buttons' ),
 			'size'  => array( 'type' => 'length', 'label' => __( 'Text size', 'zola' ), 'responsive' => true ),
 			'color' => $colors['color'],
-		),
+		) + zola_builder_letter_options(),
+		// Only its letters, for an element with a size and colors of its own kind, such as a Button.
+		'letters'    => zola_builder_letter_options(),
 	);
 }
 
@@ -476,12 +288,20 @@ function zola_builder_option_bundles(): array {
  */
 function zola_builder_option_groups(): array {
 	return array(
-		'background' => __( 'Background image', 'zola' ),
+		'letters'    => __( 'Text style', 'zola' ),
+		'dropdown'   => __( 'Submenus', 'zola' ),
+		'scrolled'   => __( 'While scrolling', 'zola' ),
+		'slides'     => __( 'Slider', 'zola' ),
+		'arrows'     => __( 'Arrows and dots', 'zola' ),
+		'background' => __( 'Background picture, video and pattern', 'zola' ),
 		'shape'      => __( 'Shape at the edges', 'zola' ),
+		'border'     => __( 'Border, corners and shadow', 'zola' ),
+		'hover'      => __( 'Hover', 'zola' ),
 		'motion'     => __( 'Animation', 'zola' ),
-		'border'     => __( 'Border and corners', 'zola' ),
+		'place'      => __( 'Position', 'zola' ),
 		'links'      => __( 'Links', 'zola' ),
 		'networks'   => __( 'Networks', 'zola' ),
+		'sent'       => __( 'After sending', 'zola' ),
 		'advanced'   => __( 'Spacing, visibility and more', 'zola' ),
 		'conditions' => __( 'Display conditions', 'zola' ),
 	);
@@ -517,18 +337,17 @@ function zola_builder_bundle_parts( string $tag, array $atts ): array {
 		switch ( $name ) {
 			case 'colors':
 			case 'background':
+				$text = '' === $atts['color'] ? zola_builder_text_here( $atts['bg'] ) : array( 'color' => zola_builder_color( $atts['color'] ), 'class' => ' zola-el-colored' );
 				$parts['style'] += array(
 					'background-color' => zola_builder_color( $atts['bg'] ),
-					'color'            => zola_builder_color( $atts['color'] ),
+					'background-image' => zola_builder_gradient( $atts['bg'] ),
+					'color'            => $text['color'],
 				);
-				if ( '' !== $atts['color'] ) {
-					$parts['class'] .= ' zola-el-colored';
-				}
+				$parts['class'] .= $text['class'];
 				if ( 'background' === $name ) {
-					$parts['media'] = zola_builder_background( $atts['bg_image'], $atts['overlay'], $atts['overlay_opacity'] );
+					$parts['media'] = zola_builder_background( $atts );
 					if ( '' !== $parts['media'] ) {
-						// Section becomes zola-el-section--media, slide zola-el-slide--media.
-						$parts['class'] .= ' zola-el-' . str_replace( '_', '-', substr( $tag, 5 ) ) . '--media';
+						$parts['class'] .= ' zola-el-media';
 					}
 				}
 				break;
@@ -551,18 +370,25 @@ function zola_builder_bundle_parts( string $tag, array $atts ): array {
 					'border-width'  => $atts['border_width'],
 					'border-color'  => zola_builder_color( $atts['border_color'] ),
 				);
+				$parts['class'] .= '' === $atts['shadow'] ? '' : ' zola-shadow-' . $atts['shadow'];
 				break;
 			case 'typography':
 				$parts['style'] += zola_builder_device_vars( 'align', $atts, 'align' )
 					+ zola_builder_device_vars( 'size', $atts, 'size' )
-					+ array( 'color' => zola_builder_color( $atts['color'] ) );
+					+ array( 'color' => zola_builder_color( $atts['color'] ) )
+					+ zola_builder_letters( $atts );
+				$parts['class'] .= '' === $atts['align'] . $atts['align_t'] . $atts['align_m'] ? '' : ' zola-align';
 				// A class per device that has its own text size; the others keep the theme's.
 				foreach ( array( '', '_t', '_m' ) as $suffix ) {
 					$parts['class'] .= '' === $atts[ 'size' . $suffix ] ? '' : ' zola-size' . str_replace( '_', '-', $suffix );
 				}
-				if ( '' !== $atts['color'] ) {
+				// A gradient is put on the words themselves (zola_builder_gradient_words()).
+				if ( '' !== zola_builder_color( $atts['color'] ) ) {
 					$parts['class'] .= ' zola-el-colored';
 				}
+				break;
+			case 'letters':
+				$parts['style'] += zola_builder_letters( $atts );
 				break;
 		}
 	}
@@ -631,7 +457,7 @@ function zola_builder_enqueue_styles(): void {
 	if ( is_singular() ) {
 		zola_builder_enqueue_used( (string) get_queried_object()->post_content );
 	}
-	$footer = function_exists( 'zola_footer_block_id' ) ? zola_footer_block_id() : 0;
+	$footer = zola_footer_block_id();
 	if ( $footer ) {
 		zola_builder_enqueue_used( (string) get_post_field( 'post_content', $footer ) );
 	}
@@ -643,6 +469,16 @@ function zola_builder_enqueue_used( string $content ): void {
 	foreach ( array_unique( zola_builder_used_elements( $content ) ) as $tag ) {
 		zola_builder_enqueue_element( zola_builder_get_element( $tag ) );
 	}
+	// A list shown as a slider is the only one that needs the slider's files.
+	if ( preg_match( '/\bslides"?[:=](?:true|"1")/', $content ) ) {
+		wp_enqueue_style( 'zola-builder-slider' );
+	}
+	// The mega menus of a menu it names; the menus in the theme's places have theirs loaded already.
+	preg_match_all( '/\bmenu"?[:=]"?(\d+)/', $content, $menus );
+	zola_mega_assets( $menus[1] );
+	// The files of the fonts it names go into the head, so its words are not drawn in another font first.
+	preg_match_all( '/\bfont"?[:=]"([a-z0-9_-]+)"/', $content, $fonts );
+	array_map( 'zola_font_css', $fonts[1] );
 }
 
 /** Enqueue the styles of one element. */
@@ -681,29 +517,11 @@ function zola_builder_style_attr( string $style ): string {
 	return '' === $style ? '' : ' style="' . esc_attr( $style ) . '"';
 }
 
-/**
- * The picture behind an element with the background bundle, and the overlay
- * on top of it. Nothing without a picture: an overlay alone is just a color.
- */
-function zola_builder_background( string $image_id, string $overlay, string $opacity ): string {
-	$id    = absint( $image_id );
-	$image = $id && wp_attachment_is_image( $id ) ? (string) wp_get_attachment_image( $id, 'full', false, array(
-		'class' => 'zola-el-bg__image',
-		'alt'   => '',
-		'sizes' => '100vw',
-	) ) : '';
-	if ( '' === $image ) {
-		return '';
-	}
-	$opacity = min( 100, max( 0, (int) $opacity ) );
-	if ( $opacity ) {
-		$color  = zola_builder_color( $overlay );
-		$image .= '<span class="zola-el-bg__overlay"' . zola_builder_style_attr( zola_builder_style( array(
-			'background-color' => '' === $color ? '#000000' : $color,
-			'opacity'          => (string) ( $opacity / 100 ),
-		) ) ) . '></span>';
-	}
-	return '<div class="zola-el-bg" aria-hidden="true">' . $image . '</div>';
+/** Accept a single CSS length that may be below zero, for an offset, or return an empty string. */
+function zola_sanitize_css_offset( mixed $value ): string {
+	$value  = is_scalar( $value ) ? trim( (string) $value ) : '';
+	$length = zola_sanitize_css_length( ltrim( $value, '-' ) );
+	return '' === $length || str_starts_with( $value, '--' ) ? '' : ( str_starts_with( $value, '-' ) ? '-' : '' ) . $length;
 }
 
 /** Accept a single non-negative CSS length, or return an empty string. */
@@ -734,6 +552,13 @@ function zola_sanitize_css_sides( mixed $value ): string {
 	return implode( ' ', $parts );
 }
 
+require_once ZOLA_DIR . '/inc/builder/colors.php';
+require_once ZOLA_DIR . '/inc/builder/pictures.php';
+require_once ZOLA_DIR . '/inc/builder/looks.php';
+require_once ZOLA_DIR . '/inc/builder/motion.php';
+require_once ZOLA_DIR . '/inc/builder/place.php';
+require_once ZOLA_DIR . '/inc/builder/slides.php';
+require_once ZOLA_DIR . '/inc/builder/conditions.php';
 require_once ZOLA_DIR . '/inc/builder/language.php';
 require_once ZOLA_DIR . '/inc/builder/markup.php';
 require_once ZOLA_DIR . '/inc/builder/content.php';
@@ -743,7 +568,9 @@ require_once ZOLA_DIR . '/inc/builder/navigation.php';
 require_once ZOLA_DIR . '/inc/builder/shop.php';
 require_once ZOLA_DIR . '/inc/builder/elements.php';
 require_once ZOLA_DIR . '/inc/builder/messages.php';
+require_once ZOLA_DIR . '/inc/builder/designs.php';
 require_once ZOLA_DIR . '/inc/builder/templates.php';
 require_once ZOLA_DIR . '/inc/builder/styles.php';
 require_once ZOLA_DIR . '/inc/builder/admin.php';
+require_once ZOLA_DIR . '/inc/builder/documents.php';
 require_once ZOLA_DIR . '/inc/builder/rest.php';

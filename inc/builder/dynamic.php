@@ -188,15 +188,16 @@ function zola_builder_loop_nav( string $kind, string $var, int $page, int $pages
 }
 
 /**
- * The columns and gap a loop lays its items out in, as an <ul> list.
+ * The columns and gap a loop lays its items out in, as an <ul> list, or as a slider.
  *
  * @param array  $atts  The loop's options: columns (responsive) and gap.
  * @param string $items The items' HTML, each an <li>.
  * @param string $class The loop's own class.
+ * @param string $phone How many show at a time on a phone when it is a slider and no number was chosen for it.
  */
-function zola_builder_loop_list( array $atts, string $items, string $class ): string {
+function zola_builder_loop_list( array $atts, string $items, string $class, string $phone = '1' ): string {
 	$style = zola_builder_style( zola_builder_device_vars( 'q-cols', $atts, 'columns' ) + array( '--zb-q-gap' => zola_sanitize_css_length( $atts['gap'] ?? '' ) ) );
-	return '<ul class="zola-el-query__items ' . esc_attr( $class ) . '__items" role="list"' . zola_builder_style_attr( $style ) . '>' . $items . '</ul>';
+	return zola_builder_list_slider( '<ul class="zola-el-query__items ' . esc_attr( $class ) . '__items" role="list"' . zola_builder_style_attr( $style ) . '>' . $items . '</ul>', 'zola-el-query__item', $atts, $atts['gap'] ?? '', $phone );
 }
 
 /** One item of a loop, as a list item. */
@@ -204,13 +205,13 @@ function zola_builder_loop_item( string $html ): string {
 	return '<li class="zola-el-query__item">' . $html . '</li>';
 }
 
-/** The options every loop that lays items out in columns shares. */
+/** The options every loop that lays items out in columns shares, those of a slider too. */
 function zola_builder_loop_layout_options(): array {
 	return array(
 		'columns' => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1' ),
 		'gap'     => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '24px' ),
 		'empty'   => array( 'type' => 'text', 'label' => __( 'Text when there is nothing to show', 'zola' ), 'default' => __( 'Nothing to show here yet.', 'zola' ) ),
-	);
+	) + zola_builder_slides_options();
 }
 
 /** The words a loop shows when it has no items; in the editor it says so even when the text is empty. */

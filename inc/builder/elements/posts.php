@@ -23,8 +23,9 @@ function zola_builder_register_posts_element(): void {
 			'layout'     => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'grid', 'choices' => array( 'grid' => __( 'Grid', 'zola' ), 'list' => __( 'List', 'zola' ), 'cover' => __( 'Cover', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'grid' => 'layout-grid', 'list' => 'layout-list', 'cover' => 'photo' ) ),
 			'order'      => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'new', 'choices' => array( 'new' => __( 'Newest first', 'zola' ), 'old' => __( 'Oldest first', 'zola' ), 'title' => __( 'By title', 'zola' ), 'random' => __( 'Shuffled', 'zola' ), 'menu' => __( 'The order set in WordPress', 'zola' ) ) ),
 			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
-			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
-		),
+			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ), 'needs' => array( 'slides' => array( '' ) ) ),
+		) + zola_builder_slides_options(),
+		'part'    => 'post-card',
 		'render'  => 'zola_builder_render_posts',
 	) );
 }
@@ -62,10 +63,9 @@ function zola_builder_render_posts( array $atts ): string {
 		return '<div class="zola-el-posts"' . $style . '><p class="zola-el-posts__empty">' . esc_html__( 'Nothing to show here yet.', 'zola' ) . '</p></div>';
 	}
 	return sprintf(
-		'<div class="zola-el-posts"%s><div class="post-grid post-grid--%s">%s</div>%s</div>',
+		'<div class="zola-el-posts"%s>%s%s</div>',
 		$style,
-		esc_attr( $atts['layout'] ),
-		$cards,
+		zola_builder_list_slider( '<div class="post-grid post-grid--' . esc_attr( $atts['layout'] ) . '">' . $cards . '</div>', 'post-card', $atts ),
 		zola_builder_posts_nav( $atts, $var, $page, $pages, $index )
 	);
 }
@@ -172,7 +172,7 @@ add_filter( 'get_canonical_url', 'zola_builder_canonical_list_page', 10, 2 );
  * @param string $kind  posts or products.
  */
 function zola_builder_posts_nav( array $atts, string $var, int $page, int $pages, int $index, string $kind = 'posts' ): string {
-	if ( $pages < 2 || 'none' === $atts['pagination'] ) {
+	if ( $pages < 2 || 'none' === $atts['pagination'] || zola_builder_slides( $atts ) ) {
 		return '';
 	}
 	$hash = '' === $atts['anchor'] ? '' : '#' . $atts['anchor'];

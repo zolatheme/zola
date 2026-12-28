@@ -45,8 +45,8 @@ update_option( 'zola_test_account_saved', array(
 	'template' => (string) get_post_meta( $page, '_wp_page_template', true ),
 ), false );
 $layout   = $argv[2] ?? 'account-side';
-$sections = zola_builder_ready_sections();
-wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $sections[ $layout ]['tree'] ) ) ) ) ) );
+$designs  = zola_builder_designs( 'account' );
+wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => zola_builder_serialize_tree( zola_builder_sanitize_tree( $designs[ $layout ]['nodes'] ) ) ) ) );
 update_post_meta( $page, '_wp_page_template', 'templates/template-full-width.php' );
 
 $password = wp_generate_password( 20, false );

@@ -7,7 +7,7 @@ get_header();
 ?>
 <main id="main-content" class="site-main page-main woocommerce-main">
 	<?php
-	// A product page or shop template built in Zola Builder (Customizer > Site templates), or the shop's own.
+	// A product page or shop template built in Zola Builder, or the shop's own.
 	$zola_template = zola_site_template_for_request();
 	if ( '' !== $zola_template && zola_site_template_id( $zola_template ) ) :
 		if ( is_singular() ) {

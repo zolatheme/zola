@@ -38,7 +38,7 @@ zola_check( 'navigation: dropdowns two levels down, marked and with a caret', 2 
 zola_check( 'navigation: a link that opens a new tab says so to the browser', str_contains( $out, 'href="https://example.com/boots" target="_blank" rel="noopener"' ), $out );
 zola_check( 'navigation: a menu title keeps only harmless tags, a script address is no link', str_contains( $out, 'Shop now' ) && ! str_contains( $out, '<b>' ) && ! str_contains( $out, 'javascript' ) && str_contains( $out, '<span class="zola-el-nav__link">Bad</span>' ), $out );
 zola_check( 'navigation: the menu button opens a panel from the right, which closes', (bool) preg_match( '~<button class="zola-el-nav__toggle" type="button" popovertarget="(zola-nav-panel-\d+)">.*<div class="zola-el-panel zola-el-panel--right" id="\1" popover role="dialog" aria-label="Shop menu">~s', $out ) && str_contains( $out, 'popovertargetaction="hide"' ), $out );
-zola_check( 'navigation: inside the panel the same menu as an accordion', str_contains( $out, 'zola-el-panel__body"><ul class="zola-el-accordion-nav__menu" role="list">' ) && str_contains( $out, '<details><summary class="zola-el-accordion-nav__summary">Shop now' ), $out );
+zola_check( 'navigation: inside the panel the same menu as an accordion', str_contains( $out, 'zola-el-panel__body"><ul class="zola-el-accordion-nav__menu" role="list">' ) && str_contains( $out, '<details><summary class="zola-el-accordion-nav__summary"><span>Shop now</span>' ), $out );
 $out = $html( '[zola_navigation menu="' . $nav_menu . '" depth="1" collapse="never"]' );
 zola_check( 'navigation: one level only, and no button when it never collapses', ! str_contains( $out, 'zola-el-nav__sub' ) && ! str_contains( $out, 'popover' ), $out );
 $preview = zola_builder_render_preview( $tree( '[zola_navigation menu="' . $nav_menu . '"]' ) );
@@ -48,7 +48,7 @@ zola_check( 'editor: no panel for the navigation, so the bar is what shows', ! s
 $out = $html( '[zola_menu menu="' . $nav_menu . '" direction="row" direction_m="column" depth="2" label="Footer links"]' );
 zola_check( 'menu: a list, its direction per screen, two levels', str_contains( $out, 'aria-label="Footer links"' ) && str_contains( $out, '--zb-menu-dir:row;' ) && str_contains( $out, '--zb-menu-dir-m:column;' ) && str_contains( $out, 'zola-el-menu__sub' ) && ! str_contains( $out, 'Boots' ), $out );
 $out = $html( '[zola_accordion_nav menu="' . $nav_menu . '" lines="1"]' );
-zola_check( 'accordion: parents open and close, their own page the first link inside', str_contains( $out, 'zola-el-accordion-nav--lines' ) && (bool) preg_match( '~<summary class="zola-el-accordion-nav__summary">Shop now.*?</summary><ul class="zola-el-accordion-nav__sub" role="list"><li class="zola-el-accordion-nav__item"><a class="zola-el-accordion-nav__link" href="https://example.com/shop">~s', $out ), $out );
+zola_check( 'accordion: parents open and close, their own page the first link inside', str_contains( $out, 'zola-el-accordion-nav--lines' ) && (bool) preg_match( '~<summary class="zola-el-accordion-nav__summary"><span>Shop now</span>.*?</summary><ul class="zola-el-accordion-nav__sub" role="list"><li class="zola-el-accordion-nav__item"><a class="zola-el-accordion-nav__link" href="https://example.com/shop">~s', $out ), $out );
 
 // Off-Canvas Menu: a button, a panel with the menu and what the editor puts in it.
 $out = $html( '[zola_offcanvas menu="' . $nav_menu . '" side="right" width="400px" text="Browse" show_text="1"][zola_paragraph]Opening hours[/zola_paragraph][/zola_offcanvas]' );
@@ -112,6 +112,39 @@ zola_breadcrumbs();
 $echoed = (string) ob_get_clean();
 zola_check( 'breadcrumbs: the theme still prints them where they are switched on', zola_breadcrumbs_enabled() ? $echoed === $crumbs : '' === $echoed );
 wp_reset_query();
+
+// What an item of a menu can have: a tag, its color, an icon and a mega menu, kept clean and shown in every menu.
+zola_menu_item_store( $nav_top, array( 'tag' => '<b>New</b>', 'color' => 'global:accent', 'icon' => 'bolt', 'mega' => $nav_child, 'width' => 'huge' ) );
+$nav_extras = zola_menu_item_extras( $nav_top );
+zola_check( 'menu item: a tag as plain words, a color and an icon that exist; a page is no mega menu', array( 'tag' => 'New', 'color' => 'global:accent', 'icon' => 'bolt', 'mega' => 0, 'width' => '' ) === $nav_extras, wp_json_encode( $nav_extras ) );
+$out = $html( '[zola_navigation menu="' . $nav_menu . '"]' );
+zola_check( 'menu item: its icon and tag show beside its words, in the bar and in the panel', 2 === substr_count( $out, 'class="zola-menu-tag"' ) && 2 === substr_count( $out, 'zola-menu-icon' ) && str_contains( $out, 'background-color:var(--zola-accent' ), $out );
+$out = wp_nav_menu( array( 'menu' => $nav_menu, 'echo' => false ) );
+zola_check( 'menu item: and in the menus WordPress prints itself', str_contains( $out, '<span class="zola-menu-tag"' ) && str_contains( $out, 'zola-menu-icon' ), $out );
+
+// The builder's own list of them: read, changed, and a mega menu made from a design.
+$nav_who = get_current_user_id();
+wp_set_current_user( 0 );
+$nav_route = static function ( array $body ): WP_REST_Response {
+	$request = new WP_REST_Request( 'POST', '/zola/v1/builder/menu' );
+	$request->set_header( 'content-type', 'application/json' );
+	$request->set_body( wp_json_encode( $body ) );
+	return rest_do_request( $request );
+};
+zola_check( 'menu route: closed to visitors', in_array( $nav_route( array() )->get_status(), array( 401, 403 ), true ) );
+wp_set_current_user( (int) get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) )[0] );
+$nav_answer = $nav_route( array( 'menu' => $nav_menu ) )->get_data();
+zola_check( 'menu route: the items with their depth and what they have', array( 0, 1, 2, 0, 0 ) === array_column( $nav_answer['items'], 'depth' ) && 'New' === $nav_answer['items'][0]['extras']['tag'], wp_json_encode( $nav_answer['items'] ) );
+$nav_answer = $nav_route( array( 'menu' => $nav_menu, 'item' => $nav_top, 'extras' => array( 'tag' => '', 'mega' => 'new:mega-columns' ) ) )->get_data();
+$nav_mega   = zola_menu_item_extras( $nav_top )['mega'];
+zola_check( 'menu route: a new mega menu is a draft Block with the design in it, so it is not shown yet', 'draft' === get_post_status( $nav_mega ) && str_contains( get_post_field( 'post_content', $nav_mega ), 'wp:zola/menu' ) && true === $nav_answer['items'][0]['draft'] && str_contains( $nav_answer['items'][0]['url'], 'zola_builder=' . $nav_mega ) && 0 === zola_mega_block( $nav_top ), wp_json_encode( $nav_answer['items'][0] ) );
+zola_check( 'menu route: the Block is known as a mega menu, and is offered those designs', 'mega' === zola_builder_document_part( get_post( $nav_mega ) ) && 'mega' === array_key_first( zola_builder_design_groups_for( get_post( $nav_mega ) ) ) );
+wp_publish_post( $nav_mega );
+$out = $html( '[zola_navigation menu="' . $nav_menu . '"]' );
+zola_check( 'mega menu: published, it opens in the bar and in the panel in place of the list', 1 === substr_count( $out, 'has-mega' ) && 2 === substr_count( $out, 'zola-mega__inner' ) && ! str_contains( $out, 'Shoes' ), $out );
+zola_check( 'menu route: an item that is gone is said to be', 404 === $nav_route( array( 'item' => $nav_child ) )->get_status() );
+wp_set_current_user( $nav_who );
+wp_delete_post( $nav_mega, true );
 
 // Site templates: a Block chosen for the header and for single posts.
 $nav_block = wp_insert_post( array( 'post_type' => 'wp_block', 'post_status' => 'publish', 'post_title' => 'Zola test template', 'post_content' => "<!-- wp:shortcode -->\n[zola_post_title level=\"2\"][zola_post_content]\n<!-- /wp:shortcode -->" ) );

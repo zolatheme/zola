@@ -20,7 +20,10 @@ function zola_builder_register_age_gate_element(): void {
 		'title'   => __( 'Age Gate', 'zola' ),
 		'icon'    => 'user-shield',
 		'group'   => 'interactive',
+		'bundles' => array( 'background' ),
 		'options' => array(
+			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'box', 'choices' => array( 'box' => __( 'A box over the dimmed page', 'zola' ), 'cover' => __( 'The whole screen', 'zola' ) ), 'control' => 'buttons' ),
+			'logo'  => array( 'type' => 'toggle', 'label' => __( 'Show the site’s logo', 'zola' ) ),
 			'age'   => array( 'type' => 'number', 'label' => __( 'Lowest age', 'zola' ), 'default' => '20', 'min' => 1, 'max' => 99 ),
 			'title' => array( 'type' => 'text', 'label' => __( 'Title', 'zola' ), 'default' => __( 'Are you old enough to visit?', 'zola' ) ),
 			'yes'   => array( 'type' => 'text', 'label' => __( 'Yes button (%d is the age)', 'zola' ), 'default' => __( 'I am %d or older', 'zola' ) ),
@@ -32,7 +35,7 @@ function zola_builder_register_age_gate_element(): void {
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ), 'target' => 'zola-el-age-gate__text' ),
 		'styles'  => array( 'zola-builder-age-gate' ),
 		'scripts' => array( 'zola-builder-interactive' ),
-		'help'    => __( 'Visitors see this in a window over the page until they answer. Put it once on each page that needs it.', 'zola' ),
+		'help'    => __( 'Visitors see this in a window over the page until they answer. Put it once on each page that needs it; for the whole site or the shop, turn on Age gate in Zola > Settings > Modules.', 'zola' ),
 		'preset'  => array( 'content' => '<p>' . esc_html__( 'This site sells drinks with alcohol. Please confirm your age to go on.', 'zola' ) . '</p>' ),
 		'render'  => 'zola_builder_render_age_gate',
 	) );
@@ -51,17 +54,30 @@ function zola_builder_render_age_gate( array $atts, string $inner ): string {
 	$no    = '' === $leave
 		? '<button type="button" class="zola-el-age-gate__no" data-age-no>' . esc_html( $no ) . '</button>'
 		: '<a class="zola-el-age-gate__no" href="' . $leave . '" rel="nofollow">' . esc_html( $no ) . '</a>';
-	$body  = $title . $text
+	$logo  = '';
+	if ( '' !== $atts['logo'] ) {
+		$logo = zola_builder_picture( (string) absint( get_theme_mod( 'custom_logo', 0 ) ), 'medium', array( 'alt' => get_bloginfo( 'name' ), 'sizes' => '240px' ) );
+		$logo = '<div class="zola-el-age-gate__logo">' . ( '' === $logo ? esc_html( get_bloginfo( 'name' ) ) : $logo ) . '</div>';
+	}
+	$parts = zola_builder_bundle_parts( 'zola_age_gate', $atts );
+	$box   = '<div class="zola-el-age-gate__box' . esc_attr( $parts['class'] ) . '"' . zola_builder_style_attr( zola_builder_style( $parts['style'] ) ) . '>' . $parts['media'];
+	$class = 'zola-el-age-gate' . ( 'cover' === $atts['look'] ? ' zola-el-age-gate--cover' : '' );
+	$body  = $box . '<div class="zola-el-age-gate__inside">' . $logo . $title . $text
 		. '<div class="zola-el-age-gate__actions"><button type="button" class="zola-el-age-gate__yes" data-age-yes>' . esc_html( $yes ) . '</button>' . $no . '</div>'
-		. '<p class="zola-el-age-gate__sorry" role="alert" hidden>' . esc_html( $atts['sorry'] ) . '</p>';
+		. '<p class="zola-el-age-gate__sorry" role="alert" hidden>' . esc_html( $atts['sorry'] ) . '</p></div></div>';
 
 	if ( zola_builder_is_preview() ) {
-		return '<div class="zola-el-age-gate zola-el-age-gate--preview"><div class="zola-el-age-gate__box">' . $body . '</div></div>';
+		return '<div class="' . esc_attr( $class ) . ' zola-el-age-gate--preview">' . $body . '</div>';
 	}
+	$placed  =& zola_age_gate_placed();
+	$placed  = true;
+	$version = zola_age_gate_version();
 	return sprintf(
-		'<dialog class="zola-el-age-gate" data-days="%1$d"%2$s><div class="zola-el-age-gate__box">%3$s</div></dialog>',
+		'<dialog class="%4$s" data-days="%1$d"%5$s%2$s>%3$s</dialog>',
 		min( 365, max( 0, (int) $atts['days'] ) ),
 		'' === $atts['title'] ? ' aria-label="' . esc_attr__( 'Confirm your age', 'zola' ) . '"' : ' aria-labelledby="' . esc_attr( $id ) . '-title"',
-		$body
+		$body,
+		esc_attr( $class ),
+		$version > 1 ? ' data-version="' . $version . '"' : ''
 	);
 }

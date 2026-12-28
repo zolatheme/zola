@@ -6,8 +6,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Fonts supported by the theme typography controls. */
+/**
+ * The fonts to choose from: key => label, the CSS that names it, its family at
+ * Google Fonts and, when its files are on this site, its name in the font library.
+ */
 function zola_typography_font_catalog(): array {
-	return array(
+	$fonts   = array(
 		'sans'          => array( 'label' => esc_html__( 'System sans serif', 'zola' ), 'css' => 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif', 'google' => '' ),
 		'arial'         => array( 'label' => 'Arial', 'css' => 'Arial, Helvetica, sans-serif', 'google' => '' ),
 		'georgia'       => array( 'label' => 'Georgia', 'css' => 'Georgia, "Times New Roman", serif', 'google' => '' ),
@@ -20,6 +24,13 @@ function zola_typography_font_catalog(): array {
 		'poppins'       => array( 'label' => 'Poppins', 'css' => 'Poppins, sans-serif', 'google' => 'Poppins' ),
 		'noto-sans-thai' => array( 'label' => 'Noto Sans Thai', 'css' => '"Noto Sans Thai", sans-serif', 'google' => 'Noto Sans Thai' ),
 	);
+	foreach ( zola_library_fonts() as $slug => $font ) {
+		// One of the fonts above that was installed keeps its place in the list and is read from this site.
+		$known = array_search( $font['label'], array_column( $fonts, 'label' ), true );
+		$key   = false === $known ? 'lib-' . $slug : array_keys( $fonts )[ $known ];
+		$fonts[ $key ] = array( 'label' => $font['label'], 'css' => $font['css'], 'google' => '', 'library' => $slug );
+	}
+	return $fonts;
 }
 
 function zola_typography_font_choices( bool $allow_base = false ): array {
@@ -1470,7 +1481,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'type'       => 'number',
 			'default'    => 3,
 			'sanitize'   => 'absint',
-			'input_attrs' => array( 'min' => 0, 'max' => 20, 'step' => 1 ),
+			'input_attrs' => array( 'min' => 0, 'max' => 60, 'step' => 1 ),
 		),
 	);
 	$style_control_sections = array(

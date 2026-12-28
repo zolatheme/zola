@@ -17,7 +17,7 @@ function zola_builder_register_grid_element(): void {
 		'icon'       => 'layout-board',
 		'group'      => 'layout',
 		'container'  => true,
-		'bundles'    => array( 'colors', 'spacing', 'box' ),
+		'bundles'    => array( 'background', 'spacing', 'box' ),
 		'var_prefix' => 'grid',
 		'options'    => array(
 			'columns' => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 12, 'responsive' => true, 'mobile' => '1' ),
@@ -37,5 +37,5 @@ function zola_builder_render_grid( array $atts, string $inner ): string {
 		+ array( '--zb-grid-align' => 'stretch' === $atts['align'] ? '' : $atts['align'] )
 		+ $parts['style']
 	);
-	return sprintf( '<div class="zola-el-grid%s"%s>%s</div>', $parts['class'], zola_builder_style_attr( $style ), $inner );
+	return sprintf( '<div class="zola-el-grid%s"%s>%s%s</div>', $parts['class'], zola_builder_style_attr( $style ), $parts['media'], $inner );
 }

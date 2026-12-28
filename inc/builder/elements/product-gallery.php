@@ -26,7 +26,7 @@ function zola_builder_register_product_gallery_element(): void {
 			'thumbs'   => array( 'type' => 'select', 'label' => __( 'Thumbnails', 'zola' ), 'default' => 'below', 'choices' => array( 'below' => __( 'Below', 'zola' ), 'left' => __( 'On the left', 'zola' ), 'none' => __( 'None (dots)', 'zola' ) ), 'control' => 'buttons' ),
 			'ratio'    => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'default' => '1/1', 'choices' => array( '' => __( 'As uploaded', 'zola' ), '1/1' => __( 'Square', 'zola' ), '3/4' => __( 'Portrait', 'zola' ), '4/3' => __( 'Landscape', 'zola' ) ) ),
 			'lightbox' => array( 'type' => 'toggle', 'label' => __( 'Open larger in a lightbox', 'zola' ), 'default' => '1' ),
-			'badge'    => array( 'type' => 'toggle', 'label' => __( 'Show the sale badge', 'zola' ), 'default' => '1' ),
+			'badge'    => array( 'type' => 'toggle', 'label' => __( 'Show the badges (sale, new, sold out …)', 'zola' ), 'default' => '1' ),
 			'radius'   => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ), 'default' => '8px' ),
 		),
 		'render'  => 'zola_builder_render_product_gallery',
@@ -57,7 +57,7 @@ function zola_builder_render_product_gallery( array $atts ): string {
 		$alt = trim( (string) get_post_meta( $image, '_wp_attachment_image_alt', true ) );
 		$alt = '' === $alt ? ( 0 === $index ? $name : '' ) : $alt;
 		$img = wp_get_attachment_image( $image, 'woocommerce_single', false, array( 'class' => 'zola-el-product-gallery__img', 'alt' => $alt, 'sizes' => zola_builder_image_sizes() ) + ( 0 === $index ? array() : array( 'loading' => 'lazy' ) ) );
-		if ( '' !== $atts['lightbox'] && ! zola_builder_is_preview() ) {
+		if ( '' !== $atts['lightbox'] && ! zola_builder_is_preview() && ! zola_quick_view_drawing() ) {
 			/* translators: 1: the picture's number, 2: how many there are. */
 			$label = sprintf( __( 'Show picture %1$d of %2$d larger', 'zola' ), $index + 1, count( $ids ) );
 			$img   = '<a href="' . esc_url( (string) wp_get_attachment_url( $image ) ) . '" aria-label="' . esc_attr( $label ) . '"' . zola_lightbox_image_attrs( $image, $alt, (string) wp_get_attachment_caption( $image ) ) . '>' . $img . '</a>';
@@ -70,14 +70,11 @@ function zola_builder_render_product_gallery( array $atts ): string {
 		$slides = '<li class="zola-el-product-gallery__slide">' . wc_placeholder_img( 'woocommerce_single', array( 'class' => 'zola-el-product-gallery__img' ) ) . '</li>';
 		$thumbs = '';
 	}
-	$badge = '';
-	if ( '' !== $atts['badge'] && $product->is_on_sale() ) {
-		$badge = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html__( 'Sale!', 'zola' ) . '</span>', get_post( $product->get_id() ), $product );
-	}
+	$badge  = '' === $atts['badge'] ? '' : zola_product_badges_html( $product );
 	$ratio  = in_array( $atts['ratio'], array( '1/1', '3/4', '4/3' ), true ) ? $atts['ratio'] : '';
 	$style  = zola_builder_style( array( '--zb-ratio' => $ratio, '--zb-radius' => $atts['radius'] ) );
 	$nav    = count( $ids ) > 1 ? '<ul class="zola-el-product-gallery__thumbs" role="list">' . $thumbs . '</ul>' : '';
 	$thumbs = in_array( $atts['thumbs'], array( 'below', 'left', 'none' ), true ) ? $atts['thumbs'] : 'below';
 	return '<div class="zola-el-product-gallery zola-el-product-gallery--' . esc_attr( $thumbs ) . ( '' === $ratio ? '' : ' zola-el-product-gallery--ratio' ) . '"' . zola_builder_style_attr( $style ) . ' data-zola-gallery>'
-		. '<div class="zola-el-product-gallery__stage">' . wp_kses_post( $badge ) . '<ul class="zola-el-product-gallery__slides" role="list" tabindex="0" aria-label="' . esc_attr( sprintf( /* translators: %s: the product's name. */ __( 'Pictures of %s', 'zola' ), $name ) ) . '">' . $slides . '</ul></div>' . $nav . '</div>';
+		. '<div class="zola-el-product-gallery__stage">' . $badge . '<ul class="zola-el-product-gallery__slides" role="list" tabindex="0" aria-label="' . esc_attr( sprintf( /* translators: %s: the product's name. */ __( 'Pictures of %s', 'zola' ), $name ) ) . '">' . $slides . '</ul></div>' . $nav . '</div>';
 }

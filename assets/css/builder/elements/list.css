@@ -1,6 +1,16 @@
 /* Zola Builder: List. Printed inline, and only on pages that use it. */
 .zola-el-list {
 	--zb-list-icon: initial;
+	--zb-list-color: initial;
+	--zb-list-behind: initial;
+	--zb-list-on: initial;
+	--zb-list-size: initial;
+	--zb-list-gap: initial;
+	--zb-list-number: initial;
+	--zb-list-after: initial;
+	--zb-list-cols: initial;
+	--zb-list-cols-t: initial;
+	--zb-list-cols-m: initial;
 	display: flex;
 	flex-direction: column;
 	gap: var(--zb-list-gap, 10px);
@@ -38,4 +48,113 @@
 
 .zola-el-list__link {
 	color: inherit;
+}
+
+/* ---------- side by side ---------- */
+.zola-el-list--columns {
+	display: grid;
+	grid-template-columns: repeat(var(--zb-list-cols, 1), minmax(0, 1fr));
+	column-gap: 32px;
+}
+
+@media (max-width: 782px) {
+	.zola-el-list--columns {
+		grid-template-columns: repeat(var(--zb-list-cols-t, var(--zb-list-cols, 1)), minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-list--columns {
+		grid-template-columns: repeat(var(--zb-list-cols-m, 1), minmax(0, 1fr));
+	}
+}
+
+/* ---------- numbers ---------- */
+.zola-el-list--number {
+	counter-reset: zola-list;
+}
+
+.zola-el-list--number > .zola-el-list__item {
+	counter-increment: zola-list;
+}
+
+.zola-el-list--number > .zola-el-list__item > .zola-el-list__icon {
+	width: auto;
+	min-width: 1.4em;
+	height: auto;
+	margin: 0;
+	background: none;
+	-webkit-mask: none;
+	mask: none;
+	color: var(--zb-list-color, var(--zola-accent, #2563eb));
+	font-size: calc(var(--zb-list-size, 1.15em) / 1.15);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.zola-el-list--number > .zola-el-list__item > .zola-el-list__icon::before {
+	content: counter(zola-list, var(--zb-list-number, decimal)) var(--zb-list-after, ".");
+}
+
+/* ---------- a circle or a square behind ---------- */
+.zola-el-list--mark > .zola-el-list__item > .zola-el-list__icon {
+	--behind: var(--zb-list-behind, var(--zola-accent, #2563eb));
+	--over: var(--zb-list-color, var(--zb-list-on, var(--zola-on-accent, #fff)));
+	display: grid;
+	place-items: center;
+	width: calc(var(--zb-list-size, 1.15em) * 1.7);
+	min-width: 0;
+	height: calc(var(--zb-list-size, 1.15em) * 1.7);
+	margin-block-start: calc((1lh - var(--zb-list-size, 1.15em) * 1.7) / 2);
+	border-radius: 50%;
+	background: var(--behind);
+	-webkit-mask: none;
+	mask: none;
+	color: var(--over);
+	font-size: inherit;
+}
+
+.zola-el-list--in-square > .zola-el-list__item > .zola-el-list__icon {
+	border-radius: 25%;
+}
+
+.zola-el-list--mark:not(.zola-el-list--number) > .zola-el-list__item > .zola-el-list__icon::before {
+	content: "";
+	width: 60%;
+	height: 60%;
+	background: currentColor;
+	-webkit-mask: var(--zb-list-icon) center / contain no-repeat;
+	mask: var(--zb-list-icon) center / contain no-repeat;
+}
+
+.zola-el-list--mark.zola-el-list--number > .zola-el-list__item > .zola-el-list__icon::before {
+	font-size: calc(var(--zb-list-size, 1.15em) * .75);
+	line-height: 1;
+}
+
+/* ---------- bullets ---------- */
+.zola-el-list--bullet > .zola-el-list__item > .zola-el-list__icon {
+	--bullet: calc(var(--zb-list-size, 1.15em) * .4);
+	width: var(--bullet);
+	height: var(--bullet);
+	margin-block-start: calc((1lh - var(--bullet)) / 2);
+	border-radius: 50%;
+	-webkit-mask: none;
+	mask: none;
+}
+
+.zola-el-list--ring > .zola-el-list__item > .zola-el-list__icon {
+	border: 2px solid var(--zb-list-color, var(--zola-accent, #2563eb));
+	background: none;
+}
+
+.zola-el-list--square > .zola-el-list__item > .zola-el-list__icon {
+	border-radius: 1px;
+}
+
+.zola-el-list--dash > .zola-el-list__item > .zola-el-list__icon {
+	width: calc(var(--bullet) * 1.8);
+	height: 2px;
+	margin-block-start: calc((1lh - 2px) / 2);
+	border-radius: 0;
 }

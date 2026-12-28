@@ -36,10 +36,12 @@ $plain = $id_of( 'Plain tee' );
 $hood  = $id_of( 'Hoodie' );
 
 $shop = array_filter( zola_builder_get_elements(), static fn( array $element ): bool => 'shop' === $element['group'] && ! empty( $element['listed'] ) );
-zola_shop_check( 'registry: forty-six shop elements in the panel, each with an icon of the set', 46 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
+zola_shop_check( 'registry: forty-eight shop elements in the panel, each with an icon of the set', 48 === count( $shop ) && ! array_filter( $shop, static fn( array $element ): bool => ! zola_icon_exists( $element['icon'] ) ), implode( ', ', array_keys( $shop ) ) );
 
 // Outside a product, the shop elements print nothing; the editor shows the newest product.
 zola_shop_check( 'no product: nothing on the page', '' === trim( $html( '[zola_product_title][zola_product_price][zola_product_gallery][zola_product_add_to_cart]' ) ) );
+$shows = static fn( string $when ): bool => str_contains( $html( '[zola_paragraph show_if="' . $when . '"]Shown now[/zola_paragraph]' ), 'Shown now' );
+zola_shop_check( 'no product: no condition about one is met, also not the other way round', ! $shows( 'sale some' ) && ! $shows( 'sale none' ) );
 $out = $preview( '[zola_product_title][zola_product_price]' );
 zola_shop_check( 'editor: the newest product stands in', str_contains( $out, 'zola-el-product-title' ) && str_contains( $out, 'woocommerce-Price-amount' ), $out );
 
@@ -67,6 +69,20 @@ $out = $html( '[zola_product_related count="3"][zola_product_title level="3"][/z
 zola_shop_check( 'related: other products, never itself', str_contains( $out, 'Related products' ) && substr_count( $out, 'class="zola-el-query__item"' ) >= 1 && ! str_contains( $out, '>Striped tee<' ), $out );
 zola_shop_check( 'up-sells: nothing when the product has none', '' === trim( $html( '[zola_product_upsells][zola_product_title][/zola_product_upsells]' ) ) );
 
+// Display conditions about the product shown.
+$shirts = (int) get_term_by( 'slug', 'shirts', 'product_cat' )->term_id;
+$price  = (float) wc_get_product( $sale )->get_price();
+zola_shop_check( 'conditions: on sale, in stock, its type and its category', $shows( 'sale some' ) && ! $shows( 'sale none' ) && $shows( 'stock is instock' ) && ! $shows( 'stock is outofstock' ) && $shows( 'product is ' . wc_get_product( $sale )->get_type() ) && $shows( "cat is $shirts" ) && ! $shows( "cat not $shirts" ) );
+zola_shop_check( 'conditions: its price', $shows( 'price less ' . ( $price + 1 ) ) && ! $shows( 'price more ' . $price ) && $shows( 'price more ' . ( $price - 0.5 ) ) );
+zola_shop_check( 'conditions: "and" and "or" with one about the visitor', $shows( 'sale some and visitor out' ) && ! $shows( 'sale some and visitor in' ) && $shows( 'sale none or visitor out' ) );
+zola_shop_check( 'conditions: other products and up-sells there are', $shows( 'related some' ) && $shows( 'upsells none' ) );
+$sold_out = static fn( string $status, WC_Product $product ): string => $sale === $product->get_id() ? 'outofstock' : $status;
+add_filter( 'woocommerce_product_get_stock_status', $sold_out, 10, 2 );
+zola_shop_check( 'conditions: sold out', $shows( 'stock is outofstock' ) );
+$out = $html( '[zola_products_query count="12" pagination=""][zola_product_title][zola_badge show_if="stock is outofstock"]Sold out[/zola_badge][/zola_products_query]' );
+zola_shop_check( 'conditions: in a list each product answers for itself', 1 === substr_count( $out, 'Sold out' ) && 1 < substr_count( $out, 'zola-el-product-title' ), $out );
+remove_filter( 'woocommerce_product_get_stock_status', $sold_out, 10 );
+
 // In a list: the product of the item, a linked title, the shop's button.
 wp_reset_query();
 $out = $html( '[zola_products_query count="3" show="sale" order="title"][zola_product_image][zola_product_title level="3"][zola_product_add_to_cart][/zola_products_query]' );
@@ -81,6 +97,17 @@ $out = $html( '[zola_products_query terms="nope-none"][zola_product_title][/zola
 zola_shop_check( 'products query: its text when nothing matches', str_contains( $out, 'No products to show here yet.' ), $out );
 $out = $html( '[zola_product_categories empty_terms=""][zola_post_title level="3"][/zola_product_categories]' );
 zola_shop_check( 'product categories: the shop\'s categories, without "Uncategorized"', str_contains( $out, '>Shirts<' ) && ! str_contains( $out, 'Uncategorized' ), $out );
+$shirts = get_term_by( 'name', 'Shirts', 'product_cat' );
+$inside = wp_insert_term( 'Zola inside', 'product_cat', array( 'parent' => $shirts->term_id ) )['term_id'];
+$list   = '[zola_product_categories which="inside" empty_terms="1"][zola_post_title level="3"][/zola_product_categories]';
+$tops   = $html( $list );
+$GLOBALS['wp_query'] = new WP_Query( array( 'product_cat' => 'shirts' ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$below  = $html( $list );
+$GLOBALS['wp_query'] = new WP_Query( array( 'product_cat' => 'zola-inside' ) ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+$none   = $html( $list );
+wp_delete_term( $inside, 'product_cat' );
+wp_reset_query();
+zola_shop_check( 'product categories query: the ones inside the category viewed, the top ones elsewhere, nothing where there are none', str_contains( $tops, 'Shirts' ) && ! str_contains( $tops, 'Zola inside' ) && str_contains( $below, 'Zola inside' ) && ! str_contains( $below, 'Shirts' ) && '' === $none, $below );
 
 // A product with choices.
 $view( $hood );
@@ -95,8 +122,9 @@ zola_shop_check( 'templates: a product page uses the product template', 'product
 wp_reset_query();
 
 // Quantity deals.
-zola_shop_check( 'deals: tiers typed on the product, sensible ones kept, in order', array( 3 => 10.0, 6 => 15.5 ) === zola_deal_parse_tiers( "6 = 15,5%\n3: 10\n1 = 50\n4 = 100\nnonsense\n2000 = 5" ), wp_json_encode( zola_deal_parse_tiers( "6 = 15,5%\n3: 10\n1 = 50\n4 = 100\nnonsense\n2000 = 5" ) ) );
-zola_shop_check( 'deals: the tier reached and the next one', 0.0 === zola_deal_percent( array( 3 => 10.0, 6 => 15.0 ), 2 ) && 10.0 === zola_deal_percent( array( 3 => 10.0, 6 => 15.0 ), 5 ) && array( 6, 15.0 ) === zola_deal_next( array( 3 => 10.0, 6 => 15.0 ), 4 ) && null === zola_deal_next( array( 3 => 10.0 ), 9 ) );
+$typed = zola_deal_parse_tiers( "6 = 15,5%\n3: 10\n1 = 50\n4 = 100\nnonsense\n2000 = 5" );
+zola_shop_check( 'deals: tiers typed on the product, sensible ones kept, in order', array( 3 => 10.0, 6 => 15.5 ) === array_column( $typed, 'value', 'from' ), wp_json_encode( $typed ) );
+zola_shop_check( 'deals: the tier reached and the next one', null === zola_deal_reached( $typed, 2 ) && 3 === zola_deal_reached( $typed, 5 )['from'] && 6 === zola_deal_next( $typed, 4 )['from'] && null === zola_deal_next( $typed, 9 ) );
 $deal_product = wc_get_product( $plain );
 $deal_product->update_meta_data( '_zola_deal_tiers', array( 3 => 10, 6 => 15 ) );
 $deal_product->save();
@@ -112,9 +140,9 @@ WC()->cart->calculate_totals(); // Twice: never discounted twice.
 $line = array_values( WC()->cart->get_cart() )[0] ?? array();
 zola_shop_check( 'deals: the cart charges 10% less each from three, however often it is worked out', isset( $line['data'] ) && 441.0 === (float) $line['data']->get_price() && 1323.0 === (float) WC()->cart->get_subtotal(), isset( $line['data'] ) ? (string) $line['data']->get_price() : 'no line' );
 $out = zola_builder_cart_deals_html();
-zola_shop_check( 'cart deals: the saving reached and the next one', str_contains( $out, 'You save 10% on each Plain tee.' ) && str_contains( $out, 'Add 3 more Plain tee to save 15% on each.' ), $out );
+zola_shop_check( 'cart deals: the saving reached and the next one', str_contains( $out, 'Plain tee: you get 10% off. Add 3 more to get 15% off.' ), $out );
 zola_shop_check( 'cart deals: sent with the cart fragments', isset( apply_filters( 'woocommerce_add_to_cart_fragments', array() )['div.zola-el-cart-deals'] ) );
-zola_shop_check( 'deals: never kept in the session', ! isset( zola_deal_session_item( array( 'zola_deal' => array( 'percent' => 50 ) ) )['zola_deal'] ) );
+zola_shop_check( 'deals: never kept in the session', ! isset( zola_deal_session_item( array( 'zola_deal' => array( 'base' => 50 ) ) )['zola_deal'] ) );
 $out = $html( '[zola_free_shipping amount="1500"]' );
 zola_shop_check( 'free shipping: what is left, from the cart', str_contains( $out, '177.00' ) && str_contains( $out, 'aria-valuenow="88"' ), $out );
 WC()->cart->empty_cart();
@@ -145,7 +173,7 @@ zola_shop_check( 'wishlist nav: a heart with a count, its list in a panel', str_
 
 // The other extras.
 $out = $html( '[zola_estimated_delivery min="5" max="2" text="no placeholder" cutoff="99"]' );
-zola_shop_check( 'estimated delivery: days kept in order, the cut-off kept in a day, the words keep where the dates go', str_contains( $out, 'data-min="5" data-max="5"' ) && str_contains( $out, 'data-cutoff="23"' ) && str_contains( $out, 'Get it <strong class="zola-el-delivery__dates">in 5 working days</strong>' ), $out );
+zola_shop_check( 'estimated delivery: days kept in order, the cut-off kept in a day, the words keep where the dates go', str_contains( $out, 'data-min="5" data-max="5"' ) && str_contains( $out, 'data-cutoff="23:00"' ) && str_contains( $out, 'Get it <strong class="zola-el-delivery__dates">in 5 working days</strong>' ), $out );
 zola_shop_check( 'payment icons: nothing chosen, nothing shown', '' === trim( $html( '[zola_payment_icons visa="" mastercard="" qr="" bank=""]' ) ) );
 $out = $html( '[zola_payment_icons cash="1"]' );
 zola_shop_check( 'payment icons: a named list', str_contains( $out, 'aria-label="Ways to pay"' ) && str_contains( $out, 'Cash on delivery' ) && str_contains( $out, 'Visa' ), $out );
@@ -153,17 +181,17 @@ $out = zola_builder_render_preview( zola_builder_sanitize_tree( zola_builder_par
 zola_shop_check( 'editor: the checkout steps on the second step, the filters panel open in the page', str_contains( $out, 'is-current"><span aria-current="step"><span class="zola-el-checkout-steps__number" aria-hidden="true">2</span>' ) && str_contains( $out, 'zola-el-panel--preview' ), $out );
 zola_shop_check( 'filters: the shop filters widget area, which a new toggle shows', isset( $GLOBALS['wp_registered_sidebars']['zola-shop-filters'] ) && 'zola-shop-filters' === zola_builder_get_element( 'zola_product_filters' )['preset']['children'][0]['atts']['area'] );
 
-// Ready-made product page layouts: four of them, under "Product page", each a whole page that stores and renders.
-$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'shop' === ( $section['group'] ?? '' ) );
-zola_shop_check( 'product layouts: four ready-made product pages', array( 'product-classic', 'product-right', 'product-wide', 'product-centered' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+// The designs of a product page: four of them, each a whole page that stores and renders.
+$ready = zola_builder_designs( 'product' );
+zola_shop_check( 'product layouts: four designs of a product page', array( 'product-classic', 'product-right', 'product-wide', 'product-centered' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
 $view( $plain );
-foreach ( $ready as $name => $section ) {
-	$nodes  = zola_builder_sanitize_tree( array( $section['tree'] ) );
+foreach ( $ready as $name => $design ) {
+	$nodes  = zola_builder_sanitize_tree( $design['nodes'] );
 	$stored = zola_builder_serialize_tree( $nodes );
 	$out    = $html( $stored );
 	zola_shop_check( "product layouts: $name keeps every element and shows the product", count( $nodes ) === 1 && str_contains( $stored, 'wp:zola/product-gallery' ) && str_contains( $stored, 'wp:zola/product-add-to-cart' ) && str_contains( $out, 'Plain tee' ) && str_contains( $out, 'zola-el-' ), $stored );
 }
-zola_shop_check( 'product layouts: the details stay in view beside the gallery', str_contains( $html( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['product-classic']['tree'] ) ) ) ), 'zola-el-col--sticky' ) );
+zola_shop_check( 'product layouts: the details stay in view beside the gallery', str_contains( $html( zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['product-classic']['nodes'] ) ) ), 'zola-el-col--sticky' ) );
 wp_reset_query();
 
 // Swatches: the Hoodie's sizes (an attribute typed on the product) as buttons only when every choice is asked for.
@@ -266,54 +294,96 @@ set_error_handler( static function ( int $level, string $message ) use ( &$mega_
 	$mega_warnings[] = $message;
 	return true;
 } );
-zola_mega_assets();
+zola_mega_assets( get_nav_menu_locations() );
 restore_error_handler();
 remove_filter( 'theme_mod_nav_menu_locations', $mega_places );
 zola_shop_check( 'mega menu: a menu place naming a deleted or unsaved menu gives no warning', ! $mega_warnings, implode( ' | ', $mega_warnings ) );
 
-// Starter sites: an import adds published pages, a menu and, when asked, the home page and header menu; removing puts it all back.
+// Starter sites: an import adds pages, products, a header, a footer and a menu; removing puts it all back.
 $starter_user = get_current_user_id();
 wp_set_current_user( 1 );
-$starter_before = array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) ( get_theme_mod( 'nav_menu_locations', array() )['primary'] ?? 0 ) );
-$starter = zola_starter_import( 'shop', array( 'front' => true, 'menu' => true ) );
-zola_shop_check( 'starter sites: the shop site imports', is_array( $starter ) && 4 === count( $starter['pages'] ), is_wp_error( $starter ) ? $starter->get_error_message() : '' );
-if ( is_array( $starter ) ) {
-	$starter_home = (int) $starter['pages'][0];
-	zola_shop_check( 'starter sites: its pages are published, marked and full width', ! array_filter( $starter['pages'], static fn( int $id ): bool => 'publish' !== get_post_status( $id ) || 'shop' !== get_post_meta( $id, '_zola_starter', true ) || 'templates/template-full-width.php' !== get_post_meta( $id, '_wp_page_template', true ) ) );
-	zola_shop_check( 'starter sites: its Home page is the home page and its menu is in the header', 'page' === get_option( 'show_on_front' ) && $starter_home === (int) get_option( 'page_on_front' ) && $starter['menu'] === (int) get_theme_mod( 'nav_menu_locations' )['primary'] );
-	$starter_items = array_map( static fn( $item ): int => (int) $item->object_id, wp_get_nav_menu_items( $starter['menu'] ) );
-	zola_shop_check( 'starter sites: the menu has its pages, the shop’s page after Home', array_merge( array( $starter_home, (int) wc_get_page_id( 'shop' ) ), array_slice( $starter['pages'], 1 ) ) === $starter_items, wp_json_encode( $starter_items ) );
-	zola_shop_check( 'starter sites: its home page shows products, and its buttons lead to its contact page', str_contains( get_post_field( 'post_content', $starter_home ), 'wp:zola/products' ) && str_contains( get_post_field( 'post_content', $starter_home ), 'href="' . get_permalink( $starter['pages'][3] ) . '"' ) );
-	zola_shop_check( 'starter sites: a second one waits until the first is removed', is_wp_error( zola_starter_import( 'business' ) ) );
-	zola_shop_check( 'starter sites: removing trashes its pages and puts the settings back', 4 === zola_starter_remove() && ! array_filter( $starter['pages'], static fn( int $id ): bool => 'trash' !== get_post_status( $id ) ) && $starter_before === array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) ( get_theme_mod( 'nav_menu_locations', array() )['primary'] ?? 0 ) ) && ! wp_get_nav_menu_object( $starter['menu'] ) && array() === zola_starter_current() );
-	foreach ( $starter['pages'] as $starter_page ) {
-		wp_delete_post( $starter_page, true );
+$starter_all   = array_fill_keys( array( 'front', 'parts', 'look', 'samples' ), true );
+$starter_state = static function (): array {
+	global $wpdb;
+	wp_cache_flush();
+	$mods = array_diff_key( (array) get_theme_mods(), array( 'sidebars_widgets' => 0 ) );
+	ksort( $mods );
+	return array(
+		'mods'  => $mods + array( 'nav_menu_locations' => array() ),
+		'front' => array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) get_option( 'page_for_posts' ) ),
+		'posts' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->posts WHERE post_status <> 'trash' AND post_type <> 'revision'" ),
+		'terms' => (int) $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->terms" ),
+		'files' => count( (array) glob( wp_upload_dir()['path'] . '/sample-*' ) ),
+		'there' => zola_starter_current(),
+	);
+};
+$starter_wipe = static function ( array $record ): void {
+	foreach ( array_merge( $record['pages'], $record['posts'] ) as $id ) {
+		wp_delete_post( $id, true );
 	}
+};
+$starter_before = $starter_state();
+$starter        = zola_starter_import( 'shop', $starter_all );
+zola_shop_check( 'starter sites: the shop site imports, with its pages, products and pictures', is_array( $starter ) && $starter['done'] && 4 === count( $starter['pages'] ) && 8 === count( $starter['files'] ) && 8 === count( array_filter( $starter['posts'], static fn( int $id ): bool => 'product' === get_post_type( $id ) ) ), is_wp_error( $starter ) ? $starter->get_error_message() : '' );
+if ( is_array( $starter ) ) {
+	$starter_home = $starter['pages'][0];
+	zola_shop_check( 'starter sites: its pages are published, marked and full width', ! array_filter( $starter['pages'], static fn( int $id ): bool => 'publish' !== get_post_status( $id ) || 'shop' !== get_post_meta( $id, '_zola_starter', true ) || 'templates/template-full-width.php' !== get_post_meta( $id, '_wp_page_template', true ) ) );
+	zola_shop_check( 'starter sites: its Home page is the home page, its header, footer and page not found are in use, its colors are set', 'page' === get_option( 'show_on_front' ) && $starter_home === (int) get_option( 'page_on_front' ) && ! array_filter( array( 'header', 'footer', '404' ), static fn( string $slot ): bool => ! in_array( zola_site_template_id( $slot ), $starter['posts'], true ) ) && zola_starter_sites()['shop']['look']['zola_accent_color'] === get_theme_mod( 'zola_accent_color' ) );
+	$starter_menu = $starter['menus'][0];
+	$starter_tree = zola_builder_menu_tree( (string) $starter_menu );
+	$starter_mega = array_values( array_filter( array_column( array_column( $starter_tree, 'extras' ), 'mega' ) ) );
+	zola_shop_check( 'starter sites: its menu is in the header, with a mega menu that has something in it', $starter_menu === (int) get_theme_mod( 'nav_menu_locations' )['primary'] && get_permalink( $starter_home ) === $starter_tree[0]['url'] && $starter_mega && in_array( $starter_mega[0], $starter['posts'], true ) && str_contains( get_post_field( 'post_content', $starter_mega[0] ), 'wp:zola/' ), wp_json_encode( $starter_tree ) );
+	$starter_link = get_term_link( (int) $starter['terms'][0], 'product_cat' );
+	zola_shop_check( 'starter sites: links lead to its pages and categories, none is left open', str_contains( implode( '', array_map( static fn( int $id ): string => get_post_field( 'post_content', $id ), array_merge( $starter['posts'], $starter['pages'] ) ) ), $starter_link ) && ! str_contains( zola_builder_render_html( get_post_field( 'post_content', $starter_home ) ), 'href="#"' ), $starter_link );
+	zola_shop_check( 'starter sites: a second one waits until the first is removed', is_wp_error( zola_starter_import( 'business' ) ) );
+	zola_shop_check( 'starter sites: removing moves what it added to the trash and puts everything back', 16 === zola_starter_remove() && 'trash' === get_post_status( $starter_home ) && $starter_before === $starter_state(), wp_json_encode( array( $starter_before, $starter_state() ) ) );
+	$starter_wipe( $starter );
 }
+
+// Cut off half way: nothing is left behind.
+$starter_count = 0;
+$starter_stop  = static function ( $empty ) use ( &$starter_count ) {
+	return ++$starter_count > 15 ? true : $empty;
+};
+add_filter( 'wp_insert_post_empty_content', $starter_stop );
+$starter = zola_starter_import( 'shop', $starter_all );
+remove_filter( 'wp_insert_post_empty_content', $starter_stop );
+zola_shop_check( 'starter sites: an import that fails takes back all it had added', is_wp_error( $starter ) && $starter_before === $starter_state(), wp_json_encode( $starter_state() ) );
+
+// Only the pages, and only what is the starter site's is removed.
 $starter_kept = wp_insert_post( array( 'post_type' => 'page', 'post_status' => 'publish', 'post_title' => 'Zola kept page' ) );
-$starter = zola_starter_import( 'business' );
-zola_shop_check( 'starter sites: without the choices, settings stay as they were', is_array( $starter ) && $starter_before === array( get_option( 'show_on_front' ), (int) get_option( 'page_on_front' ), (int) ( get_theme_mod( 'nav_menu_locations', array() )['primary'] ?? 0 ) ) );
+$starter      = zola_starter_import( 'business' );
+zola_shop_check( 'starter sites: without the choices only its pages come, and settings stay as they were', is_array( $starter ) && ! $starter['posts'] && ! $starter['menus'] && ! $starter['files'] && $starter_before['mods'] === $starter_state()['mods'] && $starter_before['front'] === $starter_state()['front'] );
 if ( is_array( $starter ) ) {
 	update_option( 'zola_starter_import', array( 'pages' => array_merge( $starter['pages'], array( $starter_kept ) ) ) + $starter );
 	zola_starter_remove();
 	zola_shop_check( 'starter sites: removing never touches a page it did not add', 'publish' === get_post_status( $starter_kept ) );
-	foreach ( $starter['pages'] as $starter_page ) {
-		wp_delete_post( $starter_page, true );
-	}
+	$starter_wipe( $starter );
 }
 wp_delete_post( $starter_kept, true );
+
+// A setting changed since stays, the rest goes back.
+$starter = zola_starter_import( 'cafe', $starter_all );
+if ( is_array( $starter ) ) {
+	set_theme_mod( 'zola_accent_color', '#123456' );
+	zola_starter_remove();
+	zola_shop_check( 'starter sites: a color changed after the import stays when it is removed', '#123456' === get_theme_mod( 'zola_accent_color' ) );
+	remove_theme_mod( 'zola_accent_color' );
+	$starter_wipe( $starter );
+}
+zola_shop_check( 'starter sites: everything is as before', $starter_before === $starter_state(), wp_json_encode( array( $starter_before, $starter_state() ) ) );
 wp_set_current_user( $starter_user );
 
-// The checkout page laid out in the builder: three ready-made layouts, the shop's own form around the parts,
+// The checkout page laid out in the builder: three designs, the shop's own form around the parts,
 // the payment methods shown in the editor with an empty cart, the shop's own page after an order.
-$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'checkout' === ( $section['group'] ?? '' ) );
-zola_shop_check( 'checkout layouts: three ready-made checkout pages', array( 'checkout-two', 'checkout-trust', 'checkout-one' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
-foreach ( $ready as $name => $section ) {
-	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $section['tree'] ) ) );
+$ready = zola_builder_designs( 'checkout' );
+zola_shop_check( 'checkout layouts: three designs of a checkout page', array( 'checkout-two', 'checkout-trust', 'checkout-one' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+foreach ( $ready as $name => $design ) {
+	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( $design['nodes'] ) );
 	zola_shop_check( "checkout layouts: $name keeps every part inside the checkout", (bool) preg_match( '/wp:zola\/checkout .*wp:zola\/checkout-billing.*wp:zola\/checkout-review.*wp:zola\/checkout-payment.*\/wp:zola\/checkout /s', $stored ), $stored );
 }
-zola_shop_check( 'checkout layouts: one shows the ways to pay and how far to free shipping', str_contains( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['checkout-trust']['tree'] ) ) ), 'wp:zola/payment-icons' ) );
-$checkout_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['checkout-two']['tree'] ) ) );
+zola_shop_check( 'checkout layouts: one shows the ways to pay and how far to free shipping', str_contains( zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['checkout-trust']['nodes'] ) ), 'wp:zola/payment-icons' ) );
+$checkout_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['checkout-two']['nodes'] ) );
 $cod             = WC()->payment_gateways()->payment_gateways()['cod'] ?? null;
 $cod_was         = $cod ? $cod->enabled : '';
 if ( $cod ) {
@@ -348,16 +418,16 @@ zola_shop_check( 'coming soon: the builder preview is let through, nothing else'
 $unindexed = array_map( static fn( string $page ): bool => zola_builder_unindexed_page( get_post( wc_get_page_id( $page ) ) ), array( 'cart', 'checkout', 'myaccount' ) );
 zola_shop_check( 'editor: no main-heading advice on the cart, checkout and account pages, but on the shop page', array( true, true, true ) === $unindexed && ! zola_builder_unindexed_page( get_post( wc_get_page_id( 'shop' ) ) ) && ! zola_builder_unindexed_page( new WP_Post( (object) array( 'ID' => 0 ) ) ), wp_json_encode( $unindexed ) );
 
-// The cart page laid out in the builder: three ready-made layouts, the shop's own form and totals as parts,
+// The cart page laid out in the builder: three designs, the shop's own form and totals as parts,
 // its hooks run once, a note in the editor with an empty cart, the shop's own message for an empty cart.
-$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'cart' === ( $section['group'] ?? '' ) );
-zola_shop_check( 'cart layouts: three ready-made cart pages', array( 'cart-two', 'cart-trust', 'cart-one' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
-foreach ( $ready as $name => $section ) {
-	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $section['tree'] ) ) );
+$ready = zola_builder_designs( 'cart' );
+zola_shop_check( 'cart layouts: three designs of a cart page', array( 'cart-two', 'cart-trust', 'cart-one' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+foreach ( $ready as $name => $design ) {
+	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( $design['nodes'] ) );
 	zola_shop_check( "cart layouts: $name keeps every part inside the cart", (bool) preg_match( '/wp:zola\/cart .*wp:zola\/cart-items.*wp:zola\/cart-totals.*\/wp:zola\/cart /s', $stored ), $stored );
 }
-zola_shop_check( 'cart layouts: one shows free shipping, the deals and the ways to pay', (bool) preg_match( '/wp:zola\/free-shipping.*wp:zola\/payment-icons/s', zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['cart-trust']['tree'] ) ) ) ) && str_contains( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['cart-trust']['tree'] ) ) ), 'wp:zola/cart-deals' ) );
-$cart_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['cart-two']['tree'] ) ) );
+zola_shop_check( 'cart layouts: one shows free shipping, the deals and the ways to pay', (bool) preg_match( '/wp:zola\/free-shipping.*wp:zola\/payment-icons/s', zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['cart-trust']['nodes'] ) ) ) && str_contains( zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['cart-trust']['nodes'] ) ), 'wp:zola/cart-deals' ) );
+$cart_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['cart-two']['nodes'] ) );
 WC()->cart->empty_cart();
 $out = $preview( $cart_stored );
 zola_shop_check( 'cart: in the editor with an empty cart, the form, the totals, a note and a stand-in for the suggestions', str_contains( $out, 'woocommerce-cart-form' ) && str_contains( $out, 'class="cart_totals' ) && str_contains( $out, 'zola-el-dyn-empty' ) && str_contains( $out, 'zola-el-cart-cross-sells zola-el-dyn-empty' ), $out );
@@ -378,13 +448,13 @@ WC()->cart->empty_cart();
 
 // The My account page laid out in the builder: the shop's sign-in form for visitors, the parts for a customer,
 // drawn where the shop would draw its account, the shop's template filter taken off again.
-$ready = array_filter( zola_builder_ready_sections(), static fn( array $section ): bool => 'account' === ( $section['group'] ?? '' ) );
-zola_shop_check( 'account layouts: two ready-made account pages', array( 'account-side', 'account-tabs' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
-foreach ( $ready as $name => $section ) {
-	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $section['tree'] ) ) );
+$ready = zola_builder_designs( 'account' );
+zola_shop_check( 'account layouts: two designs of an account page', array( 'account-side', 'account-tabs' ) === array_keys( $ready ), implode( ', ', array_keys( $ready ) ) );
+foreach ( $ready as $name => $design ) {
+	$stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( $design['nodes'] ) );
 	zola_shop_check( "account layouts: $name keeps the menu and the content inside the account", (bool) preg_match( '/wp:zola\/account .*wp:zola\/account-navigation.*wp:zola\/account-content.*\/wp:zola\/account /s', $stored ), $stored );
 }
-$account_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['account-side']['tree'] ) ) );
+$account_stored = zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['account-side']['nodes'] ) );
 $account_user   = get_current_user_id();
 wp_set_current_user( 0 );
 $out = $html( $account_stored );
@@ -397,7 +467,7 @@ zola_shop_check( 'account: a part outside an Account element prints nothing on t
 $out = $preview( $account_stored );
 zola_shop_check( 'account: in the editor, the parts as the editor’s own account', str_contains( $out, 'woocommerce-MyAccount-navigation' ) && str_contains( $out, 'woocommerce-MyAccount-content' ) );
 zola_shop_check( 'account: in the editor, the Dashboard link is marked as the one open, and only it', (bool) preg_match( '/navigation-link--dashboard[^"]*is-active/', $out ) && 1 === substr_count( $out, 'is-active' ) && false === has_filter( 'woocommerce_account_menu_item_classes', 'zola_builder_account_dashboard_active' ), $out );
-$out = $preview( zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $ready['account-tabs']['tree'] ) ) ) );
+$out = $preview( zola_builder_serialize_tree( zola_builder_sanitize_tree( $ready['account-tabs']['nodes'] ) ) );
 zola_shop_check( 'account: the menu as tabs', str_contains( $out, 'zola-el-account-nav--tabs' ) );
 wp_set_current_user( $account_user );
 
@@ -405,7 +475,7 @@ wp_set_current_user( $account_user );
 // shop's own hooks (each run once); the shop's own words for a wrong key or a failed order.
 // Making and failing an order mails the shop: never send anything.
 add_filter( 'pre_wp_mail', '__return_false' );
-$thanks_page  = zola_builder_serialize_tree( zola_builder_sanitize_tree( array( zola_builder_ready_sections()['checkout-two']['tree'] ) ) );
+$thanks_page  = zola_builder_serialize_tree( zola_builder_sanitize_tree( zola_builder_designs( 'checkout' )['checkout-two']['nodes'] ) );
 $thanks_order = wc_create_order();
 $thanks_order->add_product( wc_get_product( $plain ), 1 );
 $thanks_order->set_billing_email( 'thanks-test@example.invalid' );

@@ -4,6 +4,10 @@ import { fixture, t } from '../lib.mjs';
 export default async function ( ui, check ) {
 	const { page, frame, site } = ui;
 	await ui.open();
+	// The test user is no administrator: offer what one is offered.
+	await page.evaluate( () => {
+		window.ZolaBuilder.icons.manage = true;
+	} );
 
 	// Icon Box: a new one starts with an icon.
 	await ui.add( 'zola_icon_box' );
@@ -21,6 +25,9 @@ export default async function ( ui, check ) {
 	await search.fill( 'shield' );
 	const shown = await panel.locator( '.zb-icon-picker__icon:visible' ).evaluateAll( ( buttons ) => buttons.map( ( button ) => button.dataset.icon ) );
 	check( 'searching keeps only the icons with that name', shown.length > 0 && shown.every( ( name ) => name.includes( 'shield' ) ), shown );
+	const whole = async () => page.waitForFunction( () => document.querySelector( '.zb-icon-picker__more' ).hidden );
+	await whole();
+	check( 'a search brings in the whole library, sorted into the same groups', await panel.locator( '[data-icon="shield-lock"]' ).isVisible() && await panel.locator( '.zb-icon-picker__icon' ).count() > 3000 && await panel.locator( '.zb-icon-picker__group' ).count() < 14 );
 	await search.fill( 'zzzz' );
 	check( 'a search that finds nothing says so', await panel.locator( '.zb-icon-picker__empty' ).isVisible() );
 	await search.fill( 'shield check' );
@@ -37,6 +44,37 @@ export default async function ( ui, check ) {
 	check( '"No icon" takes it away', 0 === cleared.svg && t( 'No icon' ) === cleared.name, cleared );
 	await ui.undo();
 	check( 'and undo brings back the icon chosen before', 1 === await selected.locator( 'svg.zola-icon-box__svg' ).count() && ( await ui.save() ).includes( '"icon":"shield-check"' ) );
+
+	// One of the library, then an SVG of the site's own. The answer of the server is made up here, so nothing is added to the site (content-icons.php checks what it does).
+	await toggle.click();
+	await search.fill( 'anchor' );
+	await panel.locator( '[data-icon="anchor"]' ).click();
+	await ui.settled();
+	check( 'an icon of the library shows on the page like the others', 1 === await selected.locator( 'svg.zola-icon-box__svg' ).count() && 'anchor' === await toggle.locator( '.zb-icon-pick__name' ).textContent() );
+	const asked = [];
+	await page.route( /builder(\/|%2F)icons/, ( route ) => {
+		const url = new URL( route.request().url() );
+		asked.push( url.searchParams.get( '_method' ) + ' ' + ( route.request().postDataJSON().label || '' ) );
+		return route.fulfill( { json: 'DELETE' === url.searchParams.get( '_method' ) ? { removed: true } : { name: 'own-test', icon: { label: 'Test mark', box: '0 0 10 10', inside: '<circle cx="5" cy="5" r="4"/>' } } } );
+	} );
+	await toggle.click();
+	await panel.locator( 'input[type="file"]' ).setInputFiles( { name: 'Test mark.svg', mimeType: 'image/svg+xml', buffer: Buffer.from( '<svg/>' ) } );
+	await page.waitForFunction( () => 'Test mark' === document.querySelector( '.zb-icon-pick__name' ).textContent );
+	await toggle.click();
+	await search.fill( '' );
+	check( 'an SVG uploaded comes first, under its own heading, and is chosen', 'POST Test mark' === asked[ 0 ] && t( 'Your own' ) === await panel.locator( '.zb-icon-picker__heading' ).first().textContent() && 'true' === await panel.locator( '[data-icon="own-test"]' ).getAttribute( 'aria-pressed' ) );
+	const gone = panel.locator( '.zb-icon-picker__own .zb-btn', { hasText: t( 'Delete this icon' ) } );
+	await gone.click();
+	const sure = panel.locator( '.zb-icon-picker__own .zb-btn', { hasText: t( 'Really delete it from the site?' ) } );
+	check( 'deleting it asks once more', 1 === asked.length && await sure.isVisible() );
+	await sure.click();
+	await page.waitForFunction( () => ! document.querySelector( '[data-icon="own-test"]' ) );
+	check( 'then it is gone, from the element too', 'DELETE ' === asked[ 1 ] && t( 'No icon' ) === await toggle.locator( '.zb-icon-pick__name' ).textContent() );
+	await page.unroute( /builder(\/|%2F)icons/ );
+	await toggle.click();
+	await search.fill( 'shield check' );
+	await panel.locator( '[data-icon="shield-check"]' ).click();
+	await ui.settled();
 
 	// Button: an icon after the label.
 	await ui.add( 'zola_button' );

@@ -225,6 +225,27 @@
 	padding-block: 96px;
 }
 
+.zb-page-empty > p {
+	margin: 0 0 16px;
+}
+
+.zb-page-empty__btn.zb-page-empty__btn {
+	min-height: 40px;
+	margin: 4px;
+	padding: 8px 18px;
+	border: 1px solid #c3c9d4;
+	border-radius: 8px;
+	background: #fff;
+	color: #18181b;
+	font: 500 14px/1.4 sans-serif;
+	cursor: pointer;
+}
+
+.zb-page-empty__btn.zb-page-empty__btn:hover {
+	border-color: #3858e9;
+	color: #3858e9;
+}
+
 .zb-page-empty > .zb-insert__btn.zb-insert__btn {
 	position: static;
 	margin: 0 auto 12px;
@@ -244,34 +265,16 @@
 	box-shadow: inset 0 0 0 2px #3858e9;
 }
 
-/* Every tab shows while editing, under its own title. */
-.has-js .zola-el-tabs[data-zb-id] > .zola-el-tab[data-zb-id] {
-	display: block;
-	margin-block-start: 12px;
-	padding: 12px;
-	border: 1px dashed #94a3b8;
+/* The tabs are as on the page, on the one being edited; its edges show. */
+.zola-el-tabs[data-zb-id] > .zola-el-tab[data-zb-id] {
+	outline: 1px dashed #94a3b8;
+	outline-offset: 4px;
 }
 
-.has-js [data-zb-id] > .zola-el-tab__title {
-	display: block;
-	color: #64748b;
-	font: 600 13px/1.4 sans-serif;
-}
-
-/* Every slide shows while editing, stacked, so each one can be reached. */
-.zola-el-slider[data-zb-id] > .zola-el-slider__track {
-	display: block;
-	overflow: visible;
-	scroll-snap-type: none;
-}
-
+/* The slider is as on the page, on the slide being edited; the edges of each slide show. */
 .zola-el-slider[data-zb-id] > .zola-el-slider__track > .zola-el-slide[data-zb-id] {
-	margin-block-start: 12px;
-	border: 1px dashed #94a3b8;
-}
-
-.zola-el-slider[data-zb-id] > :is(.zola-el-slider__arrow, .zola-el-slider__controls) {
-	display: none;
+	outline: 1px dashed #94a3b8;
+	outline-offset: -1px;
 }
 
 /* Nothing is played while editing: the cover stands in for the video, and a click selects the element. */
@@ -283,6 +286,12 @@
 .zola-el-spacer[data-zb-id] {
 	background: repeating-linear-gradient(45deg, rgb(148 163 184 / 18%) 0 6px, transparent 6px 12px);
 }
+
+/* An element whose conditions leave it out for the product shown stays within reach too. */
+[data-zb-unmet] { opacity: .35; }
+
+/* Moved by dragging it (trackOver() in editor.js). */
+.zola-over[data-zb-id].zb-selected { cursor: move; }
 
 /* Elements hidden on the device being previewed stay within reach. */
 @media (min-width: 783px) {

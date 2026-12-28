@@ -7,7 +7,7 @@
  * contact page). It can apply only to visitors who are not signed in, so
  * customers with an account still buy and see prices.
  *
- * Theme mods: zola_catalog_mode (off, buy, price),
+ * Zola > Settings > Shop: zola_catalog_mode (off, buy, price),
  * zola_catalog_guests_only, zola_catalog_button_text, zola_catalog_button_url.
  *
  * @package Zola

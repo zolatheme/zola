@@ -19,7 +19,7 @@ function zola_builder_register_accordion_nav_element(): void {
 		'group'   => 'navigation',
 		'styles'  => array( 'zola-builder-nav' ),
 		'options' => array(
-			'menu'  => array( 'type' => 'select', 'label' => __( 'Menu', 'zola' ), 'default' => '', 'choices' => zola_builder_menu_choices() ),
+			'menu'  => array( 'type' => 'select', 'label' => __( 'Menu', 'zola' ), 'default' => '', 'choices' => zola_builder_menu_choices(), 'control' => 'menu' ),
 			'depth' => array( 'type' => 'number', 'label' => __( 'Levels', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 4 ),
 			'lines' => array( 'type' => 'toggle', 'label' => __( 'Lines between links', 'zola' ), 'default' => '1' ),
 			'label' => array( 'type' => 'text', 'label' => __( 'Name, for screen readers', 'zola' ) ),

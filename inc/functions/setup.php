@@ -141,7 +141,7 @@ function zola_register_sidebars(): void {
 }
 add_action( 'widgets_init', 'zola_register_sidebars' );
 
-/** Keep the WooCommerce loop settings available to site owners from the Customizer. */
+/** The columns and the number of products of the shop's lists, from Zola > Settings > Shop. */
 function zola_woocommerce_columns(): int {
 	return min( 4, max( 2, absint( get_theme_mod( 'zola_shop_columns', 3 ) ) ) );
 }
@@ -149,7 +149,7 @@ add_filter( 'loop_shop_columns', 'zola_woocommerce_columns' );
 
 function zola_woocommerce_products_per_page(): int {
 	$per_page = absint( get_theme_mod( 'zola_shop_per_page', 12 ) );
-	return in_array( $per_page, array( 6, 9, 12, 18, 24 ), true ) ? $per_page : 12;
+	return $per_page ? min( 100, $per_page ) : 12;
 }
 add_filter( 'loop_shop_per_page', 'zola_woocommerce_products_per_page', 20 );
 

@@ -35,17 +35,15 @@ function zola_builder_register_image_comparer_element(): void {
 add_action( 'init', 'zola_builder_register_image_comparer_element', 9 );
 
 function zola_builder_render_compare( array $atts ): string {
-	$before = absint( $atts['before'] );
-	$after  = absint( $atts['after'] );
-	if ( ! $before || ! $after || ! wp_attachment_is_image( $before ) || ! wp_attachment_is_image( $after ) ) {
+	if ( ! zola_builder_is_picture( $atts['before'] ) || ! zola_builder_is_picture( $atts['after'] ) ) {
 		return zola_builder_is_preview() ? '<div class="zola-el-compare zola-el-compare--empty"><p>' . esc_html( zola_builder_note( __( 'Choose the two pictures in the options.', 'zola' ) ) ) . '</p></div>' : '';
 	}
 	$start = (int) $atts['start'];
 	$alt   = $atts['alt'];
 	$sizes = zola_builder_image_sizes();
 	// No loading attribute: WordPress lazy-loads pictures itself, except the first ones on the page.
-	$first  = wp_get_attachment_image( $before, 'large', false, array( 'class' => 'zola-el-compare__image', 'alt' => '' === $alt ? $atts['before_label'] : sprintf( '%1$s (%2$s)', $alt, $atts['before_label'] ), 'sizes' => $sizes ) );
-	$second = wp_get_attachment_image( $after, 'large', false, array( 'class' => 'zola-el-compare__image', 'alt' => '' === $alt ? $atts['after_label'] : sprintf( '%1$s (%2$s)', $alt, $atts['after_label'] ), 'sizes' => $sizes ) );
+	$first  = zola_builder_picture( $atts['before'], 'large', array( 'class' => 'zola-el-compare__image', 'alt' => '' === $alt ? $atts['before_label'] : sprintf( '%1$s (%2$s)', $alt, $atts['before_label'] ), 'sizes' => $sizes ) );
+	$second = zola_builder_picture( $atts['after'], 'large', array( 'class' => 'zola-el-compare__image', 'alt' => '' === $alt ? $atts['after_label'] : sprintf( '%1$s (%2$s)', $alt, $atts['after_label'] ), 'sizes' => $sizes ) );
 	$labels = ( '' === $atts['before_label'] ? '' : '<span class="zola-el-compare__label zola-el-compare__label--before" aria-hidden="true">' . esc_html( $atts['before_label'] ) . '</span>' )
 		. ( '' === $atts['after_label'] ? '' : '<span class="zola-el-compare__label zola-el-compare__label--after" aria-hidden="true">' . esc_html( $atts['after_label'] ) . '</span>' );
 	return sprintf(

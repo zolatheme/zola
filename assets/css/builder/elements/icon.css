@@ -29,7 +29,7 @@
 .zola-el-icon__shape--circle,
 .zola-el-icon__shape--square {
 	padding: calc(var(--zb-icon-size, 48px) / 3);
-	background: var(--zb-icon-bg, #f3f4f6);
+	background: var(--zb-icon-bg, var(--zola-surface-soft, #f3f4f6));
 }
 
 .zola-el-icon__shape--circle {

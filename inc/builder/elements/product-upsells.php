@@ -20,6 +20,7 @@ function zola_builder_register_product_upsells_element(): void {
 		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),
 		'help'      => __( 'The products set as up-sells of the product shown (Product data > Linked products).', 'zola' ),
 		'options'   => array(

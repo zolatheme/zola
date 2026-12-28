@@ -17,8 +17,10 @@ function zola_builder_register_row_element(): void {
 		'group'     => 'layout',
 		'container' => true,
 		'options'   => array(
-			'gap'    => array( 'type' => 'length', 'label' => __( 'Column gap', 'zola' ), 'default' => '24px', 'responsive' => true ),
+			'gap'    => array( 'type' => 'length', 'label' => __( 'Column gap', 'zola' ), 'placeholder' => '24px', 'responsive' => true ),
 			'valign' => array( 'type' => 'select', 'label' => __( 'Vertical align', 'zola' ), 'default' => 'top', 'choices' => array( 'top' => __( 'Top', 'zola' ), 'center' => __( 'Center', 'zola' ), 'bottom' => __( 'Bottom', 'zola' ) ), 'control' => 'buttons' ),
+			// Handed down to its columns (zola_builder_hand_down()).
+			'turned' => array( 'type' => 'select', 'label' => __( 'Last column first', 'zola' ), 'choices' => array( '' => __( 'Never', 'zola' ), 'mobile' => __( 'On phones', 'zola' ), 'tablet' => __( 'On phones and tablets', 'zola' ) ) ),
 		),
 		'children'  => array( 'zola_col' ),
 		'preset'    => array(

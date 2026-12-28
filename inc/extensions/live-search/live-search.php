@@ -10,7 +10,7 @@
  * Results come from the public, read-only GET zola/v1/search, which only
  * lists published posts a search would show anyway.
  *
- * Turned on or off, and narrowed to products, in Customizer > Header > Search.
+ * Turned on or off, and narrowed to products, in Zola > Settings > Modules and Customizer > Header > Search.
  *
  * @package Zola
  */
@@ -234,7 +234,7 @@ function zola_live_search_item( WP_Post $post ): array {
 }
 
 /**
- * Settings in Customizer > Header > Search.
+ * Settings in Zola > Settings > Modules and Customizer > Header > Search.
  *
  * @param WP_Customize_Manager $wp_customize The Customizer.
  */

@@ -19,7 +19,7 @@ function zola_editor_colors(): array {
 		'zola-paper'     => array( __( 'Page background', 'zola' ), zola_get_theme_mod_color_value( 'zola_paper_color', '#ffffff' ) ),
 		'zola-soft'      => array( __( 'Soft background', 'zola' ), '#f5f6f7' ),
 		'zola-white'     => array( __( 'White', 'zola' ), '#ffffff' ),
-	);
+	) + array_column( array_map( static fn( array $color ): array => array( 'zola-' . $color['slug'], array( $color['label'], $color['value'] ) ), zola_palette()['custom'] ), 1, 0 );
 }
 
 /** Enable wide blocks, the theme palette and editor styles. */
@@ -44,7 +44,9 @@ add_action( 'after_setup_theme', 'zola_block_editor_setup', 20 );
 function zola_palette_css(): string {
 	$css = '';
 	foreach ( zola_editor_colors() as $slug => $color ) {
-		$css .= sprintf(
+		// Through its variable where it has one, so it follows a dark page.
+		$color[1] = 'zola-white' === $slug ? $color[1] : 'var(--' . ( 'zola-soft' === $slug ? 'zola-surface-soft' : $slug ) . ',' . $color[1] . ')';
+		$css     .= sprintf(
 			'.has-%1$s-color{color:%2$s!important}.has-%1$s-background-color{background-color:%2$s!important}.has-%1$s-border-color{border-color:%2$s!important}',
 			$slug,
 			$color[1]
@@ -63,9 +65,9 @@ function zola_enqueue_block_styles(): void {
 	$css = zola_palette_css();
 	if ( is_admin() ) {
 		$typography = zola_get_typography_settings();
-		zola_enqueue_google_fonts( $typography );
+		zola_enqueue_fonts( $typography );
 		// Only variables and canvas-scoped rules: this stylesheet also loads in the admin page around the canvas.
-		$css .= zola_css_variables( $typography ) . zola_typography_css_variables( $typography );
+		$css .= zola_css_variables( $typography ) . zola_typography_css_variables( $typography ) . zola_colors_css();
 		$css .= ':root{--zola-gutter:clamp(20px,4vw,48px);}@media(max-width:782px){:root{--zola-gutter:22px;}}';
 		$heading_weight = zola_typography_weight_value( $typography['headings_weight'] );
 		if ( $heading_weight ) {
@@ -198,13 +200,7 @@ add_action( 'init', 'zola_register_block_shortcodes' );
 
 /** Return the saved Block chosen as the site footer, or 0 for the theme footer. */
 function zola_footer_block_id(): int {
-	$block_id = absint( get_theme_mod( 'zola_footer_block', 0 ) );
-	if ( ! $block_id ) {
-		return 0;
-	}
-	$block_id = zola_get_translated_post_id( $block_id );
-	$block    = get_post( $block_id );
-	return $block && 'wp_block' === $block->post_type && 'publish' === $block->post_status ? $block_id : 0;
+	return zola_site_template_id( 'footer' );
 }
 
 /** Render the selected footer Block in place of the theme footer. */

@@ -9,8 +9,7 @@ export default async function ( ui, check ) {
 	await frame.locator( 'template[data-zb-start]' ).waitFor( { state: 'attached' } );
 	await ui.settled();
 	check( 'a saved Block opens with the site around it', 1 === await frame.locator( 'header' ).count() && 0 === await page.locator( '.zb-menu__item', { hasText: t( 'View page' ) } ).count() );
-	await ui.tab( 1 );
-	await page.locator( '[data-template="stats"]' ).click();
+	await ( await ui.design( 'stats' ) ).click();
 	await ui.settled();
 	const stored = await ui.save( block.id );
 	check( 'the Block is stored', stored.includes( '<!-- wp:zola/counter' ) && stored.startsWith( '<!-- wp:zola/section' ), stored );

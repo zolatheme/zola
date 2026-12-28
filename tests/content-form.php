@@ -70,7 +70,7 @@ $keep = static function ( $id, $post ) use ( &$kept ) {
 };
 add_action( 'wp_insert_post', $keep, 10, 2 );
 $limit = 'zola_form_' . md5( (string) ( $_SERVER['REMOTE_ADDR'] ?? '' ) . wp_salt( 'nonce' ) );
-$form  = static function ( string $atts ) use ( $html, $fields ): string {
+$form  = static function ( string $atts ) use ( $html, &$fields ): string {
 	preg_match( '~name="_zola_form" value="([^"]+)"~', $html( '[zola_form ' . $atts . ']' . $fields . '[/zola_form]' ), $found );
 	return (string) ( $found[1] ?? '' );
 };
@@ -114,6 +114,89 @@ zola_check( 'keep: to the dashboard only sends no email', 200 === $answer->get_s
 $stored = count( $kept );
 $answer = $send( $form( 'keep="email"' ) );
 zola_check( 'keep: by email only keeps nothing', 200 === $answer->get_status() && $stored === count( $kept ) && $count + 1 === count( $mails ) );
+
+// What a form can be: a name for it, no name asked, one line, and hints inside.
+$line = $html( '[zola_form title="Letters" ask_name="none" message="none" columns="line" labels="inside" consent="1" agree="Yes, write to me" keep="email"][zola_form_field label="Plan" type="select" choices="A,B" required="1"][/zola_form_field][/zola_form]' );
+zola_check( 'one line: an email address alone, its label inside it', ! str_contains( $line, 'name="name"' ) && str_contains( $line, 'zola-el-form--line zola-el-form--inside' ) && 1 === preg_match( '~<input placeholder="' . preg_quote( __( 'Email', 'zola' ), '~' ) . ' \*"[^>]* name="email"~', $line ), $line );
+zola_check( 'one line: a list shows its label as its first line', str_contains( $line, '<option value="">Plan *</option>' ), $line );
+zola_check( 'one line: the button comes before what goes under it', strpos( $line, 'type="submit"' ) < strpos( $line, 'name="consent"' ) && strpos( $line, 'name="consent"' ) < strpos( $line, 'role="status"' ), $line );
+zola_check( 'consent: in words of one’s own', str_contains( $line, 'Yes, write to me' ) && ! str_contains( $line, __( 'I agree that my details are kept to answer my message.', 'zola' ) ), $line );
+$count  = count( $mails );
+$sealed = $form( 'title="Letters" ask_name="none" message="none" keep="both"' );
+$answer = $send( $sealed, array( 'name' => 'Not asked', 'message' => 'Not asked' ) );
+$data   = zola_messages_data( end( $kept ) );
+$last   = end( $mails );
+zola_check( 'no name asked: none is taken, and a reply goes to the address alone', 200 === $answer->get_status() && '' === $data['name'] && '' === $data['message'] && ! str_contains( $last['message'], 'Not asked' ) && array( 'Reply-To: <zola-test-form@example.invalid>' ) === $last['headers'], wp_json_encode( $last ) );
+zola_check( 'the form’s name is kept with its message', 'Letters' === $data['form'] && 'Letters' === get_post_meta( end( $kept ), '_zola_form_name', true ) && in_array( 'Letters', zola_messages_forms(), true ) );
+$listed = get_posts( array( 'post_type' => ZOLA_MESSAGE_TYPE, 'post_status' => 'private', 'fields' => 'ids', 'posts_per_page' => -1 ) + zola_messages_form_query( 'Letters' ) );
+zola_check( 'messages: those of one form alone', in_array( end( $kept ), $listed, true ) && ! in_array( $kept[0], $listed, true ) );
+$answer = $send( $form( 'ask_name="optional" message="none"' ), array( 'name' => '', 'email' => 'x' ) );
+zola_check( 'the error names only what is asked for', __( 'Please fill in a valid email address.', 'zola' ) === ( $answer->get_data()['message'] ?? '' ) );
+
+// A field that waits for the answer to one before it.
+$fields_kept = $fields;
+$fields      = '[zola_form_field label="Size" type="select" choices="S, M, Other"][/zola_form_field]'
+	. '[zola_form_field label="Which" required="1" when="Size = Other"][/zola_form_field]'
+	. '[zola_form_field label="Why" type="radio" choices="X,Y" required="1" when="Which"][/zola_form_field]'
+	. '[zola_form_field label="Lost" when="Nothing like it"][/zola_form_field]';
+$out = $html( '[zola_form]' . $fields . '[/zola_form]' );
+zola_check( 'waiting: the page says for what, and it is not required until then', str_contains( $out, 'data-is="Other" data-when="1"' ) && str_contains( $out, 'data-is="" data-when="2"' ) && 2 === substr_count( $out, 'data-when=' ) && 3 === substr_count( $out, 'data-required' ) && 0 === preg_match( '~name="field_[23]"[^>]* required[ >]~', $out ), $out );
+$waits  = $form( 'keep="dashboard"' );
+$answer = $send( $waits, array( 'field_1' => 'M', 'field_2' => 'Sneaked in', 'field_3' => '' ) );
+$data   = zola_messages_data( end( $kept ) );
+zola_check( 'waiting: one that was not shown is not required, and nothing is taken for it', 200 === $answer->get_status() && array( 'Size', 'Lost' ) === array_column( $data['fields'], 'label' ), wp_json_encode( $data ) );
+$answer = $send( $waits, array( 'field_1' => 'Other', 'field_2' => '' ) );
+zola_check( 'waiting: once shown it is required', 400 === $answer->get_status() && str_contains( $answer->get_data()['message'], 'Which' ) );
+$answer = $send( $waits, array( 'field_1' => 'Other', 'field_2' => 'XXL', 'field_3' => 'Y' ) );
+zola_check( 'waiting: one after another', 200 === $answer->get_status() && array( 'Other', 'XXL', 'Y', '' ) === array_column( zola_messages_data( end( $kept ) )['fields'], 'value' ), wp_json_encode( $answer->get_data() ) );
+$fields = '[zola_form_field label="Gone" show_if="visitor out" required="1"][/zola_form_field][zola_form_field label="Here"][/zola_form_field]';
+$answer = $send( $form( 'keep="dashboard"' ), array( 'field_1' => 'Hi' ) );
+zola_check( 'a field left out by its display conditions is not asked for', 200 === $answer->get_status() && array( array( 'label' => 'Here', 'value' => 'Hi' ) ) === zola_messages_data( end( $kept ) )['fields'], wp_json_encode( $answer->get_data() ) );
+$fields = $fields_kept;
+zola_check( 'answer: a time of day', '09:30' === $value( array( 'type' => 'time' ), '09:30' ) && null === $value( array( 'type' => 'time' ), '24:00' ) && null === $value( array( 'type' => 'time' ), '9:30' ) );
+
+// After sending: another page, and a thank-you.
+$answer = $send( $form( 'keep="dashboard" goto="https://example.com/thanks"' ) );
+zola_check( 'after: the page to go to comes with the answer', 'https://example.com/thanks' === $answer->get_data()['goto'] );
+$answer = $send( $form( 'keep="dashboard"' ), array( 'goto' => 'https://evil.example', '_zola_back' => 'https://evil.example' ) );
+zola_check( 'after: never from what was sent', '' === $answer->get_data()['goto'] );
+$forget = static fn(): bool => delete_transient( 'zola_reply_' . md5( 'zola-test-form@example.invalid' . wp_salt( 'nonce' ) ) );
+$forget();
+$count  = count( $mails );
+$thanks = $form( 'keep="dashboard" reply="1" reply_subject="Hi {name}" reply_text="Dear {name}, from {site}."' );
+$send( $thanks );
+$last = end( $mails );
+zola_check( 'thank-you: to the sender, in the owner’s words', $count + 1 === count( $mails ) && 'zola-test-form@example.invalid' === $last['to'] && 'Hi Ann' === $last['subject'] && 'Dear Ann, from ' . wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) . '.' === $last['message'], wp_json_encode( $last ) );
+$send( $thanks );
+zola_check( 'thank-you: one an hour to an address', $count + 1 === count( $mails ) );
+$forget();
+$send( $form( 'keep="dashboard" reply="1"' ), array( 'name' => 'Buy at www.spam.example now', 'message' => 'Spam text' ) );
+$last = end( $mails );
+zola_check( 'thank-you: carries nothing that was sent', $count + 2 === count( $mails ) && ! str_contains( $last['subject'] . $last['message'], 'spam' ) && ! str_contains( $last['message'], 'Spam text' ) && ! str_contains( $last['message'], '{' ), wp_json_encode( $last ) );
+$forget();
+
+// Where messages go when a form names nobody, and how long they are kept.
+zola_with_theme_mods( array( 'zola_form_to' => 'desk@example.com' ), static function () use ( $send, $form, &$mails ): void {
+	$send( $form( 'keep="email"' ) );
+	$first = end( $mails )['to'];
+	$send( $form( 'keep="email" to="team@example.com"' ) );
+	zola_check( 'to: the site’s address, unless the form has its own', 'desk@example.com' === $first && 'team@example.com' === end( $mails )['to'] );
+} );
+$send( $form( 'keep="dashboard"' ) );
+$old = end( $kept );
+wp_update_post( array( 'ID' => $old, 'post_date' => '2020-01-01 10:00:00', 'post_date_gmt' => '2020-01-01 10:00:00', 'edit_date' => true ) );
+$tidy = has_action( 'zola_messages_tidy', 'zola_messages_tidy' );
+zola_messages_tidy();
+zola_check( 'old messages: kept while the site sets no limit', false !== $tidy && null !== get_post( $old ) );
+$others = count( get_posts( array( 'post_type' => ZOLA_MESSAGE_TYPE, 'post_status' => array( 'private', 'trash' ), 'fields' => 'ids', 'posts_per_page' => -1, 'exclude' => $kept ) ) );
+if ( 0 === $others ) {
+	zola_with_theme_mods( array( 'zola_messages_days' => 30 ), 'zola_messages_tidy' );
+	zola_check( 'old messages: deleted after the days set, newer ones stay', null === get_post( $old ) && null !== get_post( $kept[0] ) );
+}
+wp_delete_post( $old, true );
+// Changing its date counted it a second time.
+$kept   = array_values( array_diff( $kept, array( $old ) ) );
+$stored = count( $kept );
 
 $mail   = false;
 $answer = $send( $both );
@@ -168,7 +251,7 @@ zola_check( 'messages csv: the button is offered on the Messages list only', fal
 
 // Privacy tools.
 $export = zola_messages_export( 'zola-test-form@example.invalid' );
-$names  = array_column( $export['data'][0]['data'] ?? array(), 'name' );
+$names  = array_column( array_merge( ...array_column( $export['data'], 'data' ) ), 'name' );
 zola_check( 'privacy: messages are exported by email address', count( $export['data'] ) === count( $kept ) && $export['done'] && in_array( 'Size', $names, true ) );
 zola_check( 'privacy: the tools are registered', isset( apply_filters( 'wp_privacy_personal_data_exporters', array() )['zola-messages'], apply_filters( 'wp_privacy_personal_data_erasers', array() )['zola-messages'] ) );
 $erase = zola_messages_erase( 'zola-test-form@example.invalid' );

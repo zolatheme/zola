@@ -9,7 +9,7 @@
  * address follows, so Back, a new tab and a shared link still work, and every
  * filter is a plain link or form without the script.
  *
- * Theme mods: zola_shop_filters (off, sidebar, panel) and
+ * Zola > Settings > Shop: zola_shop_filters (off, sidebar, panel) and
  * zola_shop_ajax_filters.
  *
  * @package Zola

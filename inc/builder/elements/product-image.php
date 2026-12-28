@@ -1,7 +1,7 @@
 <?php
 /**
  * Zola Builder element: Product Image — the product's main picture, with the
- * sale badge, linked to the product in a list, and its second picture shown
+ * badges, linked to the product in a list, and its second picture shown
  * when pointed at.
  *
  * @package Zola
@@ -22,7 +22,7 @@ function zola_builder_register_product_image_element(): void {
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'ratio'  => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'default' => '1/1', 'choices' => array( '' => __( 'As uploaded', 'zola' ), '1/1' => __( 'Square', 'zola' ), '3/4' => __( 'Portrait', 'zola' ), '4/3' => __( 'Landscape', 'zola' ) ) ),
-			'badge'  => array( 'type' => 'toggle', 'label' => __( 'Show the sale badge', 'zola' ), 'default' => '1' ),
+			'badge'  => array( 'type' => 'toggle', 'label' => __( 'Show the badges (sale, new, sold out …)', 'zola' ), 'default' => '1' ),
 			'hover'  => array( 'type' => 'toggle', 'label' => __( 'Show the second picture when pointed at', 'zola' ), 'default' => '1' ),
 			'link'   => array( 'type' => 'toggle', 'label' => __( 'Link to the product', 'zola' ), 'default' => '1' ),
 			'radius' => array( 'type' => 'length', 'label' => __( 'Corner radius', 'zola' ), 'default' => '8px' ),
@@ -50,11 +50,8 @@ function zola_builder_render_product_image( array $atts ): string {
 	if ( '' !== $atts['link'] && ( $in_list || ! ( function_exists( 'is_product' ) && is_product() ) ) ) {
 		$html = '<a class="zola-el-product-image__link" href="' . esc_url( $product->get_permalink() ) . '"' . ( $in_list ? ' tabindex="-1" aria-hidden="true"' : ' aria-label="' . esc_attr( $name ) . '"' ) . '>' . $html . '</a>';
 	}
-	$badge = '';
-	if ( '' !== $atts['badge'] && $product->is_on_sale() ) {
-		$badge = (string) apply_filters( 'woocommerce_sale_flash', '<span class="onsale">' . esc_html__( 'Sale!', 'zola' ) . '</span>', get_post( $product->get_id() ), $product );
-	}
+	$badge = '' === $atts['badge'] ? '' : zola_product_badges_html( $product );
 	$ratio = in_array( $atts['ratio'], array( '1/1', '3/4', '4/3' ), true ) ? $atts['ratio'] : '';
 	$style = zola_builder_style( array( '--zb-ratio' => $ratio, '--zb-radius' => $atts['radius'] ) );
-	return '<figure class="zola-el-product-image' . ( '' === $ratio ? '' : ' zola-el-product-image--ratio' ) . '"' . zola_builder_style_attr( $style ) . '>' . wp_kses_post( $badge ) . $html . '</figure>';
+	return '<figure class="zola-el-product-image' . ( '' === $ratio ? '' : ' zola-el-product-image--ratio' ) . '"' . zola_builder_style_attr( $style ) . '>' . $badge . $html . '</figure>';
 }

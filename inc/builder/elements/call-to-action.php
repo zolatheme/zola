@@ -14,6 +14,7 @@ function zola_builder_register_call_to_action_element(): void {
 	zola_builder_register_element( 'zola_cta', array(
 		'title'   => __( 'Call to Action', 'zola' ),
 		'icon'    => 'speakerphone',
+		'bundles' => array( 'colors' ),
 		'options' => array(
 			'heading'        => array( 'type' => 'text', 'label' => __( 'Heading', 'zola' ) ),
 			'level'          => array( 'type' => 'select', 'label' => __( 'Heading level', 'zola' ), 'default' => '2', 'choices' => zola_builder_choices( 'level' ) ),
@@ -23,8 +24,6 @@ function zola_builder_register_call_to_action_element(): void {
 			'secondary_link' => array( 'type' => 'url', 'label' => __( 'Second button link', 'zola' ) ),
 			'new_tab'        => array( 'type' => 'toggle', 'label' => __( 'Open in a new tab', 'zola' ) ),
 			'layout'         => array( 'type' => 'select', 'label' => __( 'Layout', 'zola' ), 'default' => 'inline', 'choices' => array( 'inline' => __( 'Buttons beside the text', 'zola' ), 'stacked' => __( 'Buttons below the text', 'zola' ) ) ),
-			'bg'             => array( 'type' => 'color', 'label' => __( 'Background', 'zola' ) ),
-			'color'          => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
 		),
 		'content' => array( 'type' => 'rich', 'label' => __( 'Text', 'zola' ), 'target' => 'zola-cta__description' ),
 		'styles'  => array( 'zola-builder-cta' ),
@@ -45,19 +44,15 @@ function zola_builder_render_cta( array $atts, string $inner ): string {
 	foreach ( array( 'primary', 'secondary' ) as $variant ) {
 		$href = esc_url( $atts[ $variant . '_link' ] );
 		if ( '' !== $atts[ $variant ] && '' !== $href ) {
-			$buttons .= '<a class="zola-cta__button zola-cta__button--' . $variant . '" href="' . $href . '"' . $target . '>' . esc_html( $atts[ $variant ] ) . '</a>';
+			$buttons .= '<a class="zola-el-button zola-el-button--' . $variant . '" href="' . $href . '"' . $target . '>' . esc_html( $atts[ $variant ] ) . '</a>';
 		}
 	}
 	if ( '' === $heading . $text . $buttons ) {
 		return '';
 	}
 
-	$style = zola_builder_style( array(
-		'background-color' => zola_builder_color( $atts['bg'] ),
-		'color'            => zola_builder_color( $atts['color'] ),
-	) );
-	$class = 'zola-cta zola-cta--' . $atts['layout'] . ( '' !== $atts['color'] ? ' zola-el-colored' : '' );
-	$html  = '<div class="' . esc_attr( $class ) . '"' . zola_builder_style_attr( $style ) . '>';
+	$parts = zola_builder_bundle_parts( 'zola_cta', $atts );
+	$html  = '<div class="' . esc_attr( 'zola-cta zola-cta--' . $atts['layout'] . $parts['class'] ) . '"' . zola_builder_style_attr( zola_builder_style( $parts['style'] ) ) . '>';
 	if ( '' !== $heading . $text ) {
 		$html .= '<div class="zola-cta__text">';
 		if ( '' !== $heading ) {

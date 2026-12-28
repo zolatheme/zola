@@ -73,6 +73,34 @@ export default async function ( ui, check ) {
 	const csvText = await csv.text();
 	check( 'the CSV file holds the message, with a column for each field', /^text\/csv/.test( csv.headers()[ 'content-type' ] || '' ) && /attachment/.test( csv.headers()[ 'content-disposition' ] || '' ) && csvText.includes( sender ) && csvText.split( '\n' )[ 0 ].includes( 'Size' ), csv.headers()[ 'content-type' ] );
 	check( 'no script errors on these pages', 0 === errors.length, errors.join( '\n' ) );
+
+	// A form in one line, with a field that waits for the answer to the one before it, and a page to go to.
+	fixture( 'append', site.page, `
+
+<!-- wp:shortcode -->
+[zola_section anchor="line-test"][zola_form title="Letters" keep="dashboard" ask_name="none" message="none" columns="line" labels="inside" goto="${ address }#line-test"][zola_form_field label="Size" type="select" choices="S, Other"][/zola_form_field][zola_form_field label="Which" required="1" when="Size = Other"][/zola_form_field][/zola_form][/zola_section]
+<!-- /wp:shortcode -->` );
+	await live.goto( address );
+	const ready = Date.now();
+	const line = live.locator( '#line-test form.zola-el-form' );
+	const which = line.locator( '[name="field_2"]' );
+	const box = ( locator ) => locator.boundingBox();
+	check( 'a field that waits is not there at first', ! await which.isVisible() && await which.isDisabled() );
+	await line.locator( '[name="email"]' ).fill( sender );
+	const email = await box( line.locator( '[name="email"]' ) );
+	const go = await box( line.locator( 'button[type="submit"]' ) );
+	check( 'the button is on the line of the email address, as tall', Math.abs( go.y + go.height - email.y - email.height ) <= 2 && go.x > email.x + email.width, JSON.stringify( [ email, go ] ) );
+	await line.locator( '[name="field_1"]' ).selectOption( 'Other' );
+	check( 'it shows, and is asked for, once the answer is given', await which.isVisible() && await which.evaluate( ( node ) => node.required && ! node.disabled ) );
+	await line.locator( '[name="field_1"]' ).selectOption( 'S' );
+	check( 'another answer takes it away', ! await which.isVisible() );
+	await live.locator( '#line-test' ).screenshot( { path: path.join( output, 'form-line.png' ) } );
+	await live.waitForTimeout( Math.max( 0, 3500 - ( Date.now() - ready ) ) );
+	fixture( 'forget-sends' );
+	await Promise.all( [ live.waitForURL( /#line-test$/ ), line.locator( 'button[type="submit"]' ).click() ] );
+	check( 'after sending, the page chosen opens', live.url().endsWith( '#line-test' ) );
+	await live.goto( site.admin + 'edit.php?post_type=zola_message&zola_form_name=Letters' );
+	check( 'the messages can be listed by form', 1 === await row.count() && 1 === await row.locator( '.column-zola_form', { hasText: 'Letters' } ).count() && 1 === await live.locator( '#zola-form-name option:checked', { hasText: 'Letters' } ).count() );
 	await live.close();
 
 	// In the builder: points are dragged, added with a double-click and moved with the arrow keys.
@@ -134,6 +162,23 @@ export default async function ( ui, check ) {
 	await ui.field( 'choices' ).locator( 'input' ).fill( 'Red, Blue' );
 	await ui.settled();
 	check( 'it becomes a list with the choices given', 3 === await editing.locator( 'select option' ).count() );
+
+	// A second one waits for an answer to the first.
+	await page.locator( '.zb-back' ).click();
+	await frame.locator( `[data-zb-id="${ formId }"]` ).click( { position: { x: 4, y: 4 } } );
+	await page.locator( '.zb-add-child' ).click();
+	await ui.settled();
+	const ask = page.locator( '[data-field="when"]' );
+	await ask.locator( 'select' ).first().selectOption( { label: t( 'After an answer to “%s”' ).replace( '%s', t( 'New field' ) ) } );
+	await ask.locator( 'select' ).nth( 1 ).selectOption( 'Blue' );
+	await ui.settled();
+	check( 'a field is told what it waits for', 1 === await editing.locator( '[data-when="1"][data-is="Blue"]' ).count() );
 	await ui.shot( 'form-editor' );
+
+	// The form once, for every page: the dialog opens with the Synced Block chosen.
+	await frame.locator( `[data-zb-id="${ formId }"]` ).click( { position: { x: 4, y: 4 } } );
+	await page.locator( '.zb-more', { hasText: t( 'Use this %s on other pages too' ).split( '%s' )[ 0 ].trim() } ).click();
+	check( 'a form offers to be one Block for many pages', await page.locator( '.zb-dialog [value="sync"]' ).isChecked() );
+	await page.keyboard.press( 'Escape' );
 	await ui.save();
 }

@@ -9,26 +9,37 @@ A fast multipurpose WordPress theme with its own live drag-and-drop page builder
 **Zola Builder**: a page builder inside the theme. Lay a page out on the page itself: drag elements in, type on the page, and see every change as visitors will. No page builder plugin needed.
 
 - more than 125 elements in seven groups: layout, content, media, interactive, header and navigation, dynamic content and shop
-- ready-made sections, saved items and saved Blocks
+- a library of 102 designs in your colors and fonts: sections, headers, footers, mega menus, popups and shop pages
 - separate desktop, tablet and phone values, and hiding per device
-- display conditions: signed in or not, a role, start and end dates, a language
-- animations on scroll, global colors and site styles
+- display conditions joined with and/or: signed in or not, a role, start and end dates, a language, and the product shown (stock, price, discount, category)
+- Synced Blocks: change a part once and it changes on every page that shows it
+- sliders that slide or fade, sideways or up, from any list of posts, products or pictures
+- animations on scroll, one after another or tied to the scrolling, parallax, and elements laid over others
+- hover looks, gradients, background videos and patterns
+- site styles: colors, fonts, buttons, form fields, layout and CSS for the whole site, shown on the page as they change, and the values each element starts from
+- dark mode, with a dark value for each color
 - undo and redo, keyboard shortcuts, copy and paste between pages
 - pages stored as readable block markup with real HTML inside, so their words stay on the page even without the theme
 
 **Site building**
 
 - Header Builder in the Customizer, and a header for each page (solid, or over the first section)
-- site templates made in the builder: header, single posts, blog and archives, search results, the 404 page, product pages and the shop
-- mega menus, popups and starter sites (a business, studio, blog or shop site in one step)
-- live search, Load more and infinite scroll, lightbox, cookie notice, maintenance and coming-soon modes
+- site templates made in the builder: header, footer, single posts, blog and archives, search results, the 404 page, product pages and the shop, for everything or for one category or item
+- new pages created, published and set as the homepage without leaving the builder
+- one Settings screen that turns features on and off
+- headers and footers made in the builder, menus with tags, icons and mega menus, and popups
+- starter sites (business, studio, shop, café, app or blog): seen with your logo and colors first, added in one step, and removed again if you change your mind
+- saved items and saved Blocks to use again
+- live search, Load more and infinite scroll, lightbox, cookie notice, maintenance and coming-soon modes (with a secret link for clients)
 - contact forms with fields of your own; messages kept in the dashboard and downloaded as CSV
 
 **WooCommerce**
 
 - product, shop, cart, checkout, thank-you and account pages laid out in the builder, with ready-made layouts
-- swatches, wishlist, quantity deals, free shipping bar and estimated delivery
-- filters that work without reloading, sticky Add to cart bar, quick view and catalog mode
+- discounts without a coupon, in **Zola > Shop rules**: sales by date or weekday, prices by quantity, buy some and get some free or for less, and free gifts, with examples in your own prices before you save
+- how many of a product can be ordered, delivery dates from your working days and holidays, and badges with your own words
+- a cart that opens at the side, and a quick view you can design in the builder
+- swatches, wishlist, free shipping bar, filters that work without reloading, sticky Add to cart bar and catalog mode
 
 **Speed and search engines**
 
@@ -59,7 +70,7 @@ From a zip:
 
 1. In the dashboard, go to **Appearance > Themes > Add New Theme > Upload Theme** and choose the Zola zip file.
 2. Activate Zola, or a child theme of it if you plan to change its files.
-3. Open **Zola > Starter sites** to add a ready-made site, or open any page and choose **Edit with Zola Builder**.
+3. Open **Zola > Starter sites** to add a whole site, or open any page and choose **Edit with Zola Builder**.
 4. For a shop, install WooCommerce, open its Cart, Checkout and My account pages in Zola Builder, add a layout from **Sections**, and turn on at least one payment method.
 
 From the repository:

@@ -1,5 +1,5 @@
 <?php
-/** Zola dashboard and homepage shortcuts. */
+/** The Zola dashboard, its simple screens and the shortcuts to the homepage. */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -16,6 +16,7 @@ function zola_add_admin_page(): void {
 		3
 	);
 	add_submenu_page( 'zola', __( 'Theme Options', 'zola' ), __( 'Theme Options', 'zola' ), 'edit_theme_options', 'zola-theme-options', 'zola_render_theme_options_page' );
+	add_submenu_page( 'zola', __( 'Settings', 'zola' ), __( 'Settings', 'zola' ), 'edit_theme_options', 'zola-settings', 'zola_render_settings_page' );
 	add_submenu_page( 'zola', __( 'Header Builder', 'zola' ), __( 'Header Builder', 'zola' ), 'edit_theme_options', 'zola-header-builder', 'zola_open_header_builder' );
 	add_submenu_page( 'zola', __( 'Site Builder', 'zola' ), __( 'Site Builder', 'zola' ), 'edit_theme_options', 'zola-site-builder', 'zola_render_site_builder_page' );
 	add_submenu_page( 'zola', __( 'Features', 'zola' ), __( 'Features', 'zola' ), 'edit_theme_options', 'zola-features', 'zola_render_features_page' );
@@ -69,29 +70,31 @@ function zola_render_theme_options_page(): void {
 		<p class="description"><?php esc_html_e( 'Open the right editor for each shared site setting.', 'zola' ); ?></p>
 		<div class="zola-admin-grid">
 			<section class="zola-admin-card"><h2><?php esc_html_e( 'Global Design', 'zola' ); ?></h2><p><?php esc_html_e( 'Colors, typography, widths, blog layout and theme header/footer settings.', 'zola' ); ?></p><a class="button button-primary" href="<?php echo esc_url( $customizer_url ); ?>"><?php esc_html_e( 'Open Customizer', 'zola' ); ?></a></section>
-			<section class="zola-admin-card"><h2><?php esc_html_e( 'Header & Footer', 'zola' ); ?></h2><p><?php esc_html_e( 'Open the Header Builder and the footer settings from one place.', 'zola' ); ?></p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=zola-site-builder' ) ); ?>"><?php esc_html_e( 'Open Site Builder', 'zola' ); ?></a></section>
+			<section class="zola-admin-card"><h2><?php esc_html_e( 'Site templates', 'zola' ); ?></h2><p><?php esc_html_e( 'Templates for the header, footer, posts, lists and the page not found.', 'zola' ); ?></p><a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=zola-site-builder' ) ); ?>"><?php esc_html_e( 'Open Site Builder', 'zola' ); ?></a></section>
 			<section class="zola-admin-card"><h2><?php esc_html_e( 'WordPress Menus', 'zola' ); ?></h2><p><?php esc_html_e( 'Create menus here, then assign them to the theme locations.', 'zola' ); ?></p><a class="button" href="<?php echo esc_url( $menus_url ); ?>"><?php esc_html_e( 'Manage Menus', 'zola' ); ?></a></section>
 		</div>
 	</div>
 	<?php
 }
 
-/** Describe the theme features available in this free release. */
+/** Describe what the theme can do. */
 function zola_render_features_page(): void {
 	if ( ! current_user_can( 'edit_theme_options' ) ) {
 		return;
 	}
 	$features = array(
-		__( 'Block editor pages', 'zola' ) => __( 'Build page content with the WordPress block editor. The theme does not insert a fixed business homepage.', 'zola' ),
-		__( 'Header and Footer', 'zola' ) => __( 'Build one responsive site-wide header with Header Builder and set the footer menu and copyright text in the Customizer.', 'zola' ),
+		__( 'Zola Builder', 'zola' ) => __( 'Build pages, posts, Blocks and popups on the page itself: drag elements in, choose from the designs, and see every change at once.', 'zola' ),
+		__( 'Site templates', 'zola' ) => __( 'Design the header, footer, single posts, the blog, search results and the page not found in Zola Builder, also for one category only.', 'zola' ),
 		__( 'Blog and archive layouts', 'zola' ) => __( 'Choose grid, list or cover cards, columns, excerpts, metadata and sidebar settings.', 'zola' ),
 		__( 'WooCommerce support', 'zola' ) => __( 'Use the shared theme layout with WooCommerce product grids and gallery support.', 'zola' ),
+		__( 'Shop rules', 'zola' ) => __( 'Discounts without a coupon, order quantities, delivery dates and badges for the products you choose, in Zola > Shop rules.', 'zola' ),
+		__( 'Side cart and quick view', 'zola' ) => __( 'A cart that opens at the side of the screen, and a product window you can design in Zola Builder.', 'zola' ),
 		__( 'Performance and accessibility', 'zola' ) => __( 'Deferred lightweight interactions, responsive images, reduced-motion support and keyboard-friendly navigation.', 'zola' ),
 	);
 	?>
 	<div class="wrap zola-admin-page">
 		<h1><?php esc_html_e( 'Zola Features', 'zola' ); ?></h1>
-		<p class="description"><?php esc_html_e( 'Theme-wide features available before adding any demo design.', 'zola' ); ?></p>
+		<p class="description"><?php esc_html_e( 'What the theme can do. Turn features on and off in Zola > Settings.', 'zola' ); ?></p>
 		<div class="zola-admin-grid">
 			<?php foreach ( $features as $title => $description ) : ?>
 				<section class="zola-admin-card"><h2><?php echo esc_html( $title ); ?></h2><p><?php echo esc_html( $description ); ?></p></section>
@@ -137,8 +140,8 @@ function zola_render_help_page(): void {
 		<h1><?php esc_html_e( 'Help & Guides', 'zola' ); ?></h1>
 		<p class="description"><?php esc_html_e( 'Quick steps for building and managing a Zola site.', 'zola' ); ?></p>
 		<div class="zola-admin-grid">
-			<section class="zola-admin-card"><h2><?php esc_html_e( 'Build a page', 'zola' ); ?></h2><p><?php esc_html_e( 'Create a page, choose the Zola Full Width template if needed, then add its content in the block editor.', 'zola' ); ?></p><a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'Open Pages', 'zola' ); ?></a></section>
-			<section class="zola-admin-card"><h2><?php esc_html_e( 'Build the Header and Footer', 'zola' ); ?></h2><p><?php esc_html_e( 'Arrange the single site-wide header in Header Builder, then set the footer menu and copyright text in the Customizer.', 'zola' ); ?></p><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=zola-site-builder' ) ); ?>"><?php esc_html_e( 'Open Site Builder', 'zola' ); ?></a></section>
+			<section class="zola-admin-card"><h2><?php esc_html_e( 'Build a page', 'zola' ); ?></h2><p><?php esc_html_e( 'Create a page and choose Edit with Zola Builder. Start with a design, or drag in elements one by one.', 'zola' ); ?></p><a class="button" href="<?php echo esc_url( admin_url( 'edit.php?post_type=page' ) ); ?>"><?php esc_html_e( 'Open Pages', 'zola' ); ?></a></section>
+			<section class="zola-admin-card"><h2><?php esc_html_e( 'Build the Header and Footer', 'zola' ); ?></h2><p><?php esc_html_e( 'Arrange the header in Header Builder and set the footer in the Customizer, or make templates for them in Zola Builder.', 'zola' ); ?></p><a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=zola-site-builder' ) ); ?>"><?php esc_html_e( 'Open Site Builder', 'zola' ); ?></a></section>
 			<section class="zola-admin-card"><h2><?php esc_html_e( 'Set shared styles', 'zola' ); ?></h2><p><?php esc_html_e( 'Use the Customizer for theme colors, typography, blog layouts and header/footer options.', 'zola' ); ?></p><a class="button" href="<?php echo esc_url( admin_url( 'customize.php' ) ); ?>"><?php esc_html_e( 'Open Customizer', 'zola' ); ?></a></section>
 		</div>
 	</div>
@@ -148,15 +151,16 @@ function zola_render_help_page(): void {
 function zola_render_admin_page(): void {
 	$front_page_id = 'page' === get_option( 'show_on_front' ) ? absint( get_option( 'page_on_front' ) ) : 0;
 	$front_page    = $front_page_id ? get_post( $front_page_id ) : null;
+	$blog_page_id  = $front_page ? absint( get_option( 'page_for_posts' ) ) : 0;
 	$edit_url      = $front_page
-		? admin_url( 'post.php?post=' . $front_page_id . '&action=edit' )
+		? zola_page_edit_url( $front_page_id )
 		: wp_nonce_url( admin_url( 'admin-post.php?action=zola_create_homepage' ), 'zola_create_homepage' );
 	$button_label  = $front_page ? __( 'Edit homepage', 'zola' ) : __( 'Create a homepage', 'zola' );
 	$customize_url = admin_url( 'customize.php' );
 	?>
 	<div class="wrap zola-dashboard">
 		<h1><?php esc_html_e( 'Zola', 'zola' ); ?></h1>
-		<p class="description"><?php esc_html_e( 'Build pages in the block editor and manage shared site settings here.', 'zola' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Build pages in Zola Builder and manage shared site settings here.', 'zola' ); ?></p>
 
 		<div class="zola-dashboard__grid">
 			<section class="zola-dashboard__card zola-dashboard__card--primary">
@@ -164,10 +168,26 @@ function zola_render_admin_page(): void {
 				<?php if ( $front_page ) : ?>
 					<p><?php printf( esc_html__( 'Current homepage: %s', 'zola' ), '<strong>' . esc_html( get_the_title( $front_page_id ) ) . '</strong>' ); ?></p>
 				<?php else : ?>
-					<p><?php esc_html_e( 'Your site currently shows the posts feed. Create a Home page, publish it, then assign it as the static homepage in Settings → Reading.', 'zola' ); ?></p>
+					<p><?php esc_html_e( 'Your site shows the latest posts. Create a page, publish it, then choose Set as homepage in its page settings in Zola Builder.', 'zola' ); ?></p>
 				<?php endif; ?>
 				<a class="button button-primary" href="<?php echo esc_url( $edit_url ); ?>"><?php echo esc_html( $button_label ); ?></a>
 				<?php if ( ! $front_page ) : ?> <a class="button" href="<?php echo esc_url( admin_url( 'options-reading.php' ) ); ?>"><?php esc_html_e( 'Homepage settings', 'zola' ); ?></a><?php endif; ?>
+			</section>
+
+			<section class="zola-dashboard__card">
+				<h2><?php esc_html_e( 'Blog page', 'zola' ); ?></h2>
+				<?php if ( $blog_page_id ) : ?>
+					<p><?php printf( /* translators: %s: the title of the blog page. */ esc_html__( 'Current blog page: %s. Its design is the template “Blog and archives”.', 'zola' ), '<strong>' . esc_html( get_the_title( $blog_page_id ) ) . '</strong>' ); ?></p>
+				<?php elseif ( $front_page ) : ?>
+					<p><?php esc_html_e( 'No page shows your posts yet. Choose one as the Posts page.', 'zola' ); ?></p>
+				<?php else : ?>
+					<p><?php esc_html_e( 'The homepage is the blog now. Its design is the template “Blog and archives”.', 'zola' ); ?></p>
+				<?php endif; ?>
+				<?php if ( $front_page && ! $blog_page_id ) : ?>
+					<a class="button" href="<?php echo esc_url( admin_url( 'options-reading.php' ) ); ?>"><?php esc_html_e( 'Choose a blog page', 'zola' ); ?></a>
+				<?php else : ?>
+					<?php zola_template_button( 'archive' ); ?>
+				<?php endif; ?>
 			</section>
 
 			<section class="zola-dashboard__card">
@@ -183,15 +203,24 @@ function zola_render_admin_page(): void {
 			</section>
 
 			<section class="zola-dashboard__card">
+				<h2><?php esc_html_e( 'Setup', 'zola' ); ?></h2>
+				<p><?php esc_html_e( 'Logo, colors, features and the first pages, one step at a time, with a list of what is left to do.', 'zola' ); ?></p>
+				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=zola-setup' ) ); ?>"><?php esc_html_e( 'Open the setup', 'zola' ); ?></a>
+			</section>
+
+			<section class="zola-dashboard__card">
 				<h2><?php esc_html_e( 'Site Builder', 'zola' ); ?></h2>
-				<p><?php esc_html_e( 'Open the Header Builder and the footer settings from one place.', 'zola' ); ?></p>
+				<p><?php esc_html_e( 'Templates for the header, footer, posts, lists and the page not found.', 'zola' ); ?></p>
 				<a class="button" href="<?php echo esc_url( admin_url( 'admin.php?page=zola-site-builder' ) ); ?>"><?php esc_html_e( 'Open Site Builder', 'zola' ); ?></a>
 			</section>
 		</div>
-
-		<p class="zola-dashboard__footer"><?php esc_html_e( 'Pages and posts are written in the WordPress block editor.', 'zola' ); ?></p>
 	</div>
 	<?php
+}
+
+/** Where a page is edited: Zola Builder, or the WordPress editor for someone the builder is closed to. */
+function zola_page_edit_url( int $page_id ): string {
+	return zola_builder_user_can_edit( $page_id ) ? zola_builder_launch_url( $page_id ) : admin_url( 'post.php?post=' . $page_id . '&action=edit' );
 }
 
 /** Put a homepage edit link in the front-end admin bar. */
@@ -201,7 +230,7 @@ function zola_admin_bar_home_link( WP_Admin_Bar $admin_bar ): void {
 	}
 	$front_page_id = 'page' === get_option( 'show_on_front' ) ? absint( get_option( 'page_on_front' ) ) : 0;
 	$href          = $front_page_id
-		? admin_url( 'post.php?post=' . $front_page_id . '&action=edit' )
+		? zola_page_edit_url( $front_page_id )
 		: admin_url( 'admin.php?page=zola' );
 	$title         = $front_page_id ? esc_html__( 'Edit homepage', 'zola' ) : esc_html__( 'Set up homepage', 'zola' );
 	$admin_bar->add_node( array(
@@ -248,7 +277,7 @@ function zola_find_created_homepage(): ?WP_Post {
 	return $found ? $found[0] : null;
 }
 
-/** Create a draft page and send the administrator straight to the block editor. */
+/** Create a draft page and send the administrator straight to Zola Builder. */
 function zola_create_homepage(): void {
 	if ( ! current_user_can( 'edit_pages' ) ) {
 		wp_die( esc_html__( 'You do not have permission to create pages.', 'zola' ) );
@@ -256,24 +285,15 @@ function zola_create_homepage(): void {
 	check_admin_referer( 'zola_create_homepage' );
 	$existing_home = zola_find_created_homepage();
 	if ( $existing_home && current_user_can( 'edit_post', $existing_home->ID ) ) {
-		wp_safe_redirect( admin_url( 'post.php?post=' . absint( $existing_home->ID ) . '&action=edit' ) );
+		wp_safe_redirect( zola_page_edit_url( $existing_home->ID ) );
 		exit;
 	}
-	$page_id       = wp_insert_post( array(
-		'post_type'   => 'page',
-		'post_status' => 'draft',
-		'post_title'  => __( 'Home', 'zola' ),
-		'post_content' => '',
-		'post_author' => get_current_user_id(),
-		'meta_input'  => array(
-			'_wp_page_template' => 'templates/template-full-width.php',
-			'_zola_homepage'    => 1,
-		),
-	), true );
+	$page_id = zola_builder_create( 'page', __( 'Home', 'zola' ) );
 	if ( is_wp_error( $page_id ) ) {
 		wp_die( esc_html( $page_id->get_error_message() ) );
 	}
-	wp_safe_redirect( admin_url( 'post.php?post=' . absint( $page_id ) . '&action=edit' ) );
+	update_post_meta( $page_id, '_zola_homepage', 1 );
+	wp_safe_redirect( zola_page_edit_url( $page_id ) );
 	exit;
 }
 add_action( 'admin_post_zola_create_homepage', 'zola_create_homepage' );

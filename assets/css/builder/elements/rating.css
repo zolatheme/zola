@@ -27,7 +27,7 @@
 }
 
 .zola-el-rating__empty {
-	color: var(--zb-rating-empty, #e5e7eb);
+	color: var(--zb-rating-empty, var(--zola-faint, #e5e7eb));
 }
 
 /* The coloured stars on top, cut to the score from the start of the line. */

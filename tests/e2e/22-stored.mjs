@@ -24,7 +24,7 @@ export default async function ( ui, check ) {
 	};
 	await page.goto( ui.site.builder.replace( /zola_builder=\d+/, 'zola_builder=' + made.id ) );
 	await settled();
-	const save = page.locator( '.zb-topbar .zb-btn--primary' );
+	const save = page.locator( '.zb-save' );
 	check( 'stored: opening an old page changes nothing, so there is nothing to save', await save.isDisabled() && old === content(), content() );
 
 	const heading = frame.locator( '.zola-el-heading' ).first();
@@ -34,7 +34,7 @@ export default async function ( ui, check ) {
 	await page.keyboard.press( 'Escape' );
 	await settled();
 	await save.click();
-	await page.waitForFunction( () => document.querySelector( '.zb-topbar .zb-btn--primary' ).disabled );
+	await page.waitForFunction( () => document.querySelector( '.zb-save' ).disabled && ! /…$/.test( document.querySelector( '.zb-status' ).textContent ) );
 	const stored = content();
 	const wanted = `<!-- wp:zola/section -->
 	<!-- wp:zola/row -->

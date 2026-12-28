@@ -93,16 +93,12 @@ function zola_builder_render_banner( array $atts, string $inner ): string {
 	$class = 'zola-el-banner' . $parts['class'];
 	$class .= '' === $atts['hover'] ? '' : ' zola-el-banner--' . $atts['hover'];
 
-	$media = '';
-	$id    = absint( $atts['image'] );
-	if ( $id && wp_attachment_is_image( $id ) ) {
-		$media = (string) wp_get_attachment_image( $id, 'full', false, array(
-			'class' => 'zola-el-banner__image',
-			'alt'   => $atts['alt'],
-			'sizes' => zola_builder_image_sizes(),
-			'style' => 'object-position:' . $atts['focus'],
-		) );
-	}
+	$media   = zola_builder_picture( $atts['image'], 'full', array(
+		'class' => 'zola-el-banner__image',
+		'alt'   => $atts['alt'],
+		'sizes' => zola_builder_image_sizes(),
+		'style' => 'object-position:' . $atts['focus'],
+	) );
 	$opacity = min( 100, max( 0, (int) $atts['overlay_opacity'] ) );
 	if ( $opacity ) {
 		$color  = zola_builder_color( $atts['overlay'] );

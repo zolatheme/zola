@@ -123,12 +123,12 @@ $walk   = static function ( array $node ) use ( &$walk, &$labels ): void {
 	array_map( $walk, $node['children'] ?? array() );
 };
 switch_to_locale( 'en_US' );
-foreach ( zola_builder_ready_sections() as $section ) {
-	$walk( $section['tree'] );
+foreach ( zola_builder_designs() as $design ) {
+	array_map( $walk, $design['nodes'] );
 }
 restore_previous_locale();
 $found = array_intersect( array_map( 'strtolower', $labels ), $vague );
-zola_check( 'links: no ready-made section has a button that says nothing', ! $found, implode( ', ', $found ) );
+zola_check( 'links: no design has a button that says nothing', ! $found, implode( ', ', $found ) );
 
 // The whole theme: lists, pages and post cards.
 $author = wp_insert_user( array( 'user_login' => 'zola-seo-writer', 'user_pass' => wp_generate_password( 24 ), 'user_email' => 'zola-seo-writer@example.invalid', 'display_name' => 'SEO Writer', 'role' => 'author' ) );
@@ -187,8 +187,12 @@ if ( $image ) {
 	zola_check( 'cards: the picture carries those sizes', str_contains( $out, $sizes ) || str_contains( $out, zola_post_card_sizes() ), $out );
 }
 if ( $image ) {
+	// Whichever post is shown has a picture.
+	$with  = static fn( $value, $post_id, $key ) => '_thumbnail_id' === $key ? array( $image[0] ) : $value;
+	add_filter( 'get_post_metadata', $with, 10, 3 );
 	$nodes = zola_builder_parse_content( '[zola_posts count="1" columns="2" columns_t="2" columns_m="1"][/zola_posts]' );
 	$out   = zola_builder_render_node( $nodes[0] );
+	remove_filter( 'get_post_metadata', $with, 10 );
 	zola_check( 'cards: in a Posts element, pictures are sized for its columns', str_contains( $out, zola_builder_image_sizes( array( 'desktop' => 2, 'tablet' => 2, 'mobile' => 1 ) ) ), $out );
 }
 $out = $card( $third, array( 'heading' => 'h3' ) );

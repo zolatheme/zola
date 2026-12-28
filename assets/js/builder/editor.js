@@ -18,6 +18,7 @@
 
 	var t = data.i18n;
 	var SECTION = 'zola_section';
+	var SYNCED = 'zola_synced';
 	var ROW = 'zola_row';
 	var COLUMN = 'zola_col';
 	// The points of a Hotspot Image are placed by dragging them on its picture.
@@ -29,6 +30,7 @@
 		{ name: 'mobile', suffix: '_m', icon: 'smartphone' },
 	];
 	var LENGTH = /^(0|\d{1,4}(\.\d{1,3})?(px|em|rem|%|vw|vh|svh))$/i;
+	var OFFSET = /^(0|-?\d{1,4}(\.\d{1,3})?(px|em|rem|%|vw|vh|svh))$/i;
 
 	var defs = {};
 	data.elements.forEach( function ( element ) {
@@ -65,6 +67,8 @@
 		inserter: false,
 		panelHidden: false,
 		sample: data.samples ? data.samples.chosen : 0,
+		// Whether visitors can see it, whether the user may publish it, and where it is seen.
+		status: data.status,
 	};
 	var CLIPBOARD = 'zola-builder-clipboard';
 	// What this browser remembers about the Add panel: the elements used last, and the headings opened or closed.
@@ -137,14 +141,36 @@
 		return el( 'span', { class: 'dashicons dashicons-' + name, 'aria-hidden': 'true' } );
 	}
 
-	/** An icon from the theme's set as SVG markup, drawn as zola_icon() draws it. Its shapes come from the theme's own set, checked when it was built. */
+	/** An icon as markup, drawn as zola_icon() draws it: from the theme's set and library, checked when they were built, one of the site's own, read into plain shapes by the server, or a picture. */
 	function iconSvg( name ) {
-		var shapes = data.icons && data.icons.svg[ name ];
+		var icons = data.icons;
+		var own = icons && icons.own[ name ];
+		var shapes = icons && icons.svg[ name ];
+		if ( icons && icons.pictures[ name ] ) {
+			return el( 'img', { src: icons.pictures[ name ], alt: '' } ).outerHTML;
+		}
+		if ( own ) {
+			return '<svg viewBox="' + own.box + '" width="24" height="24" fill="currentColor" aria-hidden="true" focusable="false">' + own.inside + '</svg>';
+		}
 		if ( ! shapes ) {
 			return '';
 		}
 		var look = /-filled$/.test( name ) ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 		return '<svg viewBox="0 0 24 24" width="24" height="24" ' + look + ' aria-hidden="true" focusable="false">' + shapes + '</svg>';
+	}
+
+	/** What an icon is called: its name, or the words given to one of the site's own. */
+	function iconLabel( name ) {
+		if ( ! name ) {
+			return t.noIcon;
+		}
+		return data.icons.own[ name ] ? data.icons.own[ name ].label : ( /^media-/.test( name ) ? t.ownPicture : name.replace( /-/g, ' ' ) );
+	}
+
+	/** Ask the routes of the icons; the method goes in the address. */
+	function askIcons( method, name, body ) {
+		var url = data.icons.url + ( name ? '/' + name : '' );
+		return post( url + ( -1 === url.indexOf( '?' ) ? '?' : '&' ) + '_method=' + method, body || {} );
 	}
 
 	/** An element's icon: one from the theme's set when it names one, otherwise a Dashicon. */
@@ -262,10 +288,17 @@
 		} );
 	}
 
+	/** Whether there is an element of this kind anywhere in a list. */
+	function holds( list, tag ) {
+		return list.some( function ( node ) {
+			return tag === node.tag || holds( node.children, tag );
+		} );
+	}
+
 	/** May an element of this kind sit directly inside parent (null is the page)? */
 	function accepts( parent, tag ) {
 		if ( ! parent ) {
-			return ! tag || SECTION === tag;
+			return ! tag || SECTION === tag || SYNCED === tag;
 		}
 		var def = defs[ parent.tag ];
 		if ( ! tag || ! def || ! def.container ) {
@@ -277,7 +310,9 @@
 
 	/** Give an element the containers it needs to sit directly on the page. */
 	function wrapForPage( node ) {
-		while ( ! accepts( null, node.tag ) ) {
+		var block = blockOf( node );
+		// A Block with sections of its own has the width of the page already.
+		while ( ! accepts( null, node.tag ) || ( SYNCED === node.tag && ! ( block && block.wide ) ) ) {
 			node = makeNodeKeeping( defs[ node.tag ].parents[ 0 ] || SECTION, node );
 		}
 		return node;
@@ -293,9 +328,16 @@
 		return defs[ node.tag ] ? defs[ node.tag ].title : t.existing;
 	}
 
-	/** The name shown in the layers list and on the page: the one given, or the element's. */
+	/** The Block a Synced Block shows, as the site lists it, or null. */
+	function blockOf( node ) {
+		return ( SYNCED === node.tag && data.blocks.find( function ( block ) {
+			return String( block.id ) === String( node.atts.block );
+		} ) ) || null;
+	}
+
+	/** The name shown in the layers list and on the page: the one given, the Block's, or the element's. */
 	function nameOf( node ) {
-		return ( node.atts && node.atts.layer ) || titleOf( node );
+		return ( node.atts && node.atts.layer ) || ( blockOf( node ) || {} ).title || titleOf( node );
 	}
 
 	function snippet( node ) {
@@ -510,6 +552,12 @@
 	}
 
 	function setOption( node, field, value ) {
+		if ( node.put ) {
+			// Not an element: the same fields set the site's styles and the values elements start from.
+			node.put( field, value === String( field.default || '' ) ? undefined : value );
+			showApplying();
+			return;
+		}
 		commit( function () {
 			if ( value === String( field.default || '' ) ) {
 				delete node.atts[ field.key ];
@@ -517,10 +565,14 @@
 				node.atts[ field.key ] = value;
 			}
 		}, 'option:' + node.id + ':' + field.key );
+		showApplying();
 	}
 
 	/** What an element's options are worth when nothing has been set. */
 	function optionDefaults( node ) {
+		if ( node.defaults ) {
+			return node.defaults;
+		}
 		var defaults = {};
 		( defs[ node.tag ] ? defs[ node.tag ].options : [] ).forEach( function ( field ) {
 			defaults[ field.key ] = String( field.default || '' );
@@ -597,11 +649,59 @@
 		insert( point, { parent: id, index: place.node.children.length } );
 	}
 
-	/** Arrow keys move a selected point: one percent, or five with Shift. */
+	/** Show it there before the page is drawn again. */
+	function showOver( element, from, across, down ) {
+		element.style.setProperty( '--zb-over-x', from.x + across * from.acrossWay + 'px' );
+		element.style.setProperty( '--zb-over-y', from.y + down * from.downWay + 'px' );
+	}
+
+	/** Whether an element is laid over its container, and so is moved by its distance from there. */
+	function liesOver( id ) {
+		var place = find( id );
+		return !! place && 'over' === place.node.atts.place;
+	}
+
+	/** How far an element laid over its container lies from the edge it goes by, in pixels, and which way that grows. */
+	function overFrom( element ) {
+		var look = element.ownerDocument.defaultView.getComputedStyle( element );
+		var end = element.classList.contains( 'zola-over--right' );
+		var bottom = element.classList.contains( 'zola-over--bottom' );
+		return {
+			x: parseFloat( look[ end ? 'insetInlineEnd' : 'insetInlineStart' ] ) || 0,
+			y: parseFloat( look[ bottom ? 'bottom' : 'top' ] ) || 0,
+			acrossWay: ( end ? -1 : 1 ) * ( 'rtl' === look.direction ? -1 : 1 ),
+			downWay: bottom ? -1 : 1,
+		};
+	}
+
+	/** Keep where it was moved to, for the screen size being edited. */
+	function placeOver( id, from, across, down, key ) {
+		var end = state.device.suffix;
+		var spot = {};
+		spot[ 'place_x' + end ] = Math.round( from.x + across * from.acrossWay ) + 'px';
+		spot[ 'place_y' + end ] = Math.round( from.y + down * from.downWay ) + 'px';
+		commit( function () {
+			setAtts( find( id ).node, spot );
+		}, key );
+		drawInspector();
+	}
+
+	/** Arrow keys move a selected point by one percent, or five with Shift, and what lies over its container by one pixel, or eight. */
 	function nudge( id, event ) {
 		var place = find( id );
 		var move = { ArrowLeft: [ -1, 0 ], ArrowRight: [ 1, 0 ], ArrowUp: [ 0, -1 ], ArrowDown: [ 0, 1 ] }[ event.key ];
-		if ( ! place || POINT !== place.node.tag || ! move || event.altKey || event.ctrlKey || event.metaKey ) {
+		if ( ! place || ! move || event.altKey || event.ctrlKey || event.metaKey ) {
+			return false;
+		}
+		if ( liesOver( id ) && previewElement( id ) ) {
+			var far = event.shiftKey ? 8 : 1;
+			var element = previewElement( id );
+			var from = overFrom( element );
+			placeOver( id, from, move[ 0 ] * far, move[ 1 ] * far, 'nudge:' + id );
+			showOver( element, from, move[ 0 ] * far, move[ 1 ] * far );
+			return true;
+		}
+		if ( POINT !== place.node.tag ) {
 			return false;
 		}
 		var step = event.shiftKey ? 5 : 1;
@@ -654,9 +754,15 @@
 		} );
 	}
 
-	function save( force ) {
+	/**
+	 * Store the page.
+	 *
+	 * @param {boolean} force   Over a version saved somewhere else meanwhile.
+	 * @param {boolean} publish Show it to visitors too.
+	 */
+	function save( force, publish ) {
 		finishInline();
-		if ( state.saving || ( ! force && ! isDirty() ) ) {
+		if ( state.saving || ( ! force && ! publish && ! isDirty() ) ) {
 			return;
 		}
 		var sent = signature( state.tree );
@@ -666,13 +772,17 @@
 		state.message = '';
 		drawStatus();
 
-		var body = { tree: state.tree, hash: state.hash, force: true === force, template: template };
+		var body = { tree: state.tree, hash: state.hash, force: true === force, publish: true === publish, template: template };
 		if ( data.header ) {
 			body.header_style = header.split( '|' )[ 0 ];
 			body.header_text = header.split( '|' )[ 1 ];
 		}
 		post( 'save', body ).then( function ( result ) {
 			state.saving = false;
+			state.status = { published: result.published, canPublish: result.canPublish, viewUrl: result.viewUrl };
+			state.isError = false;
+			state.message = publish ? t.published : '';
+			drawSaveButtons();
 			state.hash = result.hash;
 			state.savedTemplate = template;
 			state.savedHeader = header;
@@ -696,11 +806,11 @@
 			if ( 'zola_builder_conflict' === error.code ) {
 				drawStatus();
 				if ( window.confirm( t.conflict ) ) {
-					save( true );
+					save( true, publish );
 				}
 				return;
 			}
-			showError( t.saveError );
+			showError( 'zola_builder_publish' === error.code ? error.message : t.saveError );
 		} );
 	}
 
@@ -747,7 +857,7 @@
 		previewRequest = request;
 		refs.canvas.classList.add( 'is-loading' );
 
-		post( 'preview', { tree: state.tree, sample: state.sample || 0 }, request.signal ).then( function ( result ) {
+		post( 'preview', { tree: state.tree, sample: state.sample || 0, styles: changedStyles() || undefined }, request.signal ).then( function ( result ) {
 			if ( request !== previewRequest ) {
 				return;
 			}
@@ -793,8 +903,15 @@
 		if ( ! state.tree.length ) {
 			var empty = doc.createElement( 'div' );
 			empty.className = 'zb-page-empty alignfull';
-			empty.textContent = t.canvasEmpty;
-			empty.insertBefore( plusButton( doc, '' ), empty.firstChild );
+			empty.appendChild( plusButton( doc, '' ) );
+			empty.appendChild( doc.createElement( 'p' ) ).textContent = t.canvasEmpty;
+			[ [ 'elements', t.startElement ], [ 'designs', t.startDesign ] ].forEach( function ( way ) {
+				var start = empty.appendChild( doc.createElement( 'button' ) );
+				start.type = 'button';
+				start.className = 'zb-page-empty__btn';
+				start.setAttribute( 'data-zb-open', way[ 0 ] );
+				start.textContent = way[ 1 ];
+			} );
 			end.parentNode.insertBefore( empty, end );
 		}
 		doc.querySelectorAll( '[data-zb-empty]' ).forEach( function ( box ) {
@@ -804,13 +921,14 @@
 			}
 		} );
 		doc.querySelectorAll( '[data-zb-id]' ).forEach( function ( node ) {
-			// A Hotspot point is dragged across its picture instead of to another place in the page.
-			node.setAttribute( 'draggable', node.classList.contains( 'zola-el-hotspot__point' ) ? 'false' : 'true' );
+			// A Hotspot point, and what lies over its container, is dragged across it instead of to another place in the page.
+			node.setAttribute( 'draggable', node.matches( '.zola-el-hotspot__point, .zola-over' ) ? 'false' : 'true' );
 		} );
+		tell( doc, 'zola:drawn' );
 		markSelected();
 		drawPlaces();
 		checkHeadings( doc );
-		applyStyles();
+		writeStyles();
 		var added = previewElement( scrollTo );
 		scrollTo = null;
 		if ( added ) {
@@ -818,10 +936,11 @@
 		}
 	}
 
-	/** Search engines read one main heading per page best: say so when there is none, or more than one. */
+	/** Search engines read one main heading per page best: say so when a page or post has none, or anything more than one. */
 	function checkHeadings( doc ) {
 		var count = doc.querySelectorAll( 'h1' ).length;
-		var text = 0 === count ? ( data.unindexed ? '' : t.noMainHeading ) : ( count > 1 ? t.manyMainHeadings.replace( '%d', count ) : '' );
+		var whole = 'page' === data.kind || 'post' === data.kind;
+		var text = 0 === count ? ( data.unindexed || ! whole ? '' : t.noMainHeading ) : ( count > 1 ? t.manyMainHeadings.replace( '%d', count ) : '' );
 		refs.headings.textContent = text;
 		refs.headings.hidden = '' === text;
 	}
@@ -839,8 +958,18 @@
 				node.classList.add( 'zb-selected' );
 			} );
 		}
-		placeTag( 'selected', inline ? null : previewElement( state.selected ) );
+		var chosen = previewElement( state.selected );
+		if ( chosen ) {
+			tell( chosen, 'zola:show' );
+		}
+		placeTag( 'selected', inline ? null : chosen );
 		placeTools();
+	}
+
+	/** Tell the scripts of the page: new elements were put in it, or one is chosen and has to be in sight (a slide, a tab). */
+	function tell( target, what ) {
+		var view = ( target.ownerDocument || target ).defaultView;
+		target.dispatchEvent( new view.CustomEvent( what, { bubbles: true } ) );
 	}
 
 	/* ---------- name tags on the page ---------- */
@@ -1171,6 +1300,17 @@
 				return;
 			}
 			finishInline();
+			var start = event.target.closest ? event.target.closest( '.zb-page-empty__btn' ) : null;
+			if ( start ) {
+				event.preventDefault();
+				event.stopPropagation();
+				if ( 'designs' === start.getAttribute( 'data-zb-open' ) ) {
+					openLibrary();
+				} else {
+					openAdd( null, 'elements' );
+				}
+				return;
+			}
 			var plus = event.target.closest ? event.target.closest( '.zb-insert__btn' ) : null;
 			if ( plus ) {
 				event.preventDefault();
@@ -1183,12 +1323,23 @@
 				return;
 			}
 			var node = closestNode( event.target );
+			var id = node ? node.getAttribute( 'data-zb-id' ) : null;
+			if ( node && event.target.closest( '.zola-el-slider__arrow, .zola-el-slider__dot' ) ) {
+				// These only bring another slide in sight.
+				select( id );
+				return;
+			}
+			var tab = node && event.target.closest( '.zola-el-tabs__button' );
+			if ( tab && find( id ).node.children.length ) {
+				// Its title stands for the tab itself.
+				id = find( id ).node.children[ Array.from( tab.parentNode.children ).indexOf( tab ) ].id;
+			}
 			// Links and buttons must not act while editing, anywhere on the page.
 			event.preventDefault();
 			if ( node ) {
 				event.stopPropagation();
 			}
-			select( node ? node.getAttribute( 'data-zb-id' ) : null );
+			select( id );
 		}, true );
 
 		// The same menu as in the layers list. While text is typed, and on the site's own header and footer, the browser's.
@@ -1252,6 +1403,11 @@
 		doc.addEventListener( 'keydown', onKeydown );
 
 		doc.addEventListener( 'pointerdown', function ( event ) {
+			var held = 0 === event.button && ! inline ? closestNode( event.target ) : null;
+			if ( held && liesOver( held.getAttribute( 'data-zb-id' ) ) ) {
+				pin = { id: held.getAttribute( 'data-zb-id' ), over: held, from: overFrom( held ), x: event.clientX, y: event.clientY, spot: null };
+				return;
+			}
 			var dot = 0 === event.button && ! inline && event.target.closest ? event.target.closest( '.zola-el-hotspot__dot' ) : null;
 			var point = dot ? closestNode( dot ) : null;
 			var box = point ? point.parentElement.closest( '.zola-el-hotspot' ) : null;
@@ -1268,6 +1424,14 @@
 			if ( ! pin || ( ! pin.spot && Math.abs( event.clientX - pin.x ) + Math.abs( event.clientY - pin.y ) < 4 ) ) {
 				return;
 			}
+			if ( pin.over ) {
+				// Eight pixels at a time, or freely with Shift.
+				var step = event.shiftKey ? 1 : 8;
+				pin.spot = [ Math.round( ( event.clientX - pin.x ) / step ) * step, Math.round( ( event.clientY - pin.y ) / step ) * step ];
+				showOver( pin.over, pin.from, pin.spot[ 0 ], pin.spot[ 1 ] );
+				queueTags();
+				return;
+			}
 			pin.spot = spotOn( pin.box, event );
 			pin.point.style.setProperty( '--zb-x', pin.spot.x + '%' );
 			pin.point.style.setProperty( '--zb-y', pin.spot.y + '%' );
@@ -1275,7 +1439,9 @@
 		doc.addEventListener( 'pointerup', function () {
 			var done = pin;
 			pin = null;
-			if ( done && done.spot ) {
+			if ( done && done.spot && done.over ) {
+				placeOver( done.id, done.from, done.spot[ 0 ], done.spot[ 1 ] );
+			} else if ( done && done.spot ) {
 				placePoint( done.id, done.spot );
 			}
 		} );
@@ -1840,6 +2006,8 @@
 
 	/** Add what was clicked in the Add panel. It is then the one selected, so the next goes into it or beside it. */
 	function addFromPanel( node ) {
+		state.view = '';
+		state.browse = false;
 		insert( node, addTargetFor( node.tag ) );
 		scrollTo = state.selected;
 		// What was clicked is no longer on the screen: the keyboard goes on from the options.
@@ -1876,37 +2044,40 @@
 		return accepts( place.node, tag ) ? { parent: place.node.id, index: place.node.children.length } : targetNear( place.node.id, tag );
 	}
 
-	/** A ready-made section or saved item keeps its name in the layers list. */
+	/** A design or saved item keeps its name in the layers list. */
 	function namedCopy( tree, name ) {
 		var copy = makeNode( tree );
-		if ( name && defs[ copy.tag ] && ! copy.atts.layer ) {
+		if ( name && defs[ copy.tag ] && SYNCED !== copy.tag && ! copy.atts.layer ) {
 			copy.atts.layer = name;
 		}
 		return copy;
 	}
 
-	/** One entry that adds a copy of a stored tree. */
+	/**
+	 * One entry that adds a copy of stored elements, or, for a design of a whole
+	 * header, footer or page, puts them in place of everything there is.
+	 *
+	 * @param {Object} item name or id, title, nodes, and whole for such a design.
+	 */
 	function templateItem( item, iconName, extra ) {
-		function add() {
-			finishInline();
-			addFromPanel( namedCopy( item.tree, item.title ) );
-		}
 		return el( 'div', { class: 'zb-template' }, [
 			el( 'div', {
-				class: 'zb-template__add',
+				class: 'zb-template__add' + ( item.whole ? ' is-whole' : '' ),
 				'data-template': item.name || item.id,
 				role: 'button',
 				tabindex: '0',
-				draggable: 'true',
-				click: add,
+				draggable: item.whole ? null : 'true',
+				click: function () {
+					useDesign( item );
+				},
 				keydown: function ( event ) {
 					if ( 'Enter' === event.key || ' ' === event.key ) {
 						event.preventDefault();
-						add();
+						useDesign( item );
 					}
 				},
 				dragstart: function ( event ) {
-					startDrag( event, { tag: item.tree.tag, tree: item.tree, name: item.title } );
+					startDrag( event, { tag: item.nodes[ 0 ].tag, tree: item.nodes[ 0 ], name: item.title } );
 				},
 				dragend: endDrag,
 			}, [ icon( iconName ), el( 'span', { text: item.title } ) ] ),
@@ -1914,59 +2085,229 @@
 		] );
 	}
 
+	/** Add a section, or take a whole design. */
+	function useDesign( item ) {
+		finishInline();
+		if ( ! item.whole ) {
+			item.nodes.forEach( function ( node ) {
+				addFromPanel( namedCopy( node, item.title ) );
+			} );
+			return;
+		}
+		setInserter( false );
+		commit( function () {
+			state.tree = item.nodes.map( makeNode );
+			state.selected = state.tree[ 0 ].id;
+		} );
+		sayDone( t.designUsed );
+	}
+
+	/** The designs of a group, as useDesign() takes them. */
+	function designsOf( group ) {
+		return group.items.map( function ( item ) {
+			return { name: item.name, title: item.title, nodes: item.nodes, whole: !! group.part };
+		} );
+	}
+
+	/** The Sections tab: the designs by group, the saved items and the Synced Blocks. */
 	function drawTemplates() {
+		var synced = data.blocks.filter( function ( block ) {
+			return ! block.draft;
+		} );
 		refs.templates.textContent = '';
 		[
-			el( 'p', { class: 'zb-muted', text: t.readyHint } ),
-			el( 'h2', { class: 'zb-group', text: t.ready } ),
-			el( 'div', {}, data.ready.filter( function ( item ) {
-				return ! item.group;
-			} ).map( function ( item ) {
-				return templateItem( item, item.icon );
+			el( 'button', { type: 'button', class: 'zb-btn zb-browse', click: function () {
+				openLibrary();
+			} }, [ icon( 'layout-grid' ), el( 'span', { text: t.designsBrowse } ) ] ),
+			el( 'p', { class: 'zb-muted', text: t.designsHint } ),
+			el( 'div', {}, data.designs.map( function ( group, index ) {
+				return el( 'details', { class: 'zb-element-group', 'data-designs': group.name, open: 0 === index }, [
+					el( 'summary', {}, [ el( 'h2', { class: 'zb-group', text: group.label } ) ] ),
+					el( 'div', {}, designsOf( group ).map( function ( item ) {
+						return templateItem( item, group.icon );
+					} ) ),
+				] );
 			} ) ),
-		].concat( readyGroup( 'shop', t.readyShop ), readyGroup( 'cart', t.readyCart ), readyGroup( 'checkout', t.readyCheckout ), readyGroup( 'account', t.readyAccount ) ).concat( [
 			el( 'h2', { class: 'zb-group', text: t.mine } ),
 			data.saved.length ? null : el( 'p', { class: 'zb-muted', text: t.mineEmpty } ),
 			el( 'div', {}, data.saved.filter( function ( item ) {
 				return defs[ item.tree.tag ];
 			} ).map( function ( item ) {
-				return templateItem( item, defs[ item.tree.tag ].svg || defs[ item.tree.tag ].icon, item.canDelete ? iconButton( 'trash', t.remove, function () {
+				return templateItem( { id: item.id, title: item.title, nodes: [ item.tree ] }, defs[ item.tree.tag ].svg || defs[ item.tree.tag ].icon, item.canDelete ? iconButton( 'trash', t.remove, function () {
 					deleteTemplate( item );
 				} ) : null );
 			} ) ),
-		] ).forEach( function ( part ) {
+			synced.length ? el( 'h2', { class: 'zb-group', text: t.synced } ) : null,
+			synced.length ? el( 'p', { class: 'zb-muted', text: t.syncedHint } ) : null,
+			el( 'div', { 'data-synced': true }, synced.map( function ( block ) {
+				return templateItem( { id: 'block-' + block.id, title: block.title, nodes: [ syncedNode( block ) ] }, defs[ SYNCED ].svg );
+			} ) ),
+		].forEach( function ( part ) {
 			if ( part ) {
 				refs.templates.appendChild( part );
 			}
 		} );
 	}
 
-	/** The ready-made sections of one group under their own heading, or nothing when there are none. */
-	function readyGroup( name, heading ) {
-		var items = data.ready.filter( function ( item ) {
-			return name === item.group;
+	/* ---------- the designs library ---------- */
+
+	// The width the designs are drawn at: that of a desktop, whatever the size of the window they are looked at in.
+	var LIBRARY_WIDTH = 1400;
+
+	/** Every design as it looks on this site, by group. The server draws them on a page of their own, shown small. */
+	function openLibrary() {
+		var frame = el( 'iframe', { title: t.designs, load: function () {
+			var doc = frame.contentDocument;
+			view.classList.remove( 'is-loading' );
+			doc.addEventListener( 'click', function ( event ) {
+				var button = event.target.closest( '[data-design]' );
+				if ( button ) {
+					dialog.close();
+					useDesign( designsOf( shown ).filter( function ( item ) {
+						return item.name === button.getAttribute( 'data-design' );
+					} )[ 0 ] );
+				}
+			} );
+			doc.addEventListener( 'keydown', function ( event ) {
+				if ( 'Escape' === event.key ) {
+					dialog.close();
+				}
+			} );
+		} } );
+		var view = el( 'div', { class: 'zb-library__view' }, [ frame ] );
+		var note = el( 'p', { class: 'zb-library__note' } );
+		var shown;
+		var buttons = data.designs.map( function ( group ) {
+			return el( 'button', { type: 'button', class: 'zb-library__group', 'data-group': group.name, click: function () {
+				show( group );
+			} }, [ icon( group.icon ), el( 'span', { text: group.label } ), el( 'small', { text: String( group.items.length ) } ) ] );
 		} );
-		return items.length ? [
-			el( 'h2', { class: 'zb-group', text: heading } ),
-			el( 'div', { 'data-ready-group': name }, items.map( function ( item ) {
-				return templateItem( item, item.icon );
-			} ) ),
-		] : [];
+		var resize = new window.ResizeObserver( function () {
+			var scale = view.clientWidth / LIBRARY_WIDTH;
+			frame.style.width = LIBRARY_WIDTH + 'px';
+			frame.style.height = view.clientHeight / scale + 'px';
+			frame.style.transform = 'scale(' + scale + ')';
+		} );
+		var dialog = el( 'dialog', { class: 'zb-library', 'aria-labelledby': 'zb-library-title', close: function () {
+			resize.disconnect();
+			dialog.remove();
+		} }, [
+			el( 'div', { class: 'zb-library__head' }, [
+				el( 'h2', { id: 'zb-library-title', text: t.designs } ),
+				note,
+				iconButton( 'no-alt', t.close, function () {
+					dialog.close();
+				} ),
+			] ),
+			el( 'div', { class: 'zb-library__body' }, [ buttons.length > 1 ? el( 'nav', { class: 'zb-library__groups', 'aria-label': t.designs }, buttons ) : null, view ] ),
+		] );
+
+		function show( group ) {
+			var url = new URL( data.libraryUrl );
+			shown = group;
+			url.searchParams.set( 'zola_builder_library', group.name );
+			view.classList.add( 'is-loading' );
+			frame.src = url.href;
+			note.textContent = group.part ? ( state.tree.length ? t.designsReplace : '' ) : t.designsAdd;
+			buttons.forEach( function ( button ) {
+				button.setAttribute( 'aria-current', button.getAttribute( 'data-group' ) === group.name ? 'true' : 'false' );
+			} );
+		}
+
+		closeMenus();
+		refs.app.appendChild( dialog );
+		show( data.designs[ 0 ] );
+		dialog.showModal();
+		resize.observe( view );
 	}
 
-	function saveTemplate( node ) {
-		var name = ( window.prompt( t.namePrompt, nameOf( node ) ) || '' ).trim();
-		if ( ! name ) {
+	/** A Synced Block that shows this one, as stored data for makeNode(). */
+	function syncedNode( block ) {
+		return { tag: SYNCED, atts: { block: String( block.id ) } };
+	}
+
+	function sayDone( message ) {
+		state.message = message;
+		state.isError = false;
+		drawStatus();
+	}
+
+	/** Whether an element can become a Block. What only means something inside its own container, such as a column, cannot. */
+	function canBeSynced( place ) {
+		var tag = place.node.tag;
+		return data.canSync && SYNCED !== tag && ! defs[ tag ].parents[ 0 ] && accepts( place.parent, place.parent ? SYNCED : tag );
+	}
+
+	/**
+	 * Keep an element to use again: a copy each time, or one Block that every page shows.
+	 *
+	 * @param {boolean} synced Whether the second way is chosen at first.
+	 */
+	function saveTemplate( node, synced ) {
+		var place = find( node.id );
+		var canSync = canBeSynced( place );
+		var note = el( 'p', { class: 'zb-dialog__note', role: 'alert' } );
+		var input = el( 'input', { type: 'text', id: 'zb-keep-name', maxlength: '200', required: true, autocomplete: 'off' } );
+		var make = el( 'button', { type: 'submit', class: 'zb-btn zb-btn--primary', text: t.keepSave } );
+		input.value = nameOf( node );
+
+		function way( value, label, hint ) {
+			return el( 'label', { class: 'zb-dialog__way' }, [
+				el( 'input', { type: 'radio', name: 'zb-keep', value: value, checked: ( synced ? 'sync' : 'copy' ) === value } ),
+				el( 'span', {}, [ el( 'strong', { text: label } ), el( 'small', { text: hint } ) ] ),
+			] );
+		}
+
+		var dialog = openDialog( t.saveTemplate, [
+			el( 'label', { for: 'zb-keep-name', text: t.keepName } ),
+			input,
+			canSync ? el( 'fieldset', {}, [ el( 'legend', { text: t.keepHow } ), way( 'copy', t.keepCopy, t.keepCopyHint ), way( 'sync', t.keepSync, t.keepSyncHint ) ] ) : null,
+			note,
+		], make, function () {
+			var sync = canSync && dialog.querySelector( '[value="sync"]' ).checked;
+			var body = { title: input.value, node: node, post: data.post };
+			make.disabled = true;
+			note.textContent = '';
+			post( sync ? data.siteUrl + 'blocks' : data.saveUrl, body ).then( function ( item ) {
+				dialog.close();
+				if ( sync ) {
+					data.blocks.push( item );
+					putInPlace( node.id, [ syncedNode( item ) ] );
+				} else {
+					data.saved.push( item );
+				}
+				drawTemplates();
+				sayDone( sync ? t.blockMade : t.templateSaved );
+			} ).catch( function ( error ) {
+				make.disabled = false;
+				note.textContent = error.message || t.templateError;
+			} );
+		} );
+		input.select();
+	}
+
+	/** Swap an element for others, as one step that can be undone. */
+	function putInPlace( id, sources ) {
+		var place = find( id );
+		if ( ! place ) {
 			return;
 		}
-		post( data.saveUrl, { title: name, node: node, post: data.post } ).then( function ( item ) {
-			data.saved.push( item );
-			drawTemplates();
-			state.message = t.templateSaved;
-			state.isError = false;
-			drawStatus();
+		commit( function () {
+			var nodes = sources.map( function ( source ) {
+				var node = makeNode( source );
+				return place.parent ? node : wrapForPage( node );
+			} );
+			place.list.splice.apply( place.list, [ place.index, 1 ].concat( nodes ) );
+			state.selected = nodes.length ? nodes[ 0 ].id : null;
+		} );
+	}
+
+	/** Put the elements of a Block on the page in place of the Synced Block, so they can be changed here alone. */
+	function detach( node ) {
+		post( data.siteUrl + 'blocks/' + node.atts.block + '/tree', {} ).then( function ( result ) {
+			putInPlace( node.id, result.tree );
 		} ).catch( function () {
-			showError( t.templateError );
+			showError( t.blockError );
 		} );
 	}
 
@@ -2005,6 +2346,7 @@
 			} } );
 		} );
 		show( 'elements' );
+		refs.showPane = show;
 
 		refs.search = el( 'input', {
 			type: 'search',
@@ -2059,11 +2401,19 @@
 		drawAdding();
 	}
 
-	/** Open the Add panel for a place: the end of a container or of the page, or beside an element (see state.addTarget). */
-	function openAdd( goal ) {
+	/**
+	 * Open the Add panel for a place: the end of a container or of the page, or beside an element (see state.addTarget).
+	 *
+	 * @param {?Object} goal The place.
+	 * @param {string}  pane "elements" or "sections"; without it the one shown last.
+	 */
+	function openAdd( goal, pane ) {
 		finishInline();
 		state.addTarget = goal;
 		setInserter( true );
+		if ( pane ) {
+			refs.showPane( pane );
+		}
 		refs.search.focus();
 	}
 
@@ -2177,15 +2527,42 @@
 		return t[ 'hidden' + name.charAt( 0 ).toUpperCase() + name.slice( 1 ) ];
 	}
 
-	/** Whether the element has display conditions of its own. */
-	function conditional( node ) {
-		return ( data.conditionKeys || [] ).some( function ( key ) {
-			return '' !== String( node.atts[ key ] || '' );
-		} );
+	/** Display conditions as the groups of checks their sentence says (inc/builder/conditions.php): one group has to be met as a whole. */
+	function readConditions( sentence ) {
+		return sentence ? sentence.split( ' or ' ).map( function ( group ) {
+			return group.split( ' and ' ).map( function ( check ) {
+				var words = check.split( ' ' );
+				return { kind: words[ 0 ], way: words[ 1 ], value: words[ 2 ] || '' };
+			} );
+		} ) : [];
+	}
+
+	function conditionKind( name ) {
+		return data.conditions.filter( function ( kind ) {
+			return name === kind.name;
+		} )[ 0 ];
+	}
+
+	/** When an element with display conditions shows, in words, or ''. */
+	function shownWhen( node ) {
+		function label( list, value ) {
+			var one = list.filter( function ( choice ) {
+				return value === choice.value;
+			} )[ 0 ];
+			return one ? one.label : value;
+		}
+		var words = readConditions( node.atts.show_if ).map( function ( group ) {
+			return group.map( function ( check ) {
+				var kind = conditionKind( check.kind ) || { label: check.kind, ways: [], values: [] };
+				return [ kind.label, label( kind.ways, check.way ), label( kind.values, check.value ).replace( 'T', 'datetime' === kind.type ? ' ' : 'T' ) ].join( ' ' ).trim();
+			} ).join( ' ' + t.and + ' ' );
+		} ).join( ' ' + t.or + ' ' );
+		return words ? fill( t.shownWhen, [ words ] ) : '';
 	}
 
 	function layer( node ) {
 		var def = defs[ node.tag ];
+		var when = shownWhen( node );
 		var open = isOpen( node );
 		var holds = !! ( def && def.container );
 		var name = nameOf( node );
@@ -2250,7 +2627,7 @@
 			def ? elementIcon( def ) : icon( 'file-text' ),
 			el( 'span', { class: 'zb-layer__title', text: name } ),
 			el( 'span', { class: 'zb-layer__text', text: node.atts.layer ? '' : snippet( node ) } ),
-			conditional( node ) ? el( 'span', { class: 'zb-layer__hidden zb-layer__conditional', title: t.conditional }, [ icon( 'filter' ), el( 'span', { class: 'screen-reader-text', text: t.conditional } ) ] ) : null,
+			when ? el( 'span', { class: 'zb-layer__hidden zb-layer__conditional', title: when }, [ icon( 'filter' ), el( 'span', { class: 'screen-reader-text', text: when } ) ] ) : null,
 			hidden ? el( 'span', { class: 'zb-layer__hidden', title: hidden }, [ icon( 'eye-off' ), el( 'span', { class: 'screen-reader-text', text: hidden } ) ] ) : null,
 			el( 'span', { class: 'zb-layer__grip', 'aria-hidden': 'true' }, [ icon( 'grip-vertical' ) ] ),
 		] );
@@ -2575,6 +2952,10 @@
 		if ( def.help ) {
 			body.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: def.help } ) );
 		}
+		var starts = startsField( node, def.starts || [] );
+		if ( starts ) {
+			body.appendChild( starts );
+		}
 		if ( def.presets && def.presets.length ) {
 			body.appendChild( presetsField( node, def.presets ) );
 		}
@@ -2587,11 +2968,46 @@
 			}
 		}
 		if ( 1 === def.children.length ) {
-			body.appendChild( el( 'button', { type: 'button', class: 'zb-btn zb-btn--light zb-add-child', text: t.addChild.replace( '%s', defs[ def.children[ 0 ] ].title ), click: function () {
+			body.appendChild( el( 'button', { type: 'button', class: 'zb-btn zb-add-child', text: t.addChild.replace( '%s', defs[ def.children[ 0 ] ].title ), click: function () {
 				insert( newElement( def.children[ 0 ] ), { parent: node.id, index: node.children.length } );
 			} } ) );
 		}
 
+		if ( def.reuse && canBeSynced( place ) ) {
+			body.appendChild( el( 'button', { type: 'button', class: 'zb-more', click: function () {
+				saveTemplate( node, true );
+			} }, [ icon( 'copy' ), el( 'span', { text: fill( t.reuseOpen, [ def.title ] ) } ) ] ) );
+		}
+
+		drawOptions( body, node, def.options );
+		if ( takesStyles() && ! node.put ) {
+			body.appendChild( el( 'button', { type: 'button', class: 'zb-more', click: function () {
+				openStyles( 'elements', node.tag );
+			} }, [ icon( 'adjustments' ), el( 'span', { text: fill( t.defaultsOpen, [ def.title ] ) } ) ] ) );
+		}
+	}
+
+	/** Whether an option means something as the others are set: each one it needs has one of the values it names. */
+	function applies( node, field ) {
+		var defaults = optionDefaults( node );
+		return Object.keys( field.needs || {} ).every( function ( key ) {
+			return -1 !== field.needs[ key ].indexOf( undefined === node.atts[ key ] ? defaults[ key ] || '' : String( node.atts[ key ] ) );
+		} );
+	}
+
+	// The options shown now that need others to be set, with their fields.
+	var needing = [];
+
+	/** Show the options that mean something now. */
+	function showApplying() {
+		needing.forEach( function ( one ) {
+			one.control.hidden = ! applies( one.node, one.field );
+		} );
+	}
+
+	/** Options as their fields, those with a heading under it. */
+	function drawOptions( body, node, options ) {
+		needing = [];
 		var groups = {};
 		( data.optionGroups || [] ).forEach( function ( heading ) {
 			var box = el( 'details', { class: 'zb-advanced', open: !! state.groupsOpen[ heading.name ], toggle: function () {
@@ -2602,28 +3018,58 @@
 			}
 			groups[ heading.name ] = box;
 		} );
-		def.options.forEach( function ( field ) {
+		options.forEach( function ( field ) {
 			// The values for tablet and mobile are reached by switching device.
-			if ( field.device ) {
-				return;
+			if ( ! field.device ) {
+				var control = deviceControl( node, field );
+				( groups[ field.group ] || body ).appendChild( control );
+				if ( field.needs ) {
+					needing.push( { node: node, field: field, control: control } );
+				}
 			}
-			var control = optionField( node, deviceField( node, field ) );
-			control.setAttribute( 'data-field', field.key );
-			if ( field.responsive ) {
-				control.classList.add( 'zb-field--device' );
-				control.appendChild( iconButton( state.device.icon, t.perDevice.replace( '%s', t[ state.device.name ] ), function ( event ) {
-					event.preventDefault();
-					setDevice( DEVICES[ ( DEVICES.indexOf( state.device ) + 1 ) % DEVICES.length ] );
-				} ) );
-			}
-			( groups[ field.group ] || body ).appendChild( control );
 		} );
+		showApplying();
 		// A heading with nothing under it holds only its own summary, so it is left out.
 		( data.optionGroups || [] ).forEach( function ( heading ) {
 			if ( groups[ heading.name ].querySelector( '[data-field]' ) ) {
 				body.appendChild( groups[ heading.name ] );
 			}
 		} );
+	}
+
+	/** One option for the screen size being edited, with the button that goes on to the next size. */
+	function deviceControl( node, field ) {
+		var control = optionField( node, deviceField( node, field ) );
+		control.setAttribute( 'data-field', field.key );
+		if ( field.responsive ) {
+			control.classList.add( 'zb-field--device' );
+			control.appendChild( iconButton( state.device.icon, t.perDevice.replace( '%s', t[ state.device.name ] ), function ( event ) {
+				event.preventDefault();
+				setDevice( DEVICES[ ( DEVICES.indexOf( state.device ) + 1 ) % DEVICES.length ] );
+			} ) );
+		}
+		return control;
+	}
+
+	/** What a new element can start as, one tile each, until something in it is changed. */
+	function startsField( node, starts ) {
+		var now = signature( [ node ] );
+		var at = starts.findIndex( function ( start ) {
+			return now === signature( [ makeNode( start.node ) ] );
+		} );
+		if ( -1 === at ) {
+			return null;
+		}
+		return group( t.startWith, [ el( 'div', { class: 'zb-starts' }, starts.map( function ( start, index ) {
+			return el( 'button', { type: 'button', class: 'zb-start', 'aria-pressed': String( index === at ), click: function () {
+				commit( function () {
+					var fresh = makeNode( start.node );
+					node.atts = fresh.atts;
+					node.content = fresh.content;
+					node.children = fresh.children;
+				} );
+			} }, [ icon( start.icon ), el( 'span', { text: start.label } ) ] );
+		} ) ) ] );
 	}
 
 	/** One tile per ready-made look, drawn from the options the look sets. */
@@ -2656,7 +3102,7 @@
 		var isMobile = 'mobile' === state.device.name;
 		return Object.assign( {}, field, {
 			key: field.key + state.device.suffix,
-			default: '',
+			default: optionDefaults( node )[ field.key + state.device.suffix ] || '',
 			inherited: ( isMobile && ( field.mobile || node.atts[ field.key + '_t' ] ) ) || node.atts[ field.key ] || String( field.default || '' ),
 		} );
 	}
@@ -2694,6 +3140,10 @@
 			setOption( node, field, input.value.trim() );
 		}
 
+		if ( 'when' === field.control ) {
+			return askField( node, field, value );
+		}
+
 		switch ( field.type ) {
 			case 'select':
 				var choices = field.choices;
@@ -2702,14 +3152,20 @@
 						return '' !== choice.value;
 					} ) );
 				}
-				if ( 'buttons' === field.control ) {
+				if ( 'buttons' === field.control || 'spots' === field.control ) {
 					return choicesField( node, field, value, choices );
 				}
-				input = el( 'select', { change: update }, choices.map( function ( choice ) {
+				var isMenu = 'menu' === field.control && ! node.put;
+				input = el( 'select', { change: function () {
+					update();
+					if ( isMenu ) {
+						drawInspector();
+					}
+				} }, choices.map( function ( choice ) {
 					return el( 'option', { value: choice.value, text: choice.label } );
 				} ) );
 				input.value = value;
-				return labelled( field.label, input );
+				return isMenu ? el( 'div', {}, [ labelled( field.label, input ), menuItems( value ) ] ) : labelled( field.label, input );
 
 			case 'toggle':
 				input = el( 'input', { type: 'checkbox', change: function () {
@@ -2722,8 +3178,9 @@
 				if ( 'range' === field.control ) {
 					return rangeField( node, field, value );
 				}
-				input = el( 'input', { type: 'number', min: field.min, max: field.max, placeholder: field.inherited, input: function () {
-					if ( ( input.value || undefined !== field.inherited ) && input.checkValidity() ) {
+				input = el( 'input', { type: 'number', min: field.min, max: field.max, step: field.step, placeholder: field.inherited || field.placeholder, input: function () {
+					// Emptied, it is what it starts from again; a box with a value of its own to start from waits for a number.
+					if ( ( input.value || undefined !== field.inherited || ! field.default ) && input.checkValidity() ) {
 						update();
 					}
 				} } );
@@ -2731,10 +3188,12 @@
 				return labelled( field.label, input );
 
 			case 'length':
+			case 'offset':
+				var allowed = 'offset' === field.type ? OFFSET : LENGTH;
 				var hint = el( 'span', { class: 'zb-field__error', text: t.lengthHint, hidden: true } );
-				input = el( 'input', { type: 'text', placeholder: field.inherited || field.default, input: function () {
+				input = el( 'input', { type: 'text', placeholder: field.inherited || field.placeholder || field.default || '', input: function () {
 					var entered = input.value.trim();
-					var valid = ! entered || LENGTH.test( entered );
+					var valid = ! entered || allowed.test( entered );
 					hint.hidden = valid;
 					input.setAttribute( 'aria-invalid', valid ? 'false' : 'true' );
 					if ( valid ) {
@@ -2747,6 +3206,9 @@
 			case 'sides':
 				return sidesField( node, field, value );
 
+			case 'conditions':
+				return conditionsField( node, field, value );
+
 			case 'color':
 				return colorField( node, field, value );
 
@@ -2755,6 +3217,9 @@
 
 			case 'images':
 				return imagesField( node, field, value );
+
+			case 'block':
+				return blockField( node, field, value );
 
 			case 'icon':
 				return iconField( node, field, value );
@@ -2778,6 +3243,179 @@
 				input.value = value;
 				return labelled( field.label, input, field.library ? fileButton( node, field, input ) : null );
 		}
+	}
+
+	/**
+	 * When a field of a form is asked: always, or after an answer to a field
+	 * before it. Kept as "its label" or "its label = the answer", as
+	 * zola_form_field_when() reads it.
+	 */
+	function askField( node, field, value ) {
+		var place = find( node.id );
+		var before = place.list.slice( 0, place.index ).filter( function ( one ) {
+			return one.tag === node.tag && one.atts.label;
+		} ).map( function ( one ) {
+			return one.atts;
+		} );
+		var at = before.findIndex( function ( one ) {
+			return value === one.label || 0 === value.indexOf( one.label + ' = ' );
+		} );
+		var source = before[ at ];
+		var choices = source && source.choices && -1 !== [ 'select', 'radio', 'checkboxes' ].indexOf( source.type ) ? source.choices.split( ',' ).map( function ( choice ) {
+			return choice.trim();
+		} ).filter( Boolean ) : [];
+
+		function put( next ) {
+			setOption( node, field, next );
+			drawInspector();
+		}
+
+		var which = el( 'select', { change: function () {
+			put( '' === which.value ? '' : before[ which.value ].label );
+		} }, [ el( 'option', { value: '', text: t.askAlways } ) ].concat( before.map( function ( one, index ) {
+			return el( 'option', { value: String( index ), text: fill( t.askAfter, [ one.label ] ) } );
+		} ) ) );
+		which.value = source ? String( at ) : '';
+		var answer = choices.length ? el( 'select', { class: 'zb-second', 'aria-label': t.askAnswer, change: function () {
+			put( source.label + ( answer.value ? ' = ' + answer.value : '' ) );
+		} }, [ el( 'option', { value: '', text: t.askAny } ) ].concat( choices.map( function ( choice ) {
+			return el( 'option', { value: choice, text: choice } );
+		} ) ) ) : null;
+		if ( answer ) {
+			answer.value = value.slice( source.label.length + 3 );
+		}
+		var note = value && ! source ? fill( t.askGone, [ value ] ) : ( before.length ? '' : t.askHint );
+		return el( 'div', {}, [
+			labelled( field.label, which, answer ),
+			note ? el( 'p', { class: 'zb-muted zb-small', text: note } ) : null,
+		] );
+	}
+
+	// The menus shown in the options, as the server last gave them, by the value of the option; and the item opened there.
+	var menus = {};
+	var openItem = 0;
+
+	/**
+	 * Under the choice of a menu: its items, each with its tag, icon and mega
+	 * menu. They belong to the menu and not to the page, so a change is kept at
+	 * once and cannot be undone here.
+	 */
+	function menuItems( menu ) {
+		if ( ! data.manage || ( menu && ! /^\d+$/.test( menu ) ) ) {
+			return null;
+		}
+		var box = el( 'div', { class: 'zb-menu-items' } );
+
+		/** Ask for the menu, after a change to one of its items when one is named. */
+		function ask( item, extras ) {
+			return post( data.siteUrl + 'menu', { menu: Number( menu ), item: item || 0, extras: extras || {} } ).then( function ( answer ) {
+				menus[ menu ] = answer;
+				return answer;
+			} );
+		}
+
+		function tagOf( item ) {
+			return item.extras.tag ? el( 'span', { class: 'zb-menu-items__tag', text: item.extras.tag } ) : null;
+		}
+
+		function card( item, fields ) {
+			var waiting;
+			var line = el( 'summary', { style: item.depth ? 'padding-inline-start:' + ( 10 + 14 * item.depth ) + 'px' : null } );
+			var node = { id: 'menu-' + item.id, atts: item.extras, put: function ( field, value ) {
+				var change = {};
+				var redraw = 'select' === field.type || ! value !== ! item.extras[ field.key ];
+				item.extras[ field.key ] = change[ field.key ] = value || '';
+				drawLine();
+				window.clearTimeout( waiting );
+				waiting = window.setTimeout( function () {
+					ask( item.id, change ).then( function () {
+						if ( redraw && box.isConnected ) {
+							draw( field.key );
+						}
+						queuePreview();
+					} ).catch( function ( error ) {
+						showError( error.message );
+					} );
+				}, 'text' === field.type ? 500 : 0 );
+			} };
+
+			function drawLine() {
+				line.textContent = '';
+				[ el( 'span', { text: item.title } ), tagOf( item ), item.extras.mega ? icon( 'layout-board' ) : null ].forEach( function ( part ) {
+					if ( part ) {
+						line.appendChild( part );
+					}
+				} );
+			}
+			drawLine();
+			return el( 'details', { open: item.id === openItem, toggle: function ( event ) {
+				if ( event.target.open ) {
+					openItem = item.id;
+				} else if ( item.id === openItem ) {
+					openItem = 0;
+				}
+			} }, [ line ].concat( fields.filter( function ( field ) {
+				return ( ! field.top || ! item.depth ) && ( field.needs || [] ).every( function ( key ) {
+					return item.extras[ key ];
+				} );
+			} ).map( function ( field ) {
+				var control = optionField( node, field );
+				control.setAttribute( 'data-item-field', field.key );
+				return control;
+			} ), [
+				item.url ? el( 'a', { class: 'zb-btn', href: item.url, target: '_blank' }, [ icon( 'external-link' ), el( 'span', { text: t.menuMega } ) ] ) : null,
+				item.draft ? el( 'p', { class: 'zb-muted zb-small', text: t.menuDraft } ) : null,
+			] ) );
+		}
+
+		/** Draw the items, with the keyboard back at the field that was changed. */
+		function draw( changed ) {
+			var known = menus[ menu ];
+			box.textContent = '';
+			box.appendChild( el( 'span', { class: 'zb-field__label', text: known.items.length ? t.menuItems : t.menuNone } ) );
+			known.items.forEach( function ( item ) {
+				box.appendChild( card( item, known.fields ) );
+			} );
+			box.appendChild( el( 'p', { class: 'zb-muted zb-small', text: t.menuKept } ) );
+			box.appendChild( el( 'a', { class: 'zb-btn', href: known.url, target: '_blank' }, [ icon( 'external-link' ), el( 'span', { text: t.menuEdit } ) ] ) );
+			var back = changed ? box.querySelector( 'details[open] [data-item-field="' + changed + '"] :is(input, select, button)' ) : null;
+			if ( back ) {
+				back.focus();
+			}
+		}
+
+		if ( menus[ menu ] ) {
+			draw();
+		} else {
+			ask().then( function () {
+				draw();
+			} ).catch( function ( error ) {
+				showError( error.message );
+			} );
+		}
+		return box;
+	}
+
+	/** Which Block is shown, with a way to the Block itself and one to go on without it. */
+	function blockField( node, field, value ) {
+		var block = blockOf( node );
+		var input = el( 'select', { change: function () {
+			setOption( node, field, input.value );
+			drawInspector();
+		} }, [ el( 'option', { value: '', text: t.blockChoose } ) ].concat( data.blocks.map( function ( item ) {
+			return el( 'option', { value: item.id, text: item.draft ? fill( t.blockDraft, [ item.title ] ) : item.title } );
+		} ), value && ! block ? el( 'option', { value: value, text: fill( t.blockGone, [ value ] ) } ) : null ) );
+		input.value = value;
+		return group( field.label, [
+			input,
+			value ? el( 'div', { class: 'zb-inline zb-field__tools' }, [
+				block && block.url ? el( 'a', { class: 'zb-btn', href: block.url, target: '_blank' }, [ icon( 'external-link' ), el( 'span', { text: t.blockEdit } ) ] ) : null,
+				el( 'button', { type: 'button', class: 'zb-btn', click: function () {
+					detach( node );
+				} }, [ icon( 'scissors' ), el( 'span', { text: t.blockDetach } ) ] ),
+			] ) : null,
+			value ? el( 'p', { class: 'zb-muted zb-small', text: t.blockHint } ) : null,
+		] );
 	}
 
 	// The options with these names show where things go: each choice has an icon before its label. An option can name its own in choice_icons.
@@ -2806,7 +3444,8 @@
 				},
 			}, [ icons[ choice.value ] ? icon( icons[ choice.value ] ) : null, el( 'span', { text: choice.label } ) ] );
 		} );
-		return group( field.label, [ el( 'div', { class: 'zb-choices' }, buttons ) ] );
+		// Spots are nine places on a small picture of the container; their names are for the pointer and screen readers.
+		return group( field.label, [ el( 'div', { class: 'zb-choices' + ( 'spots' === field.control ? ' zb-choices--spots' : '' ) }, buttons ) ] );
 	}
 
 	/** A number with a small, fixed range: drag it and read the value beside it. */
@@ -2820,9 +3459,119 @@
 		return labelled( field.label, input, readout );
 	}
 
+	/**
+	 * When an element is shown: boxes of checks that all have to be met, of
+	 * which one box is enough. A check is kept once it is whole.
+	 */
+	function conditionsField( node, field, value ) {
+		var box = el( 'div', { class: 'zb-when' } );
+		var groups = readConditions( value );
+
+		function write( redraw ) {
+			setOption( node, field, groups.map( function ( checks ) {
+				return checks.filter( function ( check ) {
+					var kind = conditionKind( check.kind );
+					return ! kind || ! kind.type || check.value;
+				} ).map( function ( check ) {
+					return ( check.kind + ' ' + check.way + ' ' + check.value ).trim();
+				} ).join( ' and ' );
+			} ).filter( Boolean ).join( ' or ' ) );
+			if ( redraw ) {
+				draw();
+			}
+		}
+		/** A check as it starts: the first way, and the first value when there is a list. */
+		function begin( kind ) {
+			return { kind: kind.name, way: kind.ways[ 0 ].value, value: kind.values.length ? kind.values[ 0 ].value : '' };
+		}
+		function pick( label, list, now, put ) {
+			var known = list.some( function ( one ) {
+				return now === one.value;
+			} );
+			var input = el( 'select', { 'aria-label': label, change: function () {
+				put( input.value );
+			} }, ( known ? list : [ { value: now, label: now } ].concat( list ) ).map( function ( one ) {
+				return el( 'option', { value: one.value, text: one.label } );
+			} ) );
+			input.value = now;
+			return input;
+		}
+		function valueInput( check, kind ) {
+			if ( kind.values.length ) {
+				return pick( t.whenValue, kind.values, check.value, function ( next ) {
+					check.value = next;
+					write();
+				} );
+			}
+			var input = el( 'input', { type: 'datetime' === kind.type ? 'datetime-local' : 'number', min: 0, step: 'any', 'aria-label': t.whenValue, input: function () {
+				if ( input.checkValidity() ) {
+					check.value = input.value;
+					write();
+				}
+			} } );
+			input.value = check.value;
+			return input;
+		}
+		function row( check, checks ) {
+			// A check this site does not know now, such as one about products while the shop is off, stays as it was written.
+			var kind = conditionKind( check.kind ) || { label: check.kind, ways: [ { value: check.way, label: check.way } ], values: check.value ? [ { value: check.value, label: check.value } ] : [], type: check.value ? 'select' : '' };
+			return el( 'div', { class: 'zb-when__check' }, [
+				pick( t.whenWhat, data.conditions.map( function ( one ) {
+					return { value: one.name, label: one.label };
+				} ), check.kind, function ( next ) {
+					Object.assign( check, begin( conditionKind( next ) ) );
+					write( true );
+				} ),
+				iconButton( 'trash', t.whenRemove, function () {
+					checks.splice( checks.indexOf( check ), 1 );
+					if ( ! checks.length ) {
+						groups.splice( groups.indexOf( checks ), 1 );
+					}
+					write( true );
+				} ),
+				pick( t.whenHow, kind.ways, check.way, function ( next ) {
+					check.way = next;
+					write();
+				} ),
+				kind.type ? valueInput( check, kind ) : null,
+			] );
+		}
+		function addButton( label, add ) {
+			return el( 'button', { type: 'button', class: 'zb-btn', click: function () {
+				add();
+				write( true );
+				var last = box.querySelectorAll( '.zb-when__check' );
+				last[ last.length - 1 ].querySelector( 'select' ).focus();
+			} }, [ icon( 'plus' ), el( 'span', { text: label } ) ] );
+		}
+		function draw() {
+			box.textContent = '';
+			groups.forEach( function ( checks, index ) {
+				if ( index ) {
+					box.appendChild( el( 'span', { class: 'zb-when__or', text: t.or } ) );
+				}
+				box.appendChild( el( 'div', { class: 'zb-when__group' }, checks.map( function ( check ) {
+					return row( check, checks );
+				} ).concat( [ addButton( t.whenAnd, function () {
+					checks.push( begin( data.conditions[ 0 ] ) );
+				} ) ] ) ) );
+			} );
+			box.appendChild( addButton( groups.length ? t.whenOr : t.whenAdd, function () {
+				groups.push( [ begin( data.conditions[ 0 ] ) ] );
+			} ) );
+		}
+		draw();
+		var shown = previewElement( node.id );
+		return group( field.label, [
+			shown && shown.hasAttribute( 'data-zb-unmet' ) ? el( 'p', { class: 'zb-muted zb-small zb-help', text: t.whenUnmet } ) : null,
+			box,
+		] );
+	}
+
 	/** Up to four lengths in one value: top, right, bottom and left, as CSS writes them. */
 	function sidesField( node, field, value ) {
-		var names = [ t.top, t.right, t.bottom, t.left ];
+		var block = 'block' === field.sides;
+		var names = block ? [ t.top, t.bottom ] : [ t.top, t.right, t.bottom, t.left ];
 		var parts = String( value || '' ).trim().split( /\s+/ ).filter( Boolean );
 		var hint = el( 'span', { class: 'zb-field__error', text: t.lengthHint, hidden: true } );
 		var boxes = names.map( function ( name, index ) {
@@ -2838,13 +3587,20 @@
 				hint.hidden = ! bad;
 				box.setAttribute( 'aria-invalid', bad ? 'true' : 'false' );
 				if ( ! bad ) {
-					setOption( node, field, shortestSides( entered ) );
+					setOption( node, field, block ? shortestPair( entered ) : shortestSides( entered ) );
 				}
 			} } );
 			box.value = start;
 			return box;
 		} );
-		return group( field.label, [ el( 'div', { class: 'zb-sides' }, boxes ), hint ] );
+		return group( field.label, [ el( 'div', { class: 'zb-sides' + ( block ? ' zb-sides--two' : '' ) }, boxes ), hint ] );
+	}
+
+	/** Above and below: one value when they are the same, or when only one is given. */
+	function shortestPair( values ) {
+		var top = values[ 0 ] || values[ 1 ];
+		var bottom = values[ 1 ] || values[ 0 ];
+		return top === bottom ? top : top + ' ' + bottom;
 	}
 
 	/** The shortest way to write four sides: one value, two, or all four. */
@@ -2867,7 +3623,7 @@
 		if ( ! library || ! data.canUpload ) {
 			return null;
 		}
-		return el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', click: function () {
+		return el( 'button', { type: 'button', class: 'zb-btn', click: function () {
 			var frame = library( {
 				title: t.chooseFile,
 				library: 'any' === field.library ? {} : { type: field.library },
@@ -2930,11 +3686,46 @@
 		} ).join( '' );
 	}
 
-	/** Paint the round sample of a color, see-through ones over a checkered ground. */
-	function paintChip( chip, value ) {
+	/** The site's gradient a stored value names, or null. */
+	function siteGradient( value ) {
+		return ( data.gradients || [] ).filter( function ( one ) {
+			return 'gradient:' + one.slug === value;
+		} )[ 0 ] || null;
+	}
+
+	/** A stored gradient in its parts: linear or radial, its angle, and its colors with the place of each in percent. Null when the value is none. */
+	function gradientParts( value ) {
+		var named = siteGradient( value );
+		var found = /^(linear|radial)-gradient\(\s*(?:(\d+)deg\s*,)?(.+)\)$/.exec( named ? named.value : String( value || '' ) );
+		return found ? {
+			type: found[ 1 ],
+			angle: found[ 2 ] ? Number( found[ 2 ] ) : 180,
+			stops: found[ 3 ].split( ',' ).map( function ( stop, index, all ) {
+				var part = stop.trim().split( /\s+/ );
+				return { color: part[ 0 ], at: part[ 1 ] ? parseInt( part[ 1 ], 10 ) : Math.round( index * 100 / ( all.length - 1 ) ) };
+			} ),
+		} : null;
+	}
+
+	/** A gradient written out, as it is stored, or with its colors as hexes for a sample. */
+	function gradientText( parts, write ) {
+		return parts.type + '-gradient(' + ( 'linear' === parts.type ? parts.angle + 'deg, ' : '' ) + parts.stops.map( function ( stop ) {
+			return ( write ? write( stop.color ) : stop.color ) + ' ' + stop.at + '%';
+		} ).join( ', ' ) + ')';
+	}
+
+	/** The hex of a stored color with its opacity in it, '' for none. */
+	function colorCss( value ) {
 		var hex = colorHex( value );
-		chip.classList.toggle( 'is-empty', ! hex );
-		chip.style.setProperty( '--zb-chip', hex ? hex + ( '0' + Math.round( colorParts( value ).opacity * 2.55 ).toString( 16 ) ).slice( -2 ) : 'transparent' );
+		return hex && hex + ( '0' + Math.round( colorParts( value ).opacity * 2.55 ).toString( 16 ) ).slice( -2 );
+	}
+
+	/** Paint the sample of a color or a gradient, see-through ones over a checkered ground. */
+	function paintChip( chip, value ) {
+		var parts = gradientParts( value );
+		var css = parts ? gradientText( parts, colorCss ) : colorCss( value );
+		chip.classList.toggle( 'is-empty', ! css );
+		chip.style.setProperty( '--zb-chip', ! css || parts ? css || 'none' : 'linear-gradient(' + css + ' 0 0)' );
 	}
 
 	/**
@@ -2944,8 +3735,11 @@
 	 * @param {string}   settings.label   What the color is for.
 	 * @param {string}   settings.value   The stored color.
 	 * @param {string}   settings.empty   The words for no color. Without them the color cannot be cleared.
-	 * @param {boolean}  settings.theme   Offer the theme's own colors by name.
+	 * @param {boolean}  settings.theme   Offer the site's colors, and its gradients, by name.
 	 * @param {boolean}  settings.opacity Offer opacity.
+	 * @param {boolean|string} settings.gradient It may be a gradient, or is "only" one.
+	 * @param {Function} settings.auto    Gives the color it has while none is chosen.
+	 * @param {string}   settings.sample  Letters to show on the button instead of the color's name: it is their color. settings.ground gives the one behind them.
 	 * @param {Function} settings.put     Gets each new value.
 	 */
 	function colorControl( settings ) {
@@ -2956,7 +3750,7 @@
 		var wasOpen = false;
 		var button = el( 'button', {
 			type: 'button',
-			class: 'zb-color',
+			class: settings.sample ? 'zb-letters' : 'zb-color',
 			'aria-haspopup': 'dialog',
 			'aria-expanded': 'false',
 			// Pressing it while the picker is open closes the picker by itself, before the click arrives.
@@ -2971,7 +3765,7 @@
 				}
 				openPicker( button, settings, value, put );
 			},
-		}, [ chip, name, amount ] );
+		}, settings.sample ? [ el( 'span', { text: settings.sample, 'aria-hidden': 'true' } ) ] : [ chip, name, amount ] );
 		var clear = settings.empty ? iconButton( 'no-alt', t.clear, function () {
 			closePicker();
 			put( '' );
@@ -2980,10 +3774,17 @@
 		} ) : null;
 
 		function show() {
-			var named = themeColor( value );
+			var gradient = gradientParts( value );
+			var named = themeColor( value ) || siteGradient( value );
 			var parts = colorParts( value );
-			paintChip( chip, value );
-			name.textContent = named ? named.label : parts.color || settings.empty || '';
+			var auto = settings.auto ? settings.auto() : '';
+			paintChip( chip, value || auto );
+			name.textContent = named ? named.label : gradient ? t.gradient : parts.color || settings.empty || '';
+			if ( settings.sample ) {
+				button.style.color = colorHex( value || auto );
+				button.style.background = settings.ground();
+				button.title = settings.label + ': ' + name.textContent;
+			}
 			amount.textContent = parts.opacity < 100 ? parts.opacity + '%' : '';
 			button.setAttribute( 'aria-label', settings.label + ': ' + name.textContent + ( amount.textContent ? ' ' + amount.textContent : '' ) );
 			if ( clear ) {
@@ -2996,40 +3797,50 @@
 			settings.put( next );
 		}
 		show();
-		return el( 'div', { class: 'zb-inline' }, [ button, clear ] );
+		// What it shows while no color is chosen can change with the others.
+		button.repaint = show;
+		return settings.sample ? button : el( 'div', { class: 'zb-inline' }, [ button, clear ] );
 	}
 
 	// The picker that is open: { panel, button }, or null.
 	var picker = null;
 
 	function closePicker() {
-		if ( picker ) {
-			picker.panel.hidePopover();
+		var panel = picker && picker.panel;
+		if ( panel ) {
+			panel.hidePopover();
+			panel.remove();
 		}
 	}
 
-	/** The picker itself: the theme's colors by name, then any color, then how opaque it is. */
+	/** A site color or gradient by its name, as a button in the picker. */
+	function swatchButton( label, words, value, name, choose ) {
+		var chip = el( 'span', { class: 'zb-chip', 'aria-hidden': 'true' } );
+		paintChip( chip, value );
+		return el( 'button', { type: 'button', class: 'zb-swatch', 'data-color': name, title: label, 'aria-label': fill( words, [ label ] ), click: choose }, [ chip, el( 'span', { text: label } ) ] );
+	}
+
+	/** The picker itself: color or gradient, the site's own ones by name, then any color, then how opaque it is. */
 	function openPicker( button, settings, value, put ) {
 		closePicker();
-		var start = colorHex( value );
-		var hsv = toHsv( start || '#ffffff' );
-		var opacity = colorParts( value ).opacity;
-		var swatches = settings.theme ? ( data.colors || [] ).map( function ( color ) {
-			var chip = el( 'span', { class: 'zb-chip', 'aria-hidden': 'true' } );
-			paintChip( chip, color.value );
-			return el( 'button', {
-				type: 'button',
-				class: 'zb-swatch',
-				'data-color': color.name,
-				title: color.label,
-				'aria-label': fill( t.themeColor, [ color.label ] ),
-				click: function () {
-					// Naming a theme color keeps this element tied to it: changing the theme's color moves every element that named it.
-					hsv = toHsv( colorHex( color.value ) || '#ffffff' );
-					store( 'global:' + color.name );
-					settle();
-				},
-			}, [ chip, el( 'span', { text: color.label } ) ] );
+		// The colors of a gradient are changed one at a time: the controls work on the chosen stop.
+		var gradient = settings.gradient ? gradientParts( value ) : null;
+		var stop = 0;
+		var color = gradient ? gradient.stops[ 0 ].color : value;
+		var hsv, opacity;
+		function take( next ) {
+			color = next;
+			hsv = toHsv( colorHex( color || ( settings.auto && settings.auto() ) ) || '#ffffff' );
+			opacity = colorParts( color ).opacity;
+		}
+		take( color );
+		var swatches = settings.theme ? ( data.colors || [] ).map( function ( one ) {
+			return swatchButton( one.label, t.themeColor, one.value, one.name, function () {
+				// Naming a site color keeps this element tied to it: changing it there moves every element that named it.
+				hsv = toHsv( colorHex( one.value ) || '#ffffff' );
+				store( 'global:' + one.name );
+				settle();
+			} );
 		} ) : [];
 
 		var dot = el( 'span', { class: 'zb-shade__dot' } );
@@ -3068,7 +3879,7 @@
 		}, [ dot ] );
 		var hue = el( 'input', { type: 'range', class: 'zb-hue', min: '0', max: '360', 'aria-label': t.colorHue, input: function () {
 			hsv.h = Number( hue.value );
-			if ( ! colorParts( value ).color ) {
+			if ( ! colorParts( color ).color ) {
 				// From no color at all, the hue alone would still be white.
 				hsv.s = 70;
 				hsv.v = 90;
@@ -3096,12 +3907,12 @@
 		} ) : null;
 		var fade = settings.opacity ? el( 'input', { type: 'range', class: 'zb-fade', min: '0', max: '100', 'aria-label': t.colorOpacity, input: function () {
 			opacity = Number( fade.value );
-			store( colorParts( value ).color, fade );
+			store( colorParts( color ).color, fade );
 		}, change: settle } ) : null;
 		var percent = settings.opacity ? el( 'input', { type: 'number', class: 'zb-percent', min: '0', max: '100', 'aria-label': t.colorOpacity, input: function () {
 			if ( '' !== percent.value && percent.checkValidity() ) {
 				opacity = Number( percent.value );
-				store( colorParts( value ).color, percent );
+				store( colorParts( color ).color, percent );
 			}
 		}, change: settle } ) : null;
 
@@ -3116,14 +3927,18 @@
 			store( toHex( hsv ) );
 		}
 		/** Keep a new color. typed is the box it was typed in, left as it is so the caret does not move. */
-		function store( color, typed ) {
-			value = color && opacity < 100 ? color + '/' + opacity : color;
+		function store( next, typed ) {
+			color = next && opacity < 100 ? next + '/' + opacity : next;
+			if ( gradient ) {
+				gradient.stops[ stop ].color = color;
+			}
+			value = gradient ? gradientText( gradient ) : color;
 			put( value );
 			paint( typed );
 		}
 		function paint( typed ) {
-			var named = themeColor( value );
-			var solid = colorHex( value );
+			var named = themeColor( color );
+			var solid = colorHex( color );
 			panel.style.setProperty( '--zb-hue', Math.round( hsv.h ) );
 			panel.style.setProperty( '--zb-solid', solid || '#ffffff' );
 			dot.style.left = hsv.s + '%';
@@ -3146,6 +3961,107 @@
 			swatches.forEach( function ( swatch ) {
 				swatch.setAttribute( 'aria-pressed', named && named.name === swatch.getAttribute( 'data-color' ) ? 'true' : 'false' );
 			} );
+			if ( gradient ) {
+				paintStops();
+			}
+		}
+
+		/** Go on with another value: a color instead of a gradient, or one of the site's gradients. */
+		function restart( next ) {
+			put( next );
+			settle();
+			openPicker( button, settings, next, put );
+		}
+		// The site's own gradients, unless this is one of them.
+		var named = gradient && 'only' !== settings.gradient ? ( data.gradients || [] ).map( function ( one ) {
+			return swatchButton( one.label, t.siteGradient, one.value, one.slug, function () {
+				restart( 'gradient:' + one.slug );
+			} );
+		} ) : [];
+		var bar = el( 'span', { class: 'zb-gradient__bar', 'aria-hidden': 'true' } );
+		var stops = el( 'div', { class: 'zb-gradient__stops', role: 'group', 'aria-label': t.gradientColors } );
+		function paintStops() {
+			paintChip( bar, gradientText( { type: 'linear', angle: 90, stops: gradient.stops } ) );
+			stops.querySelectorAll( '.zb-chip' ).forEach( function ( chip, index ) {
+				paintChip( chip, gradient.stops[ index ].color );
+			} );
+			named.forEach( function ( swatch ) {
+				swatch.setAttribute( 'aria-pressed', String( 'gradient:' + swatch.getAttribute( 'data-color' ) === value ) );
+			} );
+		}
+		function moved() {
+			value = gradientText( gradient );
+			put( value );
+			paintStops();
+		}
+		/** The colors of the gradient, each with its place; the one chosen is the one the controls below change. */
+		function drawStops() {
+			stops.textContent = '';
+			gradient.stops.forEach( function ( one, index ) {
+				var words = fill( t.gradientStop, [ index + 1 ] );
+				var place = el( 'input', { type: 'number', min: 0, max: 100, class: 'zb-percent', 'aria-label': words + ', ' + t.gradientPlace, input: function () {
+					if ( '' !== place.value && place.checkValidity() ) {
+						one.at = Number( place.value );
+						moved();
+					}
+				}, change: settle } );
+				place.value = String( one.at );
+				stops.appendChild( el( 'div', { class: 'zb-gradient__stop' }, [
+					el( 'button', { type: 'button', class: 'zb-gradient__pick', 'aria-label': words, title: words, 'aria-pressed': String( index === stop ), click: function () {
+						stop = index;
+						take( one.color );
+						drawStops();
+						paint();
+						stops.querySelectorAll( '.zb-gradient__pick' )[ index ].focus();
+					} }, [ el( 'span', { class: 'zb-chip', 'aria-hidden': 'true' } ) ] ),
+					place,
+					iconButton( 'trash', t.remove, function () {
+						gradient.stops.splice( index, 1 );
+						stop = 0;
+						take( gradient.stops[ 0 ].color );
+						drawStops();
+						moved();
+						paint();
+						settle();
+					}, gradient.stops.length < 3 ),
+				] ) );
+			} );
+			stops.appendChild( el( 'button', { type: 'button', class: 'zb-btn', disabled: gradient.stops.length > 5, click: function () {
+				var last = gradient.stops[ gradient.stops.length - 1 ];
+				gradient.stops.push( { color: last.color, at: 100 } );
+				last.at = Math.round( ( gradient.stops[ gradient.stops.length - 3 ].at + 100 ) / 2 );
+				stop = gradient.stops.length - 1;
+				take( last.color );
+				drawStops();
+				moved();
+				paint();
+				settle();
+			} }, [ icon( 'plus' ), el( 'span', { text: t.colorAdd } ) ] ) );
+		}
+		/** The site's own gradients to choose from, and the shape of this one. */
+		function gradientFields() {
+			var turn = el( 'output', { class: 'zb-range__value', text: gradient.angle + '°' } );
+			var angle = el( 'input', { type: 'range', class: 'zb-range', min: 0, max: 360, step: 5, input: function () {
+				gradient.angle = Number( angle.value );
+				turn.textContent = gradient.angle + '°';
+				moved();
+			}, change: settle } );
+			angle.value = String( gradient.angle );
+			var types = el( 'div', { class: 'zb-choices' }, [ [ 'linear', t.gradientLinear ], [ 'radial', t.gradientRadial ] ].map( function ( type ) {
+				return el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( gradient.type === type[ 0 ] ), text: type[ 1 ], click: function () {
+					gradient.type = type[ 0 ];
+					restart( gradientText( gradient ) );
+				} } );
+			} ) );
+			drawStops();
+			return [
+				named.length ? el( 'span', { class: 'zb-picker__heading', text: t.siteGradients } ) : null,
+				named.length ? el( 'div', { class: 'zb-swatches', role: 'group', 'aria-label': t.siteGradients }, named ) : null,
+				bar,
+				types,
+				'linear' === gradient.type ? labelled( t.gradientAngle, angle, turn ) : null,
+				stops,
+			];
 		}
 		/** Inside the side panel, so the whole page can be seen changing: under the button, over it, or as low as it goes. */
 		function place() {
@@ -3161,11 +4077,24 @@
 
 		var panel = el( 'div', { class: 'zb-picker', popover: 'auto', role: 'dialog', 'aria-label': settings.label }, [
 			el( 'strong', { class: 'zb-picker__title', text: settings.label } ),
-			swatches.length ? el( 'span', { class: 'zb-picker__heading', text: t.themeColors } ) : null,
-			swatches.length ? el( 'div', { class: 'zb-swatches', role: 'group', 'aria-label': t.themeColors }, swatches ) : null,
-			swatches.length && data.styles && data.styles.fields ? el( 'button', { type: 'button', class: 'zb-picker__more', click: function () {
+			true === settings.gradient ? el( 'div', { class: 'zb-choices zb-picker__kind' }, [
+				el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( ! gradient ), text: t.colorPlain, click: function () {
+					if ( gradient ) {
+						restart( gradient.stops[ 0 ].color );
+					}
+				} } ),
+				el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( !! gradient ), text: t.gradient, click: function () {
+					if ( ! gradient ) {
+						restart( gradientText( { type: 'linear', angle: 135, stops: [ { color: color || 'global:accent', at: 0 }, { color: 'global:secondary', at: 100 } ] } ) );
+					}
+				} } ),
+			] ) : null,
+		].concat( gradient ? gradientFields() : [], [
+			swatches.length ? el( 'span', { class: 'zb-picker__heading', text: t.siteColors } ) : null,
+			swatches.length ? el( 'div', { class: 'zb-swatches', role: 'group', 'aria-label': t.siteColors }, swatches ) : null,
+			swatches.length && takesStyles() && 'styles' !== state.view ? el( 'button', { type: 'button', class: 'zb-more', click: function () {
 				closePicker();
-				openStyles();
+				openStyles( 'colors' );
 			} }, [ icon( 'palette' ), el( 'span', { text: t.colorsEdit } ) ] ) : null,
 			swatches.length ? el( 'span', { class: 'zb-picker__heading', text: t.customColor } ) : null,
 			shade,
@@ -3173,7 +4102,7 @@
 			el( 'div', { class: 'zb-picker__row' }, [ hex, dropper ] ),
 			fade ? el( 'span', { class: 'zb-picker__heading', text: t.colorOpacity } ) : null,
 			fade ? el( 'div', { class: 'zb-picker__row' }, [ fade, percent ] ) : null,
-		] );
+		] ) );
 		panel.addEventListener( 'beforetoggle', function ( event ) {
 			if ( 'closed' === event.newState ) {
 				settle();
@@ -3201,37 +4130,55 @@
 		return group( field.label, [ colorControl( {
 			label: field.label,
 			value: value,
-			empty: undefined === field.inherited ? t.noColor : t.inherit,
-			theme: true,
-			opacity: false !== field.alpha,
+			empty: field.empty || ( field.plain ? '' : ( undefined === field.inherited ? t.noColor : t.inherit ) ),
+			theme: ! field.plain,
+			opacity: ! field.plain && false !== field.alpha,
+			gradient: !! field.gradient,
 			put: function ( next ) {
 				setOption( node, field, next );
 			},
 		} ) ] );
 	}
 
+	/** Whether a picture option holds one of the theme's sample pictures ("art:hills") and not one of the media library. */
+	function isSample( value ) {
+		return 0 === value.indexOf( 'art:' );
+	}
+
+	/** Show the picture an option holds, in the size asked for. */
+	function showPicture( img, value, size ) {
+		var library = window.wp && window.wp.media;
+		if ( isSample( value ) ) {
+			img.src = data.samplesUrl + value.slice( 4 ) + '.svg';
+			img.hidden = false;
+		} else if ( library ) {
+			var attachment = library.attachment( value );
+			attachment.fetch().then( function () {
+				img.src = ( attachment.get( 'sizes' ) && attachment.get( 'sizes' )[ size ] || attachment.attributes ).url;
+				img.alt = attachment.get( 'alt' ) || attachment.get( 'title' ) || '';
+				img.hidden = false;
+			} );
+		}
+	}
+
 	function imageField( node, field, value ) {
 		var library = window.wp && window.wp.media;
 		var thumb = el( 'img', { class: 'zb-thumb', alt: '', hidden: true } );
-
-		function showThumb( url ) {
-			thumb.src = url;
-			thumb.hidden = false;
-		}
-		if ( value && library ) {
-			var attachment = library.attachment( value );
-			attachment.fetch().then( function () {
-				showThumb( ( attachment.get( 'sizes' ) && attachment.get( 'sizes' ).medium || attachment.attributes ).url );
-			} );
+		if ( value ) {
+			showPicture( thumb, value, 'medium' );
 		}
 
 		return group( field.label, [
 			thumb,
 			el( 'div', { class: 'zb-inline' }, [
-				el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, click: function () {
+				el( 'button', { type: 'button', class: 'zb-btn', disabled: ! library || ! data.canUpload, click: function () {
 					var frame = library( { title: t.chooseImage, library: { type: 'image' }, multiple: false } );
 					frame.on( 'select', function () {
 						var image = frame.state().get( 'selection' ).first().toJSON();
+						if ( node.put ) {
+							node.put( field, String( image.id ) );
+							return;
+						}
 						commit( function () {
 							node.atts[ field.key ] = String( image.id );
 							if ( ! node.atts.alt && image.alt ) {
@@ -3241,7 +4188,11 @@
 					} );
 					frame.open();
 				} }, [ icon( 'photo' ), el( 'span', { text: value ? t.replaceImage : t.chooseImage } ) ] ),
-				value ? el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', click: function () {
+				value ? el( 'button', { type: 'button', class: 'zb-btn', click: function () {
+					if ( node.put ) {
+						node.put( field );
+						return;
+					}
 					commit( function () {
 						delete node.atts[ field.key ];
 					} );
@@ -3251,19 +4202,20 @@
 	}
 
 	/**
-	 * An icon from the theme's set: a button showing the one chosen opens a
-	 * panel of every icon, grouped and searchable by name. The panel is only
+	 * An icon: a button showing the one chosen opens a panel of the site's own
+	 * icons and the theme's set, grouped and searchable by name. The larger
+	 * library joins them when it is asked for or searched. The panel is only
 	 * built the first time it opens.
 	 */
 	function iconField( node, field, value ) {
-		var icons = data.icons || { groups: [], svg: {} };
+		var icons = data.icons;
 		var panelId = 'zb-icons-' + node.id + '-' + field.key;
 		var preview = el( 'span', { class: 'zb-icon-pick__svg', 'aria-hidden': 'true' } );
 		var name = el( 'span', { class: 'zb-icon-pick__name' } );
 		var toggle = el( 'button', { type: 'button', class: 'zb-icon-pick', 'aria-expanded': 'false', 'aria-controls': panelId, click: function () {
 			show( panel.hidden );
 		} }, [ preview, name ] );
-		var clear = el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.noIcon, click: function () {
+		var clear = el( 'button', { type: 'button', class: 'zb-btn', text: t.noIcon, click: function () {
 			choose( '' );
 		} } );
 		var panel = el( 'div', { class: 'zb-icon-picker', id: panelId, hidden: true, keydown: function ( event ) {
@@ -3273,19 +4225,26 @@
 				toggle.focus();
 			}
 		} } );
-		var search, empty, buttons = [];
+		var search, empty, list, more, said, remove, drawn;
 
-		function label( icon ) {
-			return icon ? icon.replace( /-/g, ' ' ) : t.noIcon;
+		/** What there is to choose from: another icon option may have added to it. */
+		function stock() {
+			return [ Object.keys( icons.own ), Object.keys( icons.pictures ), !! icons.whole ].join( '|' );
 		}
+
 		function paint() {
 			preview.innerHTML = iconSvg( value );
-			name.textContent = label( value );
-			toggle.setAttribute( 'aria-label', field.label + ': ' + label( value ) + '. ' + t.chooseIcon );
+			name.textContent = iconLabel( value );
+			toggle.setAttribute( 'aria-label', field.label + ': ' + iconLabel( value ) + '. ' + t.chooseIcon );
 			clear.hidden = ! value;
-			buttons.forEach( function ( button ) {
+			panel.querySelectorAll( '[data-icon]' ).forEach( function ( button ) {
 				button.setAttribute( 'aria-pressed', String( button.dataset.icon === value ) );
 			} );
+			if ( remove ) {
+				remove.hidden = ! icons.manage || ! icons.own[ value ];
+				remove.textContent = t.removeIcon;
+				remove.dataset.sure = '';
+			}
 		}
 		function choose( icon ) {
 			value = icon;
@@ -3301,9 +4260,9 @@
 			var found = 0;
 			panel.querySelectorAll( '.zb-icon-picker__group' ).forEach( function ( part ) {
 				var shown = 0;
-				part.querySelectorAll( 'button' ).forEach( function ( button ) {
+				part.querySelectorAll( '[data-icon]' ).forEach( function ( button ) {
 					var match = words.every( function ( word ) {
-						return -1 !== button.dataset.icon.indexOf( word );
+						return -1 !== button.dataset.icon.indexOf( word ) || -1 !== button.title.toLowerCase().indexOf( word );
 					} );
 					button.hidden = ! match;
 					shown += match ? 1 : 0;
@@ -3311,32 +4270,124 @@
 				part.hidden = ! shown;
 				found += shown;
 			} );
-			empty.hidden = !! found;
+			empty.hidden = !! found || ! more.hidden;
+			if ( search.value.trim().length > 1 ) {
+				openLibrary();
+			}
 		}
-		function build() {
-			search = el( 'input', { type: 'search', class: 'zb-icon-picker__search', 'aria-label': t.searchIcons, placeholder: t.searchIcons, input: filter } );
-			empty = el( 'p', { class: 'zb-icon-picker__empty', text: t.noIconsFound, hidden: true } );
-			panel.appendChild( search );
-			icons.groups.forEach( function ( part ) {
-				var grid = el( 'div', { class: 'zb-icon-picker__grid' }, part.names.map( function ( icon ) {
-					var button = el( 'button', { type: 'button', class: 'zb-icon-picker__icon', title: label( icon ), 'aria-label': label( icon ), 'data-icon': icon, click: function () {
+		/** Fetch the library once, and put its icons after the set's in every group. */
+		function openLibrary() {
+			if ( icons.whole || more.disabled ) {
+				return;
+			}
+			more.disabled = true;
+			said.textContent = t.loadingIcons;
+			askIcons( 'GET' ).then( function ( library ) {
+				Object.assign( icons.svg, library.svg );
+				icons.groups.forEach( function ( part ) {
+					part.names = part.names.concat( library.groups[ part.key ] || [] );
+				} );
+				icons.whole = true;
+				said.textContent = '';
+				draw();
+			} ).catch( function ( error ) {
+				more.disabled = false;
+				said.textContent = error.message;
+			} );
+		}
+		/** Read an SVG file and keep it as an icon of the site. */
+		function upload( event ) {
+			var file = event.target.files[ 0 ];
+			if ( ! file ) {
+				return;
+			}
+			said.textContent = '';
+			file.text().then( function ( svg ) {
+				return askIcons( 'POST', '', { label: file.name.replace( /\.svg$/i, '' ), svg: svg } );
+			} ).then( function ( made ) {
+				icons.own[ made.name ] = made.icon;
+				draw();
+				choose( made.name );
+			} ).catch( function ( error ) {
+				said.textContent = error.message;
+			} );
+			event.target.value = '';
+		}
+		function choosePicture() {
+			var frame = window.wp.media( { title: t.chooseIcon, library: { type: 'image' }, multiple: false } );
+			frame.on( 'select', function () {
+				var image = frame.state().get( 'selection' ).first().toJSON();
+				icons.pictures[ 'media-' + image.id ] = image.sizes && image.sizes.thumbnail ? image.sizes.thumbnail.url : image.url;
+				draw();
+				choose( 'media-' + image.id );
+			} );
+			frame.open();
+		}
+		function drawGroup( label, names ) {
+			return el( 'div', { class: 'zb-icon-picker__group', role: 'group', 'aria-label': label }, [
+				el( 'span', { class: 'zb-icon-picker__heading', text: label } ),
+				el( 'div', { class: 'zb-icon-picker__grid' }, names.map( function ( icon ) {
+					var button = el( 'button', { type: 'button', class: 'zb-icon-picker__icon', title: iconLabel( icon ), 'aria-label': iconLabel( icon ), 'data-icon': icon, click: function () {
 						choose( icon );
 					} } );
 					button.innerHTML = iconSvg( icon );
-					buttons.push( button );
 					return button;
-				} ) );
-				panel.appendChild( el( 'div', { class: 'zb-icon-picker__group', role: 'group', 'aria-label': part.label }, [
-					el( 'span', { class: 'zb-icon-picker__heading', text: part.label } ),
-					grid,
-				] ) );
+				} ) ),
+			] );
+		}
+		function draw() {
+			var own = Object.keys( icons.own ).concat( Object.keys( icons.pictures ) );
+			list.textContent = '';
+			if ( own.length ) {
+				list.appendChild( drawGroup( t.ownIcons, own ) );
+			}
+			icons.groups.forEach( function ( part ) {
+				list.appendChild( drawGroup( part.label, part.names ) );
 			} );
-			panel.appendChild( empty );
+			drawn = stock();
+			more.hidden = !! icons.whole;
+			filter();
 			paint();
+		}
+		function build() {
+			var file = el( 'input', { type: 'file', accept: '.svg,image/svg+xml', hidden: true, change: upload } );
+			search = el( 'input', { type: 'search', class: 'zb-icon-picker__search', 'aria-label': t.searchIcons, placeholder: t.searchIcons, input: filter } );
+			empty = el( 'p', { class: 'zb-icon-picker__empty', text: t.noIconsFound, hidden: true } );
+			more = el( 'button', { type: 'button', class: 'zb-btn zb-icon-picker__more', text: t.moreIcons, click: openLibrary } );
+			said = el( 'p', { class: 'zb-icon-picker__said', role: 'status' } );
+			list = el( 'div' );
+			remove = el( 'button', { type: 'button', class: 'zb-btn', click: function () {
+				if ( ! remove.dataset.sure ) {
+					remove.dataset.sure = '1';
+					remove.textContent = t.removeIconSure;
+					return;
+				}
+				var gone = value;
+				askIcons( 'DELETE', gone ).then( function () {
+					delete icons.own[ gone ];
+					choose( '' );
+					draw();
+				} ).catch( function ( error ) {
+					said.textContent = error.message;
+				} );
+			} } );
+			[ search, el( 'div', { class: 'zb-inline zb-icon-picker__own' }, [
+				icons.manage ? el( 'button', { type: 'button', class: 'zb-btn', click: function () {
+					file.click();
+				} }, [ icon( 'upload' ), el( 'span', { text: t.uploadIcon } ) ] ) : null,
+				window.wp && window.wp.media ? el( 'button', { type: 'button', class: 'zb-btn', click: choosePicture }, [ icon( 'photo' ), el( 'span', { text: t.pictureIcon } ) ] ) : null,
+				remove,
+				icons.manage ? file : null,
+			] ), said, list, empty, more ].forEach( function ( part ) {
+				panel.appendChild( part );
+			} );
+			draw();
 		}
 		function show( open ) {
 			if ( open && ! search ) {
 				build();
+			} else if ( open && drawn !== stock() ) {
+				draw();
 			}
 			panel.hidden = ! open;
 			toggle.setAttribute( 'aria-expanded', String( open ) );
@@ -3368,13 +4419,7 @@
 		return group( field.label, [
 			el( 'div', { class: 'zb-images' }, ids.map( function ( id, index ) {
 				var thumb = el( 'img', { alt: '' } );
-				if ( library ) {
-					var attachment = library.attachment( id );
-					attachment.fetch().then( function () {
-						thumb.src = ( attachment.get( 'sizes' ) && attachment.get( 'sizes' ).thumbnail || attachment.attributes ).url;
-						thumb.alt = attachment.get( 'alt' ) || attachment.get( 'title' ) || '';
-					} );
-				}
+				showPicture( thumb, id, 'thumbnail' );
 				return el( 'div', { class: 'zb-images__item' }, [
 					thumb,
 					el( 'div', { class: 'zb-images__tools' }, [
@@ -3392,10 +4437,12 @@
 					] ),
 				] );
 			} ) ),
-			el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', disabled: ! library || ! data.canUpload, click: function () {
+			el( 'button', { type: 'button', class: 'zb-btn', disabled: ! library || ! data.canUpload, click: function () {
 				var frame = library( { title: t.chooseImages, library: { type: 'image' }, multiple: 'add' } );
 				frame.on( 'open', function () {
-					frame.state().get( 'selection' ).add( ids.map( function ( id ) {
+					frame.state().get( 'selection' ).add( ids.filter( function ( id ) {
+						return ! isSample( id );
+					} ).map( function ( id ) {
 						return library.attachment( id );
 					} ) );
 				} );
@@ -3403,9 +4450,9 @@
 					var chosen = frame.state().get( 'selection' ).map( function ( image ) {
 						return String( image.id );
 					} );
-					// Keep the order made here; add new images at the end.
+					// Keep the order made here, and the sample pictures; add new images at the end.
 					store( ids.filter( function ( id ) {
-						return -1 !== chosen.indexOf( id );
+						return isSample( id ) || -1 !== chosen.indexOf( id );
 					} ).concat( chosen.filter( function ( id ) {
 						return -1 === ids.indexOf( id );
 					} ) ) );
@@ -3490,6 +4537,7 @@
 	function drawStatus() {
 		var dirty = isDirty();
 		refs.save.disabled = state.saving || ! dirty;
+		refs.publish.disabled = state.saving;
 		refs.undo.disabled = ! state.past.length;
 		refs.redo.disabled = ! state.future.length;
 		var text = state.message || ( state.saving ? t.saving : dirty ? t.unsaved : t.saved );
@@ -3499,6 +4547,17 @@
 		refs.status.classList.toggle( 'is-error', !! state.message && state.isError );
 	}
 
+	/** Save draft and Publish until visitors can see it, then Update; and where it can be seen. */
+	function drawSaveButtons() {
+		var status = state.status;
+		refs.save.textContent = status.published ? t.update : t.save;
+		refs.save.classList.toggle( 'zb-btn--primary', ! status.canPublish );
+		refs.publish.hidden = ! status.canPublish;
+		refs.views.forEach( function ( link ) {
+			link.setAttribute( 'href', status.viewUrl );
+		} );
+	}
+
 	function setDevice( device ) {
 		state.device = device;
 		refs.device.className = 'zb-device zb-device--' + device.name;
@@ -3506,6 +4565,9 @@
 			button.setAttribute( 'aria-pressed', button.getAttribute( 'data-device' ) === device.name ? 'true' : 'false' );
 		} );
 		drawInspector();
+		if ( 'styles' === state.view ) {
+			drawStyles();
+		}
 		drawLayers();
 		drawDeviceMarks();
 		queueTags();
@@ -3609,14 +4671,16 @@
 	/**
 	 * A search box for a menu. What it finds comes from the server, by title.
 	 *
-	 * @param {string}   what "documents" or "samples".
-	 * @param {Function} draw Gets the items found, or null once the box is empty again.
+	 * @param {string}   what  "documents", "samples" or "targets".
+	 * @param {Function} draw  Gets the items found, or null once the box is empty again.
+	 * @param {string}   slot  For "targets": the part of the site.
+	 * @param {string}   label What the box says it looks for.
 	 */
-	function finder( what, draw ) {
+	function finder( what, draw, slot, label ) {
 		var timer = 0;
 		var request = null;
 		var note = el( 'p', { class: 'zb-menu__none', role: 'status', hidden: true } );
-		var input = el( 'input', { type: 'search', class: 'zb-search', placeholder: t.search, 'aria-label': t.search, maxlength: '100', autocomplete: 'off', input: function () {
+		var input = el( 'input', { type: 'search', class: 'zb-search', placeholder: label || t.search, 'aria-label': label || t.search, maxlength: '100', autocomplete: 'off', input: function () {
 			stop();
 			var words = input.value.trim();
 			if ( ! words ) {
@@ -3627,7 +4691,7 @@
 			say( t.searching );
 			timer = window.setTimeout( function () {
 				var mine = request = new AbortController();
-				post( 'find', { what: what, search: words }, mine.signal ).then( function ( result ) {
+				post( 'find', { what: what, search: words, slot: slot || '' }, mine.signal ).then( function ( result ) {
 					if ( mine === request ) {
 						say( result.items.length ? '' : t.nothingFound );
 						draw( result.items );
@@ -3683,11 +4747,20 @@
 		} );
 
 		function documentItem( item ) {
+			// A part of the site without a template, and the blog page, which the theme draws from one.
+			if ( item.slot && ! item.url ) {
+				return menuItem( null, item.title, { class: 'zb-menu__link is-empty', click: function () {
+					openPart( item.slot );
+				} }, [ item.part ? el( 'span', { class: 'zb-menu__note', text: item.part } ) : null, icon( 'chevron-right' ) ] );
+			}
 			var note = item.part || ( item.draft ? t.draft : '' );
-			return menuItem( null, item.title, { href: item.url, class: 'zb-menu__link' + ( item.empty ? ' is-empty' : '' ), 'aria-current': item.current ? 'page' : null }, [
+			var link = menuItem( null, item.title, { href: item.url, class: 'zb-menu__link', 'aria-current': item.current ? 'page' : null }, [
 				note ? el( 'span', { class: 'zb-menu__note', text: note } ) : null,
 				item.current ? icon( 'check' ) : null,
 			] );
+			return item.slot && data.manage ? el( 'div', { class: 'zb-menu__row' }, [ link, iconButton( 'settings', fill( t.partOptions, [ item.title ] ), function () {
+				openPart( item.slot );
+			} ) ] ) : link;
 		}
 
 		function back() {
@@ -3699,19 +4772,132 @@
 			}
 		}
 
-		function open( part ) {
+		/** Show one list, or one part of the site, in place of the others. */
+		function show( title, goBack, action, children ) {
 			list.textContent = '';
 			list.appendChild( el( 'div', { class: 'zb-menu__bar' }, [
-				iconButton( 'arrow-left-alt2', t.back, back ),
-				el( 'strong', { text: part.label } ),
+				iconButton( 'arrow-left-alt2', t.back, goBack ),
+				el( 'strong', { text: title } ),
+				action,
 			] ) );
-			list.appendChild( el( 'div', { class: 'zb-menu__list' }, part.items.map( documentItem ) ) );
+			children.forEach( function ( child ) {
+				if ( child ) {
+					list.appendChild( child );
+				}
+			} );
+			search.reset();
 			home.hidden = true;
 			list.hidden = false;
-			var first = list.querySelector( 'a' );
+			var first = list.querySelector( '.zb-menu__item' );
 			if ( first ) {
 				first.focus();
 			}
+		}
+
+		function open( part ) {
+			show( part.label, back, part.new ? iconButton( 'plus', t[ 'new_' + part.new ], function () {
+				closeMenus();
+				askNew( part.new );
+			} ) : null, [ el( 'div', { class: 'zb-menu__list' }, part.items.map( documentItem ) ) ] );
+		}
+
+		/** The lists of the menu by name. */
+		function group( name ) {
+			return data.documents.filter( function ( part ) {
+				return name === part.name;
+			} )[ 0 ];
+		}
+
+		/** Make a template, use a Block as one or stop using it; the menu follows. */
+		function change( body, slot ) {
+			return post( data.siteUrl + 'templates', Object.assign( { from: data.post, slot: slot }, body ) ).then( function ( result ) {
+				if ( result.url ) {
+					window.location.href = result.url;
+					return;
+				}
+				group( 'parts' ).items = result.parts;
+				openPart( slot );
+			} ).catch( function ( error ) {
+				closeMenus();
+				showError( error.message || t.partError );
+			} );
+		}
+
+		/** The template of a part, or of one category or item in it, with what can be done about it. */
+		function templateRow( slot, target, item, label ) {
+			if ( item ) {
+				return el( 'div', { class: 'zb-menu__row' }, [
+					documentItem( { title: label || item.title, url: item.url, current: item.current, draft: item.draft } ),
+					iconButton( 'trash', fill( t.partStop, [ label || item.title ] ), function () {
+						if ( item.draft || window.confirm( fill( t.partStopAsk, [ item.title ] ) ) ) {
+							change( { do: 'stop', target: target }, slot );
+						}
+					} ),
+				] );
+			}
+			return el( 'div', {}, [
+				menuItem( 'plus', t.partMake, { class: 'zb-part-make', click: function () {
+					change( { do: 'make', target: target }, slot );
+				} } ),
+				menuItem( 'components', t.partChoose, { class: 'zb-part-choose', click: function () {
+					chooseBlock( slot );
+				} }, [ icon( 'chevron-right' ) ] ),
+			] );
+		}
+
+		/** Pick a Block the site has for a part. */
+		function chooseBlock( slot ) {
+			var part = partOf( slot );
+			var blocks = ( group( 'blocks' ) || { items: [] } ).items;
+			show( part.title, function () {
+				openPart( slot );
+			}, null, [
+				el( 'p', { class: 'zb-menu__none', text: blocks.length ? t.partChoose : t.partNoBlocks } ),
+				el( 'div', { class: 'zb-menu__list' }, blocks.map( function ( block ) {
+					return menuItem( null, block.title, { click: function () {
+						if ( block.draft || window.confirm( fill( t.partUseAsk, [ block.title, part.title ] ) ) ) {
+							change( { do: 'use', block: block.id }, slot );
+						}
+					} }, [ block.draft ? el( 'span', { class: 'zb-menu__note', text: t.draft } ) : null ] );
+				} ) ),
+			] );
+		}
+
+		function partOf( slot ) {
+			return group( 'parts' ).items.filter( function ( part ) {
+				return slot === part.slot;
+			} )[ 0 ];
+		}
+
+		/** One part of the site: its template, and the ones for a category or an item only. */
+		function openPart( slot ) {
+			var part = partOf( slot );
+			var children = [
+				el( 'p', { class: 'zb-menu__none', text: part.where } ),
+				templateRow( slot, '', part.own ),
+			];
+			if ( part.targets ) {
+				var results = el( 'div', { class: 'zb-menu__list' } );
+				var taken = part.rules.map( function ( rule ) {
+					return rule.target;
+				} );
+				var targets = finder( 'targets', function ( items ) {
+					results.textContent = '';
+					( items || [] ).forEach( function ( item ) {
+						results.appendChild( menuItem( 'plus', item.title, { disabled: -1 !== taken.indexOf( item.target ), click: function () {
+							change( { do: 'make', target: item.target }, slot );
+						} }, [ el( 'span', { class: 'zb-menu__note', text: item.kind } ) ] ) );
+					} );
+				}, slot, t.partFind );
+				children.push( el( 'p', { class: 'zb-menu__heading', text: t.partOnly } ) );
+				part.rules.forEach( function ( rule ) {
+					children.push( templateRow( slot, rule.target, rule, rule.for ) );
+				} );
+				children.push( targets.box, targets.note, results );
+			}
+			show( part.title, function () {
+				open( group( 'parts' ) );
+			}, null, children );
 		}
 
 		data.documents.forEach( function ( part ) {
@@ -3722,7 +4908,7 @@
 				open( part );
 			} }, [ icon( 'chevron-right' ) ] ) );
 		} );
-		if ( data.styles && data.styles.fields ) {
+		if ( takesStyles() ) {
 			home.appendChild( el( 'p', { class: 'zb-menu__heading', text: t.siteStyles } ) );
 			home.appendChild( menuItem( 'palette', t.siteStyles, { class: 'zb-styles-open', click: function () {
 				closeMenus();
@@ -3739,181 +4925,690 @@
 		return panel;
 	}
 
-	/* ---------- site styles ---------- */
-
-	/**
-	 * The site styles: as saved, as the page in the frame was loaded with, and as changed
-	 * in the panel. The page shows the changed ones through the CSS variables they stand for.
-	 */
-	var styles = ( function () {
-		var saved = {};
-		( ( data.styles && data.styles.fields ) || [] ).forEach( function ( field ) {
-			saved[ field.key ] = field.value;
-		} );
-		return { saved: saved, loaded: Object.assign( {}, saved ), draft: Object.assign( {}, saved ), saving: false };
-	}() );
-
-	function stylesDirty() {
-		return Object.keys( styles.draft ).some( function ( key ) {
-			return styles.draft[ key ] !== styles.saved[ key ];
-		} );
-	}
-
-	/** Set the CSS variables of every style that differs from what the page was loaded with. */
-	function applyStyles() {
-		var doc = previewDocument();
-		if ( ! doc || ! doc.documentElement || ! data.styles || ! data.styles.fields ) {
-			return;
-		}
-		data.styles.fields.forEach( function ( field ) {
-			var changed = styles.draft[ field.key ] !== styles.loaded[ field.key ];
-			( field.vars || [] ).forEach( function ( name ) {
-				if ( changed ) {
-					doc.documentElement.style.setProperty( name, styles.draft[ field.key ] + ( field.unit || '' ) );
-				} else {
-					doc.documentElement.style.removeProperty( name );
-				}
+	/** Ask for the title of a new page, post or Block, then open it as a draft. */
+	function askNew( type ) {
+		var note = el( 'p', { class: 'zb-dialog__note', role: 'alert' } );
+		var input = el( 'input', { type: 'text', id: 'zb-new-title', maxlength: '200', required: true, autocomplete: 'off' } );
+		var make = el( 'button', { type: 'submit', class: 'zb-btn zb-btn--primary', text: t.newMake } );
+		openDialog( t[ 'new_' + type ], [ el( 'label', { for: 'zb-new-title', text: t.newTitle } ), input, note ], make, function () {
+			make.disabled = true;
+			note.textContent = '';
+			post( data.siteUrl + 'new', { type: type, title: input.value, from: data.post } ).then( function ( result ) {
+				window.location.href = result.url;
+			} ).catch( function ( error ) {
+				make.disabled = false;
+				note.textContent = error.message || t.newError;
 			} );
 		} );
 	}
 
-	function openStyles() {
+	/** A small window with a question: its fields, Cancel and the button that answers it. */
+	function openDialog( title, fields, answer, onAnswer ) {
+		var dialog = el( 'dialog', { class: 'zb-dialog', 'aria-labelledby': 'zb-dialog-title', close: function () {
+			dialog.remove();
+		} }, [
+			el( 'form', { submit: function ( event ) {
+				event.preventDefault();
+				onAnswer();
+			} }, [ el( 'h2', { id: 'zb-dialog-title', text: title } ) ].concat( fields, [
+				el( 'div', { class: 'zb-dialog__actions' }, [
+					el( 'button', { type: 'button', class: 'zb-btn', text: t.cancel, click: function () {
+						dialog.close();
+					} } ),
+					answer,
+				] ),
+			] ) ),
+		] );
+		refs.app.appendChild( dialog );
+		dialog.showModal();
+		return dialog;
+	}
+
+	/* ---------- site styles ---------- */
+
+	/**
+	 * The site styles: as saved and as changed in the panel, each with its values, palette,
+	 * css and defaults; what the server made of the changed ones; and where the panel is.
+	 */
+	var styles = { saved: null, draft: null, made: null, dark: false, screen: '', tag: '' };
+
+	function copy( value ) {
+		return JSON.parse( JSON.stringify( value ) );
+	}
+
+	/** Whether this person may change the site styles. */
+	function takesStyles() {
+		return !! ( data.styles && data.styles.fields );
+	}
+
+	/** Start from the styles as the server has them. */
+	function takeSaved() {
+		var css = {};
+		data.styles.css.forEach( function ( part ) {
+			css[ part.key ] = part.value;
+		} );
+		styles.saved = copy( { values: data.styles.values, palette: data.styles.palette, css: css, defaults: data.styles.defaults } );
+		styles.draft = copy( styles.saved );
+		data.colors = data.styles.colors;
+		data.gradients = styles.saved.palette.gradients;
+	}
+
+	/** What differs from the saved styles, as the server takes it, or null when nothing does. */
+	function changedStyles() {
+		var changed = {};
+		if ( ! takesStyles() ) {
+			return null;
+		}
+		[ 'values', 'css' ].forEach( function ( part ) {
+			var was = styles.saved[ part ];
+			var now = styles.draft[ part ];
+			Object.keys( Object.assign( {}, was, now ) ).forEach( function ( key ) {
+				if ( was[ key ] !== now[ key ] ) {
+					changed[ part ] = changed[ part ] || {};
+					changed[ part ][ key ] = now[ key ] || '';
+				}
+			} );
+		} );
+		[ 'palette', 'defaults' ].forEach( function ( part ) {
+			if ( JSON.stringify( styles.saved[ part ] ) !== JSON.stringify( styles.draft[ part ] ) ) {
+				changed[ part ] = styles.draft[ part ];
+			}
+		} );
+		return Object.keys( changed ).length ? changed : null;
+	}
+
+	/** How the site chooses between light and dark, as changed. */
+	function siteScheme() {
+		return styles.draft.values.zola_color_scheme || 'light';
+	}
+
+	/** Whether the page is being looked at dark. */
+	function lookingDark() {
+		return 'dark' === siteScheme() || ( styles.dark && 'light' !== siteScheme() );
+	}
+
+	/** Put the styles as changed into the page: the server's CSS, the site's own as it is typed, and light or dark. */
+	function writeStyles() {
+		var doc = previewDocument();
+		if ( ! takesStyles() || ! doc || ! doc.body ) {
+			return;
+		}
+		function write( id, css ) {
+			var tag = doc.getElementById( id );
+			if ( tag && tag.textContent !== css ) {
+				tag.textContent = css;
+			}
+		}
+		if ( styles.made ) {
+			Object.keys( styles.made.css ).forEach( function ( id ) {
+				write( id, styles.made.css[ id ] );
+			} );
+			doc.body.classList.toggle( 'zola-boxed', styles.made.boxed );
+		}
+		if ( data.styles.css.length ) {
+			write( 'zola-custom-css', data.styles.css.map( function ( part ) {
+				var css = styles.draft.css[ part.key ];
+				return css && part.media ? '@media ' + part.media + '{' + css + '}' : css;
+			} ).join( '' ) );
+		}
+		if ( lookingDark() ) {
+			doc.documentElement.setAttribute( 'data-zola-scheme', 'dark' );
+		} else {
+			doc.documentElement.removeAttribute( 'data-zola-scheme' );
+		}
+	}
+
+	var stylesTimer = null;
+	var stylesRequest = null;
+	// CSS variables set on the page itself until the server's CSS has them.
+	var liveVars = [];
+
+	/** After a change: ask the server for the CSS and the colors it makes, and show them. */
+	function stylesChanged() {
+		markStyles();
+		writeStyles();
+		window.clearTimeout( stylesTimer );
+		stylesTimer = window.setTimeout( function () {
+			if ( stylesRequest ) {
+				stylesRequest.abort();
+			}
+			var request = new AbortController();
+			stylesRequest = request;
+			post( data.stylesUrl, { styles: changedStyles() || {} }, request.signal ).then( function ( made ) {
+				if ( request === stylesRequest ) {
+					showMade( made );
+				}
+			} ).catch( function ( error ) {
+				if ( 'AbortError' !== error.name && request === stylesRequest ) {
+					showError( error.message );
+				}
+			} );
+		}, 90 );
+	}
+
+	/** Show what the server made of the styles. */
+	function showMade( made ) {
+		var doc = previewDocument();
+		styles.made = made;
+		writeStyles();
+		liveVars.splice( 0 ).forEach( function ( name ) {
+			if ( doc && doc.documentElement ) {
+				doc.documentElement.style.removeProperty( name );
+			}
+		} );
+		refs.stylesView.querySelectorAll( '.zb-color, .zb-letters' ).forEach( function ( button ) {
+			button.repaint();
+		} );
+	}
+
+	/** Set one of the style fields; without a value it is back at its default. */
+	function putStyle( field, value ) {
+		var doc = previewDocument();
+		if ( undefined === value ) {
+			delete styles.draft.values[ field.key ];
+		} else {
+			styles.draft.values[ field.key ] = value;
+		}
+		// Seen before the server answers, when it is one plain value in a variable of the page.
+		if ( doc && doc.documentElement && value && ! lookingDark() && /^(#[\da-f]+|[\d.]+)$/i.test( value ) ) {
+			( field.live || [] ).forEach( function ( name ) {
+				doc.documentElement.style.setProperty( name, value + ( field.unit || '' ) );
+				liveVars.push( name );
+			} );
+		}
+		stylesChanged();
+		var asked = data.styles.fields.some( function ( other ) {
+			return field.key in other.needs;
+		} );
+		if ( asked || 'image' === field.type ) {
+			drawStyles();
+		}
+	}
+
+	function openStyles( screen, tag ) {
 		finishInline();
 		setInserter( false );
 		if ( state.panelHidden ) {
 			setPanel( true );
 		}
 		state.view = 'styles';
+		styles.screen = screen || '';
+		styles.tag = tag || '';
 		drawStyles();
 		drawView();
 		refs.stylesView.querySelector( '.zb-back' ).focus();
 	}
 
-	/** Back from the site styles to the layers list. What was changed waits there. */
+	/** Back from the site styles to the layers list. What was changed waits there; the page is light again. */
 	function closeStyles() {
 		state.view = '';
 		state.browse = true;
+		styles.dark = false;
+		writeStyles();
 		drawView();
+	}
+
+	/** Go to a screen of the panel, to one element, or back to the list of screens. */
+	function goStyles( screen, tag ) {
+		styles.screen = screen;
+		styles.tag = tag || '';
+		drawStyles();
+		refs.stylesView.scrollTop = 0;
+		refs.stylesView.querySelector( '.zb-back' ).focus();
+	}
+
+	/** A way further into the panel. */
+	function stylesRow( picture, label, open, mark ) {
+		return el( 'button', { type: 'button', class: 'zb-row', click: open }, [ picture, el( 'span', { class: 'zb-row__label', text: label } ), mark ? el( 'span', { class: 'zb-row__mark', text: mark } ) : null, icon( 'chevron-right' ) ] );
+	}
+
+	function stylesHeading( text ) {
+		return el( 'h3', { class: 'zb-styles__heading', text: text } );
 	}
 
 	function drawStyles() {
 		var box = refs.stylesView;
+		// Drawn again after a change, the field that was changed keeps the focus.
+		var at = document.activeElement && box.contains( document.activeElement ) ? document.activeElement.closest( '[data-field]' ) : null;
+		var screen = data.styles.screens.filter( function ( one ) {
+			return one.name === styles.screen;
+		} )[ 0 ];
+		var tag = screen && defs[ styles.tag ];
 		closePicker();
 		box.textContent = '';
-		box.appendChild( el( 'button', { type: 'button', class: 'zb-back', click: closeStyles }, [ icon( 'arrow-left' ), el( 'span', { text: t.layers } ) ] ) );
-		box.appendChild( el( 'div', { class: 'zb-inspector__head' }, [ icon( 'palette' ), el( 'strong', { text: t.siteStyles } ) ] ) );
-		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.stylesHint } ) );
-		Object.keys( data.styles.groups ).forEach( function ( name ) {
-			var fields = data.styles.fields.filter( function ( field ) {
-				return name === field.group;
-			} );
-			if ( fields.length ) {
-				box.appendChild( el( 'details', { class: 'zb-advanced', open: true }, [ el( 'summary', { text: data.styles.groups[ name ] } ) ].concat( fields.map( styleField ) ) ) );
+		box.appendChild( el( 'button', { type: 'button', class: 'zb-back', click: function () {
+			if ( screen ) {
+				goStyles( tag ? 'elements' : '' );
+			} else {
+				closeStyles();
 			}
-		} );
+		} }, [ icon( 'arrow-left' ), el( 'span', { text: tag ? screen.label : screen ? t.siteStyles : t.layers } ) ] ) );
+		box.appendChild( el( 'div', { class: 'zb-inspector__head' }, [ tag ? elementIcon( tag ) : icon( screen ? screen.icon : 'palette' ), el( 'strong', { text: tag ? tag.title : screen ? screen.label : t.siteStyles } ) ] ) );
+		if ( ! screen ) {
+			box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.stylesHint } ) );
+			box.appendChild( el( 'div', { class: 'zb-rows' }, data.styles.screens.map( function ( one ) {
+				return stylesRow( icon( one.icon ), one.label, function () {
+					goStyles( one.name );
+				} );
+			} ) ) );
+		} else if ( tag ) {
+			drawDefaults( box, tag );
+		} else if ( 'elements' === screen.name ) {
+			drawElements( box );
+		} else if ( 'css' === screen.name ) {
+			drawCss( box );
+		} else {
+			drawStyleFields( box, screen.name );
+			if ( 'colors' === screen.name ) {
+				drawColors( box );
+			}
+		}
+
 		refs.stylesSave = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: t.stylesSave, click: saveStyles } );
-		refs.stylesReset = el( 'button', { type: 'button', class: 'zb-btn zb-btn--light', text: t.stylesReset, title: t.stylesResetHint, click: function () {
-			styles.draft = Object.assign( {}, styles.saved );
-			applyStyles();
+		refs.stylesReset = el( 'button', { type: 'button', class: 'zb-btn', text: t.stylesReset, title: t.stylesResetHint, click: function () {
+			styles.draft = copy( styles.saved );
+			stylesChanged();
+			queuePreview();
 			drawStyles();
 		} } );
 		box.appendChild( el( 'div', { class: 'zb-styles__actions' }, [ refs.stylesSave, refs.stylesReset ] ) );
-		box.appendChild( el( 'a', { class: 'zb-styles__more', href: data.styles.customizer, target: '_blank', rel: 'noopener', text: t.stylesMore } ) );
+		if ( ! screen ) {
+			box.appendChild( el( 'a', { class: 'zb-styles__more', href: data.styles.customizer, target: '_blank', rel: 'noopener', text: t.stylesMore } ) );
+		}
 		markStyles();
+		at = at && box.querySelector( '[data-field="' + at.getAttribute( 'data-field' ) + '"] :is(input, select, button)' );
+		if ( at ) {
+			at.focus();
+		}
 	}
 
 	function markStyles() {
-		var dirty = stylesDirty();
-		refs.stylesSave.disabled = ! dirty || styles.saving;
-		refs.stylesReset.disabled = ! dirty || styles.saving;
+		var changed = !! changedStyles();
+		refs.stylesToggle.classList.toggle( 'has-changes', changed );
+		if ( refs.stylesSave ) {
+			refs.stylesSave.disabled = refs.stylesReset.disabled = ! changed;
+		}
 	}
 
-	/** One setting: a color, a font (a list) or a number. */
-	function styleField( field ) {
-		var value = styles.draft[ field.key ];
-		var input;
-		function put( next ) {
-			styles.draft[ field.key ] = String( next );
-			applyStyles();
-			markStyles();
+	/** The settings of one screen, those that apply to the site as it is set. */
+	function drawStyleFields( box, name ) {
+		var node = { id: 'site', atts: styles.draft.values, defaults: {}, put: putStyle };
+		data.styles.fields.forEach( function ( field ) {
+			var fits = Object.keys( field.needs ).every( function ( key ) {
+				return styles.draft.values[ key ] === field.needs[ key ];
+			} );
+			// The colors of the palette have a list of their own.
+			if ( name !== field.screen || field.color || ! fits ) {
+				return;
+			}
+			if ( field.heading ) {
+				box.appendChild( stylesHeading( field.heading ) );
+			}
+			box.appendChild( deviceControl( node, field ) );
+			if ( field.help ) {
+				box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: field.help } ) );
+			}
+		} );
+		if ( 'text' === name && data.styles.fonts ) {
+			box.appendChild( el( 'a', { class: 'zb-styles__more', href: data.styles.fonts, target: '_blank', rel: 'noopener', text: t.fontsInstall } ) );
+			box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.fontsHint } ) );
 		}
-		var note = field.reload ? el( 'span', { class: 'zb-muted zb-small', text: t.stylesReload } ) : null;
-		if ( 'color' === field.type ) {
-			var color = group( field.label, [ colorControl( { label: field.label, value: value, put: put } ) ] );
-			color.setAttribute( 'data-style', field.key );
-			return color;
-		}
-		if ( 'select' === field.type ) {
-			input = el( 'select', { change: function () {
-				put( input.value );
-			} }, field.choices.map( function ( choice ) {
-				return el( 'option', { value: choice.value, text: choice.label } );
-			} ) );
-			input.value = value;
+	}
+
+	/** A color of the site as the server worked it out: its dark value and the letters on it. */
+	function workedOut( name ) {
+		return ( styles.made ? styles.made.colors : data.colors ).filter( function ( one ) {
+			return one.name === name;
+		} )[ 0 ] || {};
+	}
+
+	/** One color of the palette: the color itself, or its dark value while the page is dark, and the letters on it. */
+	function paletteRow( name, label, light, putLight, dark, putDark ) {
+		var palette = styles.draft.palette;
+		var isDark = lookingDark();
+		return el( 'div', { class: 'zb-palette__row' }, [
+			colorControl( isDark ? {
+				label: label + ', ' + t.darkPage,
+				value: dark,
+				empty: t.automatic,
+				auto: function () {
+					return workedOut( name ).dark || '';
+				},
+				put: putDark,
+			} : { label: label, value: light, put: putLight } ),
+			colorControl( {
+				label: fill( t.lettersOn, [ label ] ),
+				sample: t.lettersSample,
+				value: palette.on[ name ] || '',
+				empty: t.automatic,
+				auto: function () {
+					return workedOut( name )[ isDark ? 'dark_on' : 'on' ] || '';
+				},
+				ground: function () {
+					return workedOut( name )[ isDark ? 'dark' : 'value' ] || '';
+				},
+				put: function ( next ) {
+					setOrDrop( palette.on, name, next );
+					stylesChanged();
+				},
+			} ),
+		] );
+	}
+
+	function setOrDrop( list, key, value ) {
+		if ( value ) {
+			list[ key ] = value;
 		} else {
-			input = el( 'input', { type: 'number', min: field.min, max: field.max, step: field.step, value: value, input: function () {
-				if ( '' !== input.value && input.checkValidity() ) {
-					put( input.value );
-				}
-			} } );
+			delete list[ key ];
 		}
-		var wrap = labelled( field.label, input, note );
-		wrap.setAttribute( 'data-style', field.key );
-		return wrap;
+	}
+
+	/** The theme's colors, then the owner's own colors and gradients. */
+	function drawColors( box ) {
+		var palette = styles.draft.palette;
+		if ( -1 !== [ 'auto', 'switch' ].indexOf( siteScheme() ) ) {
+			box.appendChild( group( t.lookAt, [ el( 'div', { class: 'zb-choices' }, [ false, true ].map( function ( dark ) {
+				return el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( dark === styles.dark ), click: function () {
+					styles.dark = dark;
+					writeStyles();
+					drawStyles();
+					refs.stylesView.querySelector( '.zb-choice[aria-pressed="true"]' ).focus();
+				} }, [ icon( dark ? 'moon' : 'sun' ), el( 'span', { text: dark ? t.darkPage : t.lightPage } ) ] );
+			} ) ) ] ) );
+		}
+		box.appendChild( stylesHeading( t.themeColors ) );
+		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.lettersHint } ) );
+		data.styles.fields.forEach( function ( field ) {
+			if ( ! field.color ) {
+				return;
+			}
+			var row = group( field.label, [ paletteRow( field.color, field.label, styles.draft.values[ field.key ] || field.default, function ( next ) {
+				putStyle( field, next === field.default ? undefined : next );
+			}, palette.dark[ field.color ] || '', function ( next ) {
+				setOrDrop( palette.dark, field.color, next );
+				stylesChanged();
+			} ) ] );
+			row.setAttribute( 'data-field', field.key );
+			box.appendChild( row );
+		} );
+
+		box.appendChild( stylesHeading( t.ownColors ) );
+		palette.custom.forEach( function ( color ) {
+			box.appendChild( ownItem( palette.custom, color, paletteRow( color.slug, color.label, color.value, function ( next ) {
+				color.value = next;
+				stylesChanged();
+			}, color.dark, function ( next ) {
+				color.dark = next;
+				stylesChanged();
+			} ) ) );
+		} );
+		box.appendChild( addOwn( palette.custom, t.colorAdd, function ( slug, number ) {
+			return { slug: 'custom-' + slug, label: fill( t.colorNew, [ number ] ), value: '#3858e9', dark: '' };
+		} ) );
+
+		box.appendChild( stylesHeading( t.siteGradients ) );
+		palette.gradients.forEach( function ( gradient ) {
+			box.appendChild( ownItem( palette.gradients, gradient, colorControl( {
+				label: gradient.label,
+				value: gradient.value,
+				theme: true,
+				opacity: true,
+				gradient: 'only',
+				put: function ( next ) {
+					gradient.value = next;
+					stylesChanged();
+				},
+			} ) ) );
+		} );
+		box.appendChild( addOwn( palette.gradients, t.gradientNewAdd, function ( slug, number ) {
+			return { slug: slug, label: fill( t.gradientNew, [ number ] ), value: 'linear-gradient(135deg, global:accent 0%, global:secondary 100%)' };
+		} ) );
+		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.ownHint } ) );
+	}
+
+	/** A color or gradient of the owner's: its name, itself and a way to take it out. */
+	function ownItem( list, item, control ) {
+		var name = el( 'input', { type: 'text', maxlength: 60, 'aria-label': t.colorName, input: function () {
+			if ( name.value.trim() ) {
+				item.label = name.value.trim();
+				stylesChanged();
+			}
+		}, blur: function () {
+			// It cannot go without a name.
+			name.value = item.label;
+		} } );
+		name.value = item.label;
+		return el( 'div', { class: 'zb-field zb-own', 'data-slug': item.slug }, [
+			el( 'div', { class: 'zb-inline' }, [ name, iconButton( 'trash', fill( t.colorRemove, [ item.label ] ), function () {
+				list.splice( list.indexOf( item ), 1 );
+				delete styles.draft.palette.on[ item.slug ];
+				stylesChanged();
+				drawStyles();
+				refs.stylesView.querySelector( '.zb-back' ).focus();
+			} ) ] ),
+			control,
+		] );
+	}
+
+	/** The button that adds a color or gradient of the owner's, at most the 24 the server keeps. */
+	function addOwn( list, label, make ) {
+		return el( 'button', { type: 'button', class: 'zb-btn zb-own__add', disabled: list.length > 23, click: function () {
+			// Letters only: WordPress writes a number in a color's name with dashes around it.
+			var slug = Array.from( { length: 8 }, function () {
+				return String.fromCharCode( 97 + Math.floor( Math.random() * 26 ) );
+			} ).join( '' );
+			var item = make( slug, list.length + 1 );
+			list.push( item );
+			stylesChanged();
+			drawStyles();
+			var name = refs.stylesView.querySelector( '[data-slug="' + item.slug + '"] input' );
+			name.focus();
+			name.select();
+		} }, [ icon( 'plus' ), el( 'span', { text: label } ) ] );
+	}
+
+	/** The site's own CSS, for every screen and for smaller ones, shown on the page as it is typed. */
+	function drawCss( box ) {
+		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.cssHint } ) );
+		data.styles.css.forEach( function ( part, index ) {
+			var wrong = el( 'span', { class: 'zb-field__error', role: 'status', hidden: true } );
+			var input = el( 'textarea', { class: 'zb-code', rows: index ? 8 : 16, spellcheck: 'false', autocapitalize: 'off', input: function () {
+				styles.draft.css[ part.key ] = input.value;
+				check();
+				writeStyles();
+				markStyles();
+			} } );
+			function check() {
+				wrong.textContent = cssMistake( input.value );
+				wrong.hidden = ! wrong.textContent;
+				input.setAttribute( 'aria-invalid', String( ! wrong.hidden ) );
+			}
+			input.value = styles.draft.css[ part.key ];
+			check();
+			var field = labelled( part.label, input, wrong );
+			field.setAttribute( 'data-field', part.key );
+			box.appendChild( field );
+		} );
+	}
+
+	/** What would make the CSS after it stop working: a bracket, a quote or a comment that is left open, or a bracket too many. */
+	function cssMistake( css ) {
+		var open = [];
+		var line = 1;
+		var at = 0;
+		while ( at < css.length ) {
+			var mark = css[ at ];
+			var from = line;
+			if ( '\n' === mark ) {
+				line++;
+			} else if ( '\\' === mark ) {
+				at++;
+			} else if ( '/*' === css.substr( at, 2 ) || '"' === mark || "'" === mark ) {
+				var comment = '/' === mark;
+				var end = at + ( comment ? 2 : 1 );
+				while ( end < css.length && ( comment ? '*/' !== css.substr( end, 2 ) : mark !== css[ end ] && '\n' !== css[ end ] ) ) {
+					line += '\n' === css[ end ] ? 1 : 0;
+					end += ! comment && '\\' === css[ end ] ? 2 : 1;
+				}
+				if ( end >= css.length || ( ! comment && '\n' === css[ end ] ) ) {
+					return fill( t.cssOpen, [ comment ? '/*' : mark, from ] );
+				}
+				at = end + ( comment ? 1 : 0 );
+			} else if ( '{' === mark ) {
+				open.push( line );
+			} else if ( '}' === mark && undefined === open.pop() ) {
+				return fill( t.cssExtra, [ '}', line ] );
+			}
+			at++;
+		}
+		return open.length ? fill( t.cssOpen, [ '{', open.pop() ] ) : '';
+	}
+
+	/** Whether the site can set the value an option starts from, as zola_builder_takes_default() says. */
+	function takesDefault( field ) {
+		return -1 !== [ 'color', 'length', 'sides', 'select', 'number', 'toggle', 'icon' ].indexOf( field.type ) && -1 === [ 'conditions', 'place' ].indexOf( field.group ) && 0 !== field.key.indexOf( 'hide_' );
+	}
+
+	/** Every element, to choose one and set what it starts from. */
+	function drawElements( box ) {
+		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: t.defaultsHint } ) );
+		var search = el( 'input', { type: 'search', class: 'zb-search', placeholder: t.search, 'aria-label': t.search, input: function () {
+			var words = search.value.trim().toLowerCase();
+			lists.forEach( function ( list ) {
+				var shown = 0;
+				list.querySelectorAll( '.zb-row' ).forEach( function ( row ) {
+					row.hidden = -1 === row.textContent.toLowerCase().indexOf( words );
+					shown += row.hidden ? 0 : 1;
+				} );
+				list.hidden = ! shown;
+			} );
+		} } );
+		box.appendChild( search );
+		var lists = data.groups.map( function ( part ) {
+			var rows = data.elements.filter( function ( def ) {
+				return def.listed && def.group === part.name && def.options.some( takesDefault );
+			} ).map( function ( def ) {
+				var set = Object.keys( styles.draft.defaults[ def.tag ] || {} ).length;
+				return stylesRow( elementIcon( def ), def.title, function () {
+					goStyles( 'elements', def.tag );
+				}, set ? String( set ) : '' );
+			} );
+			return rows.length ? el( 'div', { class: 'zb-rows' }, [ stylesHeading( part.label ) ].concat( rows ) ) : null;
+		} ).filter( Boolean );
+		lists.forEach( function ( list ) {
+			box.appendChild( list );
+		} );
+	}
+
+	/** What one element starts from, in the fields of its own options. */
+	function drawDefaults( box, def ) {
+		var all = styles.draft.defaults;
+		var originals = {};
+		var fields = def.options.filter( takesDefault ).map( function ( field ) {
+			originals[ field.key ] = String( ( undefined === field.original ? field.default : field.original ) || '' );
+			return Object.assign( {}, field, { default: originals[ field.key ] } );
+		} );
+		function changed() {
+			stylesChanged();
+			queuePreview();
+		}
+		box.appendChild( el( 'p', { class: 'zb-muted zb-small zb-help', text: fill( t.defaultsNote, [ def.title ] ) } ) );
+		drawOptions( box, { id: 'site', tag: def.tag, atts: all[ def.tag ] || {}, defaults: originals, put: function ( field, value ) {
+			all[ def.tag ] = all[ def.tag ] || {};
+			this.atts = all[ def.tag ];
+			if ( undefined === value ) {
+				delete all[ def.tag ][ field.key ];
+			} else {
+				all[ def.tag ][ field.key ] = value;
+			}
+			if ( ! Object.keys( all[ def.tag ] ).length ) {
+				delete all[ def.tag ];
+			}
+			changed();
+		} }, fields );
+		box.appendChild( el( 'button', { type: 'button', class: 'zb-btn', disabled: ! all[ def.tag ], text: t.defaultsClear, click: function () {
+			delete all[ def.tag ];
+			changed();
+			drawStyles();
+			refs.stylesView.querySelector( '.zb-back' ).focus();
+		} } ) );
 	}
 
 	function saveStyles() {
-		var values = {};
-		var reload = false;
-		data.styles.fields.forEach( function ( field ) {
-			if ( styles.draft[ field.key ] !== styles.saved[ field.key ] ) {
-				values[ field.key ] = styles.draft[ field.key ];
-				reload = reload || field.reload;
-			}
-		} );
-		styles.saving = true;
-		markStyles();
-		post( data.stylesUrl, { values: values } ).then( function ( result ) {
-			styles.saving = false;
-			Object.keys( result.values || {} ).forEach( function ( key ) {
-				styles.saved[ key ] = String( result.values[ key ] );
-				styles.draft[ key ] = styles.saved[ key ];
-			} );
-			// The theme colors offered by every color option follow.
-			data.styles.fields.forEach( function ( field ) {
-				( data.colors || [] ).forEach( function ( color ) {
-					if ( field.color && color.name === field.color ) {
-						color.value = styles.saved[ field.key ];
-					}
+		window.clearTimeout( stylesTimer );
+		refs.stylesView.inert = true;
+		post( data.stylesUrl, { styles: changedStyles() || {}, save: true } ).then( function ( made ) {
+			refs.stylesView.inert = false;
+			data.styles = made.styles;
+			takeSaved();
+			// The options of the elements start from the values just saved.
+			data.elements.forEach( function ( def ) {
+				var set = styles.saved.defaults[ def.tag ] || {};
+				def.options.forEach( function ( field ) {
+					var own = undefined === field.original ? field.default : field.original;
+					field.default = field.key in set ? set[ field.key ] : own;
+					field.original = own;
 				} );
 			} );
 			state.message = t.stylesSaved;
 			state.isError = false;
 			drawStatus();
 			drawStyles();
-			if ( reload ) {
-				refs.iframe.contentWindow.location.reload();
-			} else {
-				applyStyles();
-			}
-		} ).catch( function () {
-			styles.saving = false;
-			markStyles();
-			showError( t.stylesError );
+			showMade( made );
+			queuePreview();
+		} ).catch( function ( error ) {
+			refs.stylesView.inert = false;
+			showError( 'zola_style_invalid' === error.code ? error.message : t.stylesError );
 		} );
 	}
 
-	/** Page settings: the page template, reloading the preview, the live page and the way back. */
+	/** Use this page as the homepage, or say that it is. Only for someone who may change the site's settings. */
+	function frontItem() {
+		if ( ! data.front ) {
+			return null;
+		}
+		var item = menuItem( 'home', '', { class: 'zb-front', click: function () {
+			closeMenus();
+			if ( ! state.status.published ) {
+				showError( t.frontPublish );
+			} else if ( ! data.front.now || window.confirm( fill( t.frontAsk, [ data.front.now ] ) ) ) {
+				post( 'front', {} ).then( function ( result ) {
+					data.front = result.front;
+					state.message = t.frontDone;
+					state.isError = false;
+					draw();
+					drawStatus();
+				} ).catch( function ( error ) {
+					showError( error.message );
+				} );
+			}
+		} } );
+		function draw() {
+			item.querySelector( '.zb-menu__label' ).textContent = data.front.is ? t.frontIs : t.frontSet;
+			item.disabled = data.front.is;
+		}
+		draw();
+		return item;
+	}
+
+	/** A link to where visitors see the page, or its preview while it is not published. */
+	function viewLink( link ) {
+		refs.views.push( link );
+		return link;
+	}
+
+	/** Page settings: the page template, the homepage, reloading the preview, the live page and the way back. */
 	function buildSettings( button ) {
 		var select = templateSelect();
 		return menu( 'zb-settings', button, [
 			select ? el( 'div', { class: 'zb-menu__field' }, [ el( 'span', { class: 'zb-menu__heading', text: t.pageTemplate } ), select ] ) : null,
 		].concat( headerFields(), [
+			frontItem(),
 			menuItem( 'update', t.reload, { click: function () {
 				finishInline();
 				refs.iframe.contentWindow.location.reload();
 			} } ),
-			data.viewUrl ? menuItem( 'external-link', t.view, { href: data.viewUrl, target: '_blank', rel: 'noopener' } ) : null,
+			state.status.viewUrl ? viewLink( menuItem( 'external-link', t.view, { href: state.status.viewUrl, target: '_blank', rel: 'noopener' } ) ) : null,
 			menuItem( 'logout', t.exit, { href: data.editUrl } ),
 		] ) );
 	}
@@ -3934,8 +5629,12 @@
 		refs.status = el( 'span', { class: 'zb-status', role: 'status' } );
 		refs.undo = iconButton( 'undo', t.undo, undo );
 		refs.redo = iconButton( 'redo', t.redo, redo );
-		refs.save = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary', text: data.published ? t.update : t.save, click: function () {
+		refs.views = [];
+		refs.save = el( 'button', { type: 'button', class: 'zb-btn zb-save', click: function () {
 			save();
+		} } );
+		refs.publish = el( 'button', { type: 'button', class: 'zb-btn zb-btn--primary zb-publish', text: t.publish, click: function () {
+			save( false, true );
 		} } );
 
 		// Small to large, left to right.
@@ -3966,6 +5665,8 @@
 			}
 		} }, [ icon( 'plus' ), el( 'span', { text: t.add } ) ] );
 
+		var designs = el( 'button', { type: 'button', class: 'zb-icon-btn zb-designs', 'aria-label': t.designs, title: t.designs, click: openLibrary }, [ icon( 'layout-board' ) ] );
+
 		var logo = el( 'a', { class: 'zb-logo', href: data.editUrl, title: t.exit, 'aria-label': t.exit } );
 		logo.innerHTML = LOGO;
 		var hasDocuments = data.documents && data.documents.length;
@@ -3975,15 +5676,15 @@
 			hasDocuments ? icon( 'chevron-down' ) : null,
 		] );
 		var settings = el( 'button', { type: 'button', class: 'zb-icon-btn zb-settings-toggle', 'aria-label': t.settings, title: t.settings }, [ icon( 'settings' ) ] );
-		refs.stylesToggle = data.styles && data.styles.fields ? el( 'button', { type: 'button', class: 'zb-icon-btn zb-styles-toggle', 'aria-label': t.siteStyles, title: t.siteStyles, 'aria-pressed': 'false', click: function () {
+		refs.stylesToggle = takesStyles() ? el( 'button', { type: 'button', class: 'zb-icon-btn zb-styles-toggle', 'aria-label': t.siteStyles, title: t.siteStyles, 'aria-pressed': 'false', click: function () {
 			if ( 'styles' === state.view && ! state.inserter && ! state.panelHidden ) {
 				closeStyles();
 			} else {
-				openStyles();
+				openStyles( styles.screen, styles.tag );
 			}
 		} }, [ icon( 'palette' ) ] ) : null;
 
-		return el( 'header', { class: 'zb-topbar' }, [
+		var bar = el( 'header', { class: 'zb-topbar' }, [
 			el( 'div', { class: 'zb-topbar__start' }, [
 				logo,
 				docButton,
@@ -3993,17 +5694,20 @@
 				buildSettings( settings ),
 			] ),
 			el( 'div', { class: 'zb-topbar__main' }, [
-				el( 'div', { class: 'zb-topbar__group' }, [ refs.panelToggle, refs.addToggle ] ),
+				el( 'div', { class: 'zb-topbar__group' }, [ refs.panelToggle, refs.addToggle, designs ] ),
 				el( 'div', { class: 'zb-devices', role: 'group', 'aria-label': t.screenSize }, refs.devices ),
 				el( 'div', { class: 'zb-topbar__group zb-topbar__end' }, [
 					refs.status,
 					refs.undo,
 					refs.redo,
 					refs.save,
-					data.viewUrl ? el( 'a', { class: 'zb-icon-btn zb-preview-link', href: data.viewUrl, target: '_blank', rel: 'noopener', 'aria-label': t.preview, title: t.preview }, [ icon( 'player-play' ) ] ) : null,
+					refs.publish,
+					state.status.viewUrl ? viewLink( el( 'a', { class: 'zb-icon-btn zb-preview-link', href: state.status.viewUrl, target: '_blank', rel: 'noopener', 'aria-label': t.preview, title: t.preview }, [ icon( 'player-play' ) ] ) ) : null,
 				] ),
 			] ),
 		] );
+		drawSaveButtons();
+		return bar;
 	}
 
 	function setPanel( show ) {
@@ -4133,8 +5837,8 @@
 		var key = event.key.toLowerCase();
 		var modifier = event.ctrlKey || event.metaKey;
 		var typing = event.target.closest && event.target.closest( 'input,textarea,select,[contenteditable="true"],.media-modal' );
-		// A menu or the color picker has its own use for Escape, the arrows and Delete.
-		var inMenu = ! modifier && !! document.querySelector( '.zb-menu:popover-open, .zb-picker:popover-open' );
+		// A menu, the color picker or a dialog has its own use for Escape, the arrows and Delete.
+		var inMenu = ! modifier && !! document.querySelector( '.zb-menu:popover-open, .zb-picker:popover-open, .zb-dialog[open]' );
 
 		if ( modifier && 's' === key ) {
 			event.preventDefault();
@@ -4181,15 +5885,14 @@
 	}
 
 	function mount() {
+		if ( takesStyles() ) {
+			takeSaved();
+		}
 		state.tree = data.tree.map( makeNode );
 		state.savedTree = signature( state.tree );
 
 		// With src set from the start, the frame does not fire a load event for a blank page first.
 		refs.iframe = el( 'iframe', { class: 'zb-preview', title: data.title, src: data.previewUrl, load: bindPreview } );
-		refs.iframe.addEventListener( 'load', function () {
-			// A page loaded now has the saved styles in its own CSS.
-			styles.loaded = Object.assign( {}, styles.saved );
-		} );
 		refs.device = el( 'div', { class: 'zb-device zb-device--desktop' }, [ refs.iframe ] );
 		refs.headings = el( 'p', { class: 'zb-headings', role: 'status' } );
 		refs.headings.hidden = true;
@@ -4223,11 +5926,30 @@
 		document.addEventListener( 'mousedown', finishInline );
 		window.addEventListener( 'beforeunload', function ( event ) {
 			finishInline();
-			if ( isDirty() || stylesDirty() ) {
+			if ( isDirty() || changedStyles() ) {
 				event.preventDefault();
 			}
 		} );
+		// Back from the tab a menu, or its mega menu, was changed in: ask for it again.
+		document.addEventListener( 'visibilitychange', function () {
+			if ( ! document.hidden && Object.keys( menus ).length ) {
+				menus = {};
+				drawInspector();
+				queuePreview();
+			}
+		} );
+		// Back from the tab a Block was changed in: show it as it is now.
+		window.addEventListener( 'focus', function () {
+			if ( previewDocument() && holds( state.tree, SYNCED ) ) {
+				queuePreview();
+			}
+		} );
 		refresh();
+		// A template just made: choose how it starts.
+		if ( '#designs' === window.location.hash ) {
+			window.history.replaceState( null, '', window.location.pathname + window.location.search );
+			openLibrary();
+		}
 	}
 
 	mount();

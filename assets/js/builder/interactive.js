@@ -1,4 +1,4 @@
-/* Zola Builder: Image Comparer and Age Gate. Loaded only on pages that use them. */
+/* Zola Builder: Image Comparer, Age Gate and background videos. Loaded only on pages that use them. */
 (function () {
 	'use strict';
 
@@ -13,16 +13,17 @@
 	});
 
 	/* Age Gate: opens over the page until the visitor answers, and remembers a yes. */
-	var KEY = 'zola-age-ok';
-	var remembered = function () {
+	var remembered = function (key) {
 		try {
-			return Number(window.localStorage.getItem(KEY) || 0) > Date.now();
+			return Number(window.localStorage.getItem(key) || 0) > Date.now();
 		} catch (error) {
 			return false;
 		}
 	};
 	document.querySelectorAll('dialog.zola-el-age-gate').forEach(function (gate) {
-		if (remembered() || gate.closest('[data-zb-id]') || 'function' !== typeof gate.showModal) {
+		// A raised number in Zola > Settings asks everyone again.
+		var key = 'zola-age-ok' + (gate.dataset.version ? '-' + gate.dataset.version : '');
+		if (remembered(key) || gate.closest('[data-zb-id]') || 'function' !== typeof gate.showModal) {
 			return;
 		}
 		// Esc does not get past it: the visitor has to answer.
@@ -33,7 +34,7 @@
 			var days = Number(gate.dataset.days || 0);
 			if (days > 0) {
 				try {
-					window.localStorage.setItem(KEY, String(Date.now() + days * 86400000));
+					window.localStorage.setItem(key, String(Date.now() + days * 86400000));
 				} catch (error) {
 					// Private browsing: the answer lasts for this page only.
 				}
@@ -49,5 +50,40 @@
 			});
 		}
 		gate.showModal();
+	});
+
+	/* Background videos: one is fetched when it comes near the screen and plays only while it is on it. On a device asking for less motion or less data it waits for its button. */
+	var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !!(navigator.connection && navigator.connection.saveData);
+	document.querySelectorAll('.zola-el-bg__video').forEach(function (video) {
+		var button = video.parentNode.nextElementSibling;
+		var stopped = calm;
+		var near = false;
+		var names = { pause: button.getAttribute('aria-label'), play: button.dataset.play };
+		var run = function () {
+			if (near && !stopped) {
+				// A browser that does not let it start leaves it to the button.
+				video.play().catch(function () {
+					stopped = true;
+					show();
+				});
+			} else {
+				video.pause();
+			}
+		};
+		var show = function () {
+			button.classList.toggle('is-paused', stopped);
+			button.setAttribute('aria-label', stopped ? names.play : names.pause);
+		};
+		button.addEventListener('click', function () {
+			stopped = !stopped;
+			show();
+			run();
+		});
+		button.hidden = false;
+		show();
+		new IntersectionObserver(function (entries) {
+			near = entries[0].isIntersecting;
+			run();
+		}, { rootMargin: '200px' }).observe(video);
 	});
 }());

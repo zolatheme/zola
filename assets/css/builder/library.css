@@ -1,0 +1,100 @@
+/*
+ * The designs library: every design of a group, drawn small on a page that the
+ * editor shows in a window (zola_builder_library_page()). The page is always
+ * 1400px wide, so the designs look as they do on a desktop.
+ */
+
+body.zola-library {
+	box-sizing: border-box;
+	min-height: 100vh;
+	margin: 0;
+	padding: 24px;
+	background: #eef0f3;
+	columns: 2;
+	column-gap: 24px;
+}
+
+/* Only the designs: anything else a plugin prints on every page stays away. */
+body.zola-library > :not(.zola-library__card) {
+	display: none !important;
+}
+
+.zola-library__card {
+	position: relative;
+	margin-bottom: 24px;
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgb(24 24 27 / 8%), 0 2px 8px rgb(24 24 27 / 5%);
+	break-inside: avoid;
+	overflow: hidden;
+}
+
+/* 1326px of design in a column of 663px. */
+.zola-library__page.zola-library__page {
+	width: 1326px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	background: var(--zola-background, #fff);
+	color: var(--zola-text, inherit);
+	zoom: .5;
+	overflow: hidden;
+}
+
+.zola-library__use {
+	display: block;
+	width: 100%;
+	padding: 14px 18px;
+	border: 0;
+	border-top: 1px solid rgb(24 24 27 / 8%);
+	background: #fff;
+	color: #27272a;
+	font: 500 20px/1.4 system-ui, sans-serif;
+	text-align: start;
+	cursor: pointer;
+}
+
+/* The whole card is the button. */
+.zola-library__use::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	border: 3px solid transparent;
+}
+
+.zola-library__use:is(:hover, :focus-visible) {
+	outline: 0;
+	color: #2563eb;
+}
+
+.zola-library__use:is(:hover, :focus-visible)::before {
+	border-color: #2563eb;
+	border-radius: 14px;
+}
+
+/* What spans the page is shown one under another, as wide as it is. */
+.zola-library:is(.zola-library--header, .zola-library--footer, .zola-library--mega) {
+	columns: 1;
+}
+
+.zola-library:is(.zola-library--header, .zola-library--footer, .zola-library--mega) .zola-library__page.zola-library__page {
+	width: 1352px;
+	zoom: 1;
+}
+
+.zola-library--popup .zola-library__page.zola-library__page {
+	width: 560px;
+	margin-inline: auto;
+	zoom: 1.1;
+}
+
+/* A header lies over the page it is on: here it stands on one of its own. */
+.zola-library--header .zola-library__page {
+	overflow: visible;
+}
+
+.zola-library .zola-el-header {
+	position: relative;
+	top: auto;
+}

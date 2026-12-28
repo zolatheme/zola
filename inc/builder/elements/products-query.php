@@ -22,6 +22,7 @@ function zola_builder_register_products_query_element(): void {
 		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),
 		'help'      => __( 'Design the first item with Product Image, Product Title, Product Price, Add to Cart …; every product in the list gets the same design.', 'zola' ),
 		'options'   => array(
@@ -31,7 +32,7 @@ function zola_builder_register_products_query_element(): void {
 			'count'      => array( 'type' => 'number', 'label' => __( 'How many at a time', 'zola' ), 'default' => '8', 'min' => 1, 'max' => 24, 'control' => 'range' ),
 			'order'      => zola_builder_products_order_option(),
 			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
-			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
+			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ), 'needs' => array( 'slides' => array( '' ) ) ),
 		) + zola_builder_products_layout_options(),
 		'preset'    => array( 'children' => array( zola_builder_product_card() ) ),
 		'render'    => 'zola_builder_render_products_query',
@@ -83,7 +84,7 @@ function zola_builder_products_query_items( array $atts, string $kind, int $page
 	$count = max( 1, (int) $atts['count'] );
 	if ( 'deals' === $kind ) {
 		$args                  = zola_builder_products_query_args( array( 'count' => $count, 'show' => 'all', 'terms' => '', 'order' => $atts['order'] ?? 'new' ), 1 );
-		$args['meta_query']    = array( array( 'key' => '_zola_deal_tiers', 'compare' => 'EXISTS' ) ); // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- One indexed key.
+		$args['post__in']      = zola_deal_products() ?: array( 0 );
 		$args['no_found_rows'] = true;
 		return ( new WP_Query( $args ) )->posts;
 	}
@@ -140,7 +141,7 @@ function zola_builder_render_product_list( array $atts, array $node, string $kin
 		$pages    = 1;
 		$products = zola_builder_products_query_items( $atts, $kind, $page, $pages );
 		if ( 'query' === $kind ) {
-			$nav = zola_builder_loop_nav( $atts['pagination'], $var, $page, $pages );
+			$nav = zola_builder_loop_nav( zola_builder_slides( $atts ) ? 'none' : $atts['pagination'], $var, $page, $pages );
 		}
 	}
 	if ( ! $products || ! $node['children'] ) {
@@ -154,5 +155,5 @@ function zola_builder_render_product_list( array $atts, array $node, string $kin
 		$nav = (string) ob_get_clean();
 	}
 	$heading = '' !== ( $atts['heading'] ?? '' ) ? '<h2 class="zola-el-products-list__heading">' . esc_html( $atts['heading'] ) . '</h2>' : '';
-	return '<div class="zola-el-query zola-el-products-list ' . esc_attr( $class ) . '">' . $heading . zola_builder_loop_list( $atts, $items, $class ) . $nav . '</div>';
+	return '<div class="zola-el-query zola-el-products-list ' . esc_attr( $class ) . '">' . $heading . zola_builder_loop_list( $atts, $items, $class, '2' ) . $nav . '</div>';
 }

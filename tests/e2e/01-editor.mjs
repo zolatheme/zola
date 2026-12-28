@@ -47,7 +47,7 @@ export default async function ( ui, check ) {
 		question = dialog.message();
 		dialog.dismiss();
 	} );
-	await page.locator( '.zb-btn--primary' ).click();
+	await page.locator( '.zb-save' ).click();
 	await page.waitForTimeout( 1500 );
 	check( 'a change made elsewhere is noticed', '' !== question && fixture( 'content', site.page ).includes( 'From elsewhere' ) );
 	page.once( 'dialog', ( dialog ) => dialog.accept() );

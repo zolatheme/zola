@@ -20,6 +20,7 @@ function zola_builder_register_repeater_element(): void {
 		'group'     => 'layout',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop' ),
 		'help'      => __( 'Design one item; it is repeated for every line below. Write {1}, {2} … in its text where the line\'s fields go.', 'zola' ),
 		'options'   => array(

@@ -2,13 +2,19 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { launch, check, finish, dir } from './lib.mjs';
+import checkEditing from './shop/editing.mjs';
+import checkRules from './shop/rules.mjs';
+import checkStyles from './shop/styles.mjs';
 
 const base = process.argv[ 2 ] || 'http://127.0.0.1:8899';
 const browser = await launch();
 try {
-	// ONLY=swatches (or another part's name below) runs that part alone.
+	// ONLY=swatches (or other parts' names below, with commas between) runs those alone.
 	if ( process.env.ONLY ) {
-		await ( { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, starterSites, checkoutPage, cartPage, accountPage } )[ process.env.ONLY ]();
+		const parts = { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, builtHeader, starterSites, setupScreen, checkoutPage, cartPage, accountPage, settingsScreen, notices, shopRules: () => checkRules( browser ), siteStyles: () => checkStyles( browser ), editing: () => checkEditing( browser ) };
+		for ( const name of process.env.ONLY.split( ',' ) ) {
+			await parts[ name ]();
+		}
 		throw 'only';
 	}
 	const page = await browser.newPage( { viewport: { width: 1280, height: 900 } } );
@@ -49,10 +55,16 @@ try {
 	await catalog();
 	await popups();
 	await megaMenu();
+	await builtHeader();
 	await starterSites();
+	await setupScreen();
 	await checkoutPage();
 	await cartPage();
 	await accountPage();
+	await settingsScreen();
+	await checkRules( browser );
+	await checkStyles( browser );
+	await checkEditing( browser );
 } catch ( error ) {
 	if ( 'only' !== error ) {
 		throw error;
@@ -62,6 +74,7 @@ try {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'popups.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'setup.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'cart.php' ), 'off' ] );
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'account.php' ), 'off' ] );
@@ -188,8 +201,8 @@ async function shopExtras( made ) {
 	await page.waitForFunction( () => /1,010\.00/.test( document.querySelector( '.zola-el-free-shipping__text' ).textContent ), null, { timeout: 8000 } ).catch( () => {} );
 	check( 'free shipping: follows the cart', /1,010\.00/.test( await free.textContent() ), await free.textContent() );
 	check( 'free shipping: the bar fills up', '33' === await box.locator( '.zola-el-free-shipping__bar' ).getAttribute( 'aria-valuenow' ) );
-	await page.waitForFunction( () => /Add 2 more/.test( document.querySelector( '.zola-el-cart-deals' ).textContent ), null, { timeout: 8000 } ).catch( () => {} );
-	check( 'cart deals: how many more for the next deal', /Add 2 more Plain tee to save 10%/.test( await box.locator( '.zola-el-cart-deals' ).textContent() ), await box.locator( '.zola-el-cart-deals' ).textContent() );
+	await page.waitForFunction( () => /add 2 more/.test( document.querySelector( '.zola-el-cart-deals' ).textContent ), null, { timeout: 8000 } ).catch( () => {} );
+	check( 'cart deals: how many more for the next deal', /Plain tee: add 2 more to get 10% off\./.test( await box.locator( '.zola-el-cart-deals' ).textContent() ), await box.locator( '.zola-el-cart-deals' ).textContent() );
 
 	// The deal in the cart: three pieces cost 10% less each.
 	await page.goto( made.plain );
@@ -263,6 +276,14 @@ async function loadMore() {
 	check( 'product layout: the details stay in view', 'sticky' === await page.locator( 'div.product div.summary' ).first().evaluate( ( node ) => getComputedStyle( node ).position ) );
 	await page.setViewportSize( { width: 390, height: 800 } );
 	check( 'product layout: one column on a phone', 'none' === await page.locator( 'div.product div.images' ).first().evaluate( ( node ) => getComputedStyle( node ).float ) );
+	// The shop's gallery script takes a moment to set the widths of the pictures.
+	await page.goto( base + '/product/striped-tee/' );
+	await page.waitForFunction( () => '1' === document.querySelector( '.woocommerce-product-gallery' ).style.opacity && document.querySelector( '.flex-control-thumbs' ) );
+	const moved = await page.evaluate( () => new Promise( ( done ) => {
+		new PerformanceObserver( ( list ) => done( list.getEntries().reduce( ( sum, entry ) => sum + entry.value, 0 ) ) ).observe( { type: 'layout-shift', buffered: true } );
+		setTimeout( () => done( 0 ), 500 );
+	} ) );
+	check( 'product page: a gallery of several pictures does not push the page about on a phone', moved < 0.02, moved );
 	check( 'load more: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 }
@@ -573,26 +594,182 @@ async function megaMenu() {
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
 }
 
-// Starter sites: the imported shop site as a visitor sees it.
-async function starterSites() {
-	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'on' ], { encoding: 'utf8' } ) );
-	const page = await browser.newPage( { viewport: { width: 1280, height: 800 } } );
+// A header made in Zola Builder: its menus, how it stays while the page scrolls, and a bar that can be closed.
+async function builtHeader() {
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'header' ], { encoding: 'utf8' } );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 800 } } );
+	const page = await context.newPage();
 	const errors = [];
 	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await page.goto( base + '/shop/' );
+	const header = page.locator( '.zola-site-header' );
+	const row = header.locator( '.zola-el-header' );
+	const item = header.locator( '.zola-el-nav__item.has-mega' );
+	const panel = item.locator( ':scope > .zola-el-nav__sub' );
+	const opener = item.locator( ':scope > .zola-el-nav__open' );
+	check( 'header: its menu shows the tag beside the item, the mega menu closed', 'Sale' === await item.locator( '.zola-menu-tag' ).textContent() && ! await panel.isVisible() );
+	await item.locator( '> a' ).hover();
+	await panel.waitFor( { state: 'visible' } );
+	const box = await panel.boundingBox();
+	const bar = await row.boundingBox();
+	check( 'header: pointing opens the mega menu, as wide as the header and right under it', box.width >= 1150 && box.x >= 0 && box.x + box.width <= 1280 && Math.abs( box.y - ( bar.y + bar.height ) ) < 12, { box, bar } );
+	await page.mouse.move( 640, 780 );
+	await panel.waitFor( { state: 'hidden' } );
+	await opener.focus();
+	await page.keyboard.press( 'Enter' );
+	check( 'header: its button opens the mega menu', await panel.isVisible() && 'true' === await opener.getAttribute( 'aria-expanded' ) );
+	await page.keyboard.press( 'Tab' );
+	check( 'header: Tab goes into it', await panel.evaluate( ( node ) => node.contains( document.activeElement ) ) );
+	await page.keyboard.press( 'Escape' );
+	const closed = await panel.waitFor( { state: 'hidden', timeout: 2000 } ).then( () => true, () => false );
+	check( 'header: Escape closes it and goes back to the button', closed && await opener.evaluate( ( node ) => node === document.activeElement ) );
+
+	// Scrolled: the bar goes, the row stays and gets lower, and the page under it does not move.
+	const before = await page.evaluate( () => document.documentElement.scrollHeight );
+	await page.evaluate( () => window.scrollTo( 0, 500 ) );
+	await page.waitForFunction( () => document.querySelector( '.zola-site-header' ).classList.contains( 'is-stuck' ) );
+	await page.waitForTimeout( 400 );
+	const stuck = await row.boundingBox();
+	check( 'header: scrolled, its row stays at the top and is lower', Math.abs( stuck.y ) < 2 && stuck.height < bar.height, { stuck, bar } );
+	check( 'header: the page keeps its height', before === await page.evaluate( () => document.documentElement.scrollHeight ) );
+	await page.evaluate( () => window.scrollTo( 0, 0 ) );
+	await page.waitForFunction( () => ! document.querySelector( '.zola-site-header' ).classList.contains( 'is-stuck' ) );
+
+	const note = header.locator( '.zola-el-announcement' );
+	await note.locator( '.zola-el-announcement__close' ).click();
+	check( 'announcement: its button closes it', ! await note.isVisible() );
+	await page.reload();
+	check( 'announcement: it stays closed on the next page', ! await note.isVisible() );
+
+	// The branch of the page viewed starts open, so another page.
+	await page.setViewportSize( { width: 390, height: 800 } );
+	await page.goto( base + '/sample-page/' );
+	await header.locator( '.zola-el-nav__toggle' ).click();
+	const branch = header.locator( '.zola-el-nav .zola-el-panel details' ).first();
+	await branch.locator( ':scope > summary' ).click();
+	check( 'header: on a phone the mega menu unfolds in the menu panel and fits', await branch.locator( '.zola-mega__inner' ).isVisible() && await branch.locator( '.zola-mega__inner' ).evaluate( ( node ) => node.scrollWidth <= node.clientWidth + 1 ) && await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
+	check( 'header: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'mega.php' ), 'off' ] );
+}
+
+// Starter sites: the screen where one is chosen, its preview, and the imported shop site as a visitor sees it.
+async function starterSites() {
+	const editor = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'editing.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const admin = await browser.newContext( { viewport: { width: 1440, height: 900 } } );
+	await admin.addCookies( editor.cookies );
+	const screen = await admin.newPage();
+	screen.setDefaultTimeout( 10000 );
+	const errors = [];
+	screen.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	await screen.goto( base + '/wp-admin/admin.php?page=zola-starter-sites' );
+	const shot = screen.locator( '.zola-starter__shot' ).first();
+	const drawn = await shot.evaluate( ( box ) => {
+		const frame = box.querySelector( 'iframe' );
+		return { box: box.clientWidth, frame: frame.getBoundingClientRect().width, page: frame.offsetWidth };
+	} );
+	check( 'starter sites: each is drawn as wide as a screen, scaled into its card', 6 <= await screen.locator( '.zola-starter__card' ).count() && 1280 === drawn.page && Math.abs( drawn.box - drawn.frame ) < 2, drawn );
+
+	await screen.goto( base + '/wp-admin/admin.php?page=zola-starter-sites&site=cafe' );
+	const view = screen.frameLocator( '.zola-starter__frame iframe' );
+	const button = () => view.locator( '.zola-site-header a.zola-el-button' ).first().evaluate( ( node ) => getComputedStyle( node ).backgroundColor, null, { timeout: 2000 } );
+	check( 'starter sites: the preview is the site, with its header, menu and one main heading', 1 === await view.locator( 'h1' ).count() && 4 <= await view.locator( '.zola-el-nav__menu a' ).count() );
+	await screen.locator( 'input[name="accent"]' ).evaluate( ( input ) => {
+		input.value = '#7c3aed';
+		input.dispatchEvent( new Event( 'input', { bubbles: true } ) );
+	} );
+	await view.locator( 'html' ).waitFor();
+	const colored = async ( color ) => {
+		for ( let i = 0; i < 40; i++ ) {
+			if ( color === await button().catch( () => '' ) ) {
+				return true;
+			}
+			await screen.waitForTimeout( 150 );
+		}
+		return false;
+	};
+	check( 'starter sites: the preview follows the color chosen', await colored( 'rgb(124, 58, 237)' ) );
+	await view.locator( '.zola-el-nav__menu a', { hasText: 'Contact' } ).first().click();
+	await view.locator( '.zola-el-form' ).first().waitFor();
+	check( 'starter sites: its links lead to its other pages, still in that color', await colored( 'rgb(124, 58, 237)' ) );
+	await screen.locator( 'input[name="look"]' ).uncheck();
+	await screen.waitForTimeout( 800 );
+	check( 'starter sites: without its look the page shows in the site’s own, and stays the page viewed', 0 < await view.locator( '.zola-el-form' ).count() && ! await colored( 'rgb(124, 58, 237)' ) && await screen.locator( 'input[name="accent"]' ).isDisabled() );
+	await screen.click( '[data-starter-size="390"]' );
+	check( 'starter sites: the preview as on a phone', 390 === await screen.locator( '.zola-starter__frame iframe' ).evaluate( ( node ) => node.offsetWidth ) && await view.locator( 'html' ).evaluate( ( node ) => node.scrollWidth <= 390 ) );
+	const refused = await browser.newPage();
+	check( 'starter sites: a visitor is not shown the preview', 403 === ( await refused.goto( base + '/?zola_starter_preview=cafe' ) ).status() );
+	await refused.close();
+
+	// Adding one with the form, and taking it away again.
+	await screen.goto( base + '/wp-admin/admin.php?page=zola-starter-sites&site=studio' );
+	await Promise.all( [ screen.waitForURL( /done=import/ ), screen.locator( '[data-starter-wait]' ).click() ] );
+	check( 'starter sites: the form adds the site, and the screen says which is in place', 1 === await screen.locator( '.notice-success' ).count() && 4 === await screen.locator( '.zola-starter__current li' ).count() && 0 === await screen.locator( '.zola-starter__card .button-primary' ).count() );
+	await screen.goto( base + '/wp-admin/admin.php?page=zola-starter-sites&remove=1' );
+	await Promise.all( [ screen.waitForURL( /done=remove/ ), screen.locator( '.wrap input[type="submit"]' ).click() ] );
+	check( 'starter sites: and takes it away', 1 === await screen.locator( '.notice-success' ).count() && 0 === await screen.locator( '.zola-starter__current' ).count() );
+	check( 'starter sites: no script errors on the screen', ! errors.length, errors.join( ' | ' ) );
+	await admin.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'editing.php' ), 'off' ] );
+
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const page = await browser.newPage( { viewport: { width: 1280, height: 800 } } );
+	errors.length = 0;
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
 	await page.goto( base + '/' );
-	check( 'starter sites: its Home page is the home page, with one main heading', 1 === await page.locator( 'h1' ).count() && /one line/i.test( await page.locator( 'h1' ).textContent() ) );
-	check( 'starter sites: the home page shows the shop’s products', 0 < await page.locator( '.zola-el-products li.product, .zola-el-products .product' ).count() );
-	const nav = page.locator( '.site-header-builder__device--desktop .site-nav' ).first();
+	check( 'starter sites: its Home page is the home page, with one main heading', 1 === await page.locator( 'h1' ).count() );
+	check( 'starter sites: the home page shows the shop’s products and categories', 4 <= await page.locator( '.zola-el-products li.product' ).count() && 4 <= await page.locator( '.zola-el-product-categories__items > *' ).count() );
+	const nav = page.locator( '.zola-site-header .zola-el-nav' ).first();
 	check( 'starter sites: its menu is in the header', 0 < await nav.getByRole( 'link', { name: 'About us' } ).count() && 0 < await nav.getByRole( 'link', { name: 'Contact' } ).count() );
-	check( 'starter sites: the hero’s button leads to its contact page', made.contact === await page.locator( '.zola-el-button a, a.zola-el-button' ).first().getAttribute( 'href' ) );
+	check( 'starter sites: every picture is there', 0 === await page.evaluate( () => [ ...document.images ].filter( ( image ) => image.complete && ! image.naturalWidth ).length ) );
 	await page.goto( made.contact );
-	check( 'starter sites: the contact page has its name as the main heading, and a form', 'Contact' === ( await page.locator( 'h1' ).textContent() ).trim() && 1 === await page.locator( 'h1' ).count() && 0 < await page.locator( 'form.zola-el-form, .zola-el-form form' ).count() );
+	check( 'starter sites: the contact page has one main heading and a form', 1 === await page.locator( 'h1' ).count() && 0 < await page.locator( 'form.zola-el-form, .zola-el-form form' ).count() );
 	await page.setViewportSize( { width: 390, height: 800 } );
 	await page.goto( base + '/' );
 	check( 'starter sites: nothing wider than a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) );
 	check( 'starter sites: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await page.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'starter.php' ), 'off' ] );
+}
+
+// Zola > Setup: a store that looks new gets its name, colors, features and first pages, step by step.
+async function setupScreen() {
+	const made = JSON.parse( execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'setup.php' ), 'on' ], { encoding: 'utf8' } ) );
+	const context = await browser.newContext( { viewport: { width: 1280, height: 900 } } );
+	await context.addCookies( made.cookies );
+	const page = await context.newPage();
+	page.setDefaultTimeout( 10000 );
+	const errors = [];
+	page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+	const next = async ( step, button ) => Promise.all( [ page.waitForURL( new RegExp( 'step=' + step ) ), page.locator( '.zola-setup ' + button ).click() ] );
+
+	await page.goto( base + '/wp-admin/themes.php?activated=true' );
+	check( 'setup: it opens by itself when the theme is turned on at a new site', page.url().includes( 'page=zola-setup' ) && 'site' === await page.locator( '[name="step"]' ).inputValue() );
+	await page.locator( '[name="blogname"]' ).fill( 'Corner & Co' );
+	await page.locator( '[name="zola_accent_color"]' ).fill( '#7c3aed' );
+	await next( 'features', '[type="submit"]' );
+	await page.locator( '#zola_breadcrumbs' ).check();
+	await next( 'start', '[type="submit"]' );
+	check( 'setup: pages to begin with, or a starter site', 3 === await page.locator( '.zola-setup__card [type="checkbox"]' ).count() && 6 <= await page.locator( '.zola-starter__card' ).count() );
+	await page.locator( '.zola-starter__card .button-primary' ).first().click();
+	const accent = page.locator( '[data-starter-form] [name="accent"]' );
+	check( 'setup: a starter site begins with the color chosen', '#7c3aed' === await accent.inputValue() && ( await page.locator( '.zola-starter__frame iframe' ).getAttribute( 'src' ) ).includes( '7c3aed' ) );
+	await page.locator( '.zola-setup > p > a' ).click();
+	await next( 'done', '.zola-setup__card [type="submit"]' );
+	const checks = page.locator( '.zola-setup__checks li' );
+	check( 'setup: it says what is done and what is left', 0 < await checks.locator( '.zola-status--ok' ).count() && 0 < await checks.locator( '.zola-status--notice' ).count() && 1 === await checks.first().locator( '.zola-status--ok' ).count() );
+	await page.goto( base + '/wp-admin/themes.php?activated=true' );
+	check( 'setup: later it stays away', page.url().includes( 'themes.php' ) );
+	await page.goto( base + '/' );
+	const look = await page.evaluate( () => [ '--zola-accent', '--zola-link-color' ].map( ( name ) => getComputedStyle( document.documentElement ).getPropertyValue( name ).trim() ) );
+	check( 'setup: the site has its name, its color and a homepage', ( await page.title() ).includes( 'Corner & Co' ) && look.every( ( color ) => '#7c3aed' === color ) && 1 === await page.locator( 'h1' ).count() && 1 === await page.locator( 'body.home.page' ).count(), look );
+	await page.goto( base + '/contact/' );
+	check( 'setup: the contact page has a form', 1 === await page.locator( 'form.zola-el-form' ).count() );
+	await page.goto( base + '/wp-admin/admin.php?page=zola-setup&step=features' );
+	check( 'setup: a feature turned on is on', await page.locator( '#zola_breadcrumbs' ).isChecked() );
+	check( 'setup: no script errors', ! errors.length, errors.join( ' | ' ) );
+	await context.close();
+	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'setup.php' ), 'off' ] );
 }
 
 // The cart page laid out in Zola Builder: the shop's own form and totals in the builder's columns, updated in place.
@@ -763,4 +940,162 @@ async function checkoutPage() {
 	check( 'checkout: no script errors', ! errors.length, errors.join( ' | ' ) );
 	await context.close();
 	execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'checkout.php' ), 'off' ] );
+}
+
+// The site's cookie notice and age gate: the theme's own on the shop's pages, then ones made in the builder on every page.
+async function notices() {
+	const php = ( mode ) => execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'notices.php' ), mode ] );
+	php( 'on' );
+	const guest = await browser.newContext( { viewport: { width: 1280, height: 800 } } );
+	const errors = [];
+	try {
+		const page = await guest.newPage();
+		page.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+		const gate = page.locator( 'dialog.zola-el-age-gate' );
+		const notice = page.locator( '[data-zola-cookie-notice]' );
+		const popup = page.locator( 'dialog.zola-popup' );
+		const shot = async ( name ) => process.env.SHOTS && page.screenshot( { path: `${ process.env.SHOTS }/${ name }.png` } );
+
+		await page.goto( base + '/' );
+		check( 'notices: a page outside the shop has no age gate, and the cookie notice waits', 0 === await gate.count() && ! await notice.isVisible() );
+		await notice.waitFor( { state: 'visible', timeout: 3000 } );
+		check( 'notices: then it shows', await notice.isVisible() );
+		await popup.locator( '.zola-popup__close' ).click();
+		await page.goto( base + '/shop/' );
+		await gate.waitFor( { state: 'visible' } );
+		await page.waitForTimeout( 300 );
+		check( 'notices: the shop is behind the gate, and a popup waits for the answer', ! await popup.isVisible() );
+		await shot( 'notice-age-own' );
+		await page.keyboard.press( 'Escape' );
+		check( 'notices: Escape does not get past the gate', await gate.isVisible() );
+		await gate.locator( '[data-age-yes]' ).click();
+		await popup.waitFor( { state: 'visible', timeout: 3000 } );
+		check( 'notices: with a yes the shop opens, and the popup comes now', ! await gate.isVisible() );
+		await popup.locator( '.zola-popup__close' ).click();
+		await notice.waitFor( { state: 'visible', timeout: 3000 } );
+		await notice.locator( '[data-zola-cookie-choice="rejected"]' ).click();
+		await page.goto( base + '/product/plain-tee/' );
+		await page.waitForTimeout( 1300 );
+		check( 'notices: both answers are remembered', ! await gate.isVisible() && ! await notice.isVisible() );
+
+		php( 'own' );
+		await page.goto( base + '/' );
+		await gate.waitFor( { state: 'visible' } );
+		const box = await gate.boundingBox();
+		check( 'notices: one made in the builder asks again when the version is raised, over the whole screen', 1280 === Math.round( box.width ) && 800 === Math.round( box.height ) && 1 === await gate.count(), box );
+		await gate.locator( '.zola-el-bg__image' ).evaluate( ( image ) => image.decode().catch( () => {} ) );
+		await shot( 'notice-age-photo' );
+		await gate.locator( '[data-age-no]' ).click();
+		check( 'notices: a no says why and leaves no way on', await gate.locator( '.zola-el-age-gate__sorry' ).isVisible() && ! await gate.locator( '[data-age-yes]' ).isVisible() );
+		await page.setViewportSize( { width: 390, height: 800 } );
+		await page.reload();
+		await gate.locator( '[data-age-yes]' ).waitFor();
+		check( 'notices: it fits a phone', await page.evaluate( () => document.documentElement.scrollWidth <= 390 ) && ( await gate.locator( '[data-age-yes]' ).boundingBox() ).width <= 358 );
+		await shot( 'notice-age-phone' );
+		const other = await browser.newContext( { viewport: { width: 1280, height: 800 } } );
+		const second = await other.newPage();
+		await second.goto( base + '/' );
+		await second.locator( 'dialog.zola-el-age-gate [data-age-yes]' ).click();
+		await second.locator( 'dialog.zola-popup .zola-popup__close' ).click();
+		await second.locator( '.zola-el-cookie--box' ).waitFor( { state: 'visible', timeout: 3000 } );
+		check( 'notices: the cookie notice made in the builder takes the place of the theme\'s own', 1 === await second.locator( '[data-zola-cookie-notice]' ).count() );
+		if ( process.env.SHOTS ) {
+			await second.screenshot( { path: `${ process.env.SHOTS }/notice-cookie-box.png` } );
+		}
+		await other.close();
+		check( 'notices: no script errors', 0 === errors.length, errors.join( ' | ' ) );
+	} finally {
+		await guest.close();
+		php( 'off' );
+	}
+}
+
+/** Zola > Settings used by an administrator, a closed site opened with the secret link, and a template for one product category. */
+async function settingsScreen() {
+	const run = ( mode ) => execFileSync( process.env.PHP || 'php', [ path.join( dir, 'shop', 'settings.php' ), mode ], { encoding: 'utf8' } );
+	const made = JSON.parse( run( 'on' ) );
+	const admin = await browser.newContext( { viewport: { width: 1440, height: 1000 } } );
+	await admin.addCookies( made.cookies );
+	const guest = await browser.newContext();
+	const errors = [];
+	try {
+		const screen = await admin.newPage();
+		screen.on( 'pageerror', ( error ) => errors.push( String( error ) ) );
+		screen.on( 'dialog', ( box ) => box.accept() );
+		const visitor = await guest.newPage();
+		const tab = ( name ) => screen.goto( `${ base }/wp-admin/admin.php?page=zola-settings&tab=${ name }` );
+		const submit = ( selector = '.zola-settings__save .button-primary' ) => Promise.all( [ screen.waitForURL( /saved=1/ ), screen.locator( selector ).click() ] );
+		const shot = async ( name ) => process.env.SHOTS && screen.screenshot( { path: `${ process.env.SHOTS }/${ name }.png` } );
+
+		await tab( 'modules' );
+		check( 'settings: the modules are switches with a count of those on', 14 === await screen.locator( '.zola-switch[role="switch"]' ).count() && /\d+ .*7/.test( await screen.locator( '.zola-settings__group-head span' ).last().textContent() ) );
+		check( 'settings: nothing is said before a change', '' === await screen.locator( '.zola-settings__changes' ).textContent() );
+		await screen.locator( '#zola_sticky_add_to_cart' ).check();
+		await screen.locator( '#zola_shop_quick_view' ).uncheck();
+		check( 'settings: unsaved changes are counted', /2/.test( await screen.locator( '.zola-settings__changes' ).textContent() ) );
+		await shot( 'settings-modules' );
+		await submit();
+		check( 'settings: the switches stay as saved', await screen.locator( '#zola_sticky_add_to_cart' ).isChecked() && ! await screen.locator( '#zola_shop_quick_view' ).isChecked() );
+		await visitor.goto( made.products[ 0 ] );
+		check( 'settings: a module turned on shows on the site', 1 === await visitor.locator( '.zola-sticky-cart' ).count() );
+		await visitor.goto( base + '/shop/' );
+		check( 'settings: one turned off is gone', 0 === await visitor.locator( '.zola-quick-view-button' ).count() );
+
+		await tab( 'shop' );
+		await screen.locator( '#zola_shop_per_page' ).fill( '2' );
+		await shot( 'settings-shop' );
+		await submit();
+		await visitor.reload();
+		check( 'settings: products per page follow', 2 === await visitor.locator( 'ul.products li.product' ).count() );
+		await screen.setViewportSize( { width: 390, height: 844 } );
+		check( 'settings: the screen fits a phone', await screen.evaluate( () => document.querySelector( '.zola-settings' ).scrollWidth <= 390 ) );
+		await screen.setViewportSize( { width: 1440, height: 1000 } );
+
+		await tab( 'maintenance' );
+		await screen.locator( '#zola_maintenance' ).selectOption( 'maintenance' );
+		await submit( '[name="zola_link"][value="new"]' );
+		const link = await screen.locator( '#zola-maintenance-link' ).inputValue();
+		await shot( 'settings-maintenance' );
+		check( 'maintenance: making the link keeps the choice made beside it', 'maintenance' === await screen.locator( '#zola_maintenance' ).inputValue() && /zola_access=\w{24}/.test( link ) );
+		check( 'maintenance: a visitor sees the closed page', 503 === ( await visitor.goto( base + '/shop/' ) ).status() );
+		check( 'maintenance: a wrong key opens nothing', 503 === ( await visitor.goto( base + '/?zola_access=aaaaaaaaaaaaaaaaaaaaaaaa' ) ).status() );
+		const open = await visitor.goto( link );
+		check( 'maintenance: the secret link shows the site, without the key in the address', 200 === open.status() && ! visitor.url().includes( 'zola_access' ) );
+		const other = await visitor.goto( base + '/shop/' );
+		check( 'maintenance: and the other pages after it, never kept by a cache', 200 === other.status() && /no-(cache|store)/.test( other.headers()[ 'cache-control' ] || '' ) );
+		await submit( '[name="zola_link"][value="new"]' );
+		check( 'maintenance: a new link closes the site to the old one', 503 === ( await visitor.goto( base + '/shop/' ) ).status() );
+		await screen.locator( '#zola_maintenance' ).selectOption( 'off' );
+		await submit();
+
+		// A template for the products of one category, made, published and seen.
+		await screen.goto( made.builder );
+		const menu = screen.locator( '.zb-menu--docs' );
+		await screen.locator( '.zb-doc' ).click();
+		await menu.locator( '.zb-menu__home .zb-menu__item', { hasText: 'Site templates' } ).click();
+		await menu.locator( '.zb-menu__list .zb-menu__item', { hasText: 'Product page' } ).click();
+		await menu.locator( '.zb-menu__sub .zb-search' ).fill( made.category );
+		await shot( 'template-rule' );
+		await Promise.all( [ screen.waitForURL( ( url ) => url.href !== made.builder && url.searchParams.has( 'zola_builder' ) ), menu.locator( '.zb-menu__sub .zb-menu__item', { hasText: made.category } ).first().click() ] );
+		await screen.frameLocator( '.zb-preview' ).locator( '.zola-el-product-gallery' ).first().waitFor();
+		check( 'templates: made for a category, it opens with a layout and a product of that category', ( await screen.locator( '.zb-sample__name' ).textContent() ).includes( made.category + ' 1' ) );
+		await screen.locator( '.zb-library' ).waitFor();
+		check( 'templates: a new one offers the designs for it at once', 'product' === await screen.locator( '.zb-library__group' ).first().getAttribute( 'data-group' ) );
+		await screen.keyboard.press( 'Escape' );
+		await screen.locator( '.zb-library' ).waitFor( { state: 'detached' } );
+		await shot( 'template-product' );
+		await visitor.goto( made.products[ 0 ] );
+		check( 'templates: as a draft it changes nothing', 0 === await visitor.locator( '.zola-site-template--product' ).count() );
+		await screen.locator( '.zb-publish' ).click();
+		await screen.waitForFunction( () => document.querySelector( '.zb-publish' ).hidden );
+		await visitor.goto( made.products[ 0 ] );
+		const inside = await visitor.locator( '.zola-site-template--product' ).count();
+		await visitor.goto( made.products[ 1 ] );
+		check( 'templates: published, the products of that category use it and the others do not', 1 === inside && 0 === await visitor.locator( '.zola-site-template--product' ).count() );
+		check( 'settings and templates: no errors on the way', 0 === errors.length, errors.join( ' | ' ) );
+	} finally {
+		await admin.close();
+		await guest.close();
+		run( 'off' );
+	}
 }

@@ -21,6 +21,7 @@ function zola_builder_register_post_title_element(): void {
 		'options' => array(
 			'level' => array( 'type' => 'select', 'label' => __( 'Level', 'zola' ), 'default' => '2', 'choices' => array( '1' => 'H1' ) + zola_builder_choices( 'level' ) + array( 'p' => __( 'Plain text', 'zola' ) ) ),
 			'link'  => array( 'type' => 'toggle', 'label' => __( 'Link to the post', 'zola' ), 'default' => '1' ),
+			'color' => array( 'gradient' => true ),
 		),
 		'render'  => 'zola_builder_render_post_title',
 	) );
@@ -39,5 +40,5 @@ function zola_builder_render_post_title( array $atts ): string {
 	}
 	$tag   = 'p' === $atts['level'] ? 'p' : 'h' . max( 1, min( 6, (int) $atts['level'] ) );
 	$parts = zola_builder_bundle_parts( 'zola_post_title', $atts );
-	return '<' . $tag . ' class="zola-el-heading zola-el-post-title' . esc_attr( $parts['class'] ) . '"' . zola_builder_style_attr( zola_builder_style( $parts['style'] ) ) . '>' . $text . '</' . $tag . '>';
+	return '<' . $tag . ' class="zola-el-heading zola-el-post-title' . esc_attr( $parts['class'] ) . '"' . zola_builder_style_attr( zola_builder_style( $parts['style'] ) ) . '>' . zola_builder_gradient_words( $atts['color'], $text ) . '</' . $tag . '>';
 }

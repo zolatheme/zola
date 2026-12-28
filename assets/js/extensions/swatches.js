@@ -126,8 +126,10 @@
 	});
 
 	setupAll(document);
-	// Products added by Load more, the filters or the quick view.
-	document.addEventListener('zola:more', function () {
-		setupAll(document);
+	// Products added by Load more or the filters, and the one in the quick view.
+	['zola:more', 'zola:drawn'].forEach(function (type) {
+		document.addEventListener(type, function () {
+			setupAll(document);
+		});
 	});
 })();

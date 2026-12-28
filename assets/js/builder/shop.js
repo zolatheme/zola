@@ -1,8 +1,10 @@
-/* Zola Builder shop elements: the Product Gallery's thumbnails and the picture of the choice made, and Buy Now's quantity. */
+/* Zola Builder shop elements: the Product Gallery's thumbnails and the picture of the choice made, the lines of
+   Product Deal Tiers, Estimated Delivery, Buy Now's quantity and Free Shipping. What is drawn after the page has
+   loaded (the editor, the quick view) says so with "zola:drawn". */
 (function () {
 	'use strict';
 
-	document.querySelectorAll('[data-zola-gallery]').forEach(function (gallery) {
+	function setUpGallery(gallery) {
 		const strip = gallery.querySelector('.zola-el-product-gallery__slides');
 		const thumbs = Array.from(gallery.querySelectorAll('.zola-el-product-gallery__thumb'));
 		if (!strip) {
@@ -69,32 +71,16 @@
 			first.setAttribute('sizes', original.sizes);
 			first.setAttribute('alt', original.alt);
 		});
-	});
-})();
+	}
 
-/* Buy Now on a product page sends the quantity chosen in the cart form beside it. */
-(function () {
-	'use strict';
-	document.querySelectorAll('[data-zola-buy-now]').forEach(function (form) {
-		form.addEventListener('submit', function () {
-			const scope = form.closest('.product') || document;
-			const chosen = scope.querySelector('form.cart input.qty');
-			const quantity = form.querySelector('input[name="quantity"]');
-			if (chosen && quantity && Number(chosen.value) > 0) {
-				quantity.value = chosen.value;
-			}
-		});
-	});
-})();
-
-/* Estimated Delivery: the dates, worked out here from the site's days and cut-off time, so a cached page is never out of date. */
-(function () {
-	'use strict';
-	document.querySelectorAll('[data-zola-delivery]').forEach(function (box) {
+	// Estimated Delivery: the dates, worked out here from the days and cut-off time, so a cached page is never out of date.
+	function setUpDelivery(box) {
 		const min = Number(box.dataset.min) || 0;
 		const max = Math.max(min, Number(box.dataset.max) || 0);
-		const cutoff = Number(box.dataset.cutoff) || 0;
-		const weekdays = box.dataset.weekends === '1';
+		const clock = (box.dataset.cutoff || '').split(':').map(Number);
+		const cutoff = clock.length === 2 ? clock[0] * 60 + clock[1] : 1440; // In minutes; without one an order leaves the same day.
+		const off = (box.dataset.off || '').split(',').filter(Boolean).map(Number);
+		const holidays = (box.dataset.holidays || '').split(',');
 		const offset = Number(box.dataset.offset) || 0;
 		const dates = box.querySelector('.zola-el-delivery__dates');
 		const timer = box.querySelector('.zola-el-delivery__timer');
@@ -105,9 +91,10 @@
 			format = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 		}
 
-		// Dates are kept as UTC values holding the site's local time.
+		// Dates are kept as UTC values holding the site's local time. A holiday is a date, or a month and day of every year.
 		function working(day) {
-			return !weekdays || (day.getUTCDay() !== 0 && day.getUTCDay() !== 6);
+			const date = day.toISOString().slice(0, 10);
+			return !off.includes(day.getUTCDay()) && !holidays.includes(date) && !holidays.includes(date.slice(5));
 		}
 		function after(start, days) {
 			const day = new Date(start.getTime());
@@ -123,40 +110,79 @@
 		function draw() {
 			const now = new Date(Date.now() + offset * 60000);
 			const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-			const late = now.getUTCHours() >= cutoff;
-			const ship = new Date(today.getTime());
-			if (late || !working(ship)) {
-				do {
-					ship.setUTCDate(ship.getUTCDate() + 1);
-				} while (!working(ship));
-			}
+			const minute = now.getUTCHours() * 60 + now.getUTCMinutes();
+			const leaves = minute < cutoff && working(today);
+			const ship = leaves ? today : after(today, 1);
 			const from = after(ship, min);
 			const to = after(ship, max);
 			if (dates) {
 				dates.textContent = min === max ? format.format(from) : (format.formatRange ? format.formatRange(from, to) : format.format(from) + ' – ' + format.format(to));
 			}
 			if (timer && box.dataset.timer) {
-				if (!late && working(today)) {
-					const minutes = Math.max(0, Math.round((today.getTime() + cutoff * 3600000 - now.getTime()) / 60000));
-					timer.textContent = box.dataset.timer.replace('{time}', box.dataset.hours.replace('{h}', String(Math.floor(minutes / 60))).replace('{m}', String(minutes % 60)));
-				} else {
-					timer.textContent = '';
-				}
+				const left = cutoff - minute;
+				timer.textContent = leaves ? box.dataset.timer.replace('{time}', box.dataset.hours.replace('{h}', String(Math.floor(left / 60))).replace('{m}', String(left % 60))) : '';
 			}
 		}
 		draw();
 		box.classList.add('is-ready');
 		window.setInterval(draw, 60000);
+	}
+
+	function setUpAll() {
+		[['[data-zola-gallery]', setUpGallery], ['[data-zola-delivery]', setUpDelivery]].forEach(function (part) {
+			document.querySelectorAll(part[0] + ':not([data-zola-set])').forEach(function (element) {
+				element.dataset.zolaSet = '';
+				part[1](element);
+			});
+		});
+	}
+	setUpAll();
+	document.addEventListener('zola:drawn', setUpAll);
+
+	// The quantity in the cart form beside an element.
+	function quantity(element) {
+		return (element.closest('.product') || document).querySelector('form.cart input.qty');
+	}
+
+	// Buy Now sends the quantity chosen in the cart form.
+	document.addEventListener('submit', function (event) {
+		if (event.target.matches('[data-zola-buy-now]')) {
+			const chosen = quantity(event.target);
+			if (chosen && Number(chosen.value) > 0) {
+				event.target.querySelector('input[name="quantity"]').value = chosen.value;
+			}
+		}
+	});
+
+	// A line of Product Deal Tiers chooses its quantity there, and the line the quantity is in is marked.
+	document.addEventListener('click', function (event) {
+		const pick = event.target.closest && event.target.closest('[data-zola-pick]');
+		const field = pick && quantity(pick);
+		if (field) {
+			field.value = field.max && Number(field.max) < Number(pick.dataset.zolaPick) ? field.max : pick.dataset.zolaPick;
+			field.dispatchEvent(new Event('change', { bubbles: true }));
+		}
+	});
+	document.addEventListener('change', function (event) {
+		if (!event.target.matches || !event.target.matches('form.cart input.qty')) {
+			return;
+		}
+		(event.target.closest('.product') || document).querySelectorAll('.zola-el-deal-tiers').forEach(function (table) {
+			let reached = null;
+			table.querySelectorAll('[data-zola-pick]').forEach(function (pick) {
+				pick.removeAttribute('aria-pressed');
+				reached = Number(pick.dataset.zolaPick) <= Number(event.target.value) ? pick : reached;
+			});
+			if (reached) {
+				reached.setAttribute('aria-pressed', 'true');
+			}
+		});
 	});
 })();
 
 /* Free Shipping: the bars follow the cart's total, which the shop's cart fragments bring after an item is added. */
 (function () {
 	'use strict';
-	const boxes = document.querySelectorAll('[data-zola-free-shipping]');
-	if (!boxes.length) {
-		return;
-	}
 	function money(amount, state) {
 		const decimals = Number(state.dataset.decimals) || 0;
 		const parts = amount.toFixed(decimals).split('.');
@@ -169,7 +195,7 @@
 			return;
 		}
 		const total = parseFloat(state.dataset.total) || 0;
-		boxes.forEach(function (box) {
+		document.querySelectorAll('[data-zola-free-shipping]').forEach(function (box) {
 			const min = parseFloat(box.dataset.min) || 0;
 			const inner = box.querySelector('.zola-el-free-shipping__inner');
 			const words = box.querySelector('.zola-el-free-shipping__text span');
@@ -202,4 +228,5 @@
 		window.jQuery(document.body).on('wc_fragments_refreshed wc_fragments_loaded added_to_cart removed_from_cart', update);
 	}
 	update();
+	document.addEventListener('zola:drawn', update);
 })();

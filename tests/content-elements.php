@@ -29,13 +29,13 @@ foreach ( array( 'zola_icon_box' => 'zola-icon-box', 'zola_testimonial' => 'zola
 $image = get_posts( array( 'post_type' => 'attachment', 'post_mime_type' => 'image', 'numberposts' => 1, 'fields' => 'ids' ) );
 if ( $image ) {
 	$out = $html( '[zola_section bg_image="' . $image[0] . '" overlay="global:accent" overlay_opacity="40"][/zola_section]' );
-	zola_check( 'background: picture and overlay behind the content, hidden from screen readers', str_contains( $out, '<div class="zola-el-bg" aria-hidden="true"><img' ) && str_contains( $out, 'class="zola-el-bg__image"' ) && str_contains( $out, 'zola-el-section--media' ), $out );
+	zola_check( 'background: picture and overlay behind the content, hidden from screen readers', str_contains( $out, '<div class="zola-el-bg" aria-hidden="true"><img' ) && str_contains( $out, 'class="zola-el-bg__image"' ) && str_contains( $out, 'zola-el-section zola-el-media ' ), $out );
 	zola_check( 'background: a theme color for the overlay follows the Customizer', str_contains( $out, '<span class="zola-el-bg__overlay" style="background-color:var(--zola-accent,' ) && str_contains( $out, 'opacity:0.4;' ), $out );
 	$out = $html( '[zola_section bg_image="' . $image[0] . '"][/zola_section]' );
 	zola_check( 'background: no overlay unless it has a strength', str_contains( $out, 'zola-el-bg__image' ) && ! str_contains( $out, 'zola-el-bg__overlay' ), $out );
 }
 $out = $html( '[zola_section overlay="#ff0000" overlay_opacity="50"][/zola_section]' );
-zola_check( 'background: an overlay with no picture draws nothing', ! str_contains( $out, 'zola-el-bg' ) && ! str_contains( $out, '--media' ), $out );
+zola_check( 'background: an overlay with no picture draws nothing', ! str_contains( $out, 'zola-el-bg' ) && ! str_contains( $out, 'zola-el-media' ), $out );
 
 // Icon Box.
 $out = $html( '[zola_icon_box title="A & B" level="4" layout="left" align="left" icon_width="96px"]<p>Words</p><script>x</script>[/zola_icon_box]' );
@@ -68,8 +68,8 @@ zola_check( 'counter: a word is shown, not counted', str_contains( $out, '>many<
 // Call to Action.
 $out = $html( '[zola_cta heading="Ready?" level="3" primary="Call us" primary_link="https://example.com/?a=1&b=2" secondary="Read the plans" secondary_link="javascript:alert(1)" new_tab="1" layout="stacked" bg="#000000" color="#ffffff"]<p>Text</p>[/zola_cta]' );
 zola_check( 'cta: heading at its level and the text', str_contains( $out, '<h3 class="zola-cta__heading">Ready?</h3>' ) && str_contains( $out, '<div class="zola-cta__description"><p>Text</p></div>' ), $out );
-zola_check( 'cta: a button needs a safe link', 1 === substr_count( $out, 'zola-cta__button ' ) && ! str_contains( $out, 'javascript' ) && str_contains( $out, 'href="https://example.com/?a=1&#038;b=2" target="_blank" rel="noopener noreferrer">Call us</a>' ), $out );
+zola_check( 'cta: a button needs a safe link', 1 === substr_count( $out, 'class="zola-el-button ' ) && ! str_contains( $out, 'javascript' ) && str_contains( $out, 'href="https://example.com/?a=1&#038;b=2" target="_blank" rel="noopener noreferrer">Call us</a>' ), $out );
 zola_check( 'cta: colors on its root', str_contains( $out, 'class="zola-cta zola-cta--stacked zola-el-colored"' ) && str_contains( $out, 'background-color:#000000;color:#ffffff;' ), $out );
 $out = $html( '[zola_cta heading="x" bg="global:accent"][/zola_cta]' );
-zola_check( 'cta: a theme color as background, text color untouched', str_contains( $out, 'background-color:var(--zola-accent,' ) && ! str_contains( $out, 'zola-el-colored' ), $out );
+zola_check( 'cta: a theme color as background, with the text that reads on it', str_contains( $out, 'background-color:var(--zola-accent,' ) && str_contains( $out, ';color:var(--zola-on-accent,' ), $out );
 zola_check( 'cta: nothing at all when it is empty', '' === trim( $html( '[zola_cta primary="No link"][/zola_cta]' ) ) );

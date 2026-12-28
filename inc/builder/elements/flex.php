@@ -17,7 +17,7 @@ function zola_builder_register_flex_element(): void {
 		'icon'       => 'layout-distribute-horizontal',
 		'group'      => 'layout',
 		'container'  => true,
-		'bundles'    => array( 'colors', 'spacing', 'box' ),
+		'bundles'    => array( 'background', 'spacing', 'box' ),
 		'var_prefix' => 'flex',
 		'options'    => array(
 			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'default' => 'row', 'choices' => array( 'row' => __( 'Side by side', 'zola' ), 'column' => __( 'Stacked', 'zola' ) ), 'responsive' => true, 'control' => 'buttons', 'choice_icons' => array( 'row' => 'layout-columns', 'column' => 'layout-rows' ) ),
@@ -61,10 +61,11 @@ function zola_builder_render_flex( array $atts, string $inner ): string {
 		+ $parts['style']
 	);
 	return sprintf(
-		'<div class="zola-el-flex%s%s"%s>%s</div>',
+		'<div class="zola-el-flex%s%s"%s>%s%s</div>',
 		'' === $atts['wrap'] ? '' : ' zola-el-flex--wrap',
 		$parts['class'],
 		zola_builder_style_attr( $style ),
+		$parts['media'],
 		$inner
 	);
 }

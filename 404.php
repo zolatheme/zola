@@ -12,7 +12,7 @@ get_header();
 ?>
 <main id="main-content" class="site-main page-main">
 	<?php
-	if ( ! zola_render_site_main() ) { // A template built in Zola Builder (Customizer > Site templates).
+	if ( ! zola_render_site_main() ) { // A template built in Zola Builder.
 		get_template_part( 'template-parts/pages/not-found' );
 	}
 	?>

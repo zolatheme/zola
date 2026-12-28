@@ -18,7 +18,7 @@ export default async function ( ui, check ) {
 	const box = live.locator( '#nav-test' );
 	const isOpen = ( locator ) => locator.evaluate( ( node ) => node.matches( ':popover-open' ) );
 
-	// Navigation on a wide screen: a bar, dropdowns on hover and on focus.
+	// Navigation on a wide screen: a bar, dropdowns on pointing and with their buttons.
 	const nav = box.locator( '.zola-el-nav' );
 	check( 'navigation: the bar shows and its menu button does not', await nav.locator( '.zola-el-nav__menu' ).isVisible() && ! await nav.locator( '.zola-el-nav__toggle' ).isVisible() );
 	const shop = nav.locator( '.zola-el-nav__menu > .zola-el-nav__item.has-children' ).first();
@@ -29,13 +29,25 @@ export default async function ( ui, check ) {
 	check( 'navigation: pointing at a parent opens its dropdown', await dropdown.isVisible() );
 	await live.mouse.move( 5, 790 );
 	await dropdown.waitFor( { state: 'hidden' } );
-	await shop.locator( ':scope > .zola-el-nav__link' ).focus();
-	const focusOpens = await dropdown.waitFor( { state: 'visible', timeout: 3000 } ).then( () => true, () => false );
-	check( 'navigation: a parent reached with the keyboard opens its dropdown', focusOpens );
+	const opener = shop.locator( ':scope > .zola-el-nav__open' );
 	// Safari moves to links with Alt+Tab; Tab alone skips them.
-	await live.keyboard.press( 'webkit' === visitor.browser().browserType().name() ? 'Alt+Tab' : 'Tab' );
+	const next = 'webkit' === visitor.browser().browserType().name() ? 'Alt+Tab' : 'Tab';
+	await shop.locator( ':scope > .zola-el-nav__link' ).focus();
+	check( 'navigation: reaching a parent with the keyboard leaves its dropdown closed', ! await dropdown.isVisible() );
+	await live.keyboard.press( next );
+	check( 'navigation: the next key goes to its button, which says what it opens', await opener.evaluate( ( node ) => node === document.activeElement ) && ( await opener.getAttribute( 'aria-label' ) ).includes( 'Shop' ) );
+	await live.keyboard.press( 'Enter' );
+	check( 'navigation: the button opens it and says so', await dropdown.isVisible() && 'true' === await opener.getAttribute( 'aria-expanded' ) );
+	await live.keyboard.press( 'Escape' );
+	await dropdown.waitFor( { state: 'hidden' } );
+	check( 'navigation: Escape closes it, the button still reached', 'false' === await opener.getAttribute( 'aria-expanded' ) && await opener.evaluate( ( node ) => node === document.activeElement ) );
+	await live.keyboard.press( 'Enter' );
+	await live.keyboard.press( next );
 	check( 'navigation: the next key goes into the dropdown', 'Shoes' === ( await live.evaluate( () => document.activeElement.textContent.trim() ) ), await live.evaluate( () => document.activeElement.outerHTML.slice( 0, 200 ) ) );
-	check( 'header: the parts sit in one row', 1 === new Set( await box.locator( '.zola-el-header__inner > *' ).evaluateAll( ( items ) => items.map( ( item ) => Math.round( item.getBoundingClientRect().top / 40 ) ) ) ).size );
+	check( 'header: the parts sit in one row', await box.locator( '.zola-el-header__inner > *' ).evaluateAll( ( items ) => {
+		const middles = items.map( ( item ) => item.getBoundingClientRect() ).map( ( place ) => place.top + place.height / 2 );
+		return Math.max( ...middles ) - Math.min( ...middles ) < 10;
+	} ) );
 
 	// Search: the button opens the search from the top, Escape closes it.
 	const searchPanel = box.locator( '.zola-el-search .zola-el-panel' );
@@ -59,7 +71,7 @@ export default async function ( ui, check ) {
 	// Plain menu, languages and the stylesheet.
 	const row = box.locator( '.zola-el-menu__list > li' );
 	check( 'menu: a row of links', 1 === new Set( await row.evaluateAll( ( items ) => items.map( ( item ) => Math.round( item.getBoundingClientRect().top ) ) ) ).size );
-	check( 'navigation: its small stylesheet is printed inline', 1 === await live.locator( 'style#zola-builder-nav-inline-css' ).count() );
+	check( 'navigation: its small stylesheet is printed inline', 1 === await live.locator( 'style#zola-builder-nav-inline-css' ).count(), await live.locator( 'link[rel="stylesheet"], style[id]' ).evaluateAll( ( styles ) => styles.map( ( style ) => ( style.id || style.href ) + ' ' + style.textContent.length ) ) );
 	const small = await box.locator( 'a, button, summary' ).evaluateAll( ( items ) => items.filter( ( item ) => item.checkVisibility() ).filter( ( item ) => item.getBoundingClientRect().width < 24 || item.getBoundingClientRect().height < 24 ).map( ( item ) => item.outerHTML.slice( 0, 120 ) + ' ' + Math.round( item.getBoundingClientRect().height ) ) );
 	check( 'navigation: everything tapped is at least 24 pixels', 0 === small.length, small );
 

@@ -31,7 +31,7 @@ function zola_css_variables( array $typography_settings ): string {
 		: zola_typography_css_family( $typography_settings['base_family'] );
 	$site_width  = min( 1680, max( 960, absint( get_theme_mod( 'zola_site_width', 1320 ) ) ) );
 	$content_width = min( 1100, max( 560, absint( get_theme_mod( 'zola_content_width', 780 ) ) ) );
-	$button_radius = min( 20, absint( get_theme_mod( 'zola_button_radius', 3 ) ) );
+	$button_radius = min( 60, absint( get_theme_mod( 'zola_button_radius', 3 ) ) );
 	$post_columns = min( 4, max( 2, absint( get_theme_mod( 'zola_archive_columns', 3 ) ) ) );
 	$portfolio_columns = min( 4, max( 2, absint( get_theme_mod( 'zola_portfolio_columns', 3 ) ) ) );
 	$shop_columns = min( 4, max( 2, absint( get_theme_mod( 'zola_shop_columns', 3 ) ) ) );

@@ -12,7 +12,7 @@ get_header();
 ?>
 <main id="main-content" class="site-main page-main">
 	<?php
-	if ( ! zola_render_site_main() ) : // A template built in Zola Builder (Customizer > Site templates), or the theme's own.
+	if ( ! zola_render_site_main() ) : // A template built in Zola Builder, or the theme's own.
 		get_template_part( 'template-parts/pages/page-title', null, array(
 			'eyebrow' => __( 'Search', 'zola' ),
 			/* translators: %s: the words searched for. */

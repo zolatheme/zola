@@ -35,7 +35,7 @@ zola_check( 'colors: a plain color stays as it is', '#123456' === zola_builder_c
 zola_check( 'colors: anything else is dropped', '' === zola_builder_color( 'global:nope' ) && '' === zola_builder_color( 'red;background:url(x)' ) && '' === zola_builder_color( 'var(--x)' ) );
 zola_check( 'colors: the hex form of a theme color is a color', (bool) sanitize_hex_color( zola_builder_color_hex( 'global:accent' ) ) );
 $out = $html( '[zola_section bg="global:accent" color="global:nope"][/zola_section]' );
-zola_check( 'colors: a section uses the theme color and drops the unknown one', str_contains( $out, 'background-color:var(--zola-accent' ) && ! preg_match( '~[;"]color:~', $out ), $out );
+zola_check( 'colors: a section uses the theme color and drops the unknown one', str_contains( $out, 'background-color:var(--zola-accent' ) && str_contains( $out, ';color:var(--zola-on-accent' ) && ! str_contains( $out, 'nope' ), $out );
 $out = $html( '[zola_section bg="red;background:url(x)"][/zola_section]' );
 zola_check( 'colors: style cannot be injected through a color', ! str_contains( $out, 'url(' ) && ! str_contains( $out, 'red;' ), $out );
 // A color with its opacity behind it.
@@ -50,7 +50,7 @@ zola_check( 'colors: a theme color is stored by name', str_contains( zola_builde
 
 // Animation.
 $out = $html( '[zola_text animation="up" animation_time="800" animation_delay="100"]<p>x</p>[/zola_text]' );
-zola_check( 'animation: the class and timing reach the page', str_contains( $out, 'zola-anim zola-anim--up' ) && str_contains( $out, '--zb-anim-dur:800ms' ) && str_contains( $out, '--zb-anim-delay:100ms' ), $out );
+zola_check( 'animation: the class and timing reach the page', str_contains( $out, 'zola-anim zola-anim--up' ) && str_contains( $out, '--zb-anim-time:800ms' ) && str_contains( $out, '--zb-anim-delay:100ms' ), $out );
 $out = $html( '[zola_text animation="spin" animation_time="99999"]<p>x</p>[/zola_text]' );
 zola_check( 'animation: unknown names are dropped', ! str_contains( $out, 'zola-anim' ), $out );
 $theme_css = (string) file_get_contents( get_template_directory() . '/assets/css/builder/content.css' );

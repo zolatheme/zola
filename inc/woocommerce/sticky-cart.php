@@ -5,7 +5,7 @@
  * picture, the name, the price and a button. A product without choices is
  * added from the bar's own form (it works without the script, which only
  * shows and hides the bar); a product with choices takes the visitor back to
- * them. Theme mod zola_sticky_add_to_cart.
+ * them. Zola > Settings > Shop: zola_sticky_add_to_cart.
  *
  * @package Zola
  */
@@ -32,10 +32,11 @@ function zola_sticky_cart_html( WC_Product $product ): string {
 	$image  = $product->get_image_id() ? wp_get_attachment_image( (int) $product->get_image_id(), 'woocommerce_gallery_thumbnail', false, array( 'class' => 'zola-sticky-cart__img', 'alt' => '', 'loading' => 'lazy', 'sizes' => '48px' ) ) : '';
 	if ( $simple ) {
 		$action = sprintf(
-			'<form class="zola-sticky-cart__form" method="post" action="%1$s" enctype="multipart/form-data"><input type="hidden" name="add-to-cart" value="%2$d"><input type="hidden" name="quantity" value="1"><button type="submit" class="button alt zola-sticky-cart__button">%3$s</button></form>',
+			'<form class="zola-sticky-cart__form" method="post" action="%1$s" enctype="multipart/form-data"><input type="hidden" name="add-to-cart" value="%2$d"><input type="hidden" name="quantity" value="%4$s"><button type="submit" class="button alt zola-sticky-cart__button">%3$s</button></form>',
 			esc_url( $product->get_permalink() ),
 			absint( $product->get_id() ),
-			esc_html( $product->single_add_to_cart_text() )
+			esc_html( $product->single_add_to_cart_text() ),
+			esc_attr( (string) $product->get_min_purchase_quantity() )
 		);
 	} else {
 		$action = sprintf(

@@ -1,7 +1,7 @@
 <?php
 /**
  * Zola Builder element: Product Deals — a list of the products that have
- * quantity deals, its item designed like a Products Query's.
+ * offers or quantity deals, its item designed like a Products Query's.
  *
  * @package Zola
  */
@@ -22,8 +22,9 @@ function zola_builder_register_product_deals_element(): void {
 		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),
-		'help'      => __( 'The products with quantity deals (Product data > General > Quantity deals).', 'zola' ),
+		'help'      => __( 'The products with offers or quantity deals: those of Zola > Shop rules, and the ones with quantity deals of their own.', 'zola' ),
 		'options'   => array(
 			'heading' => array( 'type' => 'text', 'label' => __( 'Heading', 'zola' ), 'default' => __( 'Buy more, save more', 'zola' ) ),
 			'count'   => array( 'type' => 'number', 'label' => __( 'How many', 'zola' ), 'default' => '4', 'min' => 1, 'max' => 24, 'control' => 'range' ),

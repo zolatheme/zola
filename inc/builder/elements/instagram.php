@@ -31,7 +31,8 @@ function zola_builder_register_instagram_element(): void {
 			'images'   => array( 'type' => 'images', 'label' => __( 'Pictures to show when there is no account', 'zola' ) ),
 			'profile'  => array( 'type' => 'url', 'label' => __( 'Link to the profile', 'zola' ) ),
 			'button'   => array( 'type' => 'text', 'label' => __( 'Profile button text', 'zola' ), 'default' => __( 'Follow us on Instagram', 'zola' ) ),
-		),
+		) + zola_builder_slides_options(),
+		'part'    => 'zola-el-instagram__item',
 		'render'  => 'zola_builder_render_instagram',
 	) );
 }
@@ -127,11 +128,10 @@ function zola_builder_render_instagram( array $atts ): string {
 			$items .= '<li class="zola-el-query__item zola-el-instagram__item"><a href="' . esc_url( $post['link'] ) . '"><img class="zola-el-instagram__image" src="' . esc_url( $post['url'] ) . '" alt="' . esc_attr( $alt ) . '" width="640" height="640" loading="lazy" decoding="async"></a></li>';
 		}
 	} else {
-		$ids = array_slice( array_filter( array_map( 'absint', explode( ',', $atts['images'] ) ), 'wp_attachment_is_image' ), 0, $count );
-		foreach ( $ids as $id ) {
-			$image = (string) wp_get_attachment_image( $id, 'medium_large', false, array( 'class' => 'zola-el-instagram__image', 'sizes' => $sizes ) );
+		foreach ( array_slice( array_filter( zola_builder_picture_list( $atts['images'] ), 'zola_builder_is_picture' ), 0, $count ) as $picture ) {
+			$image = zola_builder_picture( $picture, 'medium_large', array( 'class' => 'zola-el-instagram__image', 'sizes' => $sizes ) );
 			$url   = esc_url( $atts['profile'] );
-			$alt   = (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
+			$alt   = (string) get_post_meta( absint( $picture ), '_wp_attachment_image_alt', true );
 			$items .= '<li class="zola-el-query__item zola-el-instagram__item">' . ( '' === $url ? $image : '<a href="' . $url . '"' . ( '' === $alt ? ' aria-label="' . esc_attr__( 'Our Instagram profile', 'zola' ) . '"' : '' ) . '>' . $image . '</a>' ) . '</li>';
 		}
 	}
@@ -143,5 +143,5 @@ function zola_builder_render_instagram( array $atts ): string {
 		$button = '<p class="zola-el-instagram__more"><a class="zola-el-button zola-el-button--secondary" href="' . esc_url( $atts['profile'] ) . '">' . esc_html( $atts['button'] ) . '</a></p>';
 	}
 	$style = zola_builder_style( array( '--zb-insta-radius' => $radius ) );
-	return '<div class="zola-el-query zola-el-instagram"' . zola_builder_style_attr( $style ) . '>' . zola_builder_loop_list( $atts, $items, 'zola-el-instagram' ) . $button . '</div>';
+	return '<div class="zola-el-query zola-el-instagram"' . zola_builder_style_attr( $style ) . '>' . zola_builder_loop_list( $atts, $items, 'zola-el-instagram', '3' ) . $button . '</div>';
 }

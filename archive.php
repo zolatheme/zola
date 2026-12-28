@@ -14,7 +14,7 @@ $zola_is_portfolio = zola_is_portfolio_archive();
 ?>
 <main id="main-content" class="site-main page-main">
 	<?php
-	if ( ! zola_render_site_main() ) : // A template built in Zola Builder (Customizer > Site templates), or the theme's own.
+	if ( ! zola_render_site_main() ) : // A template built in Zola Builder, or the theme's own.
 		get_template_part( 'template-parts/pages/page-title', null, array(
 			'eyebrow'     => $zola_is_portfolio ? get_theme_mod( 'zola_portfolio_archive_title', __( 'Portfolio', 'zola' ) ) : __( 'Archive', 'zola' ),
 			'title'       => wp_kses_post( get_the_archive_title() ),

@@ -71,11 +71,7 @@ function zola_builder_team_networks(): array {
 }
 
 function zola_builder_render_team( array $atts, string $inner ): string {
-	$html = '';
-	$id   = absint( $atts['id'] );
-	if ( $id && wp_attachment_is_image( $id ) ) {
-		$html .= wp_get_attachment_image( $id, 'medium', false, array( 'class' => 'zola-el-team__photo', 'alt' => '', 'sizes' => '(max-width: 600px) 50vw, 240px' ) );
-	}
+	$html = zola_builder_picture( $atts['id'], 'medium', array( 'class' => 'zola-el-team__photo', 'alt' => '', 'sizes' => '(max-width: 600px) 50vw, 240px' ) );
 	if ( '' !== $atts['name'] ) {
 		$html .= sprintf( '<h%1$d class="zola-el-team__name">%2$s</h%1$d>', (int) $atts['level'], esc_html( $atts['name'] ) );
 	}

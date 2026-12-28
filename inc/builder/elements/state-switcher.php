@@ -67,7 +67,7 @@ function zola_builder_register_state_switcher_element(): void {
 add_action( 'init', 'zola_builder_register_state_switcher_element', 9 );
 
 function zola_builder_render_switcher( array $atts, string $inner, string $tag, array $node ): string {
-	$style = zola_builder_style( array( '--zb-switcher-color' => zola_builder_color( $atts['color'] ) ) );
+	$style = zola_builder_style( array( '--zb-switcher-color' => zola_builder_color( $atts['color'] ), '--zb-switcher-on' => zola_builder_letters_on( $atts['color'] ) ) );
 	$name  = wp_unique_id( 'zola-switch-' );
 	$items = '';
 	foreach ( array_slice( $node['children'], 0, ZOLA_BUILDER_SWITCHER_MAX ) as $index => $child ) {

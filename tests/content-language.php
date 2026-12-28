@@ -24,13 +24,13 @@ $lang_tree = array( array( 'tag' => 'zola_query', 'atts' => array( 'empty' => 'N
 $lang_thai = zola_builder_in_language( 'th', static fn(): array => array(
 	'text'  => $lang_text(),
 	'tags'  => array_keys( zola_builder_get_elements() ),
-	'ready' => wp_json_encode( current( zola_builder_ready_sections() )['tree'], JSON_UNESCAPED_UNICODE ),
+	'ready' => wp_json_encode( current( zola_builder_designs( 'hero' ) )['nodes'], JSON_UNESCAPED_UNICODE ),
 	'tree'  => zola_builder_sanitize_tree( $lang_tree ),
 	'note'  => zola_builder_note( __( 'Choose a menu', 'zola' ) ),
 	'own'   => zola_builder_note( 'Words of a plugin' ),
 ) );
 zola_check( 'language: elements start in the language asked for', 'หัวข้อของคุณ' === $lang_thai['text'], $lang_thai['text'] );
-zola_check( 'language: ready-made sections too', 1 === preg_match( '/[ก-๙]/u', $lang_thai['ready'] ), $lang_thai['ready'] );
+zola_check( 'language: the designs too', 1 === preg_match( '/[ก-๙]/u', $lang_thai['ready'] ), $lang_thai['ready'] );
 zola_check( 'language: every element is there, in the same order', $lang_tags === $lang_thai['tags'], (string) wp_json_encode( array_diff( $lang_tags, $lang_thai['tags'] ) ) );
 zola_check( 'language: afterwards everything is as it was', $lang_was === determine_locale() && $lang_here === $lang_text() );
 zola_check( 'language: words that are the default of another language are kept', 'Nothing to show here yet.' === ( $lang_thai['tree'][0]['atts']['empty'] ?? '' ), (string) wp_json_encode( $lang_thai['tree'] ) );

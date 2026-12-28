@@ -223,7 +223,7 @@ function zola_print_social_meta(): void {
 	// The featured picture, or the first one a builder page shows, or else the site icon.
 	$image = array();
 	if ( $id && ! post_password_required( $id ) ) {
-		$picture = has_post_thumbnail( $id ) ? (int) get_post_thumbnail_id( $id ) : zola_builder_first_image( zola_builder_parse_content( (string) get_post_field( 'post_content', $id ) ) );
+		$picture = has_post_thumbnail( $id ) ? (int) get_post_thumbnail_id( $id ) : zola_builder_first_image( zola_builder_parse_content( zola_builder_with_synced( (string) get_post_field( 'post_content', $id ) ) ) );
 		$found   = $picture ? wp_get_attachment_image_src( $picture, 'large' ) : false;
 		if ( $found ) {
 			$image = array( $found[0], $found[1], $found[2], (string) get_post_meta( $picture, '_wp_attachment_image_alt', true ) );

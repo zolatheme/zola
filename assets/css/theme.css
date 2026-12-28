@@ -10,6 +10,15 @@
 	--zola-border: #dcdcde;
 	--zola-line: rgba(32, 33, 36, .14);
 	--zola-line-light: rgba(255, 255, 255, .18);
+	--zola-faint: #e5e7eb;
+	--zola-danger: #b42318;
+	/* The page's own colors, for a part of it that lies inside something colored. */
+	--zola-page-headline: var(--zola-headline, var(--zola-text));
+	--zola-page-link: var(--zola-link-color, var(--zola-accent));
+	--zola-page-link-hover: var(--zola-link-hover-color, var(--zola-ink));
+	--zola-shadow-soft: 0 1px 2px rgba(16, 24, 40, .06), 0 4px 12px rgba(16, 24, 40, .06);
+	--zola-shadow-medium: 0 2px 4px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .11);
+	--zola-shadow-strong: 0 12px 32px rgba(16, 24, 40, .16);
 	--zola-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 	--zola-mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 	--zola-wrap: 1320px;
@@ -79,6 +88,10 @@ svg {
 	vertical-align: -0.125em;
 }
 
+.zola-icon--picture {
+	object-fit: contain;
+}
+
 .wrap {
 	width: min(calc(100% - var(--zola-gutter) * 2), var(--zola-wrap));
 	margin-inline: auto;
@@ -105,7 +118,7 @@ svg {
 	transform: translateY(-160%);
 	border-radius: var(--zola-radius);
 	background: var(--zola-ink);
-	color: #fff;
+	color: var(--zola-on-ink, #fff);
 	text-decoration: none;
 }
 
@@ -337,7 +350,7 @@ body.admin-bar .site-header--sticky {
 
 .site-header-builder__row--top {
 	background: var(--zola-top-bar-background, var(--zola-dark-bg));
-	color: #fff;
+	color: var(--zola-on-ink, #fff);
 }
 
 .site-header-builder__row--top.site-header-builder__row--text-dark {
@@ -485,8 +498,13 @@ body.admin-bar .site-header--sticky {
 	object-position: center;
 }
 
+/* On a dark page (inc/functions/palette.php) these two change places. */
+.site-brand--has-light-logo .site-brand__logo--standard {
+	display: var(--zola-logo-standard, block);
+}
+
 .site-brand--has-light-logo .site-brand__logo--light {
-	display: none;
+	display: var(--zola-logo-light, none);
 }
 
 .site-header--text-light .site-brand--has-light-logo .site-brand__logo--standard,
@@ -522,7 +540,7 @@ body.admin-bar .site-header--sticky {
 }
 
 .site-brand--darken .site-brand__logo--standard {
-	filter: brightness(0);
+	filter: var(--zola-logo-darken, brightness(0));
 }
 
 .site-brand__copy {
@@ -689,7 +707,7 @@ body.admin-bar .site-header--sticky {
 .site-header-builder__row--nav-fill .site-header-builder__device--desktop .site-nav > ul > li.current-menu-item > a {
 	border-radius: var(--zola-radius);
 	background: var(--zola-accent);
-	color: #fff;
+	color: var(--zola-on-accent, #fff);
 }
 
 .site-header-builder__row--nav-outline .site-header-builder__device--desktop .site-nav > .menu > li > a,
@@ -838,7 +856,7 @@ body.zola-dropdown-text--uppercase .site-nav .sub-menu a {
 	border-bottom: 1px solid var(--zola-line);
 }
 
-/* Mega menu: a saved Block as a wide panel under the header (inc/structure/mega-menu.php). */
+/* Mega menu: a saved Block as a wide panel under the header (inc/structure/menu-items.php). */
 .site-nav li.zola-mega-item,
 .site-header-builder__inner:has(.zola-mega-item) {
 	position: static;
@@ -873,6 +891,46 @@ body.zola-dropdown-text--uppercase .site-nav .sub-menu a {
 	margin-inline: auto;
 	padding-block: 24px;
 	overflow-y: auto;
+}
+
+/* As wide as what is in it, under the item it opens from. */
+.site-nav li.zola-mega-item--fit {
+	position: relative;
+}
+
+.site-nav .zola-mega-item--fit > .zola-mega {
+	inset-inline: 0 auto;
+	width: max-content;
+	max-width: min(92vw, 720px);
+}
+
+.zola-mega-item--fit .zola-mega__inner {
+	width: auto;
+	padding-inline: 24px;
+}
+
+/* A tag and an icon beside the words of a menu's item. */
+.zola-menu-tag {
+	display: inline-block;
+	margin-inline-start: 4px;
+	padding: 2px 7px;
+	border-radius: 999px;
+	background: var(--zola-accent);
+	color: var(--zola-on-accent, #fff);
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0;
+	line-height: 1.4;
+	text-transform: none;
+	vertical-align: middle;
+}
+
+.zola-menu-icon {
+	flex: none;
+	width: 1.15em;
+	height: 1.15em;
+	margin-inline-end: 6px;
+	vertical-align: -.2em;
 }
 
 /* Undo the menu's own link look inside the panel; the elements' styles, loaded later, still win. */
@@ -1015,13 +1073,16 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 	align-items: center;
 	justify-content: center;
 	gap: 10px;
-	padding: 9px 18px;
+	padding: var(--zola-button-pad-y, 9px) var(--zola-button-pad-x, 18px);
 	border: 1px solid transparent;
 	border-radius: var(--zola-button-radius);
-	background: var(--zola-accent);
-	color: #fff;
+	background: var(--zola-button-bg, var(--zola-accent));
+	color: var(--zola-button-color, var(--zola-on-accent, #fff));
+	box-shadow: var(--zola-button-shadow, none);
 	font: inherit;
-	font-size: .9375rem;
+	font-size: var(--zola-button-size, .9375rem);
+	font-weight: var(--zola-button-weight, inherit);
+	letter-spacing: var(--zola-button-tracking, inherit);
 	line-height: 1.2;
 	text-align: center;
 	text-decoration: none;
@@ -1030,8 +1091,8 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 
 .button:hover {
 	transform: translateY(-1px);
-	background: var(--zola-ink);
-	color: #fff;
+	background: var(--zola-button-hover-bg, var(--zola-ink));
+	color: var(--zola-button-hover-color, var(--zola-on-ink, #fff));
 }
 
 .button span {
@@ -1047,7 +1108,7 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 
 .site-header__cta {
 	--zola-cta-background: var(--zola-accent);
-	--zola-cta-foreground: #fff;
+	--zola-cta-foreground: var(--zola-on-accent, #fff);
 	--zola-cta-border: transparent;
 	min-height: 48px;
 	padding: 10px 18px;
@@ -1065,28 +1126,28 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 
 .site-header__cta--color-plain {
 	--zola-cta-background: var(--zola-paper);
-	--zola-cta-foreground: var(--zola-ink);
+	--zola-cta-foreground: var(--zola-text);
 	--zola-cta-border: var(--zola-border);
 }
 
 .site-header__cta--color-primary {
 	--zola-cta-background: var(--zola-accent);
-	--zola-cta-foreground: #fff;
+	--zola-cta-foreground: var(--zola-on-accent, #fff);
 }
 
 .site-header__cta--color-secondary {
 	--zola-cta-background: var(--zola-secondary, var(--zola-ink));
-	--zola-cta-foreground: #fff;
+	--zola-cta-foreground: var(--zola-on-secondary, #fff);
 }
 
 .site-header__cta--color-success {
 	--zola-cta-background: var(--zola-success, #198754);
-	--zola-cta-foreground: #fff;
+	--zola-cta-foreground: var(--zola-on-success, #fff);
 }
 
 .site-header__cta--color-alert {
 	--zola-cta-background: var(--zola-alert, #dc3545);
-	--zola-cta-foreground: #fff;
+	--zola-cta-foreground: var(--zola-on-alert, #fff);
 }
 
 .site-header__cta--style-outline {
@@ -1209,27 +1270,6 @@ body.zola-dropdown-link-style--pill .site-nav .sub-menu li.current-menu-ancestor
 	box-shadow: inset 0 -2px rgba(0, 0, 0, .18), var(--zola-cta-shadow-hover, var(--zola-cta-shadow, 0 0 0 rgba(0, 0, 0, 0)));
 }
 
-.button--outline-light {
-	border-color: rgba(255, 255, 255, .72);
-	background: transparent;
-	color: #fff;
-}
-
-.button--outline-light:hover {
-	border-color: #fff;
-	background: rgba(255, 255, 255, .12);
-}
-
-.button--light {
-	background: #fff;
-	color: var(--zola-ink);
-}
-
-.button--light:hover {
-	background: var(--zola-surface-soft);
-	color: var(--zola-ink);
-}
-
 .zola-breadcrumbs {
 	margin: 0 0 16px;
 	color: color-mix(in srgb, currentColor 72%, transparent);
@@ -1301,6 +1341,11 @@ body.zola-nonsticky-header .site-main {
 	padding-block-start: 0;
 }
 
+/* A header built in Zola Builder takes its own room in the page. */
+body.zola-header-template {
+	--zola-header-height: 0px;
+}
+
 .site-main--full-width {
 	padding-block-start: var(--zola-header-height);
 }
@@ -1362,7 +1407,7 @@ body.zola-header-overlay .page-main .page-intro {
 }
 
 .entry-content--standard {
-	width: min(100%, var(--zola-content-width));
+	width: min(calc(100% - var(--zola-gutter) * 2), var(--zola-content-width));
 	margin-inline: auto;
 	padding-block: clamp(32px, 5vw, 64px);
 }
@@ -1675,24 +1720,32 @@ body.zola-header-overlay .page-main .page-intro {
 .comment-form :is(input:not([type="checkbox"], [type="submit"]), textarea) {
 	width: 100%;
 	min-height: 44px;
-	padding: 10px 12px;
-	border: 1px solid #8b8f97;
-	border-radius: var(--zola-radius);
-	background: transparent;
-	color: inherit;
+	padding: var(--zola-field-pad, 10px) var(--zola-field-pad, 12px);
+	border: var(--zola-field-line, 1px) solid var(--zola-field-border, #8b8f97);
+	border-radius: var(--zola-field-radius, var(--zola-radius));
+	background: var(--zola-field-bg, transparent);
+	color: var(--zola-field-color, inherit);
 	font: inherit;
 }
 
 .comment-form input[type="submit"] {
 	min-height: 44px;
-	padding: 10px 22px;
+	padding: var(--zola-button-pad-y, 10px) var(--zola-button-pad-x, 22px);
 	border: 0;
 	border-radius: var(--zola-button-radius);
-	background: var(--zola-accent);
-	color: #fff;
+	background: var(--zola-button-bg, var(--zola-accent));
+	color: var(--zola-button-color, var(--zola-on-accent, #fff));
+	box-shadow: var(--zola-button-shadow, none);
 	font: inherit;
-	font-weight: 600;
+	font-size: var(--zola-button-size, inherit);
+	font-weight: var(--zola-button-weight, 600);
+	letter-spacing: var(--zola-button-tracking, inherit);
 	cursor: pointer;
+}
+
+.comment-form input[type="submit"]:hover {
+	background: var(--zola-button-hover-bg, var(--zola-button-bg, var(--zola-accent)));
+	color: var(--zola-button-hover-color, var(--zola-button-color, var(--zola-on-accent, #fff)));
 }
 
 .comment-form label {
@@ -1786,6 +1839,7 @@ body.zola-header-overlay .page-main .page-intro {
 }
 
 .post-grid--cover .post-card__link {
+	--zola-headline: #fff;
 	position: relative;
 	display: flex;
 	min-height: 360px;
@@ -1794,9 +1848,9 @@ body.zola-header-overlay .page-main .page-intro {
 	justify-content: flex-end;
 	flex-direction: column;
 	padding: clamp(20px, 3vw, 32px);
-	border-radius: var(--zola-radius);
+	border-radius: max(var(--zola-radius), var(--zola-tile-radius, 0px));
 	background: var(--zola-dark-bg);
-	color: #fff;
+	color: var(--zola-on-ink, #fff);
 }
 
 .post-grid--cover .post-card__media {
@@ -1835,8 +1889,22 @@ body.zola-header-overlay .page-main .page-intro {
 	color: rgba(255, 255, 255, .88);
 }
 
+/* The look of a card is set in the site styles; a picture in it follows its corners. */
 .post-card {
 	min-width: 0;
+	padding: var(--zola-tile-pad, 0);
+	border-radius: var(--zola-tile-radius, 0);
+	background: var(--zola-tile-bg, transparent);
+	box-shadow: 0 0 0 1px var(--zola-tile-border, transparent), var(--zola-tile-shadow, 0 0 #0000);
+	transition: box-shadow .2s ease;
+}
+
+.post-card:hover {
+	box-shadow: 0 0 0 1px var(--zola-tile-border, transparent), var(--zola-tile-shadow-hover, var(--zola-tile-shadow, 0 0 #0000));
+}
+
+.post-grid--cover .post-card {
+	padding: 0;
 }
 
 .post-card__link {
@@ -1850,7 +1918,7 @@ body.zola-header-overlay .page-main .page-intro {
 	aspect-ratio: 4 / 3;
 	overflow: hidden;
 	margin-block-end: 14px;
-	border-radius: var(--zola-radius);
+	border-radius: max(var(--zola-radius), calc(var(--zola-tile-radius, 0px) - var(--zola-tile-pad, 0px)));
 	background: var(--zola-surface-soft);
 }
 
@@ -1911,7 +1979,7 @@ body.zola-header-overlay .page-main .page-intro {
 	place-items: center;
 	border-radius: 50%;
 	background: var(--zola-accent);
-	color: #fff;
+	color: var(--zola-on-accent, #fff);
 	opacity: 0;
 	transform: translateY(3px);
 	transition: opacity .18s ease, transform .18s ease;
@@ -1962,7 +2030,7 @@ body.zola-header-overlay .page-main .page-intro {
 .page-numbers.current {
 	border-color: var(--zola-accent);
 	background: var(--zola-accent);
-	color: #fff;
+	color: var(--zola-on-accent, #fff);
 }
 
 .search-form {
@@ -1978,20 +2046,29 @@ body.zola-header-overlay .page-main .page-intro {
 .search-form input[type="search"] {
 	width: 100%;
 	min-height: 44px;
-	padding: 8px 12px;
-	border: 1px solid var(--zola-border);
-	border-radius: var(--zola-radius);
-	background: var(--zola-surface);
-	color: var(--zola-text);
+	padding: var(--zola-field-pad, 8px) var(--zola-field-pad, 12px);
+	border: var(--zola-field-line, 1px) solid var(--zola-field-border, var(--zola-border));
+	border-radius: var(--zola-field-radius, var(--zola-radius));
+	background: var(--zola-field-bg, var(--zola-surface));
+	color: var(--zola-field-color, var(--zola-text));
+}
+
+.search-form input[type="search"]:focus,
+.comment-form :is(input:not([type="checkbox"], [type="submit"]), textarea):focus {
+	border-color: var(--zola-field-focus, var(--zola-field-border, var(--zola-border)));
 }
 
 .search-form input[type="submit"] {
 	min-height: 44px;
-	padding-inline: 16px;
+	padding-inline: var(--zola-button-pad-x, 16px);
 	border: 0;
 	border-radius: var(--zola-button-radius);
-	background: var(--zola-ink);
-	color: #fff;
+	background: var(--zola-button-bg, var(--zola-ink));
+	color: var(--zola-button-color, var(--zola-on-ink, #fff));
+	box-shadow: var(--zola-button-shadow, none);
+	font-size: var(--zola-button-size, inherit);
+	font-weight: var(--zola-button-weight, inherit);
+	letter-spacing: var(--zola-button-tracking, inherit);
 	cursor: pointer;
 }
 
@@ -2070,7 +2147,7 @@ body.zola-header-overlay .page-main .page-intro {
 	place-items: center;
 	border-radius: 50%;
 	background: var(--zola-ink);
-	color: var(--zola-paper);
+	color: var(--zola-on-ink, #fff);
 	box-shadow: 0 4px 14px rgb(0 0 0 / .18);
 	font-size: 1.25rem;
 	text-decoration: none;
@@ -2080,7 +2157,7 @@ body.zola-header-overlay .page-main .page-intro {
 .zola-to-top:hover,
 .zola-to-top:focus-visible {
 	background: var(--zola-accent);
-	color: #fff;
+	color: var(--zola-on-accent, #fff);
 }
 
 .js-to-top .zola-to-top:not(.is-shown) {
@@ -2090,20 +2167,67 @@ body.zola-header-overlay .page-main .page-intro {
 	visibility: hidden;
 }
 
-/* Boxed layout (Customizer > Layout): the site in a box of the site width. */
+/* The button between light and dark (inc/functions/palette.php): the moon asks for the dark, the sun for the light. */
+.zola-scheme {
+	display: inline-grid;
+	width: 44px;
+	height: 44px;
+	place-items: center;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font-size: 1.25rem;
+	cursor: pointer;
+}
+
+.zola-scheme:hover {
+	background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.zola-scheme[aria-pressed="false"] .zola-scheme__sun,
+.zola-scheme[aria-pressed="true"] .zola-scheme__moon {
+	display: none;
+}
+
+.zola-scheme--corner {
+	position: fixed;
+	z-index: 90;
+	inset-block-end: 20px;
+	inset-inline-start: 20px;
+	box-shadow: 0 4px 14px rgb(0 0 0 / .18);
+}
+
+.zola-scheme--corner,
+.zola-scheme--corner:hover {
+	background: var(--zola-ink);
+	color: var(--zola-on-ink, #fff);
+}
+
+/* The site in a box (Customizer > Layout and the site styles), as wide as the site unless the box has a width of its own. */
 html:has(body.zola-boxed) {
-	background: var(--zola-boxed-background, #eef0f3);
+	background: var(--zola-boxed-background, #eef0f3) var(--zola-box-image, none) center / var(--zola-box-image-size, cover) var(--zola-box-image-scroll, fixed);
 }
 
 body.zola-boxed {
-	max-width: calc(var(--zola-wrap) + var(--zola-gutter) * 2);
-	margin-inline: auto;
-	box-shadow: 0 0 24px rgb(0 0 0 / .08);
+	box-shadow: var(--zola-box-shadow, 0 0 24px rgb(0 0 0 / .08));
 }
 
-.zola-boxed .site-header--sticky {
-	max-width: calc(var(--zola-wrap) + var(--zola-gutter) * 2);
+:is(body.zola-boxed, .zola-boxed .site-header--sticky) {
+	max-width: var(--zola-box-width, calc(var(--zola-wrap) + var(--zola-gutter) * 2));
 	margin-inline: auto;
+}
+
+@media (min-width: 1025px) {
+	body.zola-boxed,
+	.zola-boxed .site-header--sticky:not(.is-scrolled) {
+		margin-block-start: var(--zola-box-space, 0);
+	}
+
+	body.zola-boxed {
+		margin-block-end: var(--zola-box-space, 0);
+	}
 }
 
 /* Maintenance and coming-soon page (theme mod zola_maintenance) */
@@ -2217,7 +2341,7 @@ body.zola-boxed {
 .zola-cookie-notice--gloss .zola-cookie-notice__button {
 	border-color: var(--zola-accent, #2563eb);
 	background-color: var(--zola-accent, #2563eb);
-	color: #fff;
+	color: var(--zola-on-accent, #fff);
 }
 
 .zola-cookie-notice--underline .zola-cookie-notice__button,
@@ -2476,7 +2600,7 @@ body.zola-boxed {
 	.site-header-builder__device--mobile .menu-toggle--square-fill {
 		border-color: var(--zola-accent);
 		background: var(--zola-accent);
-		color: #fff;
+		color: var(--zola-on-accent, #fff);
 	}
 
 	.site-header-builder__device--mobile .menu-toggle--square-fill,
@@ -2649,6 +2773,7 @@ body.zola-boxed {
 		grid-column: 1 / -1;
 		grid-row: 2;
 		width: 100%;
+		max-width: none;
 		border: 0;
 		background: transparent;
 		box-shadow: none;

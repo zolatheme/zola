@@ -11,12 +11,13 @@ function &zola_cookie_notice_placed(): bool {
 	return $placed;
 }
 
-/** The version of the notice's wording (a new one asks again) and the browser storage key the choice is kept under. */
+/** The version of the notice's wording (a new one asks again), the browser storage key the choice is kept under and how long the page waits before it asks. */
 function zola_cookie_notice_storage(): array {
 	$version = sanitize_text_field( (string) get_theme_mod( 'zola_cookie_notice_version', '1' ) );
 	return array(
 		'version' => '' !== $version ? $version : '1',
 		'key'     => 'zola-cookie-consent-' . md5( home_url( '/' ) ),
+		'delay'   => min( 60, absint( get_theme_mod( 'zola_cookie_notice_delay', 0 ) ) ),
 	);
 }
 
@@ -28,7 +29,7 @@ function zola_cookie_privacy_url(): string {
 
 /** Render the notice independently of the active footer template. */
 function zola_render_cookie_notice(): void {
-	if ( ! wp_validate_boolean( get_theme_mod( 'zola_cookie_notice_enabled', false ) ) || zola_cookie_notice_placed() ) {
+	if ( ! zola_cookie_notice_on() || zola_cookie_notice_placed() ) {
 		return;
 	}
 
@@ -47,6 +48,7 @@ function zola_render_cookie_notice(): void {
 		data-zola-cookie-notice
 		data-version="<?php echo esc_attr( $version ); ?>"
 		data-storage-key="<?php echo esc_attr( $storage['key'] ); ?>"
+		data-delay="<?php echo esc_attr( (string) $storage['delay'] ); ?>"
 		data-preview="<?php echo is_customize_preview() ? '1' : '0'; ?>"
 		style="--zola-cookie-background: <?php echo esc_attr( $background ); ?>;"
 		hidden>

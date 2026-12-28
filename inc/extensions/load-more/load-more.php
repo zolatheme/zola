@@ -9,7 +9,7 @@
  * for a link to the next page that fetches it and adds its cards to the list.
  * Nothing loads on a list with a single page.
  *
- * Settings: Customizer > Blog, and the theme mod zola_shop_pagination.
+ * Settings: Customizer > Blog, and Zola > Settings > Shop.
  *
  * @package Zola
  */

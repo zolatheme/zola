@@ -20,6 +20,7 @@ function zola_builder_register_terms_query_element(): void {
 		'group'     => 'dynamic',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop' ),
 		'help'      => __( 'Design the first item: Post Title shows the name, Post Excerpt the description, Image (featured) the picture.', 'zola' ),
 		'options'   => array(
@@ -49,7 +50,7 @@ function zola_builder_register_terms_query_element(): void {
 add_action( 'init', 'zola_builder_register_terms_query_element', 9 );
 
 /** The terms a Terms Query shows, from its stored options only. */
-function zola_builder_terms_query_items( array $atts ): array {
+function zola_builder_terms_query_items( array $atts, ?int $inside = null ): array {
 	$taxonomy = taxonomy_exists( $atts['taxonomy'] ) && is_taxonomy_viewable( $atts['taxonomy'] ) ? $atts['taxonomy'] : 'category';
 	$order    = array(
 		'name'  => array( 'orderby' => 'name', 'order' => 'ASC' ),
@@ -67,8 +68,8 @@ function zola_builder_terms_query_items( array $atts ): array {
 		$args['orderby'] = 'name';
 		unset( $args['number'] );
 	}
-	if ( '' !== $atts['top'] ) {
-		$args['parent'] = 0;
+	if ( '' !== $atts['top'] || null !== $inside ) {
+		$args['parent'] = (int) $inside;
 	}
 	$slugs = array_values( array_filter( array_map( 'sanitize_title', explode( ',', $atts['include'] ) ) ) );
 	if ( $slugs ) {

@@ -38,7 +38,7 @@ function zola_builder_render_testimonial( array $atts, string $inner ): string {
 	$quote  = trim( wp_kses_post( $inner ) );
 	$name   = esc_html( $atts['name'] );
 	$role   = esc_html( $atts['role'] );
-	$avatar = zola_builder_attachment_image( $atts['id'], 'thumbnail', array(
+	$avatar = zola_builder_picture( $atts['id'], 'thumbnail', array(
 		'class'    => 'zola-testimonial__avatar',
 		'alt'      => $atts['name'],
 		'loading'  => 'lazy',

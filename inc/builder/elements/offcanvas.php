@@ -22,7 +22,7 @@ function zola_builder_register_offcanvas_element(): void {
 		'var_prefix' => 'panel',
 		'help'       => __( 'Elements put inside show in the panel, under the menu.', 'zola' ),
 		'options'    => array(
-			'menu'       => array( 'type' => 'select', 'label' => __( 'Menu', 'zola' ), 'default' => '', 'choices' => array( 'none' => __( 'No menu', 'zola' ) ) + zola_builder_menu_choices() ),
+			'menu'       => array( 'type' => 'select', 'label' => __( 'Menu', 'zola' ), 'default' => '', 'choices' => array( 'none' => __( 'No menu', 'zola' ) ) + zola_builder_menu_choices(), 'control' => 'menu' ),
 			'depth'      => array( 'type' => 'number', 'label' => __( 'Levels', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 4 ),
 			'icon'       => array( 'type' => 'icon', 'label' => __( 'Button icon', 'zola' ), 'default' => 'menu-2' ),
 			'text'       => array( 'type' => 'text', 'label' => __( 'Button text', 'zola' ), 'default' => __( 'Menu', 'zola' ) ),

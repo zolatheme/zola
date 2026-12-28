@@ -4,7 +4,7 @@
 	gap: clamp(16px, 3vw, 32px);
 	padding: clamp(28px, 4vw, 48px);
 	border-radius: var(--zola-card-radius, 14px);
-	background: var(--zola-soft, #f6f7f9);
+	background: var(--zola-surface-soft, #f6f7f9);
 }
 
 .zola-cta--inline {
@@ -50,36 +50,6 @@
 
 .zola-cta--stacked .zola-cta__actions {
 	justify-content: center;
-}
-
-.zola-cta__button {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	padding: 0.7em 1.5em;
-	border-radius: var(--zola-button-radius, 3px);
-	font-weight: 600;
-	line-height: 1.2;
-	text-decoration: none;
-}
-
-.zola-cta__button--primary {
-	--zola-link-color: #fff;
-	--zola-link-hover-color: #fff;
-	background: var(--zola-accent, #2563eb);
-	color: #fff;
-}
-
-.zola-cta__button--secondary {
-	--zola-link-color: currentColor;
-	--zola-link-hover-color: currentColor;
-	background: transparent;
-	color: currentColor;
-	box-shadow: inset 0 0 0 2px currentColor;
-}
-
-.zola-cta__button:hover {
-	opacity: 0.9;
 }
 
 @media (max-width: 600px) {

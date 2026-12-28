@@ -29,7 +29,14 @@
 		const showChoice = function (consent, answered) {
 			cookieNotices.forEach(function (notice) {
 				const inline = notice.dataset.inline === '1';
-				notice.hidden = !inline && answered;
+				const wait = !inline && !answered && !isPreview ? Number(notice.dataset.delay || 0) : 0;
+				window.clearTimeout(notice.zolaWait);
+				notice.hidden = (!inline && answered) || wait > 0;
+				if (wait > 0) {
+					notice.zolaWait = window.setTimeout(function () {
+						notice.hidden = false;
+					}, wait * 1000);
+				}
 				notice.querySelectorAll('[data-zola-cookie-choice]').forEach(function (button) {
 					if (inline) {
 						button.setAttribute('aria-pressed', String(Boolean(consent) && consent.choice === button.dataset.zolaCookieChoice));
@@ -375,18 +382,26 @@
 			const deferredRevealItems = [];
 			revealItems.forEach(function (item) {
 				const bounds = item.getBoundingClientRect();
-				if (bounds.top < viewportHeight && bounds.bottom > 0) {
+				const shown = bounds.top < viewportHeight && bounds.bottom > 0;
+				if (shown) {
 					item.classList.add('is-visible');
-				} else {
+				}
+				if (!shown || item.classList.contains('zola-anim-again')) {
 					deferredRevealItems.push(item);
 				}
 			});
 
 			const observer = new IntersectionObserver(function (entries, currentObserver) {
 				entries.forEach(function (entry) {
+					const again = entry.target.classList.contains('zola-anim-again');
 					if (entry.isIntersecting) {
 						entry.target.classList.add('is-visible');
-						currentObserver.unobserve(entry.target);
+						if (!again) {
+							currentObserver.unobserve(entry.target);
+						}
+					} else if (again && entry.boundingClientRect.top > 0) {
+						// It went out below the screen, so it plays again on the way back down.
+						entry.target.classList.remove('is-visible');
 					}
 				});
 			}, { rootMargin: '0px 0px -48px 0px', threshold: 0.08 });
@@ -441,259 +456,6 @@
 
 	numbers.forEach(function (node) {
 		observer.observe(node);
-	});
-})();
-
-/* Tabs made with the Zola Builder. The server prints the buttons and panels; this adds the behavior. */
-(function () {
-	document.querySelectorAll('.zola-el-tabs').forEach(function (tabs, number) {
-		const list = tabs.querySelector('.zola-el-tabs__list');
-		const buttons = Array.from(list.children);
-		const panels = Array.from(tabs.children).filter(function (child) {
-			return child.classList.contains('zola-el-tab');
-		});
-		if (!panels.length || buttons.length !== panels.length) {
-			return;
-		}
-
-		function show(index) {
-			buttons.forEach(function (button, position) {
-				const isActive = position === index;
-				button.classList.toggle('is-active', isActive);
-				button.setAttribute('aria-selected', String(isActive));
-				button.tabIndex = isActive ? 0 : -1;
-				panels[position].classList.toggle('is-active', isActive);
-			});
-		}
-
-		list.setAttribute('role', 'tablist');
-		buttons.forEach(function (button, index) {
-			const id = 'zola-tab-' + number + '-' + index;
-			button.id = id;
-			button.setAttribute('role', 'tab');
-			panels[index].id = panels[index].id || id + '-panel';
-			panels[index].setAttribute('role', 'tabpanel');
-			panels[index].setAttribute('aria-labelledby', id);
-			button.setAttribute('aria-controls', panels[index].id);
-			button.addEventListener('click', function () {
-				show(index);
-			});
-		});
-		list.addEventListener('keydown', function (event) {
-			const rtl = getComputedStyle(list).direction === 'rtl';
-			const current = buttons.indexOf(document.activeElement);
-			const moves = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
-			let next = current + (moves[event.key] || 0);
-			if (event.key === 'Home') {
-				next = 0;
-			} else if (event.key === 'End') {
-				next = buttons.length - 1;
-			} else if (!moves[event.key]) {
-				return;
-			}
-			event.preventDefault();
-			next = (next + buttons.length) % buttons.length;
-			show(next);
-			buttons[next].focus();
-		});
-
-		// A link to a tab's anchor, or to anything inside it (such as a product's #reviews), opens that tab.
-		function panelFor(hash) {
-			let target = null;
-			try {
-				target = hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
-			} catch (error) {
-				return -1;
-			}
-			return target ? panels.findIndex(function (panel) {
-				return panel === target || panel.contains(target);
-			}) : -1;
-		}
-		const linked = panelFor(window.location.hash);
-		show(linked > 0 ? linked : 0);
-		document.addEventListener('click', function (event) {
-			const link = event.target.closest && event.target.closest('a[href*="#"]');
-			if (link && link.pathname === window.location.pathname) {
-				const index = panelFor(link.hash);
-				if (index >= 0) {
-					show(index);
-				}
-			}
-		});
-		window.addEventListener('hashchange', function () {
-			const index = panelFor(window.location.hash);
-			if (index >= 0) {
-				show(index);
-			}
-		});
-		tabs.classList.add('is-ready');
-	});
-})();
-
-/* Sliders made with the Zola Builder. Scrolling and swiping need no script; this adds the arrows, the dots and moving on its own. */
-(function () {
-	const slow = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-	document.querySelectorAll('.zola-el-slider').forEach(function (slider) {
-		// Inside the builder the slides are stacked for editing, so leave them be.
-		if (slider.hasAttribute('data-zb-id')) {
-			return;
-		}
-		const track = slider.querySelector(':scope > .zola-el-slider__track');
-		const slides = track ? Array.from(track.children).filter(function (child) {
-			return child.classList.contains('zola-el-slide');
-		}) : [];
-		if (slides.length < 2) {
-			return;
-		}
-
-		const dots = Array.from(slider.querySelectorAll(':scope > .zola-el-slider__controls .zola-el-slider__dot'));
-		const prev = slider.querySelector(':scope > .zola-el-slider__arrow--prev');
-		const next = slider.querySelector(':scope > .zola-el-slider__arrow--next');
-		const pause = slider.querySelector(':scope > .zola-el-slider__controls .zola-el-slider__pause');
-		const loop = slider.dataset.loop === '1';
-		const wait = Math.min(30, Math.max(2, parseInt(slider.dataset.interval, 10) || 5)) * 1000;
-		const auto = slider.classList.contains('zola-el-slider--autoplay') && !slow.matches;
-		let current = 0;
-		let timer = 0;
-		let held = false;
-		let onScreen = true;
-
-		// Slides sit to the right of the first one, and to its left in a right-to-left language.
-		function offset(index) {
-			return slides[index].offsetLeft - slides[0].offsetLeft;
-		}
-
-		// The last slide that can still reach the start of the strip.
-		function lastIndex() {
-			const room = track.scrollWidth - track.clientWidth;
-			let last = 0;
-			for (let i = 0; i < slides.length; i++) {
-				if (Math.abs(offset(i)) <= room + 1) {
-					last = i;
-				}
-			}
-			return last;
-		}
-
-		function setCurrent(index) {
-			current = index;
-			dots.forEach(function (dot, position) {
-				dot.classList.toggle('is-active', position === index);
-				if (position === index) {
-					dot.setAttribute('aria-current', 'true');
-				} else {
-					dot.removeAttribute('aria-current');
-				}
-			});
-			if (!loop) {
-				const last = lastIndex();
-				if (prev) {
-					prev.disabled = index <= 0;
-				}
-				if (next) {
-					next.disabled = index >= last;
-				}
-			}
-		}
-
-		// No behavior is passed, so the stylesheet decides whether it glides.
-		function go(index) {
-			const last = lastIndex();
-			if (index > last) {
-				index = loop ? 0 : last;
-			} else if (index < 0) {
-				index = loop ? last : 0;
-			}
-			track.scrollTo({ left: offset(index) });
-		}
-
-		function stop() {
-			window.clearInterval(timer);
-			timer = 0;
-		}
-
-		function start() {
-			stop();
-			if (!auto || held || !onScreen) {
-				return;
-			}
-			timer = window.setInterval(function () {
-				if (!loop && current >= lastIndex()) {
-					stop();
-					return;
-				}
-				go(current + 1);
-			}, wait);
-		}
-
-		// Which slide is at the start, however the visitor got there.
-		const shown = new Set();
-		const watcher = new IntersectionObserver(function (entries) {
-			entries.forEach(function (entry) {
-				const index = slides.indexOf(entry.target);
-				if (index < 0) {
-					return;
-				}
-				if (entry.isIntersecting) {
-					shown.add(index);
-				} else {
-					shown.delete(index);
-				}
-			});
-			if (shown.size) {
-				setCurrent(Math.min.apply(null, Array.from(shown)));
-			}
-		}, { root: track, threshold: 0.6 });
-		slides.forEach(function (slide) {
-			watcher.observe(slide);
-		});
-
-		if (prev) {
-			prev.addEventListener('click', function () {
-				go(current - 1);
-			});
-		}
-		if (next) {
-			next.addEventListener('click', function () {
-				go(current + 1);
-			});
-		}
-		dots.forEach(function (dot, index) {
-			dot.addEventListener('click', function () {
-				go(index);
-			});
-		});
-
-		if (pause) {
-			pause.addEventListener('click', function () {
-				held = !held;
-				pause.setAttribute('aria-pressed', held ? 'true' : 'false');
-				pause.setAttribute('aria-label', held ? pause.dataset.play : pause.dataset.pause);
-				if (held) {
-					stop();
-				} else {
-					start();
-				}
-			});
-		}
-
-		if (auto) {
-			['pointerenter', 'focusin'].forEach(function (name) {
-				slider.addEventListener(name, stop);
-			});
-			['pointerleave', 'focusout'].forEach(function (name) {
-				slider.addEventListener(name, start);
-			});
-			// Nothing moves while the slider is off screen.
-			new IntersectionObserver(function (entries) {
-				onScreen = entries[0].isIntersecting;
-				start();
-			}, { threshold: 0 }).observe(slider);
-		}
-
-		setCurrent(0);
-		slider.classList.add('is-ready');
 	});
 })();
 

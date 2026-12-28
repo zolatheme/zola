@@ -25,8 +25,9 @@ function zola_builder_register_products_element(): void {
 			'columns'    => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '4', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '2' ),
 			'order'      => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'new', 'choices' => array( 'new' => __( 'Newest first', 'zola' ), 'old' => __( 'Oldest first', 'zola' ), 'title' => __( 'By title', 'zola' ), 'cheap' => __( 'Price, lowest first', 'zola' ), 'dear' => __( 'Price, highest first', 'zola' ), 'sales' => __( 'Best selling', 'zola' ), 'rating' => __( 'Best rated', 'zola' ), 'random' => __( 'Shuffled', 'zola' ), 'menu' => __( 'The order set in WordPress', 'zola' ) ) ),
 			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
-			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
-		),
+			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'more' => __( 'A Load more button', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ), 'needs' => array( 'slides' => array( '' ) ) ),
+		) + zola_builder_slides_options(),
+		'part'    => 'type-product',
 		'render'  => 'zola_builder_render_products',
 	) );
 }
@@ -58,10 +59,9 @@ function zola_builder_render_products( array $atts ): string {
 		return '<div class="zola-el-products"' . $style . '><p class="zola-el-products__empty">' . esc_html__( 'No products to show here yet.', 'zola' ) . '</p></div>';
 	}
 	return sprintf(
-		'<div class="zola-el-products woocommerce"%s><ul class="products columns-%d">%s</ul>%s</div>',
+		'<div class="zola-el-products woocommerce"%s>%s%s</div>',
 		$style,
-		max( 1, (int) $atts['columns'] ),
-		$cards,
+		zola_builder_list_slider( '<ul class="products columns-' . max( 1, (int) $atts['columns'] ) . '">' . $cards . '</ul>', 'type-product', $atts, '', '2' ),
 		zola_builder_posts_nav( $atts, $var, $page, $pages, $index, 'products' )
 	);
 }
@@ -145,7 +145,7 @@ function zola_builder_products_query_args( array $atts, int $page ): array {
 
 	if ( 'sale' === $atts['show'] ) {
 		// 0 keeps the list empty when nothing is on sale, instead of showing everything.
-		$args['post__in'] = array_merge( array( 0 ), wc_get_product_ids_on_sale() );
+		$args['post__in'] = array_merge( array( 0 ), zola_deal_products_on_sale() );
 	}
 
 	return $args;

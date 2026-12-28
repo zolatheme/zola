@@ -47,14 +47,22 @@ body.zola-nonsticky-header .woocommerce-main {
 	float: none;
 	width: auto;
 	margin: 0;
-	padding: 0;
+	padding: var(--zola-tile-pad, 0);
+	border-radius: var(--zola-tile-radius, 0);
+	background: var(--zola-tile-bg, transparent);
+	box-shadow: 0 0 0 1px var(--zola-tile-border, transparent), var(--zola-tile-shadow, 0 0 #0000);
+	transition: box-shadow .2s ease;
+}
+
+.woocommerce ul.products li.product:hover {
+	box-shadow: 0 0 0 1px var(--zola-tile-border, transparent), var(--zola-tile-shadow-hover, var(--zola-tile-shadow, 0 0 #0000));
 }
 
 .woocommerce ul.products li.product a img {
 	width: 100%;
 	aspect-ratio: 4 / 5;
 	margin: 0 0 14px;
-	border-radius: var(--zola-radius);
+	border-radius: max(var(--zola-radius), calc(var(--zola-tile-radius, 0px) - var(--zola-tile-pad, 0px)));
 	object-fit: cover;
 	background: var(--zola-surface-soft);
 }
@@ -84,7 +92,8 @@ body.zola-nonsticky-header .woocommerce-main {
 	font-size: 1.375rem;
 }
 
-.woocommerce .price del {
+.woocommerce .price del,
+.woocommerce div.product :is(p, span).price del {
 	color: var(--zola-muted);
 	font-weight: 400;
 	opacity: 1;
@@ -114,13 +123,15 @@ body.zola-nonsticky-header .woocommerce-main {
 	align-items: center;
 	justify-content: center;
 	min-height: 44px;
-	padding: 10px 18px;
-	border: 1px solid var(--zola-ink);
+	padding: var(--zola-button-pad-y, 10px) var(--zola-button-pad-x, 18px);
+	border: 1px solid transparent;
 	border-radius: var(--zola-button-radius);
-	background: var(--zola-ink);
-	color: #fff;
-	font-size: .875rem;
-	font-weight: 600;
+	background: var(--zola-button-bg, var(--zola-ink)) border-box;
+	color: var(--zola-button-color, var(--zola-on-ink, #fff));
+	box-shadow: var(--zola-button-shadow, none);
+	font-size: var(--zola-button-size, .875rem);
+	font-weight: var(--zola-button-weight, 600);
+	letter-spacing: var(--zola-button-tracking, inherit);
 	line-height: 1.2;
 	white-space: nowrap;
 }
@@ -134,9 +145,8 @@ body.zola-nonsticky-header .woocommerce-main {
 .woocommerce a.button.alt:hover,
 .woocommerce .single_add_to_cart_button:hover,
 .woocommerce button.single_add_to_cart_button.button.alt:hover {
-	border-color: var(--zola-accent);
-	background: var(--zola-accent);
-	color: #fff;
+	background: var(--zola-button-hover-bg, var(--zola-accent)) border-box;
+	color: var(--zola-button-hover-color, var(--zola-on-accent, #fff));
 }
 
 .woocommerce a.added_to_cart {
@@ -145,22 +155,45 @@ body.zola-nonsticky-header .woocommerce-main {
 	font-size: .875rem;
 }
 
-/* ---------- sale badge ---------- */
-.woocommerce span.onsale,
-.woocommerce ul.products li.product .onsale {
+/* ---------- badges ---------- */
+.zola-badges {
 	position: absolute;
 	z-index: 2;
-	inset: 12px auto auto 12px;
+	inset-block-start: 12px;
+	inset-inline-start: 12px;
+	display: grid;
+	justify-items: start;
+	gap: 6px;
+	max-width: calc(100% - 76px); /* The quick view's button is in the other corner. */
+	pointer-events: none;
+}
+
+.zola-badge,
+.zola-badges > .onsale,
+.woocommerce .zola-badges > span.onsale,
+.woocommerce ul.products li.product .zola-badges > .onsale {
+	position: static;
 	min-width: 0;
 	min-height: 0;
 	margin: 0;
 	padding: 5px 10px;
 	border-radius: 999px;
 	background: var(--zola-alert, #dc3545);
-	color: #fff;
+	color: var(--zola-on-alert, #fff);
 	font-size: .75rem;
 	font-weight: 700;
 	line-height: 1.3;
+	text-align: start;
+}
+
+.zola-badge--new {
+	background: var(--zola-accent);
+	color: var(--zola-on-accent, #fff);
+}
+
+.zola-badge--sold-out {
+	background: var(--zola-ink);
+	color: var(--zola-on-ink, #fff);
 }
 
 /* ---------- quick view ---------- */
@@ -175,9 +208,9 @@ body.zola-nonsticky-header .woocommerce-main {
 	padding: 0;
 	border: 0;
 	border-radius: 50%;
-	background: #fff;
+	background: var(--zola-surface);
 	box-shadow: 0 2px 10px rgb(0 0 0 / 15%);
-	color: var(--zola-ink);
+	color: var(--zola-text);
 	cursor: pointer;
 	transition: opacity .2s ease, transform .2s ease;
 }
@@ -217,7 +250,7 @@ body.zola-nonsticky-header .woocommerce-main {
 	border: 0;
 	border-radius: 50%;
 	background: var(--zola-surface-soft);
-	color: var(--zola-ink);
+	color: var(--zola-text);
 	font-size: 26px;
 	line-height: 1;
 	cursor: pointer;
@@ -235,11 +268,30 @@ body.zola-nonsticky-header .woocommerce-main {
 	color: var(--zola-muted);
 }
 
+.zola-quick-view__image {
+	position: relative;
+}
+
 .zola-quick-view__image img {
 	display: block;
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+}
+
+/* One made in Zola Builder lays itself out. */
+.zola-quick-view__body--own {
+	display: block;
+}
+
+.zola-quick-view--preview {
+	overflow: hidden;
+	margin: 40px auto;
+}
+
+/* The window lies outside the page, where links have no color of their own. */
+.zola-quick-view--preview .product_title {
+	--zola-link-color: currentColor;
 }
 
 .zola-quick-view__summary {
@@ -260,8 +312,23 @@ body.zola-nonsticky-header .woocommerce-main {
 	margin-block: 20px;
 }
 
+.zola-quick-view__summary form.variations_form {
+	display: block;
+}
+
 .zola-quick-view__summary form.cart > * {
 	margin: 0;
+}
+
+.zola-quick-view .woocommerce-variation-add-to-cart {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+/* What the shop rules add to the shop's own product page. */
+.summary > :is(.zola-el-offers, .zola-el-deal-tiers, .zola-el-delivery) {
+	margin-block-end: 20px;
 }
 
 .zola-quick-view__more {
@@ -293,7 +360,7 @@ body.zola-nonsticky-header .woocommerce-main {
 	padding-inline: .35em;
 	border-radius: 999px;
 	background: var(--zola-ink);
-	color: #fff;
+	color: var(--zola-on-ink, #fff);
 	font-size: .75rem;
 	font-weight: 700;
 }
@@ -401,14 +468,14 @@ body.zola-nonsticky-header .woocommerce-main {
 	padding: 10px;
 	border-radius: var(--zola-button-radius);
 	background: var(--zola-surface-soft);
-	color: var(--zola-ink);
+	color: var(--zola-text);
 	font-weight: 600;
 	text-decoration: none;
 }
 
 .zola-cart__panel .woocommerce-mini-cart__buttons .checkout {
 	background: var(--zola-ink);
-	color: #fff;
+	color: var(--zola-on-ink, #fff);
 }
 
 .zola-cart__panel .woocommerce-mini-cart__empty-message {
@@ -429,11 +496,15 @@ body.zola-nonsticky-header .woocommerce-main {
 .woocommerce div.product form.cart .variations select,
 .woocommerce .quantity .qty {
 	min-height: 44px;
-	padding: 8px 10px;
-	border: 1px solid var(--zola-border);
-	border-radius: var(--zola-radius);
-	background: var(--zola-surface);
-	color: var(--zola-text);
+	padding: var(--zola-field-pad, 8px) var(--zola-field-pad, 10px);
+	border: var(--zola-field-line, 1px) solid var(--zola-field-border, var(--zola-border));
+	border-radius: var(--zola-field-radius, var(--zola-radius));
+	background: var(--zola-field-bg, var(--zola-surface));
+	color: var(--zola-field-color, var(--zola-text));
+}
+
+.woocommerce :is(.woocommerce-ordering select, form .form-row :is(input.input-text, textarea), form.cart .variations select, .quantity .qty):focus {
+	border-color: var(--zola-field-focus, var(--zola-field-border, var(--zola-border)));
 }
 
 /* The shop's show-password eye is 22px: make the button big enough to tap. */
@@ -442,6 +513,15 @@ body.zola-nonsticky-header .woocommerce-main {
 	place-items: center;
 	min-width: 32px;
 	min-height: 32px;
+}
+
+/* A black picture; the dark page turns it white (inc/functions/palette.php). */
+.woocommerce form .show-password-input::before {
+	filter: var(--zola-black-icon, none);
+}
+
+.woocommerce form .form-row .required {
+	color: var(--zola-danger);
 }
 
 .woocommerce div.product form.cart {
@@ -464,6 +544,26 @@ body.zola-nonsticky-header .woocommerce-main {
 	background: var(--zola-surface-soft);
 }
 
+/* The shop's gallery script makes the strip of pictures eight times as wide before
+   it sets the width of each one. Until it shows them they keep the width of the
+   gallery, so what is below does not jump. */
+.woocommerce div.product .woocommerce-product-gallery[style*="opacity: 0"] {
+	container-type: inline-size;
+}
+
+.woocommerce div.product [style*="opacity: 0"] .woocommerce-product-gallery__image {
+	vertical-align: top;
+}
+
+.woocommerce div.product [style*="opacity: 0"] .flex-viewport .woocommerce-product-gallery__image {
+	float: left;
+	width: 100cqi;
+}
+
+.woocommerce div.product [style*="opacity: 0"] .flex-viewport .woocommerce-product-gallery__image:nth-child(n + 2) {
+	max-height: 0;
+}
+
 .woocommerce div.product div.summary .product_title {
 	font-size: clamp(2rem, 4vw, 3rem);
 	font-weight: 700;
@@ -477,7 +577,19 @@ body.zola-nonsticky-header .woocommerce-main {
 
 .woocommerce div.product .woocommerce-tabs ul.tabs li {
 	border-radius: var(--zola-radius) var(--zola-radius) 0 0;
+	border-color: var(--zola-border);
 	background: var(--zola-surface-soft);
+}
+
+.woocommerce div.product .woocommerce-tabs ul.tabs li.active {
+	border-bottom-color: var(--zola-surface);
+	color: var(--zola-headline);
+	background: var(--zola-surface);
+}
+
+.woocommerce div.product .woocommerce-tabs ul.tabs li::before,
+.woocommerce div.product .woocommerce-tabs ul.tabs li::after {
+	display: none;
 }
 
 .woocommerce div.product .woocommerce-tabs ul.tabs li a {
@@ -637,17 +749,17 @@ body.zola-nonsticky-header .woocommerce-main {
 }
 
 .zola-swatch:hover {
-	border-color: var(--zola-ink);
+	border-color: var(--zola-text);
 }
 
 .zola-swatch[aria-checked="true"] {
-	border-color: var(--zola-ink);
-	box-shadow: 0 0 0 1px var(--zola-ink);
+	border-color: var(--zola-text);
+	box-shadow: 0 0 0 1px var(--zola-text);
 }
 
 .zola-swatches--label .zola-swatch[aria-checked="true"] {
 	background: var(--zola-ink);
-	color: var(--zola-paper);
+	color: var(--zola-on-ink, #fff);
 }
 
 .zola-swatch[hidden] {

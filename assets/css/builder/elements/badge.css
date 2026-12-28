@@ -1,0 +1,53 @@
+/* Zola Builder: Badge. Printed inline, and only on pages that use it. */
+.zola-el-badge {
+	--zb-badge: initial;
+	--zb-badge-text: initial;
+	--ink: var(--zb-badge-text, var(--zola-on-accent, #fff));
+	display: flex;
+	align-items: center;
+	gap: 0.4em;
+	width: fit-content;
+	margin-block: 0;
+	padding: 0.35em 0.9em;
+	border: 1px solid transparent;
+	border-radius: 99px;
+	background: var(--zb-badge, var(--zola-accent, #2563eb));
+	color: var(--ink);
+	font-size: 0.8125rem;
+	font-weight: 600;
+	line-height: 1.4;
+	text-decoration: none;
+}
+
+.zola-el-badge--small { font-size: 0.6875rem; }
+.zola-el-badge--large { font-size: 1rem; }
+.zola-el-badge--round { border-radius: 6px; }
+.zola-el-badge--square { border-radius: 0; }
+
+/* A tint of its color, and the color itself in the words, darkened until it reads. */
+.zola-el-badge--soft {
+	background: color-mix(in srgb, var(--zb-badge, var(--zola-accent, #2563eb)) 14%, transparent);
+	--ink: var(--zb-badge-text, color-mix(in srgb, var(--zb-badge, var(--zola-accent, #2563eb)) 62%, var(--zola-headline, #202124)));
+}
+
+.zola-el-badge--outline {
+	border-color: var(--zb-badge, currentColor);
+	background: none;
+	--ink: var(--zb-badge-text, currentColor);
+}
+
+.zola-el-badge__icon {
+	flex: none;
+	width: 1.2em;
+	height: 1.2em;
+}
+
+a.zola-el-badge {
+	--zola-link-color: var(--ink);
+	--zola-link-hover-color: var(--ink);
+	min-height: 24px;
+}
+
+a.zola-el-badge:hover {
+	text-decoration: underline;
+}

@@ -45,9 +45,11 @@ function zola_builder_launch_url( int $post_id ): string {
 
 /* ---------- launchers ---------- */
 
-/** Add an "Edit with Zola Builder" node to the admin bar. */
+/** Add "Edit with Zola Builder" to the admin bar and, on the site, the ways to its header and footer. */
 function zola_builder_admin_bar( WP_Admin_Bar $bar ): void {
 	$post_id = 0;
+	$manage  = current_user_can( 'edit_theme_options' );
+	$slot    = '';
 
 	if ( is_admin() ) {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
@@ -56,18 +58,33 @@ function zola_builder_admin_bar( WP_Admin_Bar $bar ): void {
 		}
 	} elseif ( is_singular() ) {
 		$post_id = (int) get_queried_object_id();
+	} else {
+		// The blog, a list or the page not found: its design is a site template, or can be.
+		$slot = $manage ? zola_site_template_for_request() : '';
 	}
 
-	if ( $post_id <= 0 || ! zola_builder_user_can_edit( $post_id ) ) {
+	/** Where a part of the site is edited: its template, or the screen where one is made. */
+	$part = static function ( string $slot ): string {
+		$template = zola_site_template_id( $slot );
+		return $template && zola_builder_user_can_edit( $template ) ? zola_builder_launch_url( $template ) : admin_url( 'admin.php?page=zola-site-builder' );
+	};
+	$icon = '<span class="ab-icon dashicons dashicons-layout" style="top:2px;"></span>';
+	if ( '' !== $slot ) {
+		$bar->add_node( array( 'id' => 'zola-builder-edit', 'title' => $icon . esc_html__( 'Edit the template', 'zola' ), 'href' => esc_url( $part( $slot ) ) ) );
+	} elseif ( $post_id > 0 && zola_builder_user_can_edit( $post_id ) ) {
+		$bar->add_node( array(
+			'id'    => 'zola-builder-edit',
+			'title' => $icon . esc_html__( 'Edit with Zola Builder', 'zola' ),
+			'href'  => esc_url( zola_builder_launch_url( $post_id ) ),
+			'meta'  => array( 'title' => esc_attr__( 'Open the Zola Builder', 'zola' ) ),
+		) );
+	} else {
 		return;
 	}
-
-	$bar->add_node( array(
-		'id'    => 'zola-builder-edit',
-		'title' => '<span class="ab-icon dashicons dashicons-layout" style="top:2px;"></span>' . esc_html__( 'Edit with Zola Builder', 'zola' ),
-		'href'  => esc_url( zola_builder_launch_url( $post_id ) ),
-		'meta'  => array( 'title' => esc_attr__( 'Open the Zola Builder', 'zola' ) ),
-	) );
+	if ( $manage && ! is_admin() ) {
+		$bar->add_node( array( 'parent' => 'zola-builder-edit', 'id' => 'zola-builder-header', 'title' => esc_html__( 'Edit the header', 'zola' ), 'href' => esc_url( $part( 'header' ) ) ) );
+		$bar->add_node( array( 'parent' => 'zola-builder-edit', 'id' => 'zola-builder-footer', 'title' => esc_html__( 'Edit the footer', 'zola' ), 'href' => esc_url( $part( 'footer' ) ) ) );
+	}
 }
 add_action( 'admin_bar_menu', 'zola_builder_admin_bar', 100 );
 
@@ -169,7 +186,25 @@ function zola_builder_registry_for_ui( array $content = array() ): array {
 			'children'  => $element['children'],
 			'preset'    => (object) $own['preset'],
 			'presets'   => zola_builder_presets_for_ui( $element['presets'] ),
+			'starts'    => zola_builder_starts_for_ui( $tag, $element['starts'], $own['starts'] ),
 			'help'      => $element['help'],
+			'reuse'     => (bool) $element['reuse'],
+		);
+	}
+	return $ui;
+}
+
+/**
+ * What a new element can start as: its name in the editor's language, and
+ * the element itself in the page's.
+ */
+function zola_builder_starts_for_ui( string $tag, array $starts, array $own ): array {
+	$ui = array();
+	foreach ( $starts as $name => $start ) {
+		$ui[] = array(
+			'label' => $start['label'],
+			'icon'  => $start['icon'],
+			'node'  => array( 'tag' => $tag ) + array_diff_key( $own[ $name ] ?? $start, array( 'label' => 1, 'icon' => 1 ) ),
 		);
 	}
 	return $ui;
@@ -190,15 +225,11 @@ function zola_builder_presets_for_ui( array $presets ): array {
 	return $ui;
 }
 
-/** The theme's own colors, offered as swatches by every color option. */
+/** The site's colors, offered by every color option: name, label, value, its dark value and the text on both. */
 function zola_builder_colors_for_ui(): array {
 	$ui = array();
 	foreach ( zola_builder_global_colors() as $name => $color ) {
-		$ui[] = array(
-			'name'  => $name,
-			'label' => $color['label'],
-			'value' => $color['value'],
-		);
+		$ui[] = array( 'name' => $name ) + $color;
 	}
 	return $ui;
 }
@@ -241,17 +272,20 @@ function zola_builder_page_templates( WP_Post $post ): array {
 }
 
 /**
- * Ready-made sections for the editor.
+ * The groups of designs for what is edited, with their designs.
  *
- * @param array $content The same sections in the language of the page, whose texts are used.
+ * @param array $content The designs in the language of the page, whose texts are used.
  */
-function zola_builder_ready_for_ui( array $content = array() ): array {
-	$items = array();
-	foreach ( zola_builder_ready_sections() as $name => $section ) {
-		$section['tree'] = $content[ $name ]['tree'] ?? $section['tree'];
-		$items[]         = array( 'name' => $name ) + $section;
+function zola_builder_designs_for_ui( WP_Post $post, array $content ): array {
+	$groups = array();
+	foreach ( zola_builder_design_groups_for( $post ) as $name => $group ) {
+		$items = array();
+		foreach ( zola_builder_designs( (string) $name ) as $key => $design ) {
+			$items[] = array( 'name' => (string) $key, 'title' => $design['title'], 'nodes' => $content[ $key ]['nodes'] ?? $design['nodes'] );
+		}
+		$groups[] = array( 'name' => (string) $name, 'label' => $group['label'], 'icon' => $group['icon'], 'part' => (string) ( $group['part'] ?? '' ), 'items' => $items );
 	}
-	return $items;
+	return $groups;
 }
 
 /** Interface text for the editor. */
@@ -260,12 +294,18 @@ function zola_builder_ui_strings(): array {
 		'elements'     => __( 'Elements', 'zola' ),
 		'layers'       => __( 'Layers', 'zola' ),
 		'inspector'    => __( 'Options', 'zola' ),
-		'templates'    => __( 'Templates', 'zola' ),
-		'ready'        => __( 'Ready-made sections', 'zola' ),
-		'readyShop'    => __( 'Product page', 'zola' ),
-		'readyCart'     => __( 'Cart page', 'zola' ),
-		'readyCheckout' => __( 'Checkout page', 'zola' ),
-		'readyAccount'  => __( 'Account page', 'zola' ),
+		'menuItems'    => __( 'Items of this menu', 'zola' ),
+		'menuNone'     => __( 'This menu has no items yet.', 'zola' ),
+		'menuKept'     => __( 'These belong to the menu: a change is kept at once and shows wherever the menu does.', 'zola' ),
+		'menuEdit'     => __( 'Add, rename and order items', 'zola' ),
+		'menuMega'     => __( 'Edit the mega menu', 'zola' ),
+		'menuDraft'    => __( 'This Block is a draft. Until it is published, the item opens its short list.', 'zola' ),
+		'designs'        => __( 'Designs', 'zola' ),
+		'designsBrowse'  => __( 'Browse the designs', 'zola' ),
+		'designsHint'    => __( 'Click a section to add it, or drag it onto the page. Then change its text and colors.', 'zola' ),
+		'designsAdd'     => __( 'Drawn in your colors and fonts. Choose one to add it to the page, then change its text and pictures.', 'zola' ),
+		'designsReplace' => __( 'The design you choose takes the place of what is here now. Undo brings it back.', 'zola' ),
+		'designUsed'     => __( 'Design in place. Undo brings back what was here.', 'zola' ),
 		'siteStyles'   => __( 'Site styles', 'zola' ),
 		'stylesHint'   => __( 'These change the whole site. The page shows them as you go; nothing is kept until you save.', 'zola' ),
 		'stylesSave'   => __( 'Save site styles', 'zola' ),
@@ -274,12 +314,61 @@ function zola_builder_ui_strings(): array {
 		'stylesReset'  => __( 'Undo changes', 'zola' ),
 		'stylesResetHint' => __( 'Back to the saved styles', 'zola' ),
 		'stylesMore'   => __( 'More in the Customizer', 'zola' ),
-		'stylesReload' => __( 'Shown once saved.', 'zola' ),
+		'fontsInstall' => __( 'Install or upload fonts', 'zola' ),
+		'fontsHint'    => __( 'Reload this page after adding a font to find it in the lists.', 'zola' ),
+		'lookAt'       => __( 'Look at the page', 'zola' ),
+		'lightPage'    => __( 'Light', 'zola' ),
+		'darkPage'     => __( 'Dark', 'zola' ),
+		'automatic'    => __( 'Automatic', 'zola' ),
+		/* translators: %s: the name of a color. */
+		'lettersOn'    => __( 'Text on %s', 'zola' ),
+		'lettersSample' => _x( 'Aa', 'sample letters', 'zola' ),
+		'lettersHint'  => __( 'Aa is the text on each color. It is light or dark, whichever is easier to read, until you choose one.', 'zola' ),
+		'ownColors'    => __( 'Your colors', 'zola' ),
+		'colorAdd'     => __( 'Add a color', 'zola' ),
+		/* translators: %s: a number. */
+		'colorNew'     => __( 'Color %s', 'zola' ),
+		'colorName'    => __( 'Name', 'zola' ),
+		/* translators: %s: the name of a color or gradient. */
+		'colorRemove'  => __( 'Remove %s', 'zola' ),
+		'gradientNewAdd' => __( 'Add a gradient', 'zola' ),
+		/* translators: %s: a number. */
+		'gradientNew'  => __( 'Gradient %s', 'zola' ),
+		'ownHint'      => __( 'Once saved, every color option offers them. An element whose color you remove goes back to having none.', 'zola' ),
+		'cssHint'      => __( 'Your own CSS for the whole site. The page shows it as you type.', 'zola' ),
+		/* translators: 1: a character of CSS code, 2: a line number. */
+		'cssOpen'      => __( 'The %1$s on line %2$s is never closed. The CSS after it will not work.', 'zola' ),
+		/* translators: 1: a character of CSS code, 2: a line number. */
+		'cssExtra'     => __( 'The %1$s on line %2$s closes nothing.', 'zola' ),
+		'defaultsHint' => __( 'Choose an element to set how it starts on the whole site.', 'zola' ),
+		/* translators: %s: element name, e.g. "Button". */
+		'defaultsNote' => __( 'Every %s on the site gets these values, except where it has one of its own.', 'zola' ),
+		'defaultsClear' => __( 'Back to the theme’s values', 'zola' ),
+		/* translators: %s: element name, e.g. "Button". */
+		'defaultsOpen' => __( 'Change every %s on the site', 'zola' ),
 		'mine'         => __( 'Saved by you', 'zola' ),
-		'readyHint'    => __( 'Click a section to add it, or drag it onto the page. Then change its text and colors.', 'zola' ),
 		'mineEmpty'    => __( 'Select an element and press the star to save it here for other pages.', 'zola' ),
 		'saveTemplate' => __( 'Save for reuse', 'zola' ),
-		'namePrompt'   => __( 'Name of the template', 'zola' ),
+		'keepName'     => __( 'Name', 'zola' ),
+		/* translators: %s: the name of an element, such as Form. */
+		'reuseOpen'    => __( 'Use this %s on other pages too', 'zola' ),
+		'keepHow'      => __( 'When you use it again', 'zola' ),
+		'keepCopy'     => __( 'A copy each time', 'zola' ),
+		'keepCopyHint' => __( 'Change one and the others stay as they are.', 'zola' ),
+		'keepSync'     => __( 'The same everywhere', 'zola' ),
+		'keepSyncHint' => __( 'Change it once and every page that shows it follows.', 'zola' ),
+		'keepSave'     => __( 'Save', 'zola' ),
+		'synced'       => __( 'Synced Blocks', 'zola' ),
+		'syncedHint'   => __( 'Change one of these once and every page that shows it follows.', 'zola' ),
+		'blockChoose'  => __( 'Choose a Block', 'zola' ),
+		'blockGone'    => __( 'Block #%s', 'zola' ),
+		/* translators: %s: a Block's title. */
+		'blockDraft'   => __( '%s (draft)', 'zola' ),
+		'blockEdit'    => __( 'Edit the original', 'zola' ),
+		'blockDetach'  => __( 'Detach', 'zola' ),
+		'blockHint'    => __( 'Detach turns it into ordinary elements of this page, which no longer follow the Block.', 'zola' ),
+		'blockError'   => __( 'The Block could not be opened. Please try again.', 'zola' ),
+		'blockMade'    => __( 'Saved as a Block', 'zola' ),
 		/* translators: %s: template name. */
 		'deleteAsk'    => __( 'Delete the template “%s”? Pages that use it keep their content.', 'zola' ),
 		'templateSaved' => __( 'Template saved', 'zola' ),
@@ -293,22 +382,38 @@ function zola_builder_ui_strings(): array {
 		'perDevice'    => __( 'This value is for: %s. Click to change the screen size.', 'zola' ),
 		'inherit'      => __( 'Same as on larger screens', 'zola' ),
 		'looks'        => __( 'Look', 'zola' ),
+		'startWith'    => __( 'Start with', 'zola' ),
 		'themeColors'  => __( 'Theme colors', 'zola' ),
+		'siteColors'   => __( 'Site colors', 'zola' ),
 		/* translators: %s: the name of a color set in the Customizer, such as Primary. */
-		'themeColor'   => __( '%s, from the theme', 'zola' ),
+		'themeColor'   => __( '%s, a site color', 'zola' ),
 		'noColor'      => __( 'No color', 'zola' ),
 		'customColor'  => __( 'Custom color', 'zola' ),
+		'colorPlain'   => __( 'Color', 'zola' ),
+		'gradient'     => __( 'Gradient', 'zola' ),
+		'siteGradients' => __( 'Site gradients', 'zola' ),
+		/* translators: %s: the name of a gradient. */
+		'siteGradient' => __( 'Site gradient: %s', 'zola' ),
+		'gradientLinear' => __( 'Straight', 'zola' ),
+		'gradientRadial' => __( 'From the middle', 'zola' ),
+		'gradientAngle' => __( 'Direction', 'zola' ),
+		'gradientColors' => __( 'Colors of the gradient', 'zola' ),
+		/* translators: %s: a number. */
+		'gradientStop' => __( 'Color %s', 'zola' ),
+		'gradientPlace' => __( 'place in percent', 'zola' ),
 		'colorShade'   => __( 'Shade: left and right for how strong, up and down for how light', 'zola' ),
 		'colorHue'     => __( 'Hue', 'zola' ),
 		'colorOpacity' => __( 'Opacity (%)', 'zola' ),
 		'colorPick'    => __( 'Pick a color from the screen', 'zola' ),
-		'colorsEdit'   => __( 'Change the theme colors', 'zola' ),
+		'colorsEdit'   => __( 'Change the site colors', 'zola' ),
 		'chooseImages' => __( 'Choose images', 'zola' ),
 		'earlier'      => __( 'Move earlier', 'zola' ),
 		'later'        => __( 'Move later', 'zola' ),
 		'elementsHint' => __( 'Click an element to add it, or drag it onto the page.', 'zola' ),
 		'layersEmpty'  => __( 'This page is empty. Press Add block to start.', 'zola' ),
-		'canvasEmpty'  => __( 'Drag an element here to start', 'zola' ),
+		'canvasEmpty'  => __( 'This is empty. How would you like to start?', 'zola' ),
+		'startElement' => __( 'Add an element', 'zola' ),
+		'startDesign'  => __( 'Choose a design', 'zola' ),
 		'selectHint'   => __( 'Select an element on the page to edit its options.', 'zola' ),
 		'inlineHint'   => __( 'You can also double-click the element on the page to edit it there.', 'zola' ),
 		'noMainHeading'    => __( 'This page has no main heading (H1). Search engines are given the page title instead; set one Heading to H1 for the best result.', 'zola' ),
@@ -319,8 +424,37 @@ function zola_builder_ui_strings(): array {
 		'reload'       => __( 'Reload preview', 'zola' ),
 		'view'         => __( 'View page', 'zola' ),
 		'exit'         => __( 'Exit to WordPress', 'zola' ),
-		'save'         => __( 'Save', 'zola' ),
+		'save'         => __( 'Save draft', 'zola' ),
+		'publish'      => __( 'Publish', 'zola' ),
+		'published'    => __( 'Published', 'zola' ),
 		'update'       => __( 'Update', 'zola' ),
+		'cancel'       => __( 'Cancel', 'zola' ),
+		'new_page'     => __( 'Add a page', 'zola' ),
+		'new_post'     => __( 'Add a post', 'zola' ),
+		'new_wp_block' => __( 'Add a Block', 'zola' ),
+		'newTitle'     => __( 'Title', 'zola' ),
+		'newMake'      => __( 'Create draft', 'zola' ),
+		'newError'     => __( 'It could not be created. Please try again.', 'zola' ),
+		'frontSet'     => __( 'Set as homepage', 'zola' ),
+		'frontIs'      => __( 'This is the homepage', 'zola' ),
+		'frontDone'    => __( 'This page is the homepage now', 'zola' ),
+		'frontPublish' => __( 'Publish the page first. Then it can be the homepage.', 'zola' ),
+		/* translators: %s: the title of the page that is the homepage now. */
+		'frontAsk'     => __( 'The homepage is “%s” now. Use this page instead?', 'zola' ),
+		/* translators: %s: a part of the site, such as Header. */
+		'partOptions'  => __( 'Template options: %s', 'zola' ),
+		'partMake'     => __( 'Make a template', 'zola' ),
+		'partChoose'   => __( 'Use a Block you have', 'zola' ),
+		'partNoBlocks' => __( 'There are no Blocks yet.', 'zola' ),
+		'partOnly'     => __( 'Only for', 'zola' ),
+		'partFind'     => __( 'Find a category or an item', 'zola' ),
+		'partError'    => __( 'The template could not be changed. Please try again.', 'zola' ),
+		/* translators: %s: the name of a template. */
+		'partStop'     => __( 'Stop using: %s', 'zola' ),
+		/* translators: %s: the name of a template. */
+		'partStopAsk'  => __( 'Visitors will see the theme’s own design there again. Stop using “%s”? The Block itself is kept.', 'zola' ),
+		/* translators: 1: the name of a Block, 2: a part of the site, such as Header. */
+		'partUseAsk'   => __( 'Visitors will see “%1$s” at once. Use it for: %2$s?', 'zola' ),
 		'screenSize'   => __( 'Screen size', 'zola' ),
 		'copied'       => __( 'Copied. Paste it with Ctrl+V or ⌘V, on this page or another.', 'zola' ),
 		'preview'      => __( 'Preview in a new tab', 'zola' ),
@@ -362,7 +496,26 @@ function zola_builder_ui_strings(): array {
 		'rename'       => __( 'Rename', 'zola' ),
 		'layerName'    => __( 'Name in the layers list', 'zola' ),
 		'draft'        => __( 'Draft', 'zola' ),
-		'conditional'  => __( 'Shown only when its display conditions are met', 'zola' ),
+		/* translators: %s: display conditions, e.g. "Visitor is signed in and Price is less than 500". */
+		'shownWhen'    => __( 'Shown when: %s', 'zola' ),
+		'and'          => __( 'and', 'zola' ),
+		'or'           => __( 'or', 'zola' ),
+		'whenAdd'      => __( 'Add a condition', 'zola' ),
+		'whenAnd'      => __( 'And …', 'zola' ),
+		'whenOr'       => __( 'Or …', 'zola' ),
+		'askAlways'    => __( 'Always', 'zola' ),
+		/* translators: %s: the label of a form field. */
+		'askAfter'     => __( 'After an answer to “%s”', 'zola' ),
+		'askAnswer'    => __( 'The answer it waits for', 'zola' ),
+		'askAny'       => __( 'Any answer', 'zola' ),
+		'askHint'      => __( 'A field can wait for the answer to one before it.', 'zola' ),
+		/* translators: %s: what the field waited for. */
+		'askGone'      => __( 'No field before this one gives “%s”, so it always shows.', 'zola' ),
+		'whenWhat'     => __( 'What is checked', 'zola' ),
+		'whenHow'      => __( 'How', 'zola' ),
+		'whenValue'    => __( 'Value', 'zola' ),
+		'whenRemove'   => __( 'Remove this condition', 'zola' ),
+		'whenUnmet'    => __( 'Left out for what the page is shown with now, so it is faded here.', 'zola' ),
 		'hiddenDesktop' => __( 'Hidden on desktop', 'zola' ),
 		'hiddenTablet' => __( 'Hidden on tablet', 'zola' ),
 		'hiddenMobile' => __( 'Hidden on mobile', 'zola' ),
@@ -396,6 +549,14 @@ function zola_builder_ui_strings(): array {
 		'noIcon'       => __( 'No icon', 'zola' ),
 		'searchIcons'  => __( 'Search icons', 'zola' ),
 		'noIconsFound' => __( 'No icon has that name.', 'zola' ),
+		'moreIcons'    => __( 'Show 3,000 more', 'zola' ),
+		'loadingIcons' => __( 'Opening the icon library…', 'zola' ),
+		'ownIcons'     => __( 'Your own', 'zola' ),
+		'ownPicture'   => __( 'A picture', 'zola' ),
+		'uploadIcon'   => __( 'Upload an SVG', 'zola' ),
+		'pictureIcon'  => __( 'Use a picture', 'zola' ),
+		'removeIcon'   => __( 'Delete this icon', 'zola' ),
+		'removeIconSure' => __( 'Really delete it from the site?', 'zola' ),
 		'lengthHint'   => __( 'Use a size such as 24px, 2rem or 50%.', 'zola' ),
 		'textTools'    => __( 'Text formatting', 'zola' ),
 		'paragraph'    => __( 'Paragraph', 'zola' ),
@@ -437,7 +598,7 @@ function zola_builder_list_language( WP_Post $current, string $search ): array {
  * @param string  $type    Post type.
  * @param WP_Post $current The item being edited, marked as such.
  * @param string  $search  Only items with these words in the title.
- * @return array<int, array{title: string, url: string, current: bool, draft: bool}>
+ * @return array<int, array{id: int, title: string, url: string, current: bool, draft: bool}>
  */
 function zola_builder_document_items( string $type, WP_Post $current, string $search = '' ): array {
 	if ( ! post_type_exists( $type ) ) {
@@ -453,11 +614,17 @@ function zola_builder_document_items( string $type, WP_Post $current, string $se
 	) + zola_builder_list_language( $current, $search ) + zola_builder_title_search( $search ) );
 	$items = array();
 	foreach ( $posts as $post ) {
+		if ( (int) get_option( 'page_for_posts' ) === $post->ID && current_user_can( 'edit_theme_options' ) ) {
+			// The blog page shows a list, not content of its own: its design is the template of the blog.
+			$items[] = array( 'id' => $post->ID, 'title' => html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 'slot' => 'archive', 'part' => __( 'Blog page', 'zola' ), 'url' => '', 'current' => false, 'draft' => false );
+			continue;
+		}
 		if ( ! zola_builder_user_can_edit( $post->ID ) ) {
 			continue;
 		}
 		$title   = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 		$items[] = array(
+			'id'      => $post->ID,
 			'title'   => '' === trim( $title ) ? __( '(no title)', 'zola' ) : $title,
 			'url'     => zola_builder_launch_url( $post->ID ),
 			'current' => $post->ID === $current->ID,
@@ -467,37 +634,54 @@ function zola_builder_document_items( string $type, WP_Post $current, string $se
 	return $items;
 }
 
+/** A template as the menus show it: its name, the address that opens it and whether visitors see it yet. Null when the user cannot open it. */
+function zola_builder_template_item( int $id, WP_Post $current ): ?array {
+	$id    = $id ? zola_get_translated_post_id( $id ) : 0;
+	$block = $id ? get_post( $id ) : null;
+	if ( ! $block || 'wp_block' !== $block->post_type || ! zola_builder_user_can_edit( $id ) ) {
+		return null;
+	}
+	return array(
+		'title'   => html_entity_decode( get_the_title( $block ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ),
+		'url'     => zola_builder_launch_url( $id ),
+		'current' => $id === $current->ID,
+		'draft'   => 'publish' !== $block->post_status,
+	);
+}
+
 /**
- * The parts of the site a saved Block stands in for (header, footer, single
- * post …): the Block chosen for each, opened in the builder, or the place in
- * the Customizer to choose one.
+ * The parts of the site a saved Block can stand in for, with the Block of each
+ * and the ones made for a category or an item only. Someone who may not change
+ * the site's templates gets the parts they can open, without the rest.
  *
- * @return array<int, array{title: string, part: string, url: string, current: bool, empty: bool}>
+ * @return array<int, array{title: string, slot: string, where: string, part: string, url: string, current: bool, empty: bool, own: ?array, rules: array, targets: bool}>
  */
 function zola_builder_template_parts( WP_Post $current ): array {
-	$parts = array();
-	$slots = function_exists( 'zola_site_template_slots' ) ? zola_site_template_slots() : array();
-	$found = array();
-	foreach ( $slots as $slot => $info ) {
-		$found[ $slot ] = array( $info['label'], absint( get_theme_mod( 'zola_template_' . $slot, 0 ) ), 'zola_template_' . $slot );
-	}
-	if ( function_exists( 'zola_footer_block_id' ) ) {
-		$found['footer'] = array( __( 'Footer', 'zola' ), absint( get_theme_mod( 'zola_footer_block', 0 ) ), 'zola_footer_block' );
-	}
-	foreach ( $found as $slot => list( $label, $id, $setting ) ) {
-		$id    = $id ? zola_get_translated_post_id( $id ) : 0;
-		$block = $id ? get_post( $id ) : null;
-		$ready = $block && 'wp_block' === $block->post_type && zola_builder_user_can_edit( $block->ID );
-		// Only the footer is still chosen in the Customizer; other parts show once a Block is set.
-		if ( ! $ready && ( 'footer' !== $slot || ! current_user_can( 'customize' ) ) ) {
+	$parts  = array();
+	$manage = current_user_can( 'edit_theme_options' );
+	foreach ( zola_site_template_slots() as $slot => $info ) {
+		$own   = zola_builder_template_item( absint( get_theme_mod( zola_site_template_setting( $slot ), 0 ) ), $current );
+		$rules = array();
+		foreach ( zola_site_template_rules( $slot ) as $target => $id ) {
+			$item = zola_builder_template_item( $id, $current );
+			if ( $item ) {
+				$rules[] = array( 'target' => $target, 'for' => zola_builder_target_title( $target ) ) + $item;
+			}
+		}
+		if ( ! $manage && ! $own ) {
 			continue;
 		}
 		$parts[] = array(
-			'title'   => $label,
-			'part'    => $ready ? html_entity_decode( get_the_title( $block ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : __( 'Not chosen', 'zola' ),
-			'url'     => $ready ? zola_builder_launch_url( $block->ID ) : admin_url( 'customize.php?autofocus[control]=' . $setting ),
-			'current' => $ready && $block->ID === $current->ID,
-			'empty'   => ! $ready,
+			'title'   => $info['label'],
+			'slot'    => (string) $slot,
+			'where'   => $info['where'],
+			'part'    => $own ? $own['title'] : __( 'Default', 'zola' ),
+			'url'     => $own['url'] ?? '',
+			'current' => ( $own['current'] ?? false ) || in_array( true, array_column( $rules, 'current' ), true ),
+			'empty'   => ! $own,
+			'own'     => $own,
+			'rules'   => $rules,
+			'targets' => isset( $info['terms'] ) || isset( $info['items'] ),
 		);
 	}
 	return $parts;
@@ -516,7 +700,12 @@ function zola_builder_documents_for_ui( WP_Post $current, string $search = '' ):
 		array( 'name' => 'popups', 'label' => __( 'Popups', 'zola' ), 'icon' => 'app-window', 'items' => zola_builder_document_items( 'zola_popup', $current, $search ) ),
 		array( 'name' => 'parts', 'label' => __( 'Site templates', 'zola' ), 'heading' => __( 'Layout', 'zola' ), 'icon' => 'template', 'items' => $parts ),
 	);
-	return array_values( array_filter( $lists, static fn( array $list ): bool => (bool) $list['items'] ) );
+	foreach ( $lists as &$list ) {
+		$type        = array( 'pages' => 'page', 'posts' => 'post', 'blocks' => 'wp_block' )[ $list['name'] ] ?? '';
+		$list['new'] = '' === $search && '' !== $type && zola_builder_user_can_create( $type ) ? $type : '';
+	}
+	unset( $list );
+	return array_values( array_filter( $lists, static fn( array $list ): bool => $list['items'] || '' !== $list['new'] ) );
 }
 
 /**
@@ -544,12 +733,16 @@ function zola_builder_unindexed_page( WP_Post $post ): bool {
  * edited, newest first, and the one shown at first. Empty for anything else.
  */
 function zola_builder_samples_for_ui( WP_Post $post, string $search = '' ): array {
-	$type = function_exists( 'zola_site_template_sample_type' ) ? zola_site_template_sample_type( $post ) : '';
+	$type = zola_site_template_sample_type( $post );
 	if ( '' === $type ) {
 		return array( 'items' => array(), 'chosen' => 0 );
 	}
 	$items = array();
-	foreach ( get_posts( array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) + zola_builder_list_language( $post, $search ) + zola_builder_title_search( $search ) ) as $item ) {
+	$find  = array( 'post_type' => $type, 'post_status' => 'publish', 'numberposts' => 50, 'has_password' => false, 'suppress_filters' => false ) + zola_builder_list_language( $post, $search ) + zola_builder_title_search( $search );
+	// A template for one category or item is shown with what it is for, unless something is looked for by name.
+	$only  = '' === $search ? zola_site_template_sample_args( $post ) : array();
+	$found = $only ? get_posts( $only + $find ) : array();
+	foreach ( $found ? $found : get_posts( $find ) as $item ) {
 		$items[] = array( 'id' => $item->ID, 'title' => html_entity_decode( get_the_title( $item ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) );
 	}
 	return array( 'items' => $items, 'chosen' => $items ? $items[0]['id'] : 0 );
@@ -561,11 +754,9 @@ function zola_builder_samples_for_ui( WP_Post $post, string $search = '' ): arra
 function zola_builder_render_shell( int $post_id ): void {
 	$post     = get_post( $post_id );
 	if ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ) {
-		$view_url    = '';
 		$preview_url = add_query_arg( array( 'zola_builder_block' => $post_id, 'zola_builder_preview' => '1' ), home_url( '/' ) );
 	} else {
-		$view_url    = 'publish' === $post->post_status ? get_permalink( $post ) : get_preview_post_link( $post );
-		$preview_url = add_query_arg( 'zola_builder_preview', '1', $view_url );
+		$preview_url = add_query_arg( 'zola_builder_preview', '1', zola_builder_view_url( $post ) );
 	}
 	$edit_url = get_edit_post_link( $post_id, 'raw' );
 	$title    = html_entity_decode( get_the_title( $post ), ENT_QUOTES | ENT_HTML5, 'UTF-8' );
@@ -573,7 +764,7 @@ function zola_builder_render_shell( int $post_id ): void {
 	// The page's own words, in its language; everything else here is in the user's.
 	$content = zola_builder_in_language( zola_builder_content_locale( $post_id ), static fn(): array => array(
 		'elements' => zola_builder_get_elements(),
-		'ready'    => zola_builder_ready_sections(),
+		'designs'  => zola_builder_designs(),
 		'saved'    => zola_builder_saved_items(),
 		'tree'     => zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ),
 	) );
@@ -581,18 +772,21 @@ function zola_builder_render_shell( int $post_id ): void {
 	$data = array(
 		'post'         => $post_id,
 		'title'        => $title,
-		'viewUrl'      => $view_url,
 		'previewUrl'   => $preview_url,
 		'editUrl'      => $edit_url ? $edit_url : home_url( '/' ),
 		'restUrl'      => rest_url( 'zola/v1/builder/' . $post_id ),
 		'nonce'        => wp_create_nonce( 'wp_rest' ),
 		'nonceUrl'     => admin_url( 'admin-ajax.php?action=rest-nonce' ),
 		'hash'         => zola_builder_content_hash( $post ),
+		'status'       => zola_builder_status_for_ui( $post ),
+		'front'        => zola_builder_front_for_ui( $post ),
+		'manage'       => current_user_can( 'edit_theme_options' ),
+		'siteUrl'      => rest_url( 'zola/v1/builder/' ),
 		'canUpload'    => current_user_can( 'upload_files' ),
 		'elements'     => zola_builder_registry_for_ui( $content['elements'] ),
 		'groups'       => zola_builder_groups_for_ui(),
 		'optionGroups' => zola_builder_option_groups_for_ui(),
-		'conditionKeys' => zola_builder_condition_keys(),
+		'conditions'   => zola_builder_conditions_for_ui(),
 		// What an element may need, and whether the site has it: one that needs what is missing shows greyed out.
 		'needs'        => array(
 			'shop' => array(
@@ -601,11 +795,17 @@ function zola_builder_render_shell( int $post_id ): void {
 			),
 		),
 		'colors'       => zola_builder_colors_for_ui(),
+		'gradients'    => array_values( zola_palette_gradients() ),
 		'styles'       => zola_builder_styles_for_ui(),
 		'stylesUrl'    => rest_url( 'zola/v1/builder/styles' ),
-		'icons'        => zola_icon_picker_data(),
-		'ready'        => zola_builder_ready_for_ui( $content['ready'] ),
+		'icons'        => zola_icon_picker_data( $post->post_content ),
+		'designs'      => zola_builder_designs_for_ui( $post, $content['designs'] ),
+		'part'         => zola_builder_document_part( $post ),
+		'libraryUrl'   => add_query_arg( 'for', $post_id, home_url( '/' ) ),
+		'samplesUrl'   => ZOLA_URI . '/assets/img/samples/',
 		'saved'        => $content['saved'],
+		'blocks'       => zola_builder_blocks_for_ui( $post ),
+		'canSync'      => zola_builder_user_can_sync(),
 		'canSave'      => current_user_can( 'publish_posts' ),
 		'saveUrl'      => rest_url( 'zola/v1/builder-templates' ),
 		'templates'    => zola_builder_page_templates( $post ),
@@ -613,7 +813,6 @@ function zola_builder_render_shell( int $post_id ): void {
 		'header'       => in_array( $post->post_type, zola_page_header_types(), true ) ? zola_page_header_meta( $post->ID ) : null,
 		'headerChoices' => zola_page_header_choices(),
 		'tree'         => $content['tree'],
-		'published'    => 'publish' === $post->post_status,
 		'kind'         => 'zola_popup' === $post->post_type ? 'popup' : ( in_array( $post->post_type, zola_builder_canvas_types(), true ) ? 'block' : ( 'page' === $post->post_type ? 'page' : 'post' ) ),
 		'documents'    => zola_builder_documents_for_ui( $post ),
 		'samples'      => zola_builder_samples_for_ui( $post ),
@@ -644,7 +843,11 @@ function zola_builder_render_shell( int $post_id ): void {
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
 	<title><?php echo esc_html( __( 'Zola Builder', 'zola' ) . ' · ' . $title ); ?></title>
-	<?php wp_print_styles(); ?>
+	<?php
+	// WordPress' own way of the past to print the emoji styles; this screen uses none.
+	remove_action( 'wp_print_styles', 'print_emoji_styles' );
+	wp_print_styles();
+	?>
 </head>
 <body class="zola-builder-shell wp-core-ui">
 	<?php

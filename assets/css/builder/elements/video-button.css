@@ -30,7 +30,7 @@
 	height: var(--zb-vb-size, 72px);
 	border-radius: 50%;
 	background: var(--zb-vb-color, var(--zola-accent, #2563eb));
-	color: #fff;
+	color: var(--zb-vb-on, var(--zola-on-accent, #fff));
 	transition: transform .2s ease;
 }
 

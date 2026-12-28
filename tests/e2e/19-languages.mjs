@@ -87,8 +87,8 @@ export default async function ( ui, check ) {
 	check( 'languages: a new element starts in the page’s language', 'หัวข้อของคุณ' === ( await selected.first().textContent() ).trim(), await selected.first().textContent() );
 	await add( 'zola_gallery' );
 	check( 'languages: a note to the person editing is in their language', 'Gallery: not shown until it is filled in' === ( await selected.first().textContent() ).trim(), await selected.first().textContent() );
-	await page.locator( '.zb-topbar .zb-btn--primary' ).click();
-	await page.waitForFunction( () => document.querySelector( '.zb-topbar .zb-btn--primary' ).disabled );
+	await page.locator( '.zb-save' ).click();
+	await page.waitForFunction( () => document.querySelector( '.zb-save' ).disabled );
 	await settled();
 	const kept = await page.evaluate( async () => {
 		const data = window.ZolaBuilder;

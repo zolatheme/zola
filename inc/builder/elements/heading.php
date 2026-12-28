@@ -17,6 +17,7 @@ function zola_builder_register_heading_element(): void {
 		'bundles' => array( 'typography' ),
 		'options' => array(
 			'level' => array( 'type' => 'select', 'label' => __( 'Level', 'zola' ), 'default' => '2', 'choices' => array( '1' => 'H1' ) + zola_builder_choices( 'level' ) ),
+			'color' => array( 'gradient' => true ),
 		),
 		'content' => array( 'type' => 'text', 'label' => __( 'Heading', 'zola' ) ),
 		'preset'  => array( 'content' => __( 'Your heading', 'zola' ) ),
@@ -35,6 +36,6 @@ function zola_builder_render_heading( array $atts, string $inner ): string {
 		(int) $atts['level'],
 		$parts['class'],
 		zola_builder_style_attr( zola_builder_style( $parts['style'] ) ),
-		$inner
+		zola_builder_gradient_words( $atts['color'], $inner )
 	);
 }

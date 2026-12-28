@@ -41,8 +41,8 @@ update_option( 'zola_test_cart_saved', array(
 	'cross_sells' => $plain ? wc_get_product( $plain->ID )->get_cross_sell_ids( 'edit' ) : array(),
 ), false );
 $layout   = $argv[2] ?? 'cart-two';
-$sections = zola_builder_ready_sections();
-wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => zola_builder_serialize_tree( zola_builder_sanitize_tree( array( $sections[ $layout ]['tree'] ) ) ) ) ) );
+$designs  = zola_builder_designs( 'cart' );
+wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => zola_builder_serialize_tree( zola_builder_sanitize_tree( $designs[ $layout ]['nodes'] ) ) ) ) );
 update_post_meta( $page, '_wp_page_template', 'templates/template-full-width.php' );
 if ( $plain && $striped ) {
 	$product = wc_get_product( $plain->ID );

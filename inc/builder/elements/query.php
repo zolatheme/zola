@@ -19,6 +19,7 @@ function zola_builder_register_query_element(): void {
 		'group'     => 'dynamic',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop' ),
 		'help'      => __( 'Design the first item with Post Title, Post Date, Image (set to the featured image) …; every post in the list gets the same design.', 'zola' ),
 		'options'   => array(
@@ -29,7 +30,7 @@ function zola_builder_register_query_element(): void {
 			'order'      => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'new', 'choices' => array( 'new' => __( 'Newest first', 'zola' ), 'old' => __( 'Oldest first', 'zola' ), 'title' => __( 'By title', 'zola' ), 'random' => __( 'Shuffled', 'zola' ), 'menu' => __( 'The order set in WordPress', 'zola' ), 'comments' => __( 'Most comments first', 'zola' ) ) ),
 			'skip'       => array( 'type' => 'number', 'label' => __( 'Skip the first', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 50 ),
 			'exclude'    => array( 'type' => 'toggle', 'label' => __( 'Leave out the post being viewed', 'zola' ), 'default' => '1' ),
-			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ) ),
+			'pagination' => array( 'type' => 'select', 'label' => __( 'When there are more', 'zola' ), 'default' => 'none', 'choices' => array( 'none' => __( 'Show nothing more', 'zola' ), 'numbers' => __( 'Page numbers', 'zola' ), 'prev_next' => __( 'Newer and older links', 'zola' ) ), 'needs' => array( 'slides' => array( '' ) ) ),
 		) + zola_builder_loop_layout_options(),
 		'preset'    => array( 'children' => array( zola_builder_query_card() ) ),
 		'render'    => 'zola_builder_render_query',
@@ -134,7 +135,7 @@ function zola_builder_render_query( array $atts, string $inner, string $tag, arr
 			'screen_reader_text' => __( 'Posts navigation', 'zola' ),
 		) );
 	} else {
-		$nav = zola_builder_loop_nav( $atts['pagination'], $var, $page, $pages );
+		$nav = zola_builder_loop_nav( zola_builder_slides( $atts ) ? 'none' : $atts['pagination'], $var, $page, $pages );
 	}
 	return '<div class="zola-el-query zola-el-posts-query">' . zola_builder_loop_list( $atts, $items, 'zola-el-posts-query' ) . $nav . '</div>';
 }

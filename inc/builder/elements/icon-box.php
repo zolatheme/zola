@@ -41,7 +41,7 @@ function zola_builder_render_icon_box( array $atts, string $inner ): string {
 	$width = zola_sanitize_css_length( $atts['icon_width'] );
 	$title = esc_html( $atts['title'] );
 	$text  = trim( wp_kses_post( $inner ) );
-	$icon  = zola_builder_attachment_image( $atts['id'], 'medium', array(
+	$icon  = zola_builder_picture( $atts['id'], 'medium', array(
 		'class'    => 'zola-icon-box__img',
 		'alt'      => '',
 		'loading'  => 'lazy',

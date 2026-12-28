@@ -10,30 +10,51 @@ First release.
 Zola Builder
 * Live drag-and-drop page builder inside the theme: no page builder plugin needed.
 * More than 125 elements in seven groups: Layout, Content, Media, Interactive, Header and navigation, Dynamic content and Shop.
-* Ready-made sections, saved items and saved Blocks; separate desktop, tablet and phone values; hide per device; display conditions (signed in, role, dates, language); animations on scroll; global colors; site styles; undo and redo.
+* A library of 102 designs, each drawn with the site's own colors and fonts before it is added: sections, headers, footers, mega menus, popups, the 404 page, Coming soon and the shop's pages, with 29 pictures drawn for the theme.
+* Saved items and saved Blocks; separate desktop, tablet and phone values; hide per device; undo and redo.
+* Display conditions joined with "and" and "or": signed in, role, dates, language, and the product shown (stock, price, discount, type, category, tag, brand, related products and up-sells), also on each card of a list.
+* Synced Block: save a part of a page as a Block and show it anywhere; a change to the Block shows on every page. "Save for reuse" asks whether to keep a copy or a Synced Block, and Detach turns one back into elements of the page.
+* Slider: slide or fade, sideways or up and down, five kinds of arrows and six of dots, a part of the next slide in view, dragging with the mouse, and ready-made starts. Galleries, posts, products and queries can be shown as a slider too.
+* Image: another picture on tablets and phones, hover looks and captions. Tabs in six looks, upright too; Accordions with icons and lines of their own; numbered Lists; and a Badge element.
+* Ten animations on scrolling into view, played once, every time or with the scrolling, on an element or its parts one after another; and parallax.
+* An element can be laid over its container from one of nine spots, in front or behind; columns can take another order on each screen size.
+* Site styles for the whole site in one panel, shown on the page as they change: colors, text, headings, links, buttons, form fields, layout (full width, or a box with its own width, space, shadow and background picture) and motion, the site's own CSS with mistakes pointed out, and the values each element starts from.
+* Colors and gradients of your own beside the theme's, named by elements so one change moves them all. Text on a colored background picks the shade that reads.
+* Dark mode: always, as the visitor's device asks, or with a button (in the corner, or the Dark Mode Button element), with a dark value for each color.
+* Every element can set its letters (font, weight, line height, letter spacing) and change color, shadow, place and size when pointed at. Backgrounds can be a silent video, a repeated or still picture, a pattern or a gradient. Buttons come in five styles and three sizes.
 * Loops and dynamic elements: Posts Query, Terms Query, Repeater and the post elements that read the item shown.
 * Contact form with fields of your own, messages kept in the dashboard and a CSV download (the button shows only when there are messages).
-* Pages are stored as shortcodes, so they still display if the builder screen is never opened.
 * Every button, input and dropdown in the builder, with the Add panel's tabs, elements and sections, the layers and the element toolbar, share one look: the same background, border, corners and height, a darker border on hover, and the same blue focus ring (blue buttons keep their own).
 * Add right on the page: a + shows between two elements (and between columns, where it adds a column at once) and in the middle of an empty container. The place stays marked while the Add panel is open.
-* One color control: a button that names the color, opening a picker with the theme's colors by name, a shade area, a hue slider, a hex box, a color picker for the screen (in browsers that have one) and opacity. A see-through theme color still follows the Customizer.
+* One color control: a button that names the color, opening a picker with the site's colors and gradients by name, a shade area, a hue slider, a hex box, a color picker for the screen (in browsers that have one) and opacity. A see-through theme color still follows the Customizer.
 * A label by the pointer says what is dragged and what it would go into, the element being moved is dimmed on the page and in the layers, and a layer under the pointer marks its element on the page.
-* The buttons that choose or remove a picture, or choose a video or a file, carry an icon, and so do the choices of Align, Vertical align, Layout and Direction. A Button shows its Align as buttons too. The two buttons under Site styles share one line.
+* The buttons that choose or remove a picture, or choose a video or a file, carry an icon, and so do the choices of Align, Vertical align, Layout and Direction. A Button shows its Align as buttons too.
 * A right click on a layer, or on an element on the page, opens a menu: rename, copy, paste, duplicate, move up or down, hide on the screen size shown, save for reuse and delete, with the shortcuts beside them. Shift+F10 opens it from the keyboard.
 * Pages are stored in a form that is easy to read: nested block markup such as <!-- wp:zola/accordion-item {"title":"…"} -->, indented, with the options as JSON and the words as real HTML, so they stay on the page even without the theme. Pages stored before as [zola_…] shortcodes show and open as they did and take the new form the next time they are saved. WordPress' own editor shows each part with its name, its first words and a button that opens Zola Builder.
 * Pointing at rich text on the page brings up the buttons that format it: paragraph, heading, bold, italic, lists and link. With words selected they change those, otherwise the whole text. A double click selects the word it is on, and texts inside an element (Icon Box, Price Table, Testimonial, Section Title and others) can be typed in on the page too. A list made in a text no longer leaves empty paragraphs around it.
-* The editor is always in the language of the person using it (Users > Profile > Language), whichever link opened it, and the page inside in its own: new elements, ready-made sections and the preview use the page's language, and notes such as "Choose a menu" the user's. The document menu lists the same items from every link. Text typed on purpose is kept even when it is the starting text of another language, and Load more goes on in the page's language (Polylang).
+* The editor is always in the language of the person using it (Users > Profile > Language), whichever link opened it, and the page inside in its own: new elements, designs and the preview use the page's language, and notes such as "Choose a menu" the user's. The document menu lists the same items from every link. Text typed on purpose is kept even when it is the starting text of another language, and Load more goes on in the page's language (Polylang).
 * Dragging a layer to another place stays in the layers list; a click anywhere on it opens its options. A line with a + shows between the layers near the pointer and adds an element there. A row offers Add Column, which adds one at once.
 * The Add panel opens in the side panel, so the page keeps its width, and gives way to the options of the element just added. Its headings fold and are remembered, with the elements used last at the top. The document menu and the list of posts a template is shown with have a search. Site styles have a button in the top bar. On and off options are switches.
 
 Site building
-* Header Builder in the Customizer, a header for each page (solid, or over the first section), mega menus, popups and starter sites.
-* Site templates made in the builder: header, single posts, blog and archives, search results, the 404 page, product pages and the shop.
+* Header Builder in the Customizer, a header for each page (solid, or over the first section) and popups.
+* Headers made in the builder: rows and columns, an Announcement Bar that can be closed, and a header that stays while scrolling, gets lower, slides in or hides on the way down.
+* Menu items with a tag such as New or Sale, an icon, and mega menus that start from a design, set in Appearance > Menus or beside the menu in the builder.
+* Starter sites: a business, studio, shop, café, app or blog site in one step, seen first as it would be with your own logo and colors. An import that fails leaves nothing behind, and a starter site can be removed again.
+* Site templates made in the builder: header, footer, single posts, blog and archives, search results, the 404 page, product pages and the shop. Make one from a ready-made start, use a Block you have, or make one only for a category, tag, page, post or product, in Zola > Site Builder or the builder's document menu. A draft changes nothing for visitors.
+* Create pages, posts and Blocks in the builder, publish them, and set a page as the homepage there.
+* Zola > Settings: a Modules tab turns features on and off; the shop, single posts, custom code, maintenance, speed and connections have tabs of their own. Products per page can be any number from 1 to 100.
+* Maintenance and coming-soon modes can let chosen roles in, and a secret link shows the closed site to a client for a week.
 * Live search, Load more and infinite scroll, lightbox, cookie notice, maintenance and coming-soon modes.
 
 WooCommerce
-* Product, shop, cart, checkout, thank-you and account pages laid out in the builder, with ready-made layouts for the cart, checkout and account pages.
-* Swatches, wishlist, quantity deals, free shipping bar, estimated delivery, filters that work without reloading, sticky Add to cart bar, quick view and catalog mode.
+* Product, shop, cart, checkout, thank-you and account pages laid out in the builder, with designs for each.
+* Zola > Shop rules: discounts without a coupon (sales by date or weekday, prices by quantity, buy some and get some free or for less, free gifts), from eight ready-made starts with examples in the shop's own prices; the least, the most and the pack size that can be ordered; delivery dates from working days, holidays and a time of day; and badges with words and colors of your own. Each for every product or for chosen products, categories, tags, brands and shipping classes.
+* Side cart: the header cart opens at the side of the screen, by itself when something is added, with quantities that can be changed there.
+* Quick view can be designed in Zola Builder, from three designs, and opened with an element of its own. Badges for new and sold-out products.
+* New elements: Product Offers and Quick View. A click on a line of the price table chooses its quantity, and Product Categories Query can show the categories inside the one being viewed.
+* The page no longer jumps while the shop's own gallery of several pictures gets ready.
+* Swatches, wishlist, quantity deals, free shipping bar, estimated delivery, filters that work without reloading, sticky Add to cart bar and catalog mode.
 * The builder's preview opens even while WooCommerce's Coming soon mode is on, so an editor who is not a shop manager can still lay out the shop's pages.
 * In the builder, the cart, checkout and account pages are not asked for a main heading (the shop keeps them out of search engines), and the account page shows its Dashboard link as the current one.
 

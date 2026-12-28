@@ -99,6 +99,22 @@ function zola_get_translated_post_id( int $post_id ): int {
 	return $translated_id ? $translated_id : $post_id;
 }
 
+/**
+ * The same posts or terms in every language: what is chosen in one language counts for its translations too.
+ *
+ * @param string $kind post or term.
+ * @param int[]  $ids  The ones chosen.
+ * @return int[]
+ */
+function zola_with_translations( string $kind, array $ids ): array {
+	$list = 'pll_get_' . $kind . '_translations';
+	$all  = array_map( 'absint', $ids );
+	foreach ( function_exists( $list ) ? $ids : array() as $id ) {
+		$all = array_merge( $all, array_map( 'absint', array_values( (array) $list( $id ) ) ) );
+	}
+	return array_values( array_unique( $all ) );
+}
+
 /** Return the current language home page when Polylang is active. */
 function zola_get_language_home_url(): string {
 	if ( function_exists( 'pll_home_url' ) ) {

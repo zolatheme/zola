@@ -43,14 +43,15 @@ function zola_builder_block_preview_page(): void {
 	}
 	status_header( 200 );
 	$canvas = zola_builder_preview_canvas_markers();
-	if ( 'header' === zola_site_template_slot_of( zola_builder_preview_block_id() ) ) {
+	$slot   = zola_site_template_slot_of( zola_builder_preview_block_id() );
+	if ( 'header' === $slot ) {
 		// The header template is edited where it shows: header.php prints the canvas in its place.
 		get_header();
 		echo '<main id="main-content" class="site-main"></main>';
 		get_footer();
 		exit;
 	}
-	if ( zola_footer_block_id() === zola_builder_preview_block_id() ) {
+	if ( 'footer' === $slot ) {
 		// The footer is edited where it shows, in place of its saved version.
 		get_header();
 		do_action( 'zola_before_footer' );
@@ -69,8 +70,15 @@ function zola_builder_block_preview_page(): void {
 		get_footer();
 		exit;
 	}
+	/**
+	 * Filters the markup a Block stands in while it is edited: one that shows in a box of its own on the site.
+	 *
+	 * @param string[] $around   What comes before it, and after.
+	 * @param int      $block_id The Block.
+	 */
+	list( $before, $after ) = apply_filters( 'zola_builder_canvas_around', array( '<div class="entry-content entry-content--builder">', '</div>' ), zola_builder_preview_block_id() );
 	get_header();
-	echo '<main id="main-content" class="site-main site-main--full-width"><div class="entry-content entry-content--builder">' . $canvas . '</div></main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
+	echo '<main id="main-content" class="site-main site-main--full-width">' . $before . $canvas . $after . '</main>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup.
 	get_footer();
 	exit;
 }
@@ -150,6 +158,8 @@ function zola_builder_register_routes(): void {
 			'tree'   => $tree,
 			// The post a single post or product template shows; anything else is ignored.
 			'sample' => array( 'type' => 'integer', 'default' => 0, 'minimum' => 0 ),
+			// Changes to the site styles that are not saved yet (zola_builder_read_styles()).
+			'styles' => array( 'type' => 'object', 'default' => array() ),
 		),
 	) + $shared );
 
@@ -159,6 +169,8 @@ function zola_builder_register_routes(): void {
 			'tree'     => $tree,
 			'hash'     => array( 'type' => 'string', 'required' => true ),
 			'force'    => array( 'type' => 'boolean', 'default' => false ),
+			// Show it to visitors too, for something not published yet.
+			'publish'  => array( 'type' => 'boolean', 'default' => false ),
 			'template' => array( 'type' => 'string', 'default' => '' ),
 			// The header of this page (inc/structure/page-header.php); left as it is when not sent.
 			'header_style' => array( 'type' => 'string' ),
@@ -170,7 +182,9 @@ function zola_builder_register_routes(): void {
 	register_rest_route( 'zola/v1', '/builder/(?P<id>\d+)/find', array(
 		'callback' => 'zola_builder_rest_find',
 		'args'     => array(
-			'what'   => array( 'type' => 'string', 'enum' => array( 'documents', 'samples' ), 'required' => true ),
+			'what'   => array( 'type' => 'string', 'enum' => array( 'documents', 'samples', 'targets' ), 'required' => true ),
+			// For "targets": the part of the site a template of its own is looked for.
+			'slot'   => array( 'type' => 'string', 'default' => '' ),
 			'search' => array( 'type' => 'string', 'required' => true, 'minLength' => 1, 'maxLength' => 100 ),
 		),
 	) + $shared );
@@ -232,7 +246,7 @@ function zola_builder_list_node( WP_Post $post, string $tag, int $index ): ?arra
 			$walk( $node['children'] ?? array() );
 		}
 	};
-	$walk( zola_builder_sanitize_tree( zola_builder_parse_content( $post->post_content ) ) );
+	$walk( zola_builder_sanitize_tree( zola_builder_parse_content( zola_builder_with_synced( $post->post_content ) ) ) );
 	return $found[ $index - 1 ] ?? null;
 }
 
@@ -244,7 +258,11 @@ function zola_builder_rest_find( WP_REST_Request $request ): WP_REST_Response {
 		return new WP_REST_Response( array( 'items' => array() ) );
 	}
 	return new WP_REST_Response( array(
-		'items' => 'samples' === $request['what'] ? zola_builder_samples_for_ui( $post, $search )['items'] : zola_builder_documents_for_ui( $post, $search ),
+		'items' => match ( $request['what'] ) {
+			'samples' => zola_builder_samples_for_ui( $post, $search )['items'],
+			'targets' => zola_builder_find_targets( (string) $request['slot'], $search ),
+			default   => zola_builder_documents_for_ui( $post, $search ),
+		},
 	) );
 }
 
@@ -255,7 +273,12 @@ function zola_builder_rest_preview( WP_REST_Request $request ): WP_REST_Response
 	// A single post template shows the latest post while it is edited, so its post elements have something to show.
 	$post = zola_site_template_sample( $post, (int) $request['sample'] ) ?? $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	setup_postdata( $post );
-	$html = zola_builder_render_preview( zola_builder_sanitize_tree( $request['tree'] ) );
+	$render = static fn(): string => zola_builder_render_preview( zola_builder_sanitize_tree( $request['tree'] ) );
+	// With site styles that are not saved yet, for someone who may change them.
+	$mods = $request['styles'] && current_user_can( 'edit_theme_options' ) ? zola_builder_read_styles( $request['styles'] ) : array();
+	$html = $mods && ! is_wp_error( $mods )
+		? zola_with_theme_mods( $mods, static fn(): string => zola_builder_registered_again( $render ) )
+		: $render();
 	wp_reset_postdata();
 	return new WP_REST_Response( array( 'html' => $html ) );
 }
@@ -276,7 +299,12 @@ function zola_builder_rest_save( WP_REST_Request $request ): WP_REST_Response|WP
 	if ( zola_builder_page_templates( $post ) && '' !== $request['template'] ) {
 		$update['page_template'] = $request['template'];
 	}
-	if ( 'auto-draft' === $post->post_status ) {
+	if ( $request['publish'] && in_array( $post->post_status, zola_builder_unpublished(), true ) ) {
+		if ( ! zola_builder_user_can_publish( $post ) ) {
+			return new WP_Error( 'zola_builder_publish', __( 'You are not allowed to publish this.', 'zola' ), array( 'status' => 403 ) );
+		}
+		$update['post_status'] = 'publish';
+	} elseif ( 'auto-draft' === $post->post_status ) {
 		$update['post_status'] = 'draft';
 	}
 	$result = wp_update_post( wp_slash( $update ), true );
@@ -294,5 +322,5 @@ function zola_builder_rest_save( WP_REST_Request $request ): WP_REST_Response|WP
 		'hash' => zola_builder_content_hash( $saved ),
 		// What was stored can differ from what was sent, so the editor reloads it.
 		'tree' => zola_builder_sanitize_tree( zola_builder_parse_content( $saved->post_content ) ),
-	) );
+	) + zola_builder_status_for_ui( $saved ) );
 }

@@ -7,7 +7,7 @@
  * stays in the page, hidden, so its variation script keeps working, and the
  * page still works without the theme's script.
  *
- * Theme mod zola_swatches: "off", "colors" (only attributes
+ * Zola > Settings > Shop: zola_swatches: "off", "colors" (only attributes
  * whose values have a colour or picture; the default) or "all" (every other
  * choice as text buttons).
  *
@@ -277,6 +277,3 @@ function zola_swatch_save_fields( int $term_id ): void {
 		delete_term_meta( $term_id, 'zola_swatch_image' );
 	}
 }
-
-/* ---------- settings ---------- */
-

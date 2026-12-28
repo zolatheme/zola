@@ -21,13 +21,15 @@ function zola_builder_register_product_categories_element(): void {
 		'needs'     => 'shop',
 		'container' => true,
 		'loop'      => true,
+		'part'      => 'zola-el-query__item',
 		'styles'    => array( 'zola-builder-loop', 'zola-builder-shop' ),
 		'help'      => __( 'Design the first item: Image (featured) shows the category\'s picture, Post Title its name, Post Excerpt its description.', 'zola' ),
 		'options'   => array(
-			'include'     => array( 'type' => 'text', 'label' => __( 'Only these (slugs, separated by commas)', 'zola' ) ),
+			'which'       => array( 'type' => 'select', 'label' => __( 'Which categories', 'zola' ), 'default' => 'chosen', 'choices' => array( 'chosen' => __( 'The ones chosen below', 'zola' ), 'inside' => __( 'The ones inside the category being viewed', 'zola' ) ) ),
+			'include'     => array( 'type' => 'text', 'label' => __( 'Only these (slugs, separated by commas)', 'zola' ), 'needs' => array( 'which' => array( 'chosen' ) ) ),
 			'count'       => array( 'type' => 'number', 'label' => __( 'How many', 'zola' ), 'default' => '4', 'min' => 1, 'max' => 48, 'control' => 'range' ),
 			'order'       => array( 'type' => 'select', 'label' => __( 'Order', 'zola' ), 'default' => 'menu', 'choices' => array( 'menu' => __( 'The order set in the shop', 'zola' ), 'name' => __( 'By name', 'zola' ), 'count' => __( 'Most products first', 'zola' ) ) ),
-			'top'         => array( 'type' => 'toggle', 'label' => __( 'Only the top level', 'zola' ), 'default' => '1' ),
+			'top'         => array( 'type' => 'toggle', 'label' => __( 'Only the top level', 'zola' ), 'default' => '1', 'needs' => array( 'which' => array( 'chosen' ) ) ),
 			'empty_terms' => array( 'type' => 'toggle', 'label' => __( 'Show the ones with no products', 'zola' ) ),
 		) + zola_builder_products_layout_options(),
 		'preset'    => array(
@@ -51,7 +53,17 @@ function zola_builder_render_product_categories( array $atts, string $inner, str
 	if ( ! taxonomy_exists( 'product_cat' ) ) {
 		return zola_builder_no_product( 'zola-el-product-categories' );
 	}
-	$terms = array_values( array_filter( zola_builder_terms_query_items( array( 'taxonomy' => 'product_cat' ) + $atts ), static fn( WP_Term $term ): bool => 'uncategorized' !== $term->slug || '' !== $atts['empty_terms'] ) );
+	$inside = null;
+	if ( 'inside' === $atts['which'] ) {
+		// The shop page, and the editor, show the top of the tree.
+		$viewed = is_product_category() ? get_queried_object() : null;
+		$inside = $viewed instanceof WP_Term ? $viewed->term_id : 0;
+		$atts   = array( 'include' => '', 'top' => '' ) + $atts;
+	}
+	$terms = array_values( array_filter( zola_builder_terms_query_items( array( 'taxonomy' => 'product_cat' ) + $atts, $inside ), static fn( WP_Term $term ): bool => 'uncategorized' !== $term->slug || '' !== $atts['empty_terms'] ) );
+	if ( null !== $inside && ! $terms && ! zola_builder_is_preview() ) {
+		return ''; // A category with none inside it is no list that came out empty.
+	}
 	if ( ! $terms || ! $node['children'] ) {
 		return zola_builder_loop_empty( 'zola-el-product-categories', $atts['empty'] );
 	}

@@ -422,10 +422,6 @@
 	white-space: nowrap;
 }
 
-.zb-menu__link.is-empty .zb-menu__note {
-	font-style: italic;
-}
-
 .zb-menu__heading {
 	display: block;
 	margin: 12px 12px 4px;
@@ -434,6 +430,119 @@
 	font-weight: 600;
 	letter-spacing: .08em;
 	text-transform: uppercase;
+}
+
+/* A link with a button of its own beside it. */
+.zb-menu__row {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.zb-menu__row > .zb-menu__item {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.zb-menu__bar > .zb-icon-btn:last-child:not(:first-child) {
+	margin-inline-start: auto;
+}
+
+.zb-menu__sub .zb-menu__search {
+	position: relative;
+	top: 0;
+	margin: 0;
+	padding: 6px 4px;
+}
+
+.zb-menu__sub .zb-menu__search > .zb-ui-icon {
+	top: 16px;
+	inset-inline-start: 14px;
+}
+
+.zb-dialog {
+	width: min(420px, calc(100vw - 32px));
+	padding: 24px;
+	border: 0;
+	border-radius: 14px;
+	background: var(--zb-panel);
+	box-shadow: 0 24px 64px -12px rgb(24 24 27 / 35%);
+	color: var(--zb-text);
+}
+
+.zb-dialog::backdrop {
+	background: rgb(24 24 27 / 45%);
+}
+
+.zb-dialog h2 {
+	margin: 0 0 16px;
+	font-size: 18px;
+}
+
+.zb-dialog input:not([type="radio"]) {
+	width: 100%;
+	height: var(--zb-control-height);
+	margin-top: 6px;
+	padding-inline: 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
+	color: inherit;
+	font: inherit;
+}
+
+/* Two ways to answer, each with a line on what it means. */
+.zb-dialog fieldset {
+	display: grid;
+	gap: 8px;
+	margin: 16px 0 0;
+	padding: 0;
+	border: 0;
+}
+
+.zb-dialog legend {
+	margin-bottom: 6px;
+	padding: 0;
+}
+
+.zb-dialog__way {
+	display: flex;
+	gap: 10px;
+	padding: 10px 12px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	cursor: pointer;
+}
+
+.zb-dialog__way:has(:checked) {
+	border-color: var(--zb-accent);
+	box-shadow: 0 0 0 1px var(--zb-accent);
+}
+
+.zb-dialog__way input {
+	flex: none;
+	margin: 3px 0 0;
+}
+
+.zb-dialog__way :is(strong, small) {
+	display: block;
+}
+
+.zb-dialog__way small {
+	color: var(--zb-muted);
+	font-size: 12px;
+}
+
+.zb-dialog__note {
+	margin: 8px 0 0;
+	color: var(--zb-error);
+}
+
+.zb-dialog__actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 16px;
 }
 
 /* The menu of a layer, on a right click: smaller, beside the pointer. */
@@ -880,6 +989,180 @@
 	color: var(--zb-accent);
 }
 
+/* A design of a whole header, footer or page is clicked, never dragged. */
+.zb-template__add.is-whole {
+	cursor: pointer;
+}
+
+.zb-browse {
+	justify-content: center;
+	width: 100%;
+	margin-bottom: 10px;
+}
+
+/* ---------- the items of a menu, in the options ---------- */
+.zb-menu-items {
+	margin-bottom: 18px;
+}
+
+.zb-menu-items > details {
+	margin-bottom: 6px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
+}
+
+.zb-menu-items summary {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 38px;
+	padding: 6px 10px;
+	border-radius: inherit;
+	cursor: pointer;
+}
+
+.zb-menu-items summary > .zb-ui-icon {
+	margin-inline-start: auto;
+	color: var(--zb-muted);
+}
+
+.zb-menu-items__tag {
+	padding: 1px 8px;
+	border-radius: 99px;
+	background: var(--zb-accent-soft);
+	color: var(--zb-accent);
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.zb-menu-items > details > :not(summary) {
+	margin-inline: 10px;
+}
+
+.zb-menu-items > details > .zb-btn {
+	margin-bottom: 12px;
+}
+
+/* ---------- the designs library ---------- */
+.zb-library {
+	width: min(1320px, calc(100vw - 48px));
+	max-width: none;
+	height: calc(100vh - 48px);
+	max-height: none;
+	padding: 0;
+	border: 0;
+	border-radius: 14px;
+	background: var(--zb-panel);
+	box-shadow: 0 24px 64px -12px rgb(24 24 27 / 35%);
+	color: var(--zb-text);
+	overflow: hidden;
+}
+
+.zb-library[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.zb-library::backdrop {
+	background: rgb(24 24 27 / 45%);
+}
+
+.zb-library__head {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 12px 12px 24px;
+	border-bottom: 1px solid var(--zb-border);
+}
+
+.zb-library__head h2 {
+	margin: 0;
+	font-size: 18px;
+}
+
+.zb-library__note {
+	flex: 1;
+	margin: 0;
+	color: var(--zb-muted);
+}
+
+.zb-library__body {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+}
+
+.zb-library__groups {
+	flex: none;
+	width: 236px;
+	padding: 12px;
+	border-inline-end: 1px solid var(--zb-border);
+	overflow-y: auto;
+}
+
+.zb-library__group {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	min-height: 38px;
+	padding: 6px 10px;
+	border: 0;
+	border-radius: 8px;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.zb-library__group > .zb-ui-icon {
+	color: var(--zb-muted);
+}
+
+.zb-library__group small {
+	margin-inline-start: auto;
+	color: var(--zb-muted);
+	font-size: 12px;
+}
+
+.zb-library__group:hover {
+	background: var(--zb-control-hover-bg);
+}
+
+.zb-library__group[aria-current="true"] {
+	background: var(--zb-accent-soft);
+	color: var(--zb-accent);
+	font-weight: 500;
+}
+
+.zb-library__group[aria-current="true"] > :is(.zb-ui-icon, small) {
+	color: inherit;
+}
+
+.zb-library__view {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	background: #eef0f3;
+	overflow: hidden;
+}
+
+.zb-library__view iframe {
+	border: 0;
+	transform-origin: 0 0;
+	transition: opacity .15s ease;
+}
+
+[dir="rtl"] .zb-library__view iframe {
+	transform-origin: 100% 0;
+}
+
+.zb-library__view.is-loading iframe {
+	opacity: 0;
+}
+
 /* ---------- layers ---------- */
 /* What a single post or product template is shown with; opens a list with a search. */
 .zb-sample {
@@ -1301,6 +1584,11 @@ button.zb-layer__toggle:hover {
 	gap: 6px;
 }
 
+/* Buttons for what is chosen in the field above them. */
+.zb-field__tools {
+	margin-block: 8px 6px;
+}
+
 .zb-inspector__head {
 	gap: 10px;
 	font-size: 17px;
@@ -1522,6 +1810,83 @@ button.zb-layer__toggle:hover {
 	color: #fff;
 }
 
+/* Nine spots on a small picture of the container. */
+.zb-choices--spots {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 2px;
+	width: 108px;
+	padding: 4px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
+}
+
+.zb-choices--spots > .zb-choice {
+	position: relative;
+	min-height: 26px;
+	padding: 0;
+	border-color: transparent;
+}
+
+.zb-choices--spots > .zb-choice::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	width: 6px;
+	height: 6px;
+	margin: auto;
+	border-radius: 50%;
+	background: currentColor;
+	opacity: .45;
+}
+
+.zb-choices--spots > .zb-choice[aria-pressed="true"]::before {
+	opacity: 1;
+}
+
+.zb-choices--spots > .zb-choice > span {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Display conditions: each box is met as a whole, and one box is enough. */
+.zb-when,
+.zb-when__group {
+	display: grid;
+	gap: 8px;
+}
+
+.zb-when__group {
+	padding: 8px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+}
+
+.zb-when__check {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 6px;
+}
+
+.zb-when__check + .zb-when__check {
+	padding-top: 8px;
+	border-top: 1px solid var(--zb-control-border);
+}
+
+.zb-when__check > :nth-child(n + 3) {
+	grid-column: 1 / -1;
+}
+
+.zb-when__or {
+	color: var(--zb-muted);
+	text-align: center;
+}
+
 /* The icon picker: the chosen icon, then a panel of the whole set. */
 .zb-icon-pick {
 	display: inline-flex;
@@ -1578,6 +1943,25 @@ button.zb-layer__toggle:hover {
 	margin-bottom: 8px;
 }
 
+.zb-icon-picker__own {
+	flex-wrap: wrap;
+}
+
+.zb-icon-picker__said:empty {
+	display: none;
+}
+
+.zb-icon-picker__more {
+	width: 100%;
+	margin-top: 8px;
+}
+
+/* Three thousand icons: only the groups in view are laid out. */
+.zb-icon-picker__group {
+	content-visibility: auto;
+	contain-intrinsic-block-size: auto 400px;
+}
+
 .zb-icon-picker__heading {
 	display: block;
 	margin: 6px 0 4px;
@@ -1615,13 +1999,15 @@ button.zb-layer__toggle:hover {
 	color: #fff;
 }
 
-.zb-icon-pick svg,
-.zb-icon-picker__icon svg {
+.zb-icon-pick :is(svg, img),
+.zb-icon-picker__icon :is(svg, img) {
 	width: 22px;
 	height: 22px;
+	object-fit: contain;
 }
 
-.zb-icon-picker__empty {
+.zb-icon-picker__empty,
+.zb-icon-picker__said:not(:empty) {
 	margin: 4px 0;
 	color: var(--zb-muted);
 }
@@ -1682,7 +2068,7 @@ button.zb-layer__toggle:hover {
 	border: 1px solid rgb(24 24 27 / 22%);
 	border-radius: 50%;
 	background:
-		linear-gradient(var(--zb-chip, transparent) 0 0),
+		var(--zb-chip, none),
 		repeating-conic-gradient(#d4d4d8 0 25%, #fff 0 50%) 0 0 / 8px 8px;
 }
 
@@ -1760,7 +2146,8 @@ button.zb-layer__toggle:hover {
 	font-weight: 600;
 }
 
-.zb-picker__more {
+/* A quiet way to somewhere else: the site styles from the picker or from an element. */
+.zb-more {
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
@@ -1776,13 +2163,63 @@ button.zb-layer__toggle:hover {
 	cursor: pointer;
 }
 
-.zb-picker__more:hover > span:last-child {
+.zb-more:hover > span:last-child {
 	text-decoration: underline;
 }
 
-.zb-picker__more .zb-ui-icon {
+.zb-more .zb-ui-icon {
 	width: 16px;
 	height: 16px;
+}
+
+.zb-picker :is(.zb-picker__kind, .zb-swatches, .zb-choices, .zb-field) {
+	margin-bottom: 12px;
+}
+
+/* A gradient: how it looks, then its colours, each with its place. The chosen one is changed below. */
+.zb-gradient__bar {
+	display: block;
+	height: 28px;
+	margin-bottom: 10px;
+	border: 1px solid rgb(24 24 27 / 22%);
+	border-radius: 8px;
+	background:
+		var(--zb-chip, none),
+		repeating-conic-gradient(#d4d4d8 0 25%, #fff 0 50%) 0 0 / 8px 8px;
+}
+
+.zb-gradient__stops {
+	display: grid;
+	gap: 4px;
+	margin: 10px 0 12px;
+}
+
+.zb-gradient__stop {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.zb-gradient__pick {
+	display: grid;
+	flex: 1 1 auto;
+	align-items: center;
+	min-height: var(--zb-control-height);
+	padding: 5px 8px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
+	cursor: pointer;
+}
+
+.zb-gradient__pick[aria-pressed="true"] {
+	border-color: var(--zb-accent);
+	box-shadow: var(--zb-control-ring);
+}
+
+.zb-gradient__pick > .zb-chip {
+	width: 100%;
+	border-radius: 6px;
 }
 
 /* Any colour: how strong it is from left to right, how light from bottom to top. */
@@ -1907,6 +2344,44 @@ button.zb-layer__toggle:hover {
 }
 
 /* Ready-made looks: a tile each, drawn in the colours the look sets. */
+/* What a new element can start as. */
+.zb-starts {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+}
+
+.zb-start {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 40px;
+	padding: 6px 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: 6px;
+	background: #fff;
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.zb-start svg {
+	flex: none;
+	width: 18px;
+	height: 18px;
+	opacity: .7;
+}
+
+.zb-start:hover,
+.zb-start[aria-pressed="true"] {
+	border-color: var(--zb-accent);
+}
+
+.zb-start[aria-pressed="true"] {
+	box-shadow: 0 0 0 1px var(--zb-accent);
+}
+
 .zb-presets {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1983,17 +2458,26 @@ button.zb-layer__toggle:hover {
 	grid-column: 1 / -1;
 }
 
+/* A second control under the first, such as the answer a field waits for. */
+.zb-second {
+	margin-top: 8px;
+}
+
 .zb-range__value {
 	text-align: end;
 	font-size: 13px;
 	font-variant-numeric: tabular-nums;
 }
 
-/* Four sides of one value: top, right, bottom, left. */
+/* The sides of one value: top, right, bottom, left, or only above and below. */
 .zb-sides {
 	display: grid;
 	grid-template-columns: repeat(4, 1fr);
 	gap: 4px;
+}
+
+.zb-sides--two {
+	grid-template-columns: repeat(2, 1fr);
 }
 
 .zb-sides input {
@@ -2052,7 +2536,9 @@ button.zb-layer__toggle:hover {
 .zb-hex:focus,
 .zb-percent:focus,
 .zb-element:focus-visible,
-.zb-template__add:focus-visible {
+.zb-template__add:focus-visible,
+.zb-library__group:focus-visible,
+.zb-menu-items summary:focus-visible {
 	outline: 2px solid transparent;
 	outline-offset: 0;
 	border-color: var(--zb-accent);
@@ -2206,6 +2692,109 @@ button.zb-layer__toggle:hover {
 	flex: 1 1 auto;
 	min-width: 0;
 	padding-inline: 6px;
+}
+
+.zb-styles__heading {
+	margin: 20px 0 8px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+/* Rows that lead further in: the screens of the panel and the elements. */
+.zb-rows {
+	display: grid;
+	gap: 4px;
+	margin-top: 12px;
+}
+
+.zb-row {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 40px;
+	padding: 6px 10px;
+	border: 1px solid var(--zb-control-border);
+	border-radius: var(--zb-control-radius);
+	background: var(--zb-control-bg);
+	color: inherit;
+	font: inherit;
+	text-align: start;
+	cursor: pointer;
+}
+
+.zb-row:hover {
+	border-color: var(--zb-control-border-hover);
+	background: var(--zb-control-hover-bg);
+}
+
+.zb-row__label {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.zb-row__mark {
+	min-width: 20px;
+	padding: 0 6px;
+	border-radius: 10px;
+	background: var(--zb-accent-soft);
+	color: var(--zb-accent);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 20px;
+	text-align: center;
+}
+
+/* A colour of the palette and, beside it, letters in the colour they have on it. */
+.zb-palette__row {
+	display: flex;
+	gap: 6px;
+}
+
+.zb-palette__row > .zb-inline {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.zb-letters {
+	flex: none;
+	width: 44px;
+	height: var(--zb-control-height);
+	padding: 0;
+	border: 1px solid rgb(24 24 27 / 22%);
+	border-radius: var(--zb-control-radius);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.zb-own {
+	display: grid;
+	gap: 6px;
+}
+
+.zb-own input[type="text"] {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.zb-own__add {
+	width: 100%;
+}
+
+/* Changes wait there that are not saved. */
+.zb-styles-toggle.has-changes {
+	position: relative;
+}
+
+.zb-styles-toggle.has-changes::after {
+	position: absolute;
+	width: 8px;
+	height: 8px;
+	inset-block-start: 5px;
+	inset-inline-end: 5px;
+	border-radius: 50%;
+	background: var(--zb-accent);
+	content: "";
 }
 
 .zb-styles__more {

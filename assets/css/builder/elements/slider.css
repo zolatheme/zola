@@ -1,0 +1,603 @@
+/*
+ * Zola Builder: Slider, and the lists shown as one (inc/builder/slides.php).
+ * Loaded only on pages where something slides.
+ */
+.zola-el-slider {
+	--zb-per: initial;
+	--zb-per-t: initial;
+	--zb-per-m: initial;
+	--zb-slider-gap: initial;
+	--zb-slider-gap-t: initial;
+	--zb-slider-gap-m: initial;
+	--zb-slider-peek: initial;
+	--zb-slider-peek-t: initial;
+	--zb-slider-peek-m: initial;
+	--zb-slider-height: initial;
+	--zb-slider-height-t: initial;
+	--zb-slider-height-m: initial;
+	--zb-arrow-icon: initial;
+	--zb-arrow-size: initial;
+	--zb-arrow-color: initial;
+	--zb-arrow-bg: initial;
+	--zb-dot-on: initial;
+	--zb-dot-off: initial;
+	/* What this screen size uses. */
+	--zb-now-per: var(--zb-per, 1);
+	--zb-now-gap: var(--zb-slider-gap, 24px);
+	--zb-now-peek: var(--zb-slider-peek, 0px);
+	--zb-now-height: var(--zb-slider-height, 420px);
+	position: relative;
+}
+
+@media (max-width: 782px) {
+	.zola-el-slider {
+		--zb-now-per: var(--zb-per-t, var(--zb-per, 1));
+		--zb-now-gap: var(--zb-slider-gap-t, var(--zb-slider-gap, 24px));
+		--zb-now-peek: var(--zb-slider-peek-t, var(--zb-slider-peek, 0px));
+		--zb-now-height: var(--zb-slider-height-t, var(--zb-slider-height, 420px));
+	}
+}
+
+/* One slide at a time on phones unless another number was chosen for them. */
+@media (max-width: 600px) {
+	.zola-el-slider {
+		--zb-now-per: var(--zb-per-m, 1);
+		--zb-now-gap: var(--zb-slider-gap-m, var(--zb-slider-gap-t, var(--zb-slider-gap, 24px)));
+		--zb-now-peek: var(--zb-slider-peek-m, var(--zb-slider-peek-t, var(--zb-slider-peek, 0px)));
+		--zb-now-height: var(--zb-slider-height-m, var(--zb-slider-height-t, var(--zb-slider-height, 420px)));
+	}
+}
+
+/* ---------- the strip ---------- */
+
+/* It snaps as it scrolls, with or without the script. The class is named twice to win over the list's own layout. */
+.zola-el-slider > .zola-el-slider__track.zola-el-slider__track {
+	display: flex;
+	gap: var(--zb-now-gap);
+	overflow-x: auto;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	scrollbar-width: none;
+}
+
+.zola-el-slider__track::-webkit-scrollbar {
+	display: none;
+}
+
+.zola-el-slider > .zola-el-slider__track > * {
+	flex: 0 0 calc((100% - (var(--zb-now-per) - 1) * var(--zb-now-gap)) / var(--zb-now-per));
+	min-width: 0;
+	margin: 0;
+	scroll-snap-align: start;
+}
+
+/* Cards keep their shadow, which the strip would cut off. */
+.zola-el-slider--list > .zola-el-slider__track.zola-el-slider__track {
+	margin-block: -20px;
+	padding-block: 20px;
+}
+
+.zola-el-slider--peek > .zola-el-slider__track.zola-el-slider__track {
+	padding-inline-end: var(--zb-now-peek);
+}
+
+.zola-el-slider--peek-both > .zola-el-slider__track.zola-el-slider__track {
+	padding-inline: var(--zb-now-peek);
+	scroll-padding-inline: var(--zb-now-peek);
+}
+
+.zola-el-slider--free > .zola-el-slider__track.zola-el-slider__track {
+	scroll-snap-type: none;
+}
+
+.zola-el-slider--dim.is-ready > .zola-el-slider__track > * {
+	transition: opacity .3s ease;
+}
+
+.zola-el-slider--dim.is-ready > .zola-el-slider__track > :not(.is-shown) {
+	opacity: .65;
+}
+
+.zola-el-slider.is-ready[data-drag] > .zola-el-slider__track {
+	cursor: grab;
+}
+
+.zola-el-slider.is-dragging > .zola-el-slider__track.zola-el-slider__track {
+	scroll-snap-type: none;
+	scroll-behavior: auto;
+	cursor: grabbing;
+	user-select: none;
+}
+
+.zola-el-slider.is-dragging > .zola-el-slider__track > * {
+	pointer-events: none;
+}
+
+/* Up and down: the arrows and dots move it; the wheel goes on scrolling the page. */
+.zola-el-slider--vertical > .zola-el-slider__track.zola-el-slider__track {
+	flex-direction: column;
+	height: var(--zb-now-height);
+	overflow: hidden auto;
+	scroll-snap-type: y mandatory;
+}
+
+.zola-el-slider--vertical > .zola-el-slider__track > * {
+	min-height: 0;
+	overflow: hidden;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.zola-el-slider--vertical.is-ready:has(> :is(.zola-el-slider__arrow, .zola-el-slider__controls)) > .zola-el-slider__track.zola-el-slider__track {
+		overflow: hidden;
+	}
+}
+
+.zola-el-slider--vertical.zola-el-slider--peek > .zola-el-slider__track.zola-el-slider__track {
+	padding-inline: 0;
+	padding-block-end: var(--zb-now-peek);
+}
+
+.zola-el-slider--vertical.zola-el-slider--peek-both > .zola-el-slider__track.zola-el-slider__track {
+	padding-block: var(--zb-now-peek);
+	scroll-padding: var(--zb-now-peek) 0;
+}
+
+/* Fading: every slide in one place, the current one on top. With no script the strip stays a strip. */
+.has-js .zola-el-slider--fade > .zola-el-slider__track.zola-el-slider__track {
+	display: grid;
+	overflow: hidden;
+	touch-action: pan-y;
+}
+
+.has-js .zola-el-slider--fade > .zola-el-slider__track > * {
+	grid-area: 1 / 1;
+	opacity: 0;
+	visibility: hidden;
+	transition: opacity .6s ease, visibility 0s .6s;
+}
+
+.has-js .zola-el-slider--fade > .zola-el-slider__track > .is-current {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity .6s ease, visibility 0s;
+}
+
+/* ---------- a slide ---------- */
+.zola-el-slide {
+	--zb-slide-pad: initial;
+	--zb-slide-pad-t: initial;
+	--zb-slide-pad-m: initial;
+	--zb-slide-min: initial;
+	--zb-slide-min-t: initial;
+	--zb-slide-min-m: initial;
+	display: flex;
+	min-height: var(--zb-slide-min, 0);
+	padding: var(--zb-slide-pad, 0);
+}
+
+.zola-el-slide--v-center {
+	align-items: center;
+}
+
+.zola-el-slide--v-bottom {
+	align-items: end;
+}
+
+.zola-el-slide__inner {
+	width: 100%;
+	min-width: 0;
+}
+
+@media (max-width: 782px) {
+	.zola-el-slide {
+		min-height: var(--zb-slide-min-t, var(--zb-slide-min, 0));
+		padding: var(--zb-slide-pad-t, var(--zb-slide-pad, 0));
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-slide {
+		min-height: var(--zb-slide-min-m, var(--zb-slide-min-t, var(--zb-slide-min, 0)));
+		padding: var(--zb-slide-pad-m, var(--zb-slide-pad-t, var(--zb-slide-pad, 0)));
+	}
+}
+
+/* ---------- arrows ---------- */
+.zola-el-slider__arrow {
+	--arrow: var(--zb-arrow-size, 40px);
+	z-index: 2;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	width: var(--arrow);
+	height: var(--arrow);
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: var(--zb-arrow-bg, rgb(255 255 255 / 92%));
+	box-shadow: 0 1px 6px rgb(0 0 0 / 18%);
+	color: var(--zb-arrow-color, #1f2937);
+	cursor: pointer;
+}
+
+/* The buttons do nothing without the script, so they only show with it. */
+.has-js :is(.zola-el-slider__arrow, .zola-el-slider__controls) {
+	display: flex;
+}
+
+.zola-el-slider__arrow[disabled] {
+	opacity: .35;
+	cursor: default;
+}
+
+/* An angle: two sides of a square, turned. */
+.zola-el-slider__arrow::before {
+	content: "";
+	flex: none;
+	width: calc(var(--arrow) / 4);
+	height: calc(var(--arrow) / 4);
+	border: solid currentColor;
+	border-width: 2px 0 0 2px;
+}
+
+.zola-el-slider__arrow--prev::before { transform: translateX(15%) rotate(-45deg); }
+.zola-el-slider__arrow--next::before { transform: translateX(-15%) rotate(135deg); }
+[dir="rtl"] .zola-el-slider__arrow--prev::before { transform: translateX(-15%) rotate(135deg); }
+[dir="rtl"] .zola-el-slider__arrow--next::before { transform: translateX(15%) rotate(-45deg); }
+.zola-el-slider--vertical > .zola-el-slider__arrow--prev.zola-el-slider__arrow--prev::before { transform: translateY(15%) rotate(45deg); }
+.zola-el-slider--vertical > .zola-el-slider__arrow--next.zola-el-slider__arrow--next::before { transform: translateY(-15%) rotate(225deg); }
+
+/* An arrow from the icon set, which points right. */
+.zola-el-slider[style*="--zb-arrow-icon"] > .zola-el-slider__arrow::before {
+	width: calc(var(--arrow) / 2);
+	height: calc(var(--arrow) / 2);
+	border: 0;
+	background: currentColor;
+	-webkit-mask: var(--zb-arrow-icon) center / contain no-repeat;
+	mask: var(--zb-arrow-icon) center / contain no-repeat;
+}
+
+.zola-el-slider[style*="--zb-arrow-icon"] > .zola-el-slider__arrow--prev::before,
+[dir="rtl"] .zola-el-slider[style*="--zb-arrow-icon"] > .zola-el-slider__arrow--next::before { transform: rotate(180deg); }
+.zola-el-slider[style*="--zb-arrow-icon"] > .zola-el-slider__arrow--next::before,
+[dir="rtl"] .zola-el-slider[style*="--zb-arrow-icon"] > .zola-el-slider__arrow--prev::before { transform: none; }
+.zola-el-slider--vertical[style*="--zb-arrow-icon"] > .zola-el-slider__arrow--prev.zola-el-slider__arrow--prev::before { transform: rotate(-90deg); }
+.zola-el-slider--vertical[style*="--zb-arrow-icon"] > .zola-el-slider__arrow--next.zola-el-slider__arrow--next::before { transform: rotate(90deg); }
+
+/* What is behind the arrow. */
+.zola-el-slider--arrows-square > .zola-el-slider__arrow {
+	border-radius: 6px;
+}
+
+.zola-el-slider--arrows-outline > .zola-el-slider__arrow {
+	border: 1px solid currentColor;
+	background: none;
+	box-shadow: none;
+	color: var(--zb-arrow-color, inherit);
+}
+
+.zola-el-slider--arrows-plain > .zola-el-slider__arrow {
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--zb-arrow-color, inherit);
+}
+
+.zola-el-slider--arrows-bar > .zola-el-slider__arrow {
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/*
+ * The slider is a grid with a cell for each part. Over the edges, the arrows
+ * share the cell of the slides.
+ */
+.zola-el-slider {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+}
+
+.zola-el-slider--arrows-over > :is(.zola-el-slider__track, .zola-el-slider__arrow) { grid-area: 1 / 1; }
+.zola-el-slider--arrows-over > .zola-el-slider__arrow { margin-inline: 8px; }
+.zola-el-slider--arrows-over > .zola-el-slider__arrow--next { justify-self: end; }
+
+.zola-el-slider--vertical.zola-el-slider--arrows-over > .zola-el-slider__arrow {
+	align-self: start;
+	justify-self: center;
+	margin-block: 8px;
+}
+
+.zola-el-slider--vertical.zola-el-slider--arrows-over > .zola-el-slider__arrow--next { align-self: end; }
+
+.zola-el-slider--arrows-bar.zola-el-slider--arrows-over:not(.zola-el-slider--vertical) > .zola-el-slider__arrow {
+	align-self: stretch;
+	height: auto;
+	margin-inline: 0;
+}
+
+.zola-el-slider:is(.zola-el-slider--arrows-top, .zola-el-slider--arrows-corner) > :is(.zola-el-slider__track, .zola-el-slider__controls) {
+	grid-column: 1 / -1;
+}
+
+.zola-el-slider--arrows-beside {
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	column-gap: 16px;
+}
+
+.zola-el-slider--arrows-beside > .zola-el-slider__arrow--prev { grid-area: 1 / 1; }
+.zola-el-slider--arrows-beside > .zola-el-slider__track { grid-area: 1 / 2; }
+.zola-el-slider--arrows-beside > .zola-el-slider__arrow--next { grid-area: 1 / 3; }
+.zola-el-slider--arrows-beside > .zola-el-slider__controls { grid-area: 2 / 2; }
+
+.zola-el-slider--arrows-beside.zola-el-slider--arrows-bar > .zola-el-slider__arrow {
+	align-self: stretch;
+	height: auto;
+}
+
+.zola-el-slider--vertical.zola-el-slider--arrows-beside {
+	grid-template-columns: minmax(0, 1fr);
+	row-gap: 12px;
+	justify-items: center;
+}
+
+.zola-el-slider--vertical.zola-el-slider--arrows-beside > .zola-el-slider__track { grid-area: 2 / 1; width: 100%; }
+.zola-el-slider--vertical.zola-el-slider--arrows-beside > .zola-el-slider__arrow--next { grid-area: 3 / 1; }
+.zola-el-slider--vertical.zola-el-slider--arrows-beside > .zola-el-slider__controls { grid-area: 4 / 1; }
+
+.zola-el-slider--arrows-top {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	gap: 16px 8px;
+}
+
+.zola-el-slider--arrows-top > .zola-el-slider__arrow--prev { grid-area: 1 / 2; }
+.zola-el-slider--arrows-top > .zola-el-slider__arrow--next { grid-area: 1 / 3; }
+.zola-el-slider--arrows-top > .zola-el-slider__track { grid-row: 2; }
+.zola-el-slider--arrows-top > .zola-el-slider__controls { margin-block-start: 0; }
+
+.zola-el-slider--arrows-under {
+	grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+	gap: 16px 12px;
+}
+
+.zola-el-slider--arrows-under > .zola-el-slider__track { grid-area: 1 / 1 / 2 / -1; }
+.zola-el-slider--arrows-under > .zola-el-slider__arrow--prev { grid-area: 2 / 2; }
+.zola-el-slider--arrows-under > .zola-el-slider__controls { grid-area: 2 / 3; margin-block-start: 0; }
+.zola-el-slider--arrows-under > .zola-el-slider__arrow--next { grid-area: 2 / 4; }
+
+.zola-el-slider--arrows-corner {
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	column-gap: 8px;
+}
+
+.zola-el-slider--arrows-corner > .zola-el-slider__track { grid-row: 1; }
+
+.zola-el-slider--arrows-corner > .zola-el-slider__arrow {
+	align-self: end;
+	margin-block-end: 16px;
+}
+
+.zola-el-slider--arrows-corner > .zola-el-slider__arrow--prev { grid-area: 1 / 2; }
+.zola-el-slider--arrows-corner > .zola-el-slider__arrow--next { grid-area: 1 / 3; margin-inline-end: 16px; }
+
+@media (hover: hover) {
+	.zola-el-slider--arrows-hover > .zola-el-slider__arrow {
+		opacity: 0;
+		transition: opacity .2s ease;
+	}
+
+	.zola-el-slider--arrows-hover:is(:hover, :focus-within) > .zola-el-slider__arrow:not([disabled]) {
+		opacity: 1;
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-slider--arrows-beside {
+		column-gap: 8px;
+	}
+
+	.zola-el-slider--arrows-beside > .zola-el-slider__arrow {
+		--arrow: min(var(--zb-arrow-size, 40px), 32px);
+	}
+}
+
+/* ---------- dots and the pause button ---------- */
+.zola-el-slider__controls {
+	--on: var(--zb-dot-on, var(--zola-accent, #2563eb));
+	--off: var(--zb-dot-off, var(--zola-line, #d9dce3));
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-block-start: 16px;
+}
+
+.zola-el-slider__dots {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+}
+
+/* A small dot on a target big enough for a finger (24px). */
+.zola-el-slider__dot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+.zola-el-slider__dot[hidden] {
+	display: none;
+}
+
+.zola-el-slider__dot::before {
+	content: "";
+	width: 10px;
+	height: 10px;
+	border-radius: 5px;
+	background: var(--off);
+	transition: width .25s ease, background-color .25s ease;
+}
+
+.zola-el-slider__dot.is-active::before {
+	background: var(--on);
+}
+
+.zola-el-slider--dots-pill > .zola-el-slider__controls .zola-el-slider__dot.is-active {
+	width: 38px;
+}
+
+.zola-el-slider--dots-pill > .zola-el-slider__controls .zola-el-slider__dot.is-active::before {
+	width: 28px;
+}
+
+.zola-el-slider--dots-lines > .zola-el-slider__controls .zola-el-slider__dot {
+	width: 36px;
+}
+
+.zola-el-slider--dots-lines > .zola-el-slider__controls .zola-el-slider__dot::before {
+	width: 28px;
+	height: 3px;
+	border-radius: 2px;
+}
+
+/* One line from side to side: every part up to the current one is filled. */
+.zola-el-slider--dots-bar > .zola-el-slider__controls .zola-el-slider__dots {
+	flex: 1;
+	flex-wrap: nowrap;
+}
+
+.zola-el-slider--dots-bar > .zola-el-slider__controls .zola-el-slider__dot {
+	flex: 1;
+	border-radius: 0;
+}
+
+.zola-el-slider--dots-bar > .zola-el-slider__controls .zola-el-slider__dot::before {
+	width: 100%;
+	height: 3px;
+	border-radius: 0;
+}
+
+.zola-el-slider--dots-bar > .zola-el-slider__controls .zola-el-slider__dot:has(~ .is-active)::before {
+	background: var(--on);
+}
+
+.zola-el-slider--dots-numbers > .zola-el-slider__controls {
+	counter-reset: zola-slide;
+}
+
+.zola-el-slider--dots-numbers > .zola-el-slider__controls .zola-el-slider__dot {
+	width: auto;
+	min-width: 32px;
+	height: 32px;
+	border-block-end: 2px solid transparent;
+	border-radius: 0;
+	color: var(--zb-dot-off, var(--zola-muted, #5f6673));
+	font: inherit;
+	font-size: 0.875rem;
+}
+
+.zola-el-slider--dots-numbers > .zola-el-slider__controls .zola-el-slider__dot::before {
+	content: counter(zola-slide);
+	counter-increment: zola-slide;
+	width: auto;
+	height: auto;
+	background: none;
+}
+
+.zola-el-slider--dots-numbers > .zola-el-slider__controls .zola-el-slider__dot.is-active {
+	border-block-end-color: var(--on);
+	color: var(--zb-dot-on, inherit);
+	font-weight: 700;
+}
+
+.zola-el-slider__count {
+	margin: 0;
+	color: var(--zb-dot-off, inherit);
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.zola-el-slider__now {
+	color: var(--zb-dot-on, inherit);
+	font-weight: 700;
+}
+
+/* Over the slides: light, with a shade that keeps them seen on a light picture. */
+.zola-el-slider--dots-over > .zola-el-slider__controls {
+	--on: var(--zb-dot-on, #fff);
+	--off: var(--zb-dot-off, rgb(255 255 255 / 60%));
+	position: absolute;
+	inset-inline: 16px;
+	inset-block-end: 16px;
+	z-index: 2;
+	margin: 0;
+	color: #fff;
+	filter: drop-shadow(0 0 2px rgb(0 0 0 / 45%));
+	pointer-events: none;
+}
+
+.zola-el-slider--dots-over > .zola-el-slider__controls > * {
+	pointer-events: auto;
+}
+
+.zola-el-slider--dots-over.zola-el-slider--dots-numbers > .zola-el-slider__controls .zola-el-slider__dot {
+	color: var(--zb-dot-off, #fff);
+}
+
+/* Beside an upright slider the dots stand in a column. */
+.zola-el-slider--vertical.zola-el-slider--dots-over > .zola-el-slider__controls {
+	inset: 0 12px 0 auto;
+	flex-direction: column;
+}
+
+.zola-el-slider--vertical.zola-el-slider--dots-over:not(.zola-el-slider--dots-bar) > .zola-el-slider__controls .zola-el-slider__dots {
+	flex-direction: column;
+}
+
+.zola-el-slider__pause {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	cursor: pointer;
+}
+
+/* Two bars while it is moving, a triangle once it is paused. */
+.zola-el-slider__pause::before {
+	content: "";
+	width: 8px;
+	height: 10px;
+	border-inline: 3px solid currentColor;
+}
+
+.zola-el-slider__pause[aria-pressed="true"]::before {
+	width: 0;
+	height: 0;
+	border-block: 5px solid transparent;
+	border-inline-start: 8px solid currentColor;
+	border-inline-end: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zola-el-slider > .zola-el-slider__track.zola-el-slider__track {
+		scroll-behavior: auto;
+	}
+
+	.has-js .zola-el-slider--fade > .zola-el-slider__track > *,
+	.zola-el-slider__dot::before {
+		transition: none;
+	}
+}

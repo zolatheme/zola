@@ -80,6 +80,29 @@
 			status.classList.toggle('is-sent', sent);
 			status.classList.toggle('is-error', ! sent);
 		};
+
+		/* Fields that wait for the answer to one before them, in the order they come. */
+		var waiting = Array.prototype.slice.call(form.querySelectorAll('[data-when]'));
+		var ask = function () {
+			waiting.forEach(function (field) {
+				var number = field.getAttribute('data-when');
+				var wanted = field.getAttribute('data-is');
+				var asked = Array.prototype.some.call(form.querySelectorAll('[name="field_' + number + '"], [name="field_' + number + '[]"]'), function (control) {
+					var given = ! control.disabled && ( ! /^(radio|checkbox)$/.test(control.type) || control.checked) ? control.value.trim() : '';
+					return wanted ? wanted === given : !! given;
+				});
+				field.hidden = ! asked;
+				field.querySelectorAll('[name]').forEach(function (control) {
+					control.disabled = ! asked;
+					control.required = asked && control.hasAttribute('data-required');
+				});
+			});
+		};
+		if (waiting.length) {
+			form.addEventListener('input', ask);
+			ask();
+		}
+
 		form.addEventListener('submit', function (event) {
 			event.preventDefault();
 			if ('true' === button.getAttribute('aria-busy')) {
@@ -91,9 +114,14 @@
 					return response.json();
 				})
 				.then(function (answer) {
+					if (answer.goto) {
+						window.location.assign(answer.goto);
+						return;
+					}
 					show(answer.message || '', !! answer.ok);
 					if (answer.ok) {
 						form.reset();
+						ask();
 					}
 				})
 				.catch(function () {

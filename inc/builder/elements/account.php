@@ -141,36 +141,3 @@ function zola_builder_render_account_content(): string {
 	echo '</div>';
 	return '<div class="zola-el-account-content">' . ob_get_clean() . '</div>';
 }
-
-/** Ready-made account pages, under "Account page" in the Sections tab. */
-function zola_builder_account_ready_sections( array $sections ): array {
-	if ( ! zola_builder_has_shop() ) {
-		return $sections;
-	}
-	$sections['account-side'] = array(
-		'title' => __( 'Menu beside the content', 'zola' ),
-		'icon'  => 'layout-sidebar-right',
-		'group' => 'account',
-		'tree'  => zola_builder_part( 'section', array(), array(
-			zola_builder_part( 'account', array(), array(
-				zola_builder_part( 'row', array( 'gap' => '56px', 'gap_t' => '32px', 'gap_m' => '24px' ), array(
-					zola_builder_part( 'col', array( 'span' => '3', 'span_t' => '12' ), array( zola_builder_part( 'account_navigation' ) ) ),
-					zola_builder_part( 'col', array( 'span' => '9', 'span_t' => '12' ), array( zola_builder_part( 'account_content' ) ) ),
-				) ),
-			) ),
-		) ),
-	);
-	$sections['account-tabs'] = array(
-		'title' => __( 'Menu as tabs above the content', 'zola' ),
-		'icon'  => 'layout-rows',
-		'group' => 'account',
-		'tree'  => zola_builder_part( 'section', array( 'width' => 'content' ), array(
-			zola_builder_part( 'account', array(), array(
-				zola_builder_part( 'account_navigation', array( 'layout' => 'tabs' ) ),
-				zola_builder_part( 'account_content', array( 'mt' => '32px' ) ),
-			) ),
-		) ),
-	);
-	return $sections;
-}
-add_filter( 'zola_builder_ready_sections', 'zola_builder_account_ready_sections', 12 );

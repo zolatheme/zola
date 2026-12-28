@@ -51,7 +51,9 @@
 }
 
 .zola-popup__body {
-	padding: clamp(24px, 4vw, 40px);
+	--zola-popup-space: clamp(24px, 4vw, 40px);
+
+	padding: var(--zola-popup-space);
 }
 
 .zola-popup__body > :first-child {
@@ -60,6 +62,20 @@
 
 .zola-popup__body > :last-child {
 	margin-block-end: 0;
+}
+
+/* A section with a background or a picture fills the popup to its edges. */
+.zola-popup__body > .zola-el-section:is(.zola-el-media, [style*="background"]) {
+	margin-inline: calc(var(--zola-popup-space) * -1);
+	padding-inline: var(--zola-popup-space);
+}
+
+.zola-popup__body > .zola-el-section:first-child:is(.zola-el-media, [style*="background"]) {
+	margin-block-start: calc(var(--zola-popup-space) * -1);
+}
+
+.zola-popup__body > .zola-el-section:last-child:is(.zola-el-media, [style*="background"]) {
+	margin-block-end: calc(var(--zola-popup-space) * -1);
 }
 
 .zola-popup__close {
@@ -74,8 +90,8 @@
 	margin: 8px 8px -48px 0;
 	border: 0;
 	border-radius: 50%;
-	background: rgb(255 255 255 / .85);
-	color: var(--zola-ink);
+	background: color-mix(in srgb, var(--zola-paper) 85%, transparent);
+	color: var(--zola-text);
 	font-size: 1.25rem;
 	cursor: pointer;
 }
@@ -83,7 +99,7 @@
 .zola-popup__close:hover,
 .zola-popup__close:focus-visible {
 	background: var(--zola-ink);
-	color: var(--zola-paper);
+	color: var(--zola-on-ink, #fff);
 }
 
 [dir="rtl"] .zola-popup__close {

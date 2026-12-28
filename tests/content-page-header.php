@@ -23,6 +23,8 @@ $ph_cases = array(
 	'a background picture asks for light text'               => array( '[zola_section bg_image="12"][/zola_section]', 'light' ),
 	'a light overlay over a picture asks for dark text'      => array( '[zola_section bg_image="12" overlay="#ffffff" overlay_opacity="70"][/zola_section]', 'dark' ),
 	'a theme colour is read too'                             => array( '[zola_section bg="global:ink"][/zola_section]', zola_page_header_lightness( 'global:ink' ) < 0.4 ? 'light' : 'dark' ),
+	'a dark gradient asks for light text'                    => array( '[zola_section bg="linear-gradient(135deg, #101828 0%, #1e3a8a 100%)"][/zola_section]', 'light' ),
+	'a background video asks for light text'                 => array( '[zola_section bg_video="https://example.com/a.mp4"][/zola_section]', 'light' ),
 	'a slider is read from its first slide'                  => array( '[zola_slider][zola_slide bg="#111827"][/zola_slide][zola_slide bg="#ffffff"][/zola_slide][/zola_slider]', 'light' ),
 	'a section with no background says nothing'              => array( '[zola_section][zola_heading]Hi[/zola_heading][/zola_section]', '' ),
 );

@@ -101,7 +101,7 @@ zola_check( 'html: someone allowed to post any HTML keeps their code; comments g
 zola_check( 'html: anyone else gets it cleaned the way WordPress cleans posts', ! str_contains( $cleaned, '<script' ) && str_contains( $cleaned, '<div id="a">x</div>' ), $cleaned );
 $out = $html( '[zola_html]<div id="a">x</div>[/zola_html]' );
 zola_check( 'html: the code is printed as it was stored', '<div class="zola-el-html"><div id="a">x</div></div>' === trim( $out ), $out );
-$out = zola_builder_mark_element( '<div class="zola-el-html">x</div>', array( 'id' => 'n1', 'tag' => 'zola_html', 'atts' => array(), 'content' => 'x', 'children' => array() ), $element );
+$out = zola_builder_mark_element( '<div class="zola-el-html">x</div>', array( 'id' => 'n1', 'tag' => 'zola_html', 'atts' => array(), 'content' => 'x', 'children' => array() ), $element, true );
 zola_check( 'html: it is never edited in place on the page', str_contains( $out, 'data-zb-id="n1"' ) && ! str_contains( $out, 'data-zb-inline' ), $out );
 
 // Video Button.

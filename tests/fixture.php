@@ -125,16 +125,25 @@ switch ( $command ) {
 	case 'meta':
 		echo wp_json_encode( get_post_meta( $page, $argv[3] ?? '', true ) );
 		break;
+	case 'draft':
+		// An empty draft page, as "Add a page" in the editor makes it.
+		wp_set_current_user( (int) get_user_by( 'login', ZOLA_TEST_LOGIN )?->ID );
+		$id = zola_builder_create( 'page', $argv[2] ?? 'Draft' );
+		echo wp_json_encode( array( 'id' => $id, 'builder' => zola_builder_launch_url( $id ) ) );
+		break;
+	case 'status':
+		echo get_post_status( $page );
+		break;
+	case 'manage':
+		// What an administrator has in the editor besides, for a browser test that answers those requests itself.
+		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
+		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
+		echo wp_json_encode( array( 'manage' => true, 'documents' => zola_builder_documents_for_ui( get_post( $page ) ), 'front' => zola_builder_front_for_ui( get_post( $page ) ) ) );
+		break;
 	case 'publish':
 		// wp_publish_post() would leave the address empty.
 		wp_update_post( array( 'ID' => $page, 'post_status' => 'publish', 'post_name' => 'zola-builder-test' ) );
 		echo get_permalink( $page );
-		break;
-	case 'styles':
-		// The site styles panel as an administrator gets it, for a browser test that never saves them.
-		$admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
-		wp_set_current_user( (int) ( $admins[0] ?? 0 ) );
-		echo wp_json_encode( zola_builder_styles_for_ui() );
 		break;
 	case 'translate':
 		// Interface text in the site's language, so the browser checks pass on a translated site.

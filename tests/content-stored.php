@@ -55,7 +55,7 @@ zola_check( 'stored: WordPress reads it as one block and writes it back untouche
 // Every element with every option, on every screen.
 $sample = static function ( array $field ) {
 	$choices = array_map( 'strval', array_keys( $field['choices'] ?? array() ) );
-	$values  = array( 'toggle' => empty( $field['default'] ) ? '1' : '', 'number' => (string) max( 7, (int) ( $field['min'] ?? 0 ) ), 'select' => end( $choices ), 'color' => 'global:accent/40', 'length' => '1.5rem', 'sides' => '1px 2px', 'image' => '12', 'images' => '12,7', 'url' => 'https://example.com/ก?a=1&b=2', 'icon' => 'heart', 'class' => 'a b--c', 'anchor' => 'ที่-นี่', 'datetime' => '2027-01-02T03:04', 'email' => 'a@example.com', 'textarea' => "หนึ่ง | 1\n\nสอง -- <b> \"2\" & \\", 'text' => 'ไทย -- --> <i> &amp; &lt; "q" \'s\' [zola_row] {"a":1} \\' );
+	$values  = array( 'toggle' => empty( $field['default'] ) ? '1' : '', 'number' => (string) max( 7, (int) ( $field['min'] ?? 0 ) ), 'select' => end( $choices ), 'color' => 'global:accent/40', 'length' => '1.5rem', 'sides' => '1px 2px', 'offset' => '-1.5rem', 'conditions' => 'visitor in and role is editor or date from 2027-01-02T03:04', 'image' => '12', 'block' => '12', 'images' => '12,7', 'url' => 'https://example.com/ก?a=1&b=2', 'icon' => 'heart', 'class' => 'a b--c', 'anchor' => 'ที่-นี่', 'datetime' => '2027-01-02T03:04', 'email' => 'a@example.com', 'textarea' => "หนึ่ง | 1\n\nสอง -- <b> \"2\" & \\", 'text' => 'ไทย -- --> <i> &amp; &lt; "q" \'s\' [zola_row] {"a":1} \\' );
 	return $values[ $field['type'] ?? 'text' ] ?? null;
 };
 $lost  = array();

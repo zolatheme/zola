@@ -34,7 +34,7 @@ export default async function ( ui, check ) {
 	check( 'page header: the preview shows it transparent, light over the dark section, before saving', /site-header--overlay/.test( previewClass ) && /site-header--over-light/.test( previewClass ), previewClass );
 	await page.keyboard.press( 'Escape' );
 	const saved = page.waitForResponse( ( response ) => /\/builder\/\d+\/save/.test( response.url() ) );
-	await page.locator( '.zb-btn--primary' ).first().click();
+	await page.locator( '.zb-save' ).first().click();
 	check( 'page header: saving sends the choice', 'overlay' === ( await saved ).request().postDataJSON().header_style );
 	check( 'page header: saving keeps the choice, text left automatic', '"overlay"' === fixture( 'meta', String( made.id ), '_zola_header_style' ) && '""' === fixture( 'meta', String( made.id ), '_zola_header_text' ) );
 

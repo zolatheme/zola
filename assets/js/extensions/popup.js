@@ -43,6 +43,14 @@
 		if ( popup.open || ( ! asked && ( opened || seenRecently( popup, settings ) ) ) ) {
 			return;
 		}
+		// The age gate comes first.
+		var gate = document.querySelector( 'dialog.zola-el-age-gate[open]' );
+		if ( gate ) {
+			gate.addEventListener( 'close', function () {
+				show( popup, settings, asked );
+			}, { once: true } );
+			return;
+		}
 		opened = true;
 		popup.zolaReturn = document.activeElement;
 		if ( settings.modal ) {

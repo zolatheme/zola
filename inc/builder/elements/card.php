@@ -26,10 +26,9 @@ function zola_builder_register_card_element(): void {
 		'icon'       => 'layout-cards',
 		'group'      => 'layout',
 		'container'  => true,
-		'bundles'    => array( 'colors', 'spacing', 'box' ),
+		'bundles'    => array( 'background', 'spacing', 'box' ),
 		'var_prefix' => 'card',
 		'options'    => array(
-			'shadow'     => array( 'type' => 'select', 'label' => __( 'Shadow', 'zola' ), 'choices' => array( '' => __( 'None', 'zola' ), 'soft' => __( 'Soft', 'zola' ), 'strong' => __( 'Strong', 'zola' ) ), 'control' => 'buttons' ),
 			'hover'      => array( 'type' => 'select', 'label' => __( 'On hover', 'zola' ), 'choices' => array( '' => __( 'Stay still', 'zola' ), 'lift' => __( 'Lift up', 'zola' ) ), 'control' => 'buttons' ),
 			'link'       => array( 'type' => 'url', 'label' => __( 'Link for the whole card', 'zola' ) ),
 			'link_label' => array( 'type' => 'text', 'label' => __( 'Where the link goes, for screen readers (the card\'s heading if empty)', 'zola' ) ),
@@ -49,7 +48,6 @@ add_action( 'init', 'zola_builder_register_card_element', 9 );
 function zola_builder_render_card( array $atts, string $inner ): string {
 	$parts = zola_builder_bundle_parts( 'zola_card', $atts );
 	$class = 'zola-el-card' . $parts['class'];
-	$class .= '' === $atts['shadow'] ? '' : ' zola-el-card--shadow-' . $atts['shadow'];
 	$class .= '' === $atts['hover'] ? '' : ' zola-el-card--' . $atts['hover'];
 
 	$link = '';
@@ -60,7 +58,7 @@ function zola_builder_render_card( array $atts, string $inner ): string {
 		$link  = '<a class="zola-el-card__link" href="' . $url . '"' . ( '' === $label ? '' : ' aria-label="' . esc_attr( $label ) . '"' ) . '></a>';
 		$class .= ' zola-el-card--linked';
 	}
-	return sprintf( '<div class="%s"%s>%s%s</div>', esc_attr( $class ), zola_builder_style_attr( zola_builder_style( $parts['style'] ) ), $inner, $link );
+	return sprintf( '<div class="%s"%s>%s%s%s</div>', esc_attr( $class ), zola_builder_style_attr( zola_builder_style( $parts['style'] ) ), $parts['media'], $inner, $link );
 }
 
 /** A name for a card's link: its first heading, or the start of its text. */

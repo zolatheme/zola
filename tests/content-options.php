@@ -1,7 +1,7 @@
 <?php
 /**
- * Checks for the deeper theme options: Customizer > Single posts, the boxed
- * layout, the floating back-to-top button and Customizer > Advanced (code on
+ * Checks for the deeper theme options: single posts, the boxed
+ * layout, the floating back-to-top button and inc/functions/advanced.php (code on
  * every page, the maintenance page, the emoji and embed switches). Included by
  * content.php. Settings change through theme_mod filters only; the two posts
  * made here are deleted.

@@ -4,8 +4,8 @@
  *
  * Two languages meet in the editor. Its own words (menus, options, notes) are
  * in the language the user chose in their profile, like the dashboard. What
- * belongs to the page (the text a new element starts with, ready-made sections,
- * the words elements print) is in the language of that page, so the editor
+ * belongs to the page (the text a new element starts with, designs, the
+ * words elements print) is in the language of that page, so the editor
  * shows what visitors get. Neither depends on the address the editor was opened
  * with, nor on the language the server happens to answer its requests in.
  *
@@ -113,7 +113,7 @@ function zola_builder_keep_lists_in( string $language ): void {
 
 /**
  * Run something with the elements registered in another language, so starting
- * texts, ready-made sections and cleaned content are in it.
+ * texts, designs and cleaned content are in it.
  *
  * Cleaning content drops every value that is the default one. With the defaults
  * of another language a text typed on purpose would be lost, and the page would
@@ -126,6 +126,15 @@ function zola_builder_in_language( string $locale, callable $run ): mixed {
 	if ( ! switch_to_locale( $locale ) ) {
 		return $run();
 	}
+	try {
+		return zola_builder_registered_again( $run );
+	} finally {
+		restore_previous_locale();
+	}
+}
+
+/** Run something with the elements registered again, as the language and the site's values for them are now. */
+function zola_builder_registered_again( callable $run ): mixed {
 	$store =& zola_builder_elements_store();
 	$kept  = $store;
 	try {
@@ -138,7 +147,6 @@ function zola_builder_in_language( string $locale, callable $run ): mixed {
 		return $run();
 	} finally {
 		$store = $kept;
-		restore_previous_locale();
 	}
 }
 

@@ -1,0 +1,167 @@
+/* Zola Builder: Image. Printed inline, and only on pages that use it. */
+.zola-el-image {
+	--zb-width: initial;
+	--zb-width-t: initial;
+	--zb-width-m: initial;
+	--zb-outset: initial;
+	--zb-outset-t: initial;
+	--zb-outset-m: initial;
+	--zb-radius: initial;
+	--zb-focus: initial;
+	--now-width: var(--zb-width, 100%);
+	--now-outset: var(--zb-outset, 0px);
+	width: fit-content;
+	max-width: min(100%, var(--now-width));
+	margin-block: 0;
+}
+
+@media (max-width: 782px) {
+	.zola-el-image {
+		--now-width: var(--zb-width-t, var(--zb-width, 100%));
+		--now-outset: var(--zb-outset-t, var(--zb-outset, 0px));
+	}
+}
+
+@media (max-width: 600px) {
+	.zola-el-image {
+		--now-width: var(--zb-width-m, var(--zb-width-t, var(--zb-width, 100%)));
+		--now-outset: var(--zb-outset-m, var(--zb-outset-t, var(--zb-outset, 0px)));
+	}
+}
+
+.zola-el-image__img {
+	display: block;
+	height: auto;
+	max-width: 100%;
+	border-radius: var(--zb-radius, 0);
+}
+
+/* A shape chosen for the picture: it fills the width and is cropped to fit. */
+.zola-el-image--ratio {
+	width: 100%;
+}
+
+.zola-el-image--ratio .zola-el-image__img {
+	width: 100%;
+	aspect-ratio: var(--zb-ratio);
+	object-fit: cover;
+	object-position: var(--zb-focus, center);
+}
+
+/* Wider than its column. */
+.zola-el-image--outset {
+	width: calc(100% + 2 * var(--now-outset));
+	max-width: none;
+	margin-inline: calc(-1 * var(--now-outset));
+}
+
+.zola-el-image--outset .zola-el-image__img {
+	width: 100%;
+}
+
+/* In the editor, a featured image the post shown does not have. */
+.zola-el-image--empty {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	aspect-ratio: var(--zb-ratio, 16/9);
+	background: var(--zola-surface-soft, #eef0f3);
+	color: var(--zola-muted, #5f6673);
+	font-size: 0.875rem;
+}
+
+/* ---------- caption ---------- */
+.zola-el-image__caption {
+	margin-block-start: 8px;
+	color: var(--zola-muted, #5f6673);
+	font-size: 0.875rem;
+	text-align: center;
+}
+
+.zola-el-image__box {
+	position: relative;
+	overflow: clip;
+	border-radius: var(--zb-radius, 0);
+}
+
+/* On the picture: white over a shade that rises from the lower edge. */
+.zola-el-image__box > .zola-el-image__caption {
+	position: absolute;
+	inset: auto 0 0;
+	margin: 0;
+	padding: 48px 20px 16px;
+	background: linear-gradient(to top, rgb(0 0 0 / 75%), rgb(0 0 0 / 0%));
+	color: #fff;
+	text-align: start;
+	pointer-events: none;
+}
+
+@media (hover: hover) {
+	.zola-el-image--caption-hover .zola-el-image__caption {
+		opacity: 0;
+		transform: translateY(8px);
+		transition: opacity .25s ease, transform .25s ease;
+	}
+
+	.zola-el-image--caption-hover:is(:hover, :focus-within) .zola-el-image__caption {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+/* ---------- with the pointer on it ---------- */
+.zola-el-image__box :is(.zola-el-image__img, .zola-el-image__other) {
+	transition: transform .4s ease, filter .4s ease, opacity .4s ease;
+}
+
+.zola-el-image__other {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0;
+}
+
+.zola-el-image--back .zola-el-image__img { transform: scale(1.08); }
+.zola-el-image--color .zola-el-image__img { filter: grayscale(1); }
+.zola-el-image--sharpen .zola-el-image__img { filter: blur(4px); }
+
+.zola-el-image--zoom:is(:hover, :focus-within) .zola-el-image__img { transform: scale(1.08); }
+.zola-el-image--back:is(:hover, :focus-within) .zola-el-image__img { transform: none; }
+.zola-el-image--gray:is(:hover, :focus-within) .zola-el-image__img { filter: grayscale(1); }
+.zola-el-image--color:is(:hover, :focus-within) .zola-el-image__img { filter: none; }
+.zola-el-image--sharpen:is(:hover, :focus-within) .zola-el-image__img { filter: none; }
+.zola-el-image--fade:is(:hover, :focus-within) .zola-el-image__img { opacity: .6; }
+.zola-el-image--brighten:is(:hover, :focus-within) .zola-el-image__img { filter: brightness(1.18); }
+.zola-el-image--darken:is(:hover, :focus-within) .zola-el-image__img { filter: brightness(.7); }
+.zola-el-image--swap:is(:hover, :focus-within) .zola-el-image__other { opacity: 1; }
+
+.zola-el-image--shine .zola-el-image__box::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 45%) 50%, transparent 65%);
+	transform: translateX(-100%);
+	pointer-events: none;
+}
+
+.zola-el-image--shine:is(:hover, :focus-within) .zola-el-image__box::after {
+	transform: translateX(100%);
+	transition: transform .8s ease;
+}
+
+/* A finger does not hover: what waits for the pointer shows as it would with it. */
+@media (hover: none) {
+	.zola-el-image--color .zola-el-image__img,
+	.zola-el-image--sharpen .zola-el-image__img {
+		filter: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.zola-el-image__box :is(.zola-el-image__img, .zola-el-image__other, .zola-el-image__caption),
+	.zola-el-image--shine .zola-el-image__box::after {
+		transition: none;
+	}
+}

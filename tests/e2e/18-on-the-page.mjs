@@ -38,7 +38,7 @@ export default async function ( ui, check ) {
 
 	/* ---------- the Add panel ---------- */
 	await page.locator( '.zb-add-block' ).click();
-	const open = () => page.locator( '.zb-element-group[open]' ).evaluateAll( ( groups ) => groups.map( ( group ) => group.dataset.group ).join() );
+	const open = () => page.locator( '#zb-pane-elements .zb-element-group[open]' ).evaluateAll( ( groups ) => groups.map( ( group ) => group.dataset.group ).join() );
 	check( 'the most used headings are open, the others closed', 'layout,content' === await open(), await open() );
 	check( 'nothing is listed as used lately yet', ! await page.locator( '[data-recent]' ).count() );
 	await palette( 'zola_section' ).click();
@@ -175,7 +175,7 @@ export default async function ( ui, check ) {
 	await field.locator( `[aria-label="${ t( 'Clear' ) }"]` ).click();
 	await settled();
 	check( 'the color can be cleared', ! /background-color/.test( await style() || '' ), await style() );
-	await page.locator( '.zb-advanced summary', { hasText: t( 'Background image' ) } ).click();
+	await page.locator( '.zb-advanced summary', { hasText: t( 'Background' ) } ).click();
 	await page.locator( '[data-field="overlay"] .zb-color' ).click();
 	check( 'an overlay has an opacity of its own: none in its picker', await picker.isVisible() && ! await picker.locator( '.zb-fade' ).count() );
 	await page.keyboard.press( 'Escape' );

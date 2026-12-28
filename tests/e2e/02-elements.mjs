@@ -1,12 +1,12 @@
 import { fixture, output, t } from '../lib.mjs';
 
-// Every element, per-device options, ready-made sections, saved templates and page templates.
-export default async function ( ui, check ) {
-	const { page, frame, site } = ui;
-	await ui.open();
-	const tags = await page.locator( '.zb-element:not(.is-locked)' ).evaluateAll( ( items ) => items.map( ( item ) => item.dataset.tag ) );
-	check( 'parts such as a single tab are not listed', ! tags.includes( 'zola_tab' ) && tags.includes( 'zola_tabs' ) && tags.length >= 16, tags );
-
+/**
+ * Add every element under these headings of the Add panel, one after another, each to the page made so far.
+ * All of them in one go take minutes, so 04-elements-rest.mjs does the other headings beside this file.
+ */
+export async function addAll( ui, check, headings ) {
+	const { page, frame } = ui;
+	const tags = await page.locator( headings.map( ( name ) => `[data-group="${ name }"] .zb-element[data-tag]:not(.is-locked)` ).join() ).evaluateAll( ( items ) => items.map( ( item ) => item.dataset.tag ) );
 	for ( const tag of tags ) {
 		await ui.add( tag );
 		const id = await page.evaluate( () => document.querySelector( '.zb-layer__row.is-active' ) && 1 );
@@ -18,10 +18,20 @@ export default async function ( ui, check ) {
 		}
 	}
 	check( 'every element shows on the page', ( await frame.locator( '[data-zb-id]' ).count() ) > tags.length );
+	return tags;
+}
+
+// The elements for layout, words, media and what moves; per-device options, ready-made sections, saved templates and page templates.
+export default async function ( ui, check ) {
+	const { page, frame, site } = ui;
+	await ui.open();
+	const tags = await addAll( ui, check, [ 'layout', 'content', 'media', 'interactive' ] );
+	check( 'parts such as a single tab are not listed', ! tags.includes( 'zola_tab' ) && tags.includes( 'zola_tabs' ) && tags.length >= 16, tags );
 	await ui.shot( 'all-elements' );
 
-	// Children: tabs get a new tab from the options panel.
+	// Children: tabs get a new tab from the options panel. A click on a title chooses that tab.
 	await frame.locator( '.zola-el-tabs' ).first().click( { position: { x: 3, y: 3 } } );
+	await page.locator( `.zb-actions [aria-label="${ t( 'Select the parent element' ) }"]` ).click();
 	await page.locator( '.zb-add-child' ).click();
 	await ui.settled();
 	check( 'a tab is added from the options panel', 3 === await frame.locator( '.zola-el-tabs' ).first().locator( '.zola-el-tabs__button' ).count() );
@@ -54,26 +64,23 @@ export default async function ( ui, check ) {
 	check( 'hidden and anchor options reach the page', 'my-place' === await column.getAttribute( 'id' ) && /zb-hide-mobile/.test( await column.getAttribute( 'class' ) ) );
 
 	await ui.device( 'mobile' ).click();
-	await ui.tab( 1 );
-	await page.locator( '[data-template="features"]' ).click();
+	await ( await ui.design( 'features' ) ).click();
 	await ui.settled();
 	await ui.shot( 'editor-mobile' );
 	await ui.device( 'desktop' ).click();
 
-	// Ready-made sections.
+	// Designs.
 	await ui.tab( 1 );
-	const ready = page.locator( '.zb-template__add[data-template]' );
-	check( 'ready-made sections are offered', ( await ready.count() ) >= 9 );
-	const plans = await frame.getByText( t( 'Choose this plan' ) ).count();
-	await page.locator( '[data-template="pricing"]' ).click();
+	check( 'designs of sections are offered, by group', ( await page.locator( '[data-designs] .zb-template__add' ).count() ) >= 50 && ( await page.locator( '[data-designs]' ).count() ) >= 13 );
+	const plans = await frame.locator( '.zola-el-price' ).count();
+	await ( await ui.design( 'pricing' ) ).click();
 	await ui.settled();
-	check( 'a ready-made section is added', plans + 3 === await frame.getByText( t( 'Choose this plan' ) ).count() );
+	check( 'a design is added', plans + 3 === await frame.locator( '.zola-el-price' ).count() );
 	// Near its top edge, whatever its height: the section holds every element by now and can be taller than the screen.
 	const firstSection = frame.locator( '.zola-el-section' ).first();
 	await firstSection.evaluate( ( node ) => node.ownerDocument.defaultView.scrollTo( 0, 0 ) );
-	await ui.tab( 1 );
-	await ui.drag( page.locator( '[data-template="hero"]' ), firstSection, Math.min( 0.1, 24 / ( await firstSection.boundingBox() ).height ) );
-	check( 'a ready-made section is dropped at the top', 'H1' === await frame.locator( '.zola-el-section' ).first().locator( 'h1' ).evaluate( ( node ) => node.tagName ) );
+	await ui.drag( await ui.design( 'hero' ), firstSection, Math.min( 0.1, 24 / ( await firstSection.boundingBox() ).height ) );
+	check( 'a design is dropped at the top', 'H1' === await frame.locator( '.zola-el-section' ).first().locator( 'h1' ).evaluate( ( node ) => node.tagName ) );
 
 	// Saving an element for reuse.
 	await frame.locator( '.zola-el-accordion__body .zola-el-text' ).first().click();
@@ -82,8 +89,9 @@ export default async function ( ui, check ) {
 		await page.locator( '.zb-inspector__head', { hasText: new RegExp( `^${ level }$` ) } ).waitFor();
 	}
 	check( 'the parent button selects the accordion', t( 'Accordion' ) === await page.locator( '.zb-inspector__head' ).textContent() );
-	page.once( 'dialog', ( dialog ) => dialog.accept( 'Test accordion' ) );
 	await page.locator( `.zb-actions [aria-label="${ t( 'Save for reuse' ) }"]` ).click();
+	await page.locator( '.zb-dialog input[type="text"]' ).fill( 'Test accordion' );
+	await page.locator( '.zb-dialog .zb-btn--primary' ).click();
 	await ui.tab( 1 );
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).waitFor();
 	await page.locator( '.zb-template__add', { hasText: 'Test accordion' } ).click();
@@ -120,7 +128,7 @@ export default async function ( ui, check ) {
 	const shaded = JSON.parse( fixture( 'page', 'Background test', `<!-- wp:shortcode -->\n[zola_section bg_image="${ site.image }" overlay="#000000" overlay_opacity="50" padding="80px"][zola_row][zola_col][zola_text]<p>Over the picture</p>[/zola_text][/zola_col][/zola_row][/zola_section]\n<!-- /wp:shortcode -->` ) );
 	const behind = await ui.context.newPage();
 	await behind.goto( shaded.url );
-	const layers = await behind.locator( '.zola-el-section--media' ).evaluate( ( section ) => {
+	const layers = await behind.locator( '.zola-el-media' ).evaluate( ( section ) => {
 		const box = section.getBoundingClientRect();
 		const image = section.querySelector( '.zola-el-bg__image' ).getBoundingClientRect();
 		const bg = getComputedStyle( section.querySelector( '.zola-el-bg' ) );

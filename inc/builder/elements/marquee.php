@@ -31,7 +31,7 @@ function zola_builder_register_marquee_element(): void {
 			'fade'      => array( 'type' => 'toggle', 'label' => __( 'Fade out at the edges', 'zola' ), 'default' => '1' ),
 		),
 		// A line of words, pictures or logos: nothing that has to be read or pressed while it moves.
-		'children'  => array( 'zola_paragraph', 'zola_heading', 'zola_text', 'zola_image', 'zola_icon', 'zola_button', 'zola_rating' ),
+		'children'  => array( 'zola_paragraph', 'zola_heading', 'zola_text', 'zola_image', 'zola_logo', 'zola_icon', 'zola_button', 'zola_rating' ),
 		'styles'    => array( 'zola-builder-marquee' ),
 		'preset'    => array( 'children' => array( $word( __( 'Free delivery', 'zola' ) ), $word( __( 'New every week', 'zola' ) ), $word( __( 'Made to last', 'zola' ) ) ) ),
 		'render'    => 'zola_builder_render_marquee',
