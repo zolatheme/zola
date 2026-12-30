@@ -951,7 +951,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 					$current_value = 'dark';
 				}
 				?>
-				<fieldset class="zola-header-visual-choice zola-header-visual-choice--<?php echo esc_attr( $this->visual_type ); ?>" data-zola-visual-choice data-zola-setting="<?php echo esc_attr( $setting_id ); ?>" data-choice-count="<?php echo esc_attr( (string) count( $this->choices ) ); ?>">
+				<fieldset class="zola-header-visual-choice zola-header-visual-choice--<?php echo esc_attr( $this->visual_type ); ?>" data-zola-visual-choice data-zola-setting="<?php echo esc_attr( $setting_id ); ?>">
 					<legend class="customize-control-title"><?php echo esc_html( $this->label ); ?></legend>
 					<?php if ( $this->description ) : ?><span class="description customize-control-description"><?php echo esc_html( $this->description ); ?></span><?php endif; ?>
 					<div class="zola-header-visual-choice__options">

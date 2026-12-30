@@ -118,6 +118,23 @@ export default async function ( browser ) {
 		await builder.locator( '[data-zola-open]' ).click();
 		check( 'customizer: and it opens again', await builder.locator( '.zola-header-builder__rows' ).isVisible() );
 
+		// Choices in a row share it whole, however many there are, and cards stay inside the panel.
+		const odd = await page.evaluate( () => {
+			const wrong = [], right = ( element ) => element.getBoundingClientRect().right;
+			for ( const id of [ 'zola_header', 'zola_header_bottom', 'zola_header_buttons', 'zola_header_account' ] ) {
+				wp.customize.section( id ).expand( { duration: 0 } );
+				document.querySelectorAll( `#sub-accordion-section-${ id } .zola-header-visual-choice__options` ).forEach( ( row ) => {
+					const choices = [ ...row.children ].map( ( choice ) => choice.lastElementChild );
+					const last = Math.max( ...choices.map( right ) );
+					if ( ! row.offsetWidth || last > right( row ) + 1 || ( row.querySelector( '.zola-header-visual-choice__segment' ) && last < right( row ) - 2 ) ) {
+						wrong.push( row.parentElement.dataset.zolaSetting );
+					}
+				} );
+			}
+			return wrong;
+		} );
+		check( 'customizer: a row of choices is filled and nothing stands out of the panel', 0 === odd.length, odd );
+
 		// Sections show what they are about.
 		await expand( 'zola_header_dropdown' );
 		check( 'customizer: Dropdown Style keeps a dropdown open', await until( () => {
