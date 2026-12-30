@@ -40,6 +40,8 @@ Zola Builder
 
 Site building
 * Header Builder in the Customizer, a header for each page (solid, or over the first section) and popups.
+* The Customizer shows a change at once: colors, sliders, the header, the footer and the cookie notice are redrawn without loading the page again. Small pencils on the page open the options of what they sit on, a section opens the page, menu or scrolled header it is about, and options wait until the one they depend on is set.
+* Header Builder: elements are dropped before or after another or moved with the arrow keys, the gear opens the exact option, a dashed edge marks an element that shows nothing yet, and the page stays in view above it. The top bar menu and the secondary menu can be placed in any row.
 * Headers made in the builder: rows and columns, an Announcement Bar that can be closed, and a header that stays while scrolling, gets lower, slides in or hides on the way down.
 * Menu items with a tag such as New or Sale, an icon, and mega menus that start from a design, set in Appearance > Menus or beside the menu in the builder.
 * Zola > Setup: a new site in four steps, with its name, logo and colors, the features it uses, the first pages, and a list of what is left to do.

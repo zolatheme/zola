@@ -23,7 +23,6 @@ function zola_inline_css( bool $editing = false ): string {
 	$inline .= ':root body :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers){color:var(--zola-widget-link-color,var(--zola-link-color,var(--zola-accent)));}';
 	$inline .= ':root body :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers):hover,:root body :is(.site-main,.site-footer) .widget a:not(.button):not(.wp-block-button__link):not(.page-numbers):focus-visible{color:var(--zola-widget-link-hover-color,var(--zola-link-hover-color,var(--zola-ink)));}';
 	$inline .= ':is(hr,.wp-block-separator){border-color:var(--zola-divider,var(--zola-border));}';
-	$inline .= ':is([role=tooltip],.tooltip,.tooltip-inner,.tippy-box,.tooltipster-box){color:var(--zola-tooltip-color,#fff);background-color:var(--zola-tooltip-background,#111827);}';
 	return $inline . zola_typography_inline_css( $typography_settings );
 }
 

@@ -74,14 +74,25 @@ function zola_cart_count_html(): string {
 	return '<span class="zola-cart__count" aria-label="' . esc_attr( $label ) . '">' . esc_html( (string) $count ) . '</span>';
 }
 
-/** The header cart: a link to the cart page with the cart's contents below it. */
-function zola_header_cart(): void {
+/** What the cart comes to, for the header cart when it shows it. */
+function zola_cart_total_html(): string {
+	return '<span class="zola-cart__total">' . ( WC()->cart ? wp_kses_post( WC()->cart->get_cart_subtotal() ) : '' ) . '</span>';
+}
+
+/**
+ * The header cart: a link to the cart page with the cart's contents below it.
+ *
+ * @param string $style What the link shows: icon, text or both.
+ */
+function zola_header_cart( string $style = 'icon' ): void {
 	// Catalog mode takes no orders: no cart to show (inc/woocommerce/catalog.php).
 	if ( function_exists( 'zola_catalog_mode' ) && 'off' !== zola_catalog_mode() ) {
 		return;
 	}
 	$side = zola_side_cart_on();
-	echo '<div class="zola-cart"><a class="site-header__cart" href="' . esc_url( wc_get_cart_url() ) . '"' . ( $side ? ' data-zola-side-cart' : '' ) . '>' . esc_html__( 'Cart', 'zola' ) . ' ' . zola_cart_count_html() . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in zola_cart_count_html().
+	$icon  = (string) get_theme_mod( 'zola_header_cart_icon', 'shopping-cart' );
+	$total = get_theme_mod( 'zola_header_cart_total', false ) ? zola_cart_total_html() : '';
+	echo '<div class="zola-cart"><a class="site-header__cart" href="' . esc_url( wc_get_cart_url() ) . '"' . ( $side ? ' data-zola-side-cart' : '' ) . '>' . zola_header_link_content( array_key_exists( $icon, zola_cart_icons() ) ? $icon : 'shopping-cart', __( 'Cart', 'zola' ), $style ) . zola_cart_count_html() . $total . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the functions that make them.
 	// The cart and checkout pages already show the cart, and the side cart opens instead.
 	if ( get_theme_mod( 'zola_shop_mini_cart', true ) && ! $side && ! is_cart() && ! is_checkout() ) {
 		echo '<div class="zola-cart__panel"><div class="widget_shopping_cart_content">';
@@ -96,6 +107,7 @@ function zola_header_cart(): void {
 /** Update the header count whenever WooCommerce refreshes the cart. */
 function zola_cart_fragments( array $fragments ): array {
 	$fragments['span.zola-cart__count'] = zola_cart_count_html();
+	$fragments['span.zola-cart__total'] = zola_cart_total_html();
 	return $fragments;
 }
 add_filter( 'woocommerce_add_to_cart_fragments', 'zola_cart_fragments' );

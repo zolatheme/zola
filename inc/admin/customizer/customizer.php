@@ -5,7 +5,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/** Fonts supported by the theme typography controls. */
 /**
  * The fonts to choose from: key => label, the CSS that names it, its family at
  * Google Fonts and, when its files are on this site, its name in the font library.
@@ -205,7 +204,7 @@ function zola_sanitize_header_nav_scale( mixed $value ): string {
 }
 
 function zola_sanitize_header_button_case( mixed $value ): string {
-	return in_array( $value, array( 'uppercase', 'normal' ), true ) ? $value : 'uppercase';
+	return 'uppercase' === $value ? 'uppercase' : 'normal';
 }
 
 function zola_sanitize_header_button_target( mixed $value ): string {
@@ -596,6 +595,11 @@ function zola_header_builder_presets(): array {
 	);
 }
 
+/** The header elements phones do without: their menu lists these two itself (Menu elements). */
+function zola_header_desktop_modules(): array {
+	return array( 'menu_top', 'menu_secondary' );
+}
+
 /** Validate and normalize a saved header builder layout. */
 function zola_sanitize_header_builder_layout( mixed $value ): string {
 	if ( is_string( $value ) ) {
@@ -603,7 +607,7 @@ function zola_sanitize_header_builder_layout( mixed $value ): string {
 		$value   = is_array( $decoded ) ? $decoded : array();
 	}
 
-	$allowed_modules = array( 'logo', 'menu', 'button', 'button_2', 'search', 'social', 'html_1', 'html_2', 'html_3', 'html_4', 'html_5', 'account', 'cart' );
+	$allowed_modules = array( 'logo', 'menu', 'menu_top', 'menu_secondary', 'button', 'button_2', 'search', 'social', 'html_1', 'html_2', 'html_3', 'html_4', 'html_5', 'account', 'cart' );
 	$defaults       = zola_header_builder_default_layout();
 	$is_legacy      = isset( $value['rows'] ) && is_array( $value['rows'] );
 	$layout         = array();
@@ -623,7 +627,7 @@ function zola_sanitize_header_builder_layout( mixed $value ): string {
 					if ( 'html' === $module ) {
 						$module = 'html_1';
 					}
-					if ( ! in_array( $module, $allowed_modules, true ) || isset( $used_modules[ $module ] ) ) {
+					if ( ! in_array( $module, $allowed_modules, true ) || isset( $used_modules[ $module ] ) || ( 'mobile' === $device && in_array( $module, zola_header_desktop_modules(), true ) ) ) {
 						continue;
 					}
 					$layout[ $device ]['rows'][ $row ][ $column ][] = $module;
@@ -694,6 +698,35 @@ function zola_add_header_visual_control( WP_Customize_Manager $wp_customize, str
 	) ) );
 }
 
+/**
+ * Offer settings of Zola > Settings here too, in the words and with the limits they have there.
+ *
+ * @param string[] $keys     Theme mods listed in zola_settings_fields().
+ * @param int      $priority Where the first one goes in the section.
+ */
+function zola_customize_settings_fields( WP_Customize_Manager $wp_customize, string $section_id, array $keys, int $priority = 30 ): void {
+	$fields = zola_settings_fields();
+	$types  = array( 'switch' => 'checkbox', 'select' => 'select', 'number' => 'number', 'text' => 'text' );
+	foreach ( $keys as $key ) {
+		$field   = $fields[ $key ];
+		$control = array(
+			'label'       => esc_html( $field['label'] ),
+			'description' => esc_html( $field['help'] ?? '' ),
+			'type'        => $types[ $field['type'] ],
+			'default'     => $field['default'],
+			'sanitize'    => static fn( $value ): mixed => zola_settings_clean( $field, $value ) ?? $field['default'],
+			'priority'    => $priority++,
+		);
+		if ( isset( $field['choices'] ) ) {
+			$control['choices'] = $field['choices'];
+		}
+		if ( isset( $field['min'] ) ) {
+			$control['input_attrs'] = array( 'min' => $field['min'], 'max' => $field['max'], 'step' => 1 );
+		}
+		zola_add_customizer_control( $wp_customize, $section_id, $key, $control );
+	}
+}
+
 /** Add a visual heading between related Header Main controls. */
 function zola_add_header_group_control( WP_Customize_Manager $wp_customize, string $control_id, string $label, int $priority, string $section_id = 'zola_header' ): void {
 	$wp_customize->add_control( new Zola_Header_Group_Customize_Control( $wp_customize, $control_id, array(
@@ -734,64 +767,73 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		),
 		'zola_header' => array(
 			'title'       => esc_html__( 'Header Main', 'zola' ),
-			'description' => esc_html__( 'Arrange the main header layout with Header Builder. The builder opens in the preview area.', 'zola' ),
+			'description' => esc_html__( 'The main row of the header. Add, remove and move what it holds in the Header Builder under the preview.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 30,
 		),
 		'zola_header_top_bar' => array(
 			'title'       => esc_html__( 'Top Bar', 'zola' ),
-			'description' => esc_html__( 'Set the Top Bar layout, colors and navigation. Top Bar navigation settings are independent from Header Main.', 'zola' ),
+			'description' => esc_html__( 'The slim row above the header. It shows once the Header Builder has something in it.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 20,
 		),
 		'zola_header_bottom' => array(
 			'title'       => esc_html__( 'Header Bottom', 'zola' ),
-			'description' => esc_html__( 'Set the bottom row layout and navigation style. Arrange its elements in Header Builder.', 'zola' ),
+			'description' => esc_html__( 'The row under the header. It shows once the Header Builder has something in it.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 40,
 		),
 		'zola_header_mobile' => array(
 			'title'       => esc_html__( 'Header Mobile Menu / Overlay', 'zola' ),
+			'description' => esc_html__( 'The header on phones and tablets, and the menu it opens. The preview shows it open.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 50,
 		),
 		'zola_header_sticky' => array(
 			'title'       => esc_html__( 'Sticky Header', 'zola' ),
+			'description' => esc_html__( 'The header once the visitor scrolls down. The preview is scrolled for you.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 60,
 		),
 		'zola_header_dropdown' => array(
 			'title'       => esc_html__( 'Dropdown Style', 'zola' ),
+			'description' => esc_html__( 'The menus that open under a menu item. The preview keeps the first one open.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 70,
 		),
 		'zola_header_buttons' => array(
 			'title'       => esc_html__( 'Buttons', 'zola' ),
+			'description' => esc_html__( 'Each button shows once it has a link and is placed in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 80,
 		),
 		'zola_header_account' => array(
 			'title'       => esc_html__( 'Account', 'zola' ),
+			'description' => esc_html__( 'Leads to the shop’s account page, or to signing in without a shop. Add or move it in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 90,
 		),
 		'zola_header_cart' => array(
 			'title'       => esc_html__( 'Cart', 'zola' ),
+			'description' => esc_html__( 'Add or move the cart in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 100,
 		),
 		'zola_header_search' => array(
 			'title'       => esc_html__( 'Search', 'zola' ),
+			'description' => esc_html__( 'Add or move Search in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 110,
 		),
 		'zola_header_html' => array(
 			'title'       => esc_html__( 'HTML', 'zola' ),
+			'description' => esc_html__( 'Words, HTML or shortcodes of your own. Each shows where it is placed in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 120,
 		),
 		'zola_header_follow_icons' => array(
 			'title'       => esc_html__( 'Follow Icons', 'zola' ),
+			'description' => esc_html__( 'A profile shows once it has an address. Add or move Social Links in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 160,
 		),
@@ -805,14 +847,9 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'panel'    => 'zola_style',
 			'priority' => 30,
 		),
-		'zola_style_custom_css' => array(
-			'title'    => esc_html__( 'Custom CSS', 'zola' ),
-			'panel'    => 'zola_style',
-			'priority' => 40,
-		),
 		'zola_blog' => array(
 			'title'       => esc_html__( 'Blog', 'zola' ),
-			'description' => esc_html__( 'Choose how posts appear in blog, search and category listings.', 'zola' ),
+			'description' => esc_html__( 'How posts look in the blog, categories and search results, and on their own page.', 'zola' ),
 			'priority'    => 50,
 		),
 		'zola_layout' => array(
@@ -832,7 +869,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		),
 		'zola_portfolio' => array(
 			'title'       => esc_html__( 'Portfolio', 'zola' ),
-			'description' => esc_html__( 'These archive settings apply to portfolio or project post types registered by your portfolio plugin.', 'zola' ),
+			'description' => esc_html__( 'The list of projects of your portfolio plugin.', 'zola' ),
 			'priority'    => 90,
 		),
 		'zola_cookie_consent' => array(
@@ -846,36 +883,17 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		),
 	);
 
-	foreach ( $sections as $section_id => $section ) {
-		$wp_customize->add_section( $section_id, $section );
+	// Sections for what this site does not have.
+	if ( ! class_exists( 'WooCommerce' ) ) {
+		unset( $sections['zola_header_cart'] );
+	}
+	$portfolio = zola_portfolio_post_type();
+	if ( '' === $portfolio ) {
+		unset( $sections['zola_portfolio'] );
 	}
 
-	$custom_css_controls = array(
-		'zola_custom_css'        => array( 'label' => esc_html__( 'Custom CSS', 'zola' ), 'priority' => 10 ),
-		'zola_custom_tablet_css' => array( 'label' => esc_html__( 'Custom Tablet CSS', 'zola' ), 'priority' => 20 ),
-		'zola_custom_mobile_css' => array( 'label' => esc_html__( 'Custom Mobile CSS', 'zola' ), 'priority' => 30 ),
-	);
-	foreach ( $custom_css_controls as $setting_id => $control ) {
-		$wp_customize->add_setting( $setting_id, array(
-			'default'           => '',
-			'sanitize_callback' => 'zola_sanitize_custom_css',
-			'transport'         => 'refresh',
-			'capability'        => 'edit_css',
-		) );
-
-		$control_args = array(
-			'label'    => $control['label'],
-			'section'  => 'zola_style_custom_css',
-			'settings' => array( 'default' => $setting_id ),
-			'priority' => $control['priority'],
-		);
-		if ( class_exists( 'WP_Customize_Code_Editor_Control' ) ) {
-			$control_args['code_type'] = 'text/css';
-			$wp_customize->add_control( new WP_Customize_Code_Editor_Control( $wp_customize, $setting_id, $control_args ) );
-		} else {
-			$control_args['type'] = 'textarea';
-			$wp_customize->add_control( $setting_id, $control_args );
-		}
+	foreach ( $sections as $section_id => $section ) {
+		$wp_customize->add_section( $section_id, $section );
 	}
 
 	$wp_customize->add_setting( 'zola_header_builder_layout', array(
@@ -900,16 +918,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'settings'    => 'zola_header_builder_layout',
 		'section'     => 'zola_header_presets',
 	) ) );
-	if ( ! class_exists( 'Zola_Header_Note_Customize_Control' ) ) {
-		class Zola_Header_Note_Customize_Control extends WP_Customize_Control {
-			public $type = 'zola-header-note';
-			public $message = '';
-
-			public function render_content(): void {
-				?><p class="description"><?php echo esc_html( $this->message ); ?></p><?php
-			}
-		}
-	}
 	if ( ! class_exists( 'Zola_Typography_Subheading_Customize_Control' ) ) {
 		class Zola_Typography_Subheading_Customize_Control extends WP_Customize_Control {
 			public $type = 'zola-typography-subheading';
@@ -919,18 +927,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 				if ( $this->description ) {
 					printf( '<p class="description">%s</p>', wp_kses_post( $this->description ) );
 				}
-			}
-		}
-	}
-	if ( ! class_exists( 'Zola_Typography_Cache_Customize_Control' ) ) {
-		class Zola_Typography_Cache_Customize_Control extends WP_Customize_Control {
-			public $type = 'zola-typography-cache';
-
-			public function render_content(): void {
-				?>
-				<button type="button" class="button zola-typography-cache__button" data-zola-clear-typography-cache><?php esc_html_e( 'Clear typography cache', 'zola' ); ?></button>
-				<p class="description zola-typography-cache__status" data-zola-typography-cache-status aria-live="polite"></p>
-				<?php
 			}
 		}
 	}
@@ -1023,23 +1019,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 				<?php
 			}
 		}
-	}
-	$header_section_notes = array(
-		'zola_header'          => esc_html__( 'Use the Header Builder in the preview area to add, remove and position header elements.', 'zola' ),
-		'zola_header_bottom'   => esc_html__( 'Use Header Builder in the preview area to arrange elements in the bottom row.', 'zola' ),
-		'zola_header_mobile'   => esc_html__( 'Choose Mobile / Tablet in Header Builder to arrange the mobile menu and header elements.', 'zola' ),
-		'zola_header_account'  => esc_html__( 'Add or remove the Account element and choose its position in Header Builder.', 'zola' ),
-		'zola_header_cart'     => esc_html__( 'Add or remove the Cart element and choose its position in Header Builder. Cart requires WooCommerce.', 'zola' ),
-		'zola_header_search'   => esc_html__( 'Add or remove the Search element and choose its position in Header Builder.', 'zola' ),
-	);
-	foreach ( $header_section_notes as $section_id => $message ) {
-		$control_id = $section_id . '_note';
-		$wp_customize->add_control( new Zola_Header_Note_Customize_Control( $wp_customize, $control_id, array(
-			'settings' => array(),
-			'section'  => $section_id,
-			'message'  => $message,
-			'priority' => 'zola_header' === $section_id ? 1 : 10,
-		) ) );
 	}
 	zola_add_customizer_control( $wp_customize, 'zola_cookie_consent', 'zola_cookie_notice_enabled', array(
 		'label'    => esc_html__( 'Enable cookie notice', 'zola' ),
@@ -1347,7 +1326,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'zola_style_colors_main_group'    => array( 'label' => esc_html__( 'Main Colors', 'zola' ), 'priority' => 5 ),
 		'zola_style_colors_type_group'    => array( 'label' => esc_html__( 'Type', 'zola' ), 'priority' => 20 ),
 		'zola_style_colors_links_group'   => array( 'label' => esc_html__( 'Links', 'zola' ), 'priority' => 30 ),
-		'zola_style_colors_tooltip_group' => array( 'label' => esc_html__( 'Tooltip colors', 'zola' ), 'priority' => 40 ),
 	);
 	foreach ( $style_color_groups as $control_id => $group ) {
 		zola_add_header_group_control( $wp_customize, $control_id, $group['label'], $group['priority'], 'colors' );
@@ -1356,7 +1334,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	$style_controls = array(
 		'zola_accent_color' => array(
 			'label'       => esc_html__( 'Primary Color', 'zola' ),
-			'description' => esc_html__( 'Change primary color.', 'zola' ),
+			'description' => esc_html__( 'For buttons and highlights. Zola Builder offers it as “Primary”, the block editor as “Accent”.', 'zola' ),
 			'type'        => 'color',
 			'default'     => '#2563eb',
 			'sanitize'    => 'sanitize_hex_color',
@@ -1364,7 +1342,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		),
 		'zola_secondary_color' => array(
 			'label'       => esc_html__( 'Secondary Color', 'zola' ),
-			'description' => esc_html__( 'Change secondary color.', 'zola' ),
+			'description' => esc_html__( 'For header buttons set to “Secondary”, and offered as that color in both editors.', 'zola' ),
 			'type'        => 'color',
 			'default'     => '#202124',
 			'sanitize'    => 'sanitize_hex_color',
@@ -1454,20 +1432,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 			'sanitize' => 'sanitize_hex_color',
 			'priority' => 34,
 		),
-		'zola_tooltip_color' => array(
-			'label'    => esc_html__( 'Tooltip color', 'zola' ),
-			'type'     => 'color',
-			'default'  => '#ffffff',
-			'sanitize' => 'sanitize_hex_color',
-			'priority' => 41,
-		),
-		'zola_tooltip_background_color' => array(
-			'label'    => esc_html__( 'Tooltip background color', 'zola' ),
-			'type'     => 'color',
-			'default'  => '#111827',
-			'sanitize' => 'sanitize_hex_color',
-			'priority' => 42,
-		),
 		'zola_font_family' => array(
 			'label'    => esc_html__( 'Font Family', 'zola' ),
 			'type'     => 'select',
@@ -1498,8 +1462,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'zola_link_hover_color'      => 'colors',
 		'zola_widget_link_color'     => 'colors',
 		'zola_widget_link_hover_color' => 'colors',
-		'zola_tooltip_color'         => 'colors',
-		'zola_tooltip_background_color' => 'colors',
 		'zola_font_family'           => 'zola_style_typography',
 		'zola_button_radius'         => 'zola_style_buttons',
 	);
@@ -1522,7 +1484,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'zola_typography_headlines_font_heading'  => array( 'label' => esc_html__( 'Font', 'zola' ), 'description' => esc_html__( 'This is the font for all H1–H6 titles.', 'zola' ), 'priority' => 6 ),
 		'zola_typography_base_font_heading'       => array( 'label' => esc_html__( 'Base Text Font', 'zola' ), 'priority' => 21 ),
 		'zola_typography_navigation_font_heading' => array( 'label' => esc_html__( 'Font', 'zola' ), 'priority' => 31 ),
-		'zola_typography_alt_font_heading'        => array( 'label' => esc_html__( 'Alt font (.alt-font)', 'zola' ), 'description' => esc_html__( 'Alt font can be selected in the Format dropdown in Text Editor.', 'zola' ), 'priority' => 41 ),
+		'zola_typography_alt_font_heading'        => array( 'label' => esc_html__( 'Alt font (.alt-font)', 'zola' ), 'description' => esc_html__( 'A second font for a few words: choose “The alt font” for an element in Zola Builder, or give a block the CSS class alt-font.', 'zola' ), 'priority' => 41 ),
 	);
 	foreach ( $typography_subheadings as $control_id => $subheading ) {
 		zola_add_typography_subheading_control( $wp_customize, $control_id, $subheading['label'], $subheading['priority'], 'zola_style_typography', $subheading['description'] ?? '' );
@@ -1622,12 +1584,6 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	foreach ( $typography_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_style_typography', $setting_id, $control );
 	}
-	$wp_customize->add_control( new Zola_Typography_Cache_Customize_Control( $wp_customize, 'zola_typography_cache_control', array(
-		'settings' => array(),
-		'section'  => 'zola_style_typography',
-		'priority' => 3,
-	) ) );
-
 	$typography_transforms = array(
 		'zola_typography_transform_breadcrumbs'    => array( 'label' => esc_html__( 'Breadcrumbs', 'zola' ), 'priority' => 51 ),
 		'zola_typography_transform_buttons'        => array( 'label' => esc_html__( 'Buttons', 'zola' ), 'priority' => 52 ),
@@ -1747,6 +1703,9 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	foreach ( $blog_controls as $setting_id => $control ) {
 		zola_add_customizer_control( $wp_customize, 'zola_blog', $setting_id, $control );
 	}
+	zola_add_header_group_control( $wp_customize, 'zola_blog_list_group', esc_html__( 'Lists of posts', 'zola' ), 5, 'zola_blog' );
+	zola_add_header_group_control( $wp_customize, 'zola_blog_single_group', esc_html__( 'Single posts', 'zola' ), 20, 'zola_blog' );
+	zola_customize_settings_fields( $wp_customize, 'zola_blog', array( 'zola_single_image', 'zola_single_meta', 'zola_single_author', 'zola_single_nav' ), 21 );
 
 	$button_instances = array(
 		1 => array(
@@ -1772,7 +1731,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		$visual_controls = array(
 			'case' => array(
 				'label'       => esc_html__( 'Letter case', 'zola' ),
-				'default'     => 'uppercase',
+				'default'     => 'normal',
 				'sanitize'    => 'zola_sanitize_header_button_case',
 				'visual_type' => 'scale',
 				'choices'     => array( 'uppercase' => 'ABC', 'normal' => 'Abc' ),
@@ -2027,10 +1986,10 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	) );
 	zola_add_header_visual_control( $wp_customize, 'zola_header_bottom_nav_base_color', array(
 		'label'       => esc_html__( 'Nav Base Color', 'zola' ),
-		'default'     => 'dark',
-		'sanitize'    => 'zola_sanitize_header_text_mode',
-		'visual_type' => 'text-color',
-		'choices'     => array( 'light' => esc_html__( 'Light', 'zola' ), 'dark' => esc_html__( 'Dark', 'zola' ) ),
+		'default'     => 'auto',
+		'sanitize'    => static fn( $value ): string => in_array( $value, array( 'light', 'dark' ), true ) ? $value : 'auto',
+		'visual_type' => 'scale',
+		'choices'     => array( 'auto' => esc_html__( 'As the header', 'zola' ), 'light' => esc_html__( 'Light', 'zola' ), 'dark' => esc_html__( 'Dark', 'zola' ) ),
 		'priority'    => 37,
 		'section'     => 'zola_header_bottom',
 	) );
@@ -2122,7 +2081,10 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'settings' => 'zola_mobile_menu_elements',
 		'section'  => 'zola_header_mobile',
 		'label'    => esc_html__( 'Menu elements', 'zola' ),
-		'choices'  => zola_mobile_menu_element_choices(),
+		'choices'  => array_diff_key( zola_mobile_menu_element_choices(), array_filter( array(
+			'cart'      => ! class_exists( 'WooCommerce' ),
+			'languages' => ! function_exists( 'pll_the_languages' ) && ! function_exists( 'icl_get_languages' ),
+		) ) ),
 		'priority' => 90,
 	) ) );
 	zola_add_header_visual_control( $wp_customize, 'zola_mobile_overlay_text_mode', array(
@@ -2225,16 +2187,66 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		'priority'  => 90,
 	) ) );
 
-	$social_controls = array(
-		'zola_header_social_facebook'  => array( 'label' => 'Facebook', 'type' => 'url', 'default' => '', 'sanitize' => 'esc_url_raw' ),
-		'zola_header_social_instagram' => array( 'label' => 'Instagram', 'type' => 'url', 'default' => '', 'sanitize' => 'esc_url_raw' ),
-		'zola_header_social_linkedin'  => array( 'label' => 'LinkedIn', 'type' => 'url', 'default' => '', 'sanitize' => 'esc_url_raw' ),
-		'zola_header_social_youtube'   => array( 'label' => 'YouTube', 'type' => 'url', 'default' => '', 'sanitize' => 'esc_url_raw' ),
-		'zola_header_social_x'         => array( 'label' => 'X', 'type' => 'url', 'default' => '', 'sanitize' => 'esc_url_raw' ),
-	);
-	foreach ( $social_controls as $setting_id => $control ) {
-		zola_add_customizer_control( $wp_customize, 'zola_header_follow_icons', $setting_id, $control );
+	$link_styles = array( 'icon' => esc_html__( 'Icon', 'zola' ), 'both' => esc_html__( 'Icon and words', 'zola' ), 'text' => esc_html__( 'Words', 'zola' ) );
+	foreach ( array( 'zola_header_social_style' => 'zola_header_follow_icons', 'zola_header_account_style' => 'zola_header_account', 'zola_header_cart_style' => 'zola_header_cart' ) as $setting_id => $section_id ) {
+		if ( ! isset( $sections[ $section_id ] ) ) {
+			continue;
+		}
+		zola_add_header_visual_control( $wp_customize, $setting_id, array(
+			'label'       => esc_html__( 'Show as', 'zola' ),
+			'default'     => 'icon',
+			'sanitize'    => 'zola_sanitize_header_link_style',
+			'visual_type' => 'scale',
+			'choices'     => $link_styles,
+			'priority'    => 5,
+			'section'     => $section_id,
+		) );
 	}
+	foreach ( zola_header_networks() as $network => $info ) {
+		$is_email = 'email' === $network;
+		zola_add_customizer_control( $wp_customize, 'zola_header_follow_icons', 'zola_header_social_' . $network, array(
+			'label'       => $info[0],
+			'type'        => $is_email ? 'email' : 'url',
+			'default'     => '',
+			'sanitize'    => $is_email ? 'sanitize_email' : 'esc_url_raw',
+			'input_attrs' => array( 'placeholder' => $is_email ? 'name@example.com' : 'https://' ),
+		) );
+	}
+	zola_add_customizer_control( $wp_customize, 'zola_header_account', 'zola_header_account_label', array(
+		'label'       => esc_html__( 'Text', 'zola' ),
+		'type'        => 'text',
+		'default'     => '',
+		'sanitize'    => 'sanitize_text_field',
+		'input_attrs' => array( 'placeholder' => esc_attr__( 'Account', 'zola' ) ),
+	) );
+	if ( isset( $sections['zola_header_cart'] ) ) {
+		zola_add_header_visual_control( $wp_customize, 'zola_header_cart_icon', array(
+			'label'       => esc_html__( 'Icon', 'zola' ),
+			'default'     => 'shopping-cart',
+			'sanitize'    => static fn( $value ): string => array_key_exists( (string) $value, zola_cart_icons() ) ? (string) $value : 'shopping-cart',
+			'visual_type' => 'scale',
+			'choices'     => zola_cart_icons(),
+			'priority'    => 6,
+			'section'     => 'zola_header_cart',
+		) );
+		zola_add_customizer_control( $wp_customize, 'zola_header_cart', 'zola_header_cart_total', array(
+			'label'    => esc_html__( 'Show the total beside it', 'zola' ),
+			'type'     => 'checkbox',
+			'default'  => false,
+			'sanitize' => 'wp_validate_boolean',
+			'priority' => 7,
+		) );
+		zola_customize_settings_fields( $wp_customize, 'zola_header_cart', array( 'zola_shop_mini_cart', 'zola_side_cart', 'zola_side_cart_open' ) );
+	}
+	zola_add_header_visual_control( $wp_customize, 'zola_header_search_style', array(
+		'label'       => esc_html__( 'Show as', 'zola' ),
+		'default'     => 'form',
+		'sanitize'    => static fn( $value ): string => 'icon' === $value ? 'icon' : 'form',
+		'visual_type' => 'scale',
+		'choices'     => array( 'form' => esc_html__( 'Search box', 'zola' ), 'icon' => esc_html__( 'Icon that opens it', 'zola' ) ),
+		'priority'    => 5,
+		'section'     => 'zola_header_search',
+	) );
 	for ( $block_number = 1; $block_number <= 5; $block_number++ ) {
 		$setting_id = 'zola_header_custom_html_' . $block_number;
 		$default    = 1 === $block_number ? (string) get_theme_mod( 'zola_header_custom_html', '' ) : '';
@@ -2307,7 +2319,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 		zola_add_customizer_control( $wp_customize, 'zola_pages', $setting_id, $control );
 	}
 
-	$portfolio_controls = array(
+	$portfolio_controls = '' === $portfolio ? array() : array(
 		'zola_portfolio_layout' => array(
 			'label'    => esc_html__( 'Project layout', 'zola' ),
 			'type'     => 'select',
@@ -2409,17 +2421,6 @@ function zola_sanitize_product_layout( $value ): string {
 	return array_key_exists( (string) $value, zola_product_layout_choices() ) ? (string) $value : 'left';
 }
 
-/** Clear the cached typography CSS from the Customizer button. */
-function zola_ajax_clear_typography_cache(): void {
-	check_ajax_referer( 'zola_clear_typography_cache', 'nonce' );
-	if ( ! current_user_can( 'edit_theme_options' ) ) {
-		wp_send_json_error( array( 'message' => esc_html__( 'You are not allowed to clear this cache.', 'zola' ) ), 403 );
-	}
-	delete_transient( 'zola_typography_inline_css' );
-	wp_send_json_success( array( 'message' => esc_html__( 'Typography cache cleared.', 'zola' ) ) );
-}
-add_action( 'wp_ajax_zola_clear_typography_cache', 'zola_ajax_clear_typography_cache' );
-
 /** Place the built-in WordPress sections alongside the theme sections. */
 function zola_customize_reorder_core_sections( WP_Customize_Manager $wp_customize ): void {
 	$site_identity = $wp_customize->get_section( 'title_tagline' );
@@ -2463,6 +2464,33 @@ function zola_customize_reorder_core_sections( WP_Customize_Manager $wp_customiz
 	}
 }
 add_action( 'customize_register', 'zola_customize_reorder_core_sections', 200 );
+
+/** Put the theme's settings into the sections others own: Additional CSS and the shop's product lists. */
+function zola_customize_other_sections( WP_Customize_Manager $wp_customize ): void {
+	foreach ( $wp_customize->get_section( 'custom_css' ) ? zola_custom_css_parts() : array() as $setting_id => $part ) {
+		// WordPress' own field is for every screen: the theme's shows only where something was written in it.
+		if ( '' === $part['media'] && '' === trim( (string) get_theme_mod( $setting_id, '' ) ) ) {
+			continue;
+		}
+		$wp_customize->add_setting( $setting_id, array(
+			'default'           => '',
+			'sanitize_callback' => 'zola_sanitize_custom_css',
+			'transport'         => 'refresh',
+			'capability'        => 'edit_css',
+		) );
+		$wp_customize->add_control( new WP_Customize_Code_Editor_Control( $wp_customize, $setting_id, array(
+			'label'       => $part['label'],
+			'description' => esc_html__( 'The same as in Zola Builder > Site styles.', 'zola' ),
+			'section'     => 'custom_css',
+			'code_type'   => 'text/css',
+			'priority'    => 20,
+		) ) );
+	}
+	if ( $wp_customize->get_section( 'woocommerce_product_catalog' ) ) {
+		zola_customize_settings_fields( $wp_customize, 'woocommerce_product_catalog', array( 'zola_shop_columns', 'zola_shop_per_page', 'zola_shop_pagination', 'zola_shop_sale_badge', 'zola_badge_new', 'zola_badge_new_days', 'zola_badge_sold_out', 'zola_shop_quick_view' ) );
+	}
+}
+add_action( 'customize_register', 'zola_customize_other_sections', 210 );
 
 /** Add theme logo controls to the native Site Identity section. */
 function zola_customize_register_logo_identity_controls( WP_Customize_Manager $wp_customize ): void {
@@ -2612,6 +2640,8 @@ function zola_customize_controls_enqueue_styles(): void {
 		'modules' => array(
 			'logo'         => esc_html__( 'Site Logo', 'zola' ),
 			'menu'         => esc_html__( 'Primary Menu', 'zola' ),
+			'menu_top'     => esc_html__( 'Top Bar Menu', 'zola' ),
+			'menu_secondary' => esc_html__( 'Secondary Menu', 'zola' ),
 			'button'       => esc_html__( 'Button 1', 'zola' ),
 			'button_2'     => esc_html__( 'Button 2', 'zola' ),
 			'search'       => esc_html__( 'Search', 'zola' ),
@@ -2622,8 +2652,21 @@ function zola_customize_controls_enqueue_styles(): void {
 			'html_4'       => esc_html__( 'HTML 4', 'zola' ),
 			'html_5'       => esc_html__( 'HTML 5', 'zola' ),
 			'account'      => esc_html__( 'Account', 'zola' ),
-			'cart'         => esc_html__( 'Cart', 'zola' ),
+		) + ( class_exists( 'WooCommerce' ) ? array( 'cart' => esc_html__( 'Cart', 'zola' ) ) : array() ),
+		// Elements that show nothing until one of these is filled.
+		'moduleNeeds'    => array(
+			'button'         => array( 'zola_header_cta_url' ),
+			'button_2'       => array( 'zola_header_button_2_link' ),
+			'menu_top'       => array( 'nav_menu_locations[top_bar]' ),
+			'menu_secondary' => array( 'nav_menu_locations[secondary]' ),
+			'social'         => array_map( static fn( string $network ): string => 'zola_header_social_' . $network, array_keys( zola_header_networks() ) ),
+			'html_1'         => array( 'zola_header_custom_html_1' ),
+			'html_2'         => array( 'zola_header_custom_html_2' ),
+			'html_3'         => array( 'zola_header_custom_html_3' ),
+			'html_4'         => array( 'zola_header_custom_html_4' ),
+			'html_5'         => array( 'zola_header_custom_html_5' ),
 		),
+		'desktopOnly'    => zola_header_desktop_modules(),
 		'headerPresets'  => zola_header_builder_presets(),
 		'clearLayout'    => esc_html__( 'Clear All', 'zola' ),
 		'clearConfirm'   => esc_html__( 'Clear the current device header layout?', 'zola' ),
@@ -2633,20 +2676,15 @@ function zola_customize_controls_enqueue_styles(): void {
 		'presetsLabel'   => esc_html__( 'Presets', 'zola' ),
 		'closeBuilder'   => esc_html__( 'Close', 'zola' ),
 		'tutorial'       => esc_html__( 'Tutorial', 'zola' ),
-		'tutorialText'   => esc_html__( 'Choose Desktop or Mobile / Tablet, then use Presets to select a layout for that device. You can also select a position, add an element below or drag elements between positions.', 'zola' ),
+		'tutorialText'   => esc_html__( 'Desktop and Mobile / Tablet each have a layout of their own. Start from a preset, or choose a position and add an element from the list below. Drag an element to move it, or use the arrow keys. The gear opens its options; one with a dashed edge shows nothing until they are filled in.', 'zola' ),
+		'moveHint'       => esc_html__( 'Drag it, or use the arrow keys, to move it.', 'zola' ),
+		'showsNothing'   => esc_html__( 'Shows nothing yet: open its settings and fill them in.', 'zola' ),
 		'resetRange'     => esc_html__( 'Reset to default', 'zola' ),
-		'typographyCache' => array(
-			'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-			'nonce'   => wp_create_nonce( 'zola_clear_typography_cache' ),
-			'working' => esc_html__( 'Clearing cache…', 'zola' ),
-			'error'   => esc_html__( 'Could not clear the typography cache. Please try again.', 'zola' ),
-		),
 		'emptySlot'      => esc_html__( 'Drop elements here', 'zola' ),
 		'noAvailable'    => esc_html__( 'All elements are in this layout.', 'zola' ),
 		'settings'       => esc_html__( 'Settings', 'zola' ),
 		'remove'         => esc_html__( 'Remove', 'zola' ),
 		'elements'       => esc_html__( 'Add elements', 'zola' ),
-		'activePosition' => esc_html__( 'Selected position', 'zola' ),
 		'mobileMenu'       => array(
 			'shown'  => esc_html__( 'Shown', 'zola' ),
 			'hidden' => esc_html__( 'Hidden', 'zola' ),

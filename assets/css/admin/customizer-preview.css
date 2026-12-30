@@ -1,0 +1,49 @@
+/* The pencils on the page in the Customizer: small, on the corner of what they open, so they cover as little of it as they can. */
+.customize-partial-edit-shortcut button {
+	top: -12px;
+	left: -12px;
+	width: 24px;
+	min-width: 24px;
+	height: 24px;
+	min-height: 24px;
+	padding: 2px;
+}
+
+.customize-partial-edit-shortcut button svg {
+	width: 16px;
+	min-width: 16px;
+	height: 16px;
+	min-height: 16px;
+}
+
+/* On the corner of these, whatever way they lay out what they hold. */
+.site-header--builder :is(.site-brand, .site-header__cta, .site-header__account, .site-header-social, .site-header-html, .zola-cart, .search-form) {
+	position: relative;
+}
+
+:is(.site-brand, .site-header__cta, .site-header__account, .site-header-social, .site-header-html, .zola-cart, .search-form, .zola-cookie-notice) > .customize-partial-edit-shortcut {
+	top: 0;
+	left: 0;
+}
+
+/* Over the first word of a menu it would hide the word. */
+.site-nav > .menu > .customize-partial-edit-shortcut button {
+	top: -22px;
+}
+
+/* There is no room above the first row. */
+.site-header-builder__row--top .site-nav > .menu > .customize-partial-edit-shortcut button {
+	top: 0;
+	left: -28px;
+}
+
+/* At the edge of the screen the corner would be cut off. */
+:is(.site-footer, .page-intro, .post-grid) > .customize-partial-edit-shortcut button {
+	top: 6px;
+	left: 6px;
+}
+
+/* With a pencil before it, the first line is not the first child any more. */
+.site-header-html > .customize-partial-edit-shortcut + * {
+	margin-block-start: 0;
+}

@@ -70,7 +70,8 @@
 		});
 	}
 
-	const menuToggles = Array.from(document.querySelectorAll('.menu-toggle'));
+	// Each menu button and the menu it opens.
+	let menuButtons = [];
 	const openMenus = new Set();
 	const desktopViewport = window.matchMedia && window.matchMedia('(min-width: 783px)');
 
@@ -118,30 +119,35 @@
 		}
 	}
 
-	menuToggles.forEach(function (toggle) {
-		const controlledId = toggle.getAttribute('aria-controls');
-		const menu = controlledId ? document.getElementById(controlledId) : null;
-		if (!menu) {
-			return;
-		}
-		syncMenuVisibility(toggle, menu);
-		if (desktopViewport && desktopViewport.addEventListener) {
-			desktopViewport.addEventListener('change', function () {
-				syncMenuVisibility(toggle, menu);
-			});
-		}
-
-		toggle.addEventListener('click', function () {
-			const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
-			setMenuOpen(toggle, menu, isOpen);
-			if (isOpen && menu.matches('.zola-mobile-menu-overlay')) {
-				const firstControl = menu.querySelector('a[href], button, input:not([type="hidden"])');
-				if (firstControl) {
-					firstControl.focus({ preventScroll: true });
-				}
+	function setUpMenuButtons() {
+		menuButtons = menuButtons.filter(function (entry) {
+			return entry.toggle.isConnected;
+		});
+		openMenus.forEach(function (entry) {
+			if (!entry.toggle.isConnected) {
+				openMenus.delete(entry);
+				document.body.classList.remove('zola-mobile-menu-is-open');
 			}
 		});
-	});
+		document.querySelectorAll('.menu-toggle').forEach(function (toggle) {
+			const menu = document.getElementById(toggle.getAttribute('aria-controls') || '');
+			if (!menu || menuButtons.some(function (entry) { return entry.toggle === toggle; })) {
+				return;
+			}
+			menuButtons.push({ toggle: toggle, menu: menu });
+			syncMenuVisibility(toggle, menu);
+			toggle.addEventListener('click', function () {
+				const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
+				setMenuOpen(toggle, menu, isOpen);
+				if (isOpen && menu.matches('.zola-mobile-menu-overlay')) {
+					const firstControl = menu.querySelector('a[href], button, input:not([type="hidden"])');
+					if (firstControl) {
+						firstControl.focus({ preventScroll: true });
+					}
+				}
+			});
+		});
+	}
 
 	function closeMenus(restoreFocus) {
 		for (const entry of Array.from(openMenus)) {
@@ -159,6 +165,9 @@
 	}, { passive: true });
 	if (desktopViewport) {
 		const closeMobileOverlays = function (event) {
+			menuButtons.forEach(function (entry) {
+				syncMenuVisibility(entry.toggle, entry.menu);
+			});
 			if (!event.matches) {
 				return;
 			}
@@ -179,15 +188,12 @@
 		const closeButton = event.target.closest('[data-zola-menu-close]');
 		if (closeButton) {
 			const menu = closeButton.closest('.zola-mobile-menu-overlay');
-			if (menu) {
-				const controlledId = menu.id;
-				const toggle = menuToggles.find(function (item) {
-					return item.getAttribute('aria-controls') === controlledId;
-				});
-				if (toggle) {
-					setMenuOpen(toggle, menu, false);
-					toggle.focus();
-				}
+			const entry = menuButtons.find(function (item) {
+				return item.menu === menu;
+			});
+			if (entry) {
+				setMenuOpen(entry.toggle, menu, false);
+				entry.toggle.focus();
 			}
 			return;
 		}
@@ -237,7 +243,6 @@
 	});
 
 	let submenuIndex = 0;
-	const submenuToggles = [];
 
 	function setSubmenuOpen(toggle, isOpen, restoreFocus) {
 		const item = toggle.closest('.menu-item-has-children');
@@ -259,15 +264,12 @@
 		}
 	}
 
-	document.querySelectorAll('.site-nav').forEach(function (navigation) {
-		navigation.querySelectorAll('li.menu-item-has-children').forEach(function (item) {
-			const submenu = Array.from(item.children).find(function (child) {
-				return child.matches('ul.sub-menu, ul.children, div.zola-mega');
-			});
-			const link = Array.from(item.children).find(function (child) {
-				return child.matches('a');
-			});
-			if (!submenu || !link) {
+	/** Give each item with a submenu the button that opens it. */
+	function setUpSubmenus() {
+		document.querySelectorAll('.site-nav li.menu-item-has-children').forEach(function (item) {
+			const submenu = item.querySelector(':scope > ul.sub-menu, :scope > ul.children, :scope > div.zola-mega');
+			const link = item.querySelector(':scope > a');
+			if (!submenu || !link || item.querySelector(':scope > [data-zola-submenu-toggle]')) {
 				return;
 			}
 
@@ -288,74 +290,82 @@
 			icon.textContent = '⌄';
 			toggle.appendChild(icon);
 			link.insertAdjacentElement('afterend', toggle);
-			submenuToggles.push(toggle);
-		});
-	});
+			toggle.addEventListener('click', function () {
+				setSubmenuOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true', false);
+			});
 
-	// A third-level menu that would leave the screen opens on the other side.
-	document.querySelectorAll('.site-nav .sub-menu .menu-item-has-children').forEach(function (item) {
-		const nested = item.querySelector(':scope > .sub-menu');
-		const place = function () {
-			if (!nested || window.innerWidth <= 782) {
-				return;
-			}
-			nested.classList.remove('is-flipped');
-			const box = nested.getBoundingClientRect();
-			nested.classList.toggle('is-flipped', box.right > document.documentElement.clientWidth || box.left < 0);
-		};
-		item.addEventListener('mouseenter', place);
-		item.addEventListener('focusin', place);
-	});
-
-	submenuToggles.forEach(function (toggle) {
-		toggle.addEventListener('click', function () {
-			const isOpen = toggle.getAttribute('aria-expanded') !== 'true';
-			setSubmenuOpen(toggle, isOpen, false);
-		});
-	});
-
-	document.querySelectorAll('.site-nav[data-submenu-behavior="toggle-submenu"]').forEach(function (navigation) {
-		navigation.addEventListener('click', function (event) {
-			if (window.innerWidth > 782) {
-				return;
-			}
-			const link = event.target.closest('.menu-item-has-children > a');
-			const item = link ? link.closest('.menu-item-has-children') : null;
-			const toggle = item ? item.querySelector(':scope > [data-zola-submenu-toggle]') : null;
-			if (toggle) {
-				event.preventDefault();
-				setSubmenuOpen(toggle, !item.classList.contains('is-submenu-open'), false);
+			// A third-level menu that would leave the screen opens on the other side.
+			if (submenu.matches('.sub-menu') && item.closest('.sub-menu')) {
+				const place = function () {
+					if (window.innerWidth <= 782) {
+						return;
+					}
+					submenu.classList.remove('is-flipped');
+					const box = submenu.getBoundingClientRect();
+					submenu.classList.toggle('is-flipped', box.right > document.documentElement.clientWidth || box.left < 0);
+				};
+				item.addEventListener('mouseenter', place);
+				item.addEventListener('focusin', place);
 			}
 		});
+	}
+
+	// In a mobile menu set so, tapping an item with a submenu opens the submenu instead of the link.
+	document.addEventListener('click', function (event) {
+		const link = window.innerWidth <= 782 ? event.target.closest('.site-nav[data-submenu-behavior="toggle-submenu"] .menu-item-has-children > a') : null;
+		const toggle = link ? link.parentElement.querySelector(':scope > [data-zola-submenu-toggle]') : null;
+		if (toggle) {
+			event.preventDefault();
+			setSubmenuOpen(toggle, toggle.getAttribute('aria-expanded') !== 'true', false);
+		}
 	});
 
-	const header = document.querySelector('[data-site-header]');
+	let header = document.querySelector('[data-site-header]');
+	let frame = 0;
+	let previousScrollY = Math.max(0, window.scrollY || 0);
+	function updateHeader() {
+		const currentScrollY = Math.max(0, window.scrollY || 0);
+		header.classList.toggle('is-scrolled', currentScrollY > 16);
+
+		if (header.classList.contains('site-header--hide-on-scroll-down')) {
+			const scrollDelta = currentScrollY - previousScrollY;
+			if (currentScrollY <= 80 || scrollDelta < -3) {
+				header.classList.remove('is-hidden');
+			} else if (currentScrollY > 80 && scrollDelta > 3) {
+				header.classList.add('is-hidden');
+			}
+		}
+
+		previousScrollY = currentScrollY;
+		frame = 0;
+	}
 	if (header) {
-		let frame = 0;
-		let previousScrollY = Math.max(0, window.scrollY || 0);
-		const updateHeader = function () {
-			const currentScrollY = Math.max(0, window.scrollY || 0);
-			header.classList.toggle('is-scrolled', currentScrollY > 16);
-
-			if (header.classList.contains('site-header--hide-on-scroll-down')) {
-				const scrollDelta = currentScrollY - previousScrollY;
-				if (currentScrollY <= 80 || scrollDelta < -3) {
-					header.classList.remove('is-hidden');
-				} else if (currentScrollY > 80 && scrollDelta > 3) {
-					header.classList.add('is-hidden');
-				}
-			}
-
-			previousScrollY = currentScrollY;
-			frame = 0;
-		};
 		window.addEventListener('scroll', function () {
 			if (!frame) {
 				frame = window.requestAnimationFrame(updateHeader);
 			}
 		}, { passive: true });
-		updateHeader();
 	}
+
+	function setUpHeader() {
+		setUpMenuButtons();
+		setUpSubmenus();
+		header = document.querySelector('[data-site-header]') || header;
+		if (header) {
+			updateHeader();
+		}
+	}
+	setUpHeader();
+	// The Customizer draws the header anew while it is being changed, and opens the mobile menu to show it.
+	document.addEventListener('zola:header-changed', function (event) {
+		setUpHeader();
+		menuButtons.forEach(function (entry) {
+			const isOpen = Boolean(event.detail && event.detail.menu);
+			if (entry.menu.matches('.zola-mobile-menu-overlay') && (isOpen ? entry.toggle.getClientRects().length > 0 : entry.menu.classList.contains('is-open'))) {
+				setMenuOpen(entry.toggle, entry.menu, isOpen);
+			}
+		});
+	});
 
 	document.querySelectorAll('[data-copy-link]').forEach(function (button) {
 		button.addEventListener('click', function () {

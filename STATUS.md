@@ -59,8 +59,13 @@ Zola เป็น classic PHP theme (ไม่มี build step) ที่ใช
 - template แยกเป็นชิ้นใน `template-parts/` (ดูหัวข้อโครงสร้างไฟล์ด้านบน) · `template-parts/posts/content-card.php` (การ์ดโพสต์)
 
 ### Customizer
-- หมวด: Header (+ Main / Bottom / Mobile Menu / Sticky / Store / Search / Dropdown), Style, Blog, Layout, Footer, Pages, Portfolio, Share, WooCommerce, Cookie Consent
-- Custom CSS (desktop/tablet/mobile), typography, สี, button radius, site/reading width (ค่าเดียวกับ Site styles ใน Zola Builder)
+- หมวด: Header (Presets, Main, Bottom, Top Bar, Mobile Menu, Sticky, Dropdown, Buttons, Account, Cart, Search, HTML, Social), Style, Blog, Layout, Footer, Pages, Portfolio (เมื่อมีปลั๊กอินผลงาน), Share, Cookie Consent · ตัวเลือกหน้าร้านอยู่ใน WooCommerce > Product Catalog · CSS สำหรับแท็บเล็ต/มือถืออยู่ใน Additional CSS ของ WordPress
+- typography, สี, button radius, site/reading width เป็นค่าเดียวกับ Site styles ใน Zola Builder · ตัวเลือกที่มีใน Zola > Settings ด้วย อ่านจากรายการเดียวกัน
+- [x] **ใช้งานได้จริงทุกตัวเลือก** ✅ 2026-12-30 (`inc/admin/customizer/live.php`):
+  - ลองทุกตัวเลือกทีละค่าแล้วเทียบภาพหน้าเว็บ: ตัวที่ไม่มีผลถูกซ่อมหรือเอาออก (สไตล์เมนู 15 แบบใช้ได้ทั้งสามแถว, สี/ไอคอน/ปุ่ม, สีคำแนะนำเครื่องมือและปุ่มล้างแคชเอาออก)
+  - แก้แล้วเห็นผลทันทีโดยไม่โหลดหน้าใหม่ (สี, แถบเลื่อน, ส่วนหัว, ส่วนท้าย, ประกาศคุกกี้) · ดินสอเล็กบนหน้าเปิดตัวเลือกของส่วนนั้น · เปิดหมวดแล้วตัวอย่างไปหน้าที่เกี่ยวข้อง เปิดเมนูมือถือ เปิดเมนูย่อย หรือเลื่อนลงให้เห็น sticky
+  - ตัวเลือกที่ยังไม่มีผลถูกซ่อนไว้จนกว่าตัวที่เกี่ยวข้องจะเปิด · ถ้าส่วนนั้นวาดด้วย Block จาก Zola Builder จะบอกพร้อมลิงก์ไปแก้
+  - Header Builder: ลากไปวางก่อน/หลัง element ได้ ใช้ปุ่มลูกศรได้ ปุ่มเฟืองเปิดตัวเลือกที่ตรงตัว ขอบเส้นประบอก element ที่ยังไม่แสดงอะไร ตัวอย่างไม่ถูกบัง ปิดแล้วเปิดกลับได้ และมีเมนูแถบบนสุด/เมนูรองเป็น element
 
 ### Block editor — ธีมไม่มีบล็อกของตัวเองแล้ว
 - **บล็อกทั้ง 5 (Section, Icon Box, Testimonial, Call to Action, Counter) ย้ายเข้า Zola Builder แล้ว** (เจ้าของสั่ง 2026-12-18) — โฟลเดอร์ `blocks/` และ `assets/js/blocks-editor.js` ถูกลบ:

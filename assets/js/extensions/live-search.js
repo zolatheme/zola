@@ -19,7 +19,12 @@
 	// or sits in a panel, never cuts it off.
 	var layer = 'function' === typeof HTMLElement.prototype.showPopover;
 
-	document.querySelectorAll( 'form[data-zola-live-search]' ).forEach( setUp );
+	function setUpAll() {
+		document.querySelectorAll( 'form[data-zola-live-search]:not(.has-live-search)' ).forEach( setUp );
+	}
+	setUpAll();
+	// The Customizer draws the header anew while it is being changed.
+	document.addEventListener( 'zola:header-changed', setUpAll );
 
 	function setUp( form ) {
 		var input = form.querySelector( 'input[name="s"]' );

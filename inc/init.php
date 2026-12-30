@@ -20,6 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once ZOLA_DIR . '/inc/admin/customizer/customizer.php';
+require_once ZOLA_DIR . '/inc/admin/customizer/live.php';
 require_once ZOLA_DIR . '/inc/extensions/cookie-consent/cookie-consent.php';
 require_once ZOLA_DIR . '/inc/extensions/lightbox/lightbox.php';
 require_once ZOLA_DIR . '/inc/extensions/live-search/live-search.php';

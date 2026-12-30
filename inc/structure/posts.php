@@ -9,6 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** The post type a portfolio plugin keeps its projects in; empty without one. */
+function zola_portfolio_post_type(): string {
+	return (string) current( array_filter( array( 'portfolio', 'project' ), 'post_type_exists' ) );
+}
+
 function zola_archive_layout_class(): string {
 	$portfolio_types = array( 'portfolio', 'project' );
 	$archive_type    = get_query_var( 'post_type' );

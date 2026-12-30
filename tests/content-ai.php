@@ -177,8 +177,8 @@ $ai_pages[] = $id;
 $check( 'it makes a page, as a draft', 'draft' === get_post_status( $id ) && 'AI test page' === get_post( $id )->post_title && 'templates/template-full-width.php' === get_page_template_slug( $id ), $made );
 $check( 'it is told what could not be used', 3 === count( $made['not_used'] ?? array() ) && str_contains( implode( ' ', $made['not_used'] ), 'nope' ) && str_contains( implode( ' ', $made['not_used'] ), 'It is one of: "1", "2"' ), $made['not_used'] ?? '' );
 $check( 'no app can post a script, not even for an administrator', ! str_contains( get_post( $id )->post_content, 'alert(' ) && str_contains( get_post( $id )->post_content, '<b>Bold</b>' ), get_post( $id )->post_content );
-$page = $use( 'get_content', array( 'id' => $id ) );
-$check( 'it reads what it wrote, with a path for each element', '1/0/0/0' === ( $page['elements'][1]['children'][0]['children'][0]['children'][0]['path'] ?? '' ) && 'One & "two"' === $page['elements'][1]['children'][0]['children'][0]['children'][0]['text'] && '40px 0px' === $page['elements'][1]['options']['padding_m'], $page );
+$ai_read = $use( 'get_content', array( 'id' => $id ) );
+$check( 'it reads what it wrote, with a path for each element', '1/0/0/0' === ( $ai_read['elements'][1]['children'][0]['children'][0]['children'][0]['path'] ?? '' ) && 'One & "two"' === $ai_read['elements'][1]['children'][0]['children'][0]['children'][0]['text'] && '40px 0px' === $ai_read['elements'][1]['options']['padding_m'], $ai_read );
 $edit = static fn( array $changes, ?string $hash = null ): array => $use( 'edit_elements', array( 'id' => $id, 'hash' => $hash ?? md5( get_post( $id )->post_content ), 'changes' => $changes ) );
 $edit( array(
 	array( 'do' => 'remove', 'path' => '0' ),

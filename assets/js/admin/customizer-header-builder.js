@@ -11,22 +11,30 @@
 	const rowNames = strings.rows || {};
 	const columnNames = strings.columns || {};
 	const moduleOrder = Object.keys(moduleNames);
-	let activeBuilderDevice = 'desktop';
-	const settingsSections = {
-		logo: { type: 'section', id: 'title_tagline' },
-		menu: { type: 'panel', id: 'nav_menus' },
-		button: { type: 'section', id: 'zola_header_buttons' },
-		button_2: { type: 'section', id: 'zola_header_buttons' },
-		social: { type: 'section', id: 'zola_header_follow_icons' },
-		html_1: { type: 'section', id: 'zola_header_html' },
-		html_2: { type: 'section', id: 'zola_header_html' },
-		html_3: { type: 'section', id: 'zola_header_html' },
-		html_4: { type: 'section', id: 'zola_header_html' },
-		html_5: { type: 'section', id: 'zola_header_html' },
-		account: { type: 'section', id: 'zola_header_account' },
-		cart: { type: 'section', id: 'zola_header_cart' },
-		search: { type: 'section', id: 'zola_header_search' }
+	const moduleNeeds = strings.moduleNeeds;
+	const rowKeys = ['top', 'main', 'bottom'];
+	const columnKeys = ['left', 'center', 'right'];
+	// The menu place each menu element shows, and the option every other element is set with.
+	const menuPlaces = { menu: 'primary', menu_top: 'top_bar', menu_secondary: 'secondary' };
+	const moduleControls = {
+		logo: 'custom_logo',
+		button: 'zola_header_cta_label',
+		button_2: 'zola_header_button_2_text',
+		social: 'zola_header_social_style',
+		account: 'zola_header_account_style',
+		cart: 'zola_header_cart_style',
+		search: 'zola_header_search_style',
+		html_1: 'zola_header_custom_html_1',
+		html_2: 'zola_header_custom_html_2',
+		html_3: 'zola_header_custom_html_3',
+		html_4: 'zola_header_custom_html_4',
+		html_5: 'zola_header_custom_html_5'
 	};
+
+	/** Whether a layout can hold an element: the mobile menu lists two of the menus itself. */
+	function isFor(module, device) {
+		return 'desktop' === device || !strings.desktopOnly.includes(module);
+	}
 
 	function emptyRows() {
 		return {
@@ -71,7 +79,7 @@
 					const items = rows[row] && Array.isArray(rows[row][column]) ? rows[row][column] : fallback[device].rows[row][column];
 					fallback[device].rows[row][column] = items.reduce(function (normalizedItems, module) {
 						const normalizedModule = 'html' === module ? 'html_1' : module;
-						if (!moduleNames[normalizedModule] || used.has(normalizedModule)) {
+						if (!moduleNames[normalizedModule] || used.has(normalizedModule) || !isFor(normalizedModule, device)) {
 							return normalizedItems;
 						}
 						used.add(normalizedModule);
@@ -130,44 +138,38 @@
 		return preview;
 	}
 
+	/** The layout the preview is showing: tablets and phones share one. */
+	function builderDevice() {
+		return 'desktop' === wp.customize.previewedDevice.get() ? 'desktop' : 'mobile';
+	}
+
+	function makeButton(label, className, attributes) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = className;
+		button.textContent = label;
+		Object.keys(attributes || {}).forEach(function (key) {
+			button.setAttribute(key, attributes[key]);
+		});
+		return button;
+	}
+
 	function setupPresetsControl(control) {
 		const root = control.container.find('[data-zola-header-presets-ui]').get(0);
-		const layoutSetting = control.setting || wp.customize('zola_header_builder_layout');
+		const layoutSetting = control.setting;
 		if (!root || !layoutSetting) {
 			return;
 		}
 
-		let layout = normalizeLayout(layoutSetting.get());
-
-		function makeButton(label, className, attributes) {
-			const button = document.createElement('button');
-			button.type = 'button';
-			button.className = className;
-			button.textContent = label;
-			Object.keys(attributes || {}).forEach(function (key) {
-				button.setAttribute(key, attributes[key]);
-			});
-			return button;
-		}
-
-		function applyPreset(preset) {
-			if (!preset || !preset[activeBuilderDevice]) {
-				return;
-			}
-			layout = normalizeLayout(layoutSetting.get());
-			layout[activeBuilderDevice].rows = JSON.parse(JSON.stringify(preset[activeBuilderDevice]));
-			layoutSetting.set(JSON.stringify(layout));
-			layout = normalizeLayout(layoutSetting.get());
-			render();
-		}
-
 		function render() {
+			const device = builderDevice();
+			const layout = normalizeLayout(layoutSetting.get());
 			root.replaceChildren();
 			const devices = document.createElement('div');
 			devices.className = 'zola-header-presets-control__devices';
-			['desktop', 'mobile'].forEach(function (device) {
-				const button = makeButton((strings.devices || {})[device] || device, 'button ' + (activeBuilderDevice === device ? 'button-primary' : 'button-secondary'), { 'data-zola-preset-device': device });
-				button.setAttribute('aria-pressed', activeBuilderDevice === device ? 'true' : 'false');
+			['desktop', 'mobile'].forEach(function (name) {
+				const button = makeButton(strings.devices[name], 'button ' + (device === name ? 'button-primary' : 'button-secondary'), { 'data-zola-preset-device': name });
+				button.setAttribute('aria-pressed', String(device === name));
 				devices.appendChild(button);
 			});
 			root.appendChild(devices);
@@ -175,11 +177,11 @@
 			const gallery = document.createElement('div');
 			gallery.className = 'zola-header-presets-control__grid';
 			headerPresets.forEach(function (preset) {
-				const isActive = JSON.stringify(layout[activeBuilderDevice].rows) === JSON.stringify(preset[activeBuilderDevice]);
+				const isActive = JSON.stringify(layout[device].rows) === JSON.stringify(preset[device]);
 				const card = makeButton('', 'zola-header-preset-picker' + (isActive ? ' is-active' : ''), { 'data-zola-apply-preset': preset.id });
-				card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-				card.setAttribute('aria-label', (preset.title || preset.id) + ': ' + (preset.description || ''));
-				card.appendChild(createPresetPreview(preset, activeBuilderDevice));
+				card.setAttribute('aria-pressed', String(isActive));
+				card.setAttribute('aria-label', preset.title + ': ' + preset.description);
+				card.appendChild(createPresetPreview(preset, device));
 				gallery.appendChild(card);
 			});
 			root.appendChild(gallery);
@@ -188,44 +190,37 @@
 		root.addEventListener('click', function (event) {
 			const deviceButton = event.target.closest('[data-zola-preset-device]');
 			if (deviceButton) {
-				activeBuilderDevice = deviceButton.dataset.zolaPresetDevice;
-				layout = normalizeLayout(layoutSetting.get());
-				render();
-				document.dispatchEvent(new CustomEvent('zola-header-builder-device-change', { detail: { device: activeBuilderDevice } }));
+				wp.customize.previewedDevice.set(deviceButton.dataset.zolaPresetDevice);
 				return;
 			}
 			const presetButton = event.target.closest('[data-zola-apply-preset]');
-			if (presetButton) {
-				const preset = headerPresets.find(function (item) { return item.id === presetButton.dataset.zolaApplyPreset; });
-				applyPreset(preset);
+			const preset = presetButton && headerPresets.find(function (item) { return item.id === presetButton.dataset.zolaApplyPreset; });
+			if (preset) {
+				const layout = normalizeLayout(layoutSetting.get());
+				layout[builderDevice()].rows = JSON.parse(JSON.stringify(preset[builderDevice()]));
+				layoutSetting.set(JSON.stringify(layout));
 			}
 		});
 
-		layoutSetting.bind(function (value) {
-			layout = normalizeLayout(value);
-			render();
-		});
-		document.addEventListener('zola-header-builder-device-change', function (event) {
-			if (event.detail && ['desktop', 'mobile'].includes(event.detail.device) && activeBuilderDevice !== event.detail.device) {
-				activeBuilderDevice = event.detail.device;
-				render();
-			}
-		});
+		layoutSetting.bind(render);
+		wp.customize.previewedDevice.bind(render);
 		render();
 	}
 
-	function setupControl(control) {
-		const layoutSetting = control.setting || wp.customize('zola_header_builder_layout');
+	/** The Header Builder: a strip under the preview, there while the Header panel is open. */
+	function setupBuilder(control) {
+		const layoutSetting = control.setting;
 		if (!layoutSetting) {
 			return;
 		}
 
+		const closedKey = 'zolaHeaderBuilderClosed';
+		const isRtl = 'rtl' === document.documentElement.dir;
 		let layout = normalizeLayout(layoutSetting.get());
-		let activeDevice = activeBuilderDevice;
 		let activePosition = { row: 'main', column: 'left' };
 		let draggedModule = '';
 		let overlay = null;
-		let lastFocusTrigger = null;
+		let isClosed = '1' === window.localStorage.getItem(closedKey);
 		let presetsOpen = false;
 		let tutorialOpen = false;
 
@@ -233,343 +228,358 @@
 			layoutSetting.set(JSON.stringify(layout));
 		}
 
-		function makeButton(label, className, attributes) {
-			const button = document.createElement('button');
-			button.type = 'button';
-			button.className = className;
-			button.textContent = label;
-			Object.keys(attributes || {}).forEach(function (key) {
-				button.setAttribute(key, attributes[key]);
+		function setClosed(closed) {
+			isClosed = closed;
+			window.localStorage.setItem(closedKey, closed ? '1' : '0');
+			render();
+			overlay.querySelector(closed ? '[data-zola-open]' : '[data-zola-close]').focus();
+		}
+
+		/** Whether an element has nothing to show yet, such as a button without a link. */
+		function isEmpty(module) {
+			return Boolean(moduleNeeds[module]) && !moduleNeeds[module].some(function (id) {
+				const setting = wp.customize(id);
+				return setting && setting.get();
 			});
-			return button;
 		}
 
-		function closeOverlay(restoreFocus) {
-			if (overlay) {
-				overlay.remove();
-				overlay = null;
-			}
-			document.body.classList.remove('zola-header-builder-is-open');
-			if (restoreFocus) {
-				const focusTarget = lastFocusTrigger && lastFocusTrigger.isConnected ? lastFocusTrigger : null;
-				if (focusTarget) {
-					focusTarget.focus();
-				}
-			}
-		}
-
+		/** Open the option an element is set with. */
 		function focusModuleSettings(module) {
-			const setting = settingsSections[module];
-			closeOverlay(false);
-			if (!setting) {
-				return;
+			const place = menuPlaces[module];
+			const location = place ? wp.customize('nav_menu_locations[' + place + ']') : null;
+			const menu = location && location.get() ? wp.customize.section('nav_menu[' + location.get() + ']') : null;
+			const target = menu || wp.customize.control(place ? 'nav_menu_locations[' + place + ']' : moduleControls[module]);
+			if (target) {
+				target.focus();
 			}
-			window.requestAnimationFrame(function () {
-				const section = wp.customize[setting.type](setting.id);
-				if (section && typeof section.focus === 'function') {
-					section.focus();
-				}
-			});
 		}
 
-		function render() {
-			if (!overlay) {
-				return;
-			}
-			overlay.replaceChildren();
-
+		function makeToolbar(device) {
 			const toolbar = document.createElement('div');
 			toolbar.className = 'zola-header-builder__toolbar';
 			const titleGroup = document.createElement('div');
 			titleGroup.className = 'zola-header-builder__title-group';
 			const title = document.createElement('h2');
 			title.className = 'zola-header-builder__title';
-			title.textContent = strings.builderTitle || 'Header Builder';
+			title.textContent = strings.builderTitle;
 			titleGroup.appendChild(title);
 			const selectedPreset = headerPresets.find(function (preset) {
-				return JSON.stringify(layout[activeDevice].rows) === JSON.stringify(preset[activeDevice]);
+				return JSON.stringify(layout[device].rows) === JSON.stringify(preset[device]);
 			});
 			const currentLayout = document.createElement('span');
 			currentLayout.className = 'zola-header-builder__current-preset';
-			currentLayout.textContent = (strings.currentLayout || 'Current layout') + ': ' + (selectedPreset ? selectedPreset.title : (strings.customLayout || 'Custom'));
+			currentLayout.textContent = strings.currentLayout + ': ' + (selectedPreset ? selectedPreset.title : strings.customLayout);
 			titleGroup.appendChild(currentLayout);
 			toolbar.appendChild(titleGroup);
 
 			const deviceTabs = document.createElement('div');
 			deviceTabs.className = 'zola-header-builder__devices';
-			['desktop', 'mobile'].forEach(function (device) {
-				const tab = makeButton((strings.devices || {})[device] || device, 'zola-header-builder__device-button' + (activeDevice === device ? ' is-active' : ''), { 'data-zola-device': device });
-				tab.setAttribute('aria-pressed', activeDevice === device ? 'true' : 'false');
+			['desktop', 'mobile'].forEach(function (name) {
+				const tab = makeButton(strings.devices[name], 'zola-header-builder__device-button' + (device === name ? ' is-active' : ''), { 'data-zola-device': name });
+				tab.setAttribute('aria-pressed', String(device === name));
 				deviceTabs.appendChild(tab);
 			});
 			toolbar.appendChild(deviceTabs);
 
 			const actions = document.createElement('div');
 			actions.className = 'zola-header-builder__actions';
-			actions.appendChild(makeButton(strings.presetsLabel || 'Header Presets', 'zola-header-builder__action', { 'data-zola-toggle-presets': 'true', 'aria-expanded': presetsOpen ? 'true' : 'false' }));
-			actions.appendChild(makeButton(strings.tutorial || 'Tutorial', 'zola-header-builder__action', { 'data-zola-toggle-tutorial': 'true', 'aria-expanded': tutorialOpen ? 'true' : 'false' }));
-			actions.appendChild(makeButton(strings.clearLayout || 'Clear All', 'zola-header-builder__action', { 'data-zola-clear': 'true' }));
-			actions.appendChild(makeButton('× ' + (strings.closeBuilder || 'Close'), 'zola-header-builder__action', { 'data-zola-close': 'true' }));
+			actions.appendChild(makeButton(strings.presetsLabel, 'zola-header-builder__action', { 'data-zola-toggle-presets': '', 'aria-expanded': String(presetsOpen) }));
+			actions.appendChild(makeButton(strings.tutorial, 'zola-header-builder__action', { 'data-zola-toggle-tutorial': '', 'aria-expanded': String(tutorialOpen) }));
+			actions.appendChild(makeButton(strings.clearLayout, 'zola-header-builder__action', { 'data-zola-clear': '' }));
+			actions.appendChild(makeButton('× ' + strings.closeBuilder, 'zola-header-builder__action', { 'data-zola-close': '' }));
 			toolbar.appendChild(actions);
-			overlay.appendChild(toolbar);
+			return toolbar;
+		}
 
-			if (presetsOpen) {
-				const gallery = document.createElement('section');
-				gallery.className = 'zola-header-preset-gallery';
-				gallery.setAttribute('aria-label', strings.presetsLabel || 'Header Presets');
-				const galleryHeader = document.createElement('div');
-				galleryHeader.className = 'zola-header-preset-gallery__header';
-				const galleryTitle = document.createElement('h3');
-				galleryTitle.textContent = strings.presetsLabel || 'Header Presets';
-				galleryHeader.appendChild(galleryTitle);
-				galleryHeader.appendChild(makeButton('×', 'zola-header-preset-gallery__close', { 'data-zola-close-presets': 'true', 'aria-label': strings.closeBuilder || 'Close' }));
-				gallery.appendChild(galleryHeader);
-				const galleryGrid = document.createElement('div');
-				galleryGrid.className = 'zola-header-preset-gallery__grid';
-				headerPresets.forEach(function (preset) {
-					const card = makeButton('', 'zola-header-preset', { 'data-zola-preset': preset.id });
-					card.setAttribute('aria-label', (preset.title || preset.id) + ': ' + (preset.description || ''));
-					card.appendChild(createPresetPreview(preset, activeDevice));
-					const cardTitle = document.createElement('span');
-					cardTitle.className = 'zola-header-preset__title';
-					cardTitle.textContent = preset.title || preset.id;
-					card.appendChild(cardTitle);
-					const cardDescription = document.createElement('span');
-					cardDescription.className = 'zola-header-preset__description';
-					cardDescription.textContent = preset.description || '';
-					card.appendChild(cardDescription);
-					galleryGrid.appendChild(card);
+		function makeGallery(device) {
+			const gallery = document.createElement('section');
+			gallery.className = 'zola-header-preset-gallery';
+			gallery.setAttribute('aria-label', strings.presetsLabel);
+			const galleryHeader = document.createElement('div');
+			galleryHeader.className = 'zola-header-preset-gallery__header';
+			const galleryTitle = document.createElement('h3');
+			galleryTitle.textContent = strings.presetsLabel;
+			galleryHeader.appendChild(galleryTitle);
+			galleryHeader.appendChild(makeButton('×', 'zola-header-preset-gallery__close', { 'data-zola-toggle-presets': '', 'aria-label': strings.closeBuilder }));
+			gallery.appendChild(galleryHeader);
+			const galleryGrid = document.createElement('div');
+			galleryGrid.className = 'zola-header-preset-gallery__grid';
+			headerPresets.forEach(function (preset) {
+				const card = makeButton('', 'zola-header-preset', { 'data-zola-preset': preset.id, 'aria-label': preset.title + ': ' + preset.description });
+				card.appendChild(createPresetPreview(preset, device));
+				[['title', preset.title], ['description', preset.description]].forEach(function (part) {
+					const line = document.createElement('span');
+					line.className = 'zola-header-preset__' + part[0];
+					line.textContent = part[1];
+					card.appendChild(line);
 				});
-				gallery.appendChild(galleryGrid);
-				overlay.appendChild(gallery);
-			}
+				galleryGrid.appendChild(card);
+			});
+			gallery.appendChild(galleryGrid);
+			return gallery;
+		}
 
-			if (tutorialOpen) {
-				const tutorial = document.createElement('p');
-				tutorial.className = 'zola-header-builder__tutorial';
-				tutorial.textContent = strings.tutorialText || 'Choose a device, select a position, then add or drag elements.';
-				overlay.appendChild(tutorial);
-			}
+		/** One element in a position: dragged, or moved with the arrow keys. */
+		function makeItem(module) {
+			const empty = isEmpty(module);
+			const item = document.createElement('div');
+			item.className = 'zola-header-builder__item' + (empty ? ' is-empty' : '');
+			item.draggable = true;
+			item.tabIndex = 0;
+			item.dataset.zolaItem = module;
+			item.title = empty ? strings.showsNothing : strings.moveHint;
+			item.setAttribute('role', 'group');
+			item.setAttribute('aria-label', moduleNames[module] + '. ' + item.title);
+			const label = document.createElement('span');
+			label.className = 'zola-header-builder__item-label';
+			label.textContent = moduleNames[module];
+			item.appendChild(label);
+			item.appendChild(makeButton('⚙', 'zola-header-builder__settings', { 'data-zola-settings': module, 'aria-label': strings.settings + ': ' + moduleNames[module], title: strings.settings }));
+			item.appendChild(makeButton('×', 'zola-header-builder__remove', { 'data-zola-remove': module, 'aria-label': strings.remove + ' ' + moduleNames[module], title: strings.remove }));
+			return item;
+		}
 
+		function makeRows(device) {
 			const rows = document.createElement('div');
 			rows.className = 'zola-header-builder__rows';
-			['top', 'main', 'bottom'].forEach(function (rowName) {
+			rowKeys.forEach(function (rowName) {
 				const row = document.createElement('section');
-				row.className = 'zola-header-builder__row zola-header-builder__row--' + rowName;
+				row.className = 'zola-header-builder__row';
 				const heading = document.createElement('h3');
 				heading.className = 'zola-header-builder__row-label';
-				heading.textContent = rowNames[rowName] || rowName;
+				heading.textContent = rowNames[rowName];
 				row.appendChild(heading);
 
 				const columns = document.createElement('div');
 				columns.className = 'zola-header-builder__columns';
-				['left', 'center', 'right'].forEach(function (columnName) {
+				columnKeys.forEach(function (columnName) {
 					const slot = document.createElement('div');
 					slot.className = 'zola-header-builder__slot';
 					slot.dataset.row = rowName;
 					slot.dataset.column = columnName;
 					slot.setAttribute('role', 'group');
-					slot.setAttribute('aria-label', (rowNames[rowName] || rowName) + ' / ' + (columnNames[columnName] || columnName));
-					if (activePosition.row === rowName && activePosition.column === columnName) {
-						slot.classList.add('is-active');
-					}
+					slot.setAttribute('aria-label', rowNames[rowName] + ' / ' + columnNames[columnName]);
+					slot.classList.toggle('is-active', activePosition.row === rowName && activePosition.column === columnName);
 
 					const slotLabel = document.createElement('span');
 					slotLabel.className = 'zola-header-builder__slot-label';
-					slotLabel.textContent = columnNames[columnName] || columnName;
+					slotLabel.textContent = columnNames[columnName];
 					slot.appendChild(slotLabel);
 
 					const items = document.createElement('div');
 					items.className = 'zola-header-builder__items';
-					const modules = layout[activeDevice].rows[rowName][columnName];
-					if (!modules.length) {
+					layout[device].rows[rowName][columnName].forEach(function (module) {
+						items.appendChild(makeItem(module));
+					});
+					if (!items.firstChild) {
 						const empty = document.createElement('span');
 						empty.className = 'zola-header-builder__empty';
-						empty.textContent = strings.emptySlot || 'Drop elements here';
+						empty.textContent = strings.emptySlot;
 						items.appendChild(empty);
 					}
-					modules.forEach(function (module) {
-						const chip = document.createElement('div');
-						chip.className = 'zola-header-builder__item';
-						chip.draggable = true;
-						chip.dataset.zolaItem = module;
-						const chipLabel = document.createElement('span');
-						chipLabel.className = 'zola-header-builder__item-label';
-						chipLabel.textContent = moduleNames[module];
-						chip.appendChild(chipLabel);
-						if (settingsSections[module]) {
-							chip.appendChild(makeButton('⚙', 'zola-header-builder__settings', { 'data-zola-settings': module, 'aria-label': (strings.settings || 'Settings') + ': ' + moduleNames[module], 'title': strings.settings || 'Settings' }));
-						}
-						chip.appendChild(makeButton('×', 'zola-header-builder__remove', { 'data-zola-remove': module, 'aria-label': (strings.remove || 'Remove') + ' ' + moduleNames[module], 'title': strings.remove || 'Remove' }));
-						items.appendChild(chip);
-					});
 					slot.appendChild(items);
 					columns.appendChild(slot);
 				});
 				row.appendChild(columns);
 				rows.appendChild(row);
 			});
-			overlay.appendChild(rows);
+			return rows;
+		}
 
+		function makeInventory(device) {
 			const inventory = document.createElement('div');
 			inventory.className = 'zola-header-builder__inventory';
 			const inventoryTitle = document.createElement('h3');
 			inventoryTitle.className = 'zola-header-builder__inventory-title';
-			inventoryTitle.textContent = strings.elements || 'Add elements';
+			inventoryTitle.textContent = strings.elements;
 			inventory.appendChild(inventoryTitle);
 			const available = document.createElement('div');
 			available.className = 'zola-header-builder__available';
-			const assigned = new Set();
-			['top', 'main', 'bottom'].forEach(function (row) {
-				['left', 'center', 'right'].forEach(function (column) {
-					layout[activeDevice].rows[row][column].forEach(function (module) { assigned.add(module); });
-				});
-			});
-			let availableCount = 0;
+			const used = JSON.stringify(layout[device].rows);
 			moduleOrder.forEach(function (module) {
-				if (!assigned.has(module)) {
-					available.appendChild(makeButton(moduleNames[module], 'zola-header-builder__available-item', { 'data-zola-add': module, 'title': moduleNames[module] }));
-					availableCount += 1;
+				if (!used.includes('"' + module + '"') && isFor(module, device)) {
+					const button = makeButton('+ ' + moduleNames[module], 'zola-header-builder__available-item', { 'data-zola-add': module });
+					button.draggable = true;
+					available.appendChild(button);
 				}
 			});
-			if (!availableCount) {
+			if (!available.firstChild) {
 				const allAdded = document.createElement('span');
 				allAdded.className = 'zola-header-builder__empty-inventory';
-				allAdded.textContent = strings.noAvailable || 'All elements are in this layout.';
+				allAdded.textContent = strings.noAvailable;
 				available.appendChild(allAdded);
 			}
 			inventory.appendChild(available);
-			overlay.appendChild(inventory);
+			return inventory;
 		}
 
-		function openOverlay(trigger) {
-			if (overlay) {
+		function render() {
+			if (!overlay) {
 				return;
 			}
-			updateBuilderOverlayOffset();
-			lastFocusTrigger = trigger || document.activeElement;
-			overlay = document.createElement('section');
-			overlay.className = 'zola-header-builder__overlay';
-			overlay.setAttribute('role', 'dialog');
-			overlay.setAttribute('aria-modal', 'true');
-			overlay.setAttribute('aria-label', strings.builderTitle || 'Header Builder');
-			document.body.appendChild(overlay);
-			document.body.classList.add('zola-header-builder-is-open');
-			overlay.addEventListener('keydown', function (event) {
-				if ('Escape' === event.key) {
-					closeOverlay(true);
-				}
-			});
-			overlay.addEventListener('click', handleClick);
-			overlay.addEventListener('dragstart', handleDragStart);
-			overlay.addEventListener('dragover', handleDragOver);
-			overlay.addEventListener('dragleave', handleDragLeave);
-			overlay.addEventListener('drop', handleDrop);
-			render();
-			const closeButton = overlay.querySelector('[data-zola-close]');
-			if (closeButton) {
-				closeButton.focus();
+			const device = builderDevice();
+			overlay.classList.toggle('is-closed', isClosed);
+			if (isClosed) {
+				overlay.replaceChildren(makeButton('▴ ' + strings.builderTitle, 'zola-header-builder__open', { 'data-zola-open': '' }));
+				return;
 			}
+			const scrolled = overlay.querySelector('.zola-header-builder__rows');
+			const scrollTop = scrolled ? scrolled.scrollTop : 0;
+			overlay.replaceChildren(makeToolbar(device));
+			if (presetsOpen) {
+				overlay.appendChild(makeGallery(device));
+			}
+			if (tutorialOpen) {
+				const tutorial = document.createElement('p');
+				tutorial.className = 'zola-header-builder__tutorial';
+				tutorial.textContent = strings.tutorialText;
+				overlay.appendChild(tutorial);
+			}
+			const rows = makeRows(device);
+			overlay.appendChild(rows);
+			overlay.appendChild(makeInventory(device));
+			rows.scrollTop = scrollTop;
 		}
 
-		function setPreset(presetId) {
-			const preset = headerPresets.find(function (item) { return item.id === presetId; });
-			if (!preset || !preset[activeDevice]) {
+		/**
+		 * Put an element in a position, taking it from where it was.
+		 *
+		 * @param {string} module   The element.
+		 * @param {string} row      The row it goes to.
+		 * @param {string} column   The position in that row.
+		 * @param {string} [before] The element it goes before; at the end without one.
+		 */
+		function place(module, row, column, before) {
+			const device = builderDevice();
+			if (!moduleNames[module] || !isFor(module, device) || module === before) {
 				return;
 			}
-			layout[activeDevice].rows = JSON.parse(JSON.stringify(preset[activeDevice]));
-			activePosition = { row: 'main', column: 'left' };
-			presetsOpen = false;
+			removeModule(layout, module, device);
+			const modules = layout[device].rows[row][column];
+			const at = before ? modules.indexOf(before) : -1;
+			modules.splice(at < 0 ? modules.length : at, 0, module);
+			activePosition = { row: row, column: column };
 			render();
 			save();
 		}
 
+		function focusItem(module) {
+			const item = overlay.querySelector('[data-zola-item="' + module + '"]');
+			if (item) {
+				item.focus();
+			}
+		}
+
 		function handleClick(event) {
-			const deviceButton = event.target.closest('[data-zola-device]');
-			if (deviceButton) {
-				activeDevice = deviceButton.dataset.zolaDevice;
-				activeBuilderDevice = activeDevice;
+			const target = function (name) {
+				return event.target.closest('[data-zola-' + name + ']');
+			};
+			if (target('open') || target('close')) {
+				setClosed(Boolean(target('close')));
+			} else if (target('device')) {
 				activePosition = { row: 'main', column: 'left' };
-				render();
-				document.dispatchEvent(new CustomEvent('zola-header-builder-device-change', { detail: { device: activeDevice } }));
-				return;
-			}
-
-			if (event.target.closest('[data-zola-close]')) {
-				closeOverlay(true);
-				return;
-			}
-
-			if (event.target.closest('[data-zola-close-presets]')) {
-				presetsOpen = false;
-				render();
-				return;
-			}
-
-			if (event.target.closest('[data-zola-toggle-presets]')) {
+				wp.customize.previewedDevice.set(target('device').dataset.zolaDevice);
+			} else if (target('toggle-presets')) {
 				presetsOpen = !presetsOpen;
 				tutorialOpen = false;
 				render();
-				return;
-			}
-
-			if (event.target.closest('[data-zola-toggle-tutorial]')) {
+			} else if (target('toggle-tutorial')) {
 				tutorialOpen = !tutorialOpen;
 				presetsOpen = false;
 				render();
-				return;
-			}
-
-			if (event.target.closest('[data-zola-clear]')) {
-				if (window.confirm(strings.clearConfirm || 'Clear the current device header layout?')) {
-					layout[activeDevice].rows = emptyRows();
+			} else if (target('clear')) {
+				if (window.confirm(strings.clearConfirm)) {
+					layout[builderDevice()].rows = emptyRows();
 					render();
 					save();
 				}
-				return;
-			}
-
-			const presetButton = event.target.closest('[data-zola-preset]');
-			if (presetButton) {
-				setPreset(presetButton.dataset.zolaPreset);
-				return;
-			}
-
-			const settingsButton = event.target.closest('[data-zola-settings]');
-			if (settingsButton) {
-				focusModuleSettings(settingsButton.dataset.zolaSettings);
-				return;
-			}
-
-			const removeButton = event.target.closest('[data-zola-remove]');
-			if (removeButton) {
-				removeModule(layout, removeButton.dataset.zolaRemove, activeDevice);
+			} else if (target('preset')) {
+				const preset = headerPresets.find(function (item) { return item.id === target('preset').dataset.zolaPreset; });
+				layout[builderDevice()].rows = JSON.parse(JSON.stringify(preset[builderDevice()]));
+				activePosition = { row: 'main', column: 'left' };
+				presetsOpen = false;
 				render();
 				save();
-				return;
-			}
-
-			const addButton = event.target.closest('[data-zola-add]');
-			if (addButton) {
-				const module = addButton.dataset.zolaAdd;
-				removeModule(layout, module, activeDevice);
-				layout[activeDevice].rows[activePosition.row][activePosition.column].push(module);
+			} else if (target('settings')) {
+				focusModuleSettings(target('settings').dataset.zolaSettings);
+			} else if (target('remove')) {
+				removeModule(layout, target('remove').dataset.zolaRemove, builderDevice());
 				render();
 				save();
+			} else if (target('add')) {
+				const module = target('add').dataset.zolaAdd;
+				place(module, activePosition.row, activePosition.column);
+				focusItem(module);
+			} else {
+				const slot = event.target.closest('[data-row][data-column]');
+				if (slot) {
+					activePosition = { row: slot.dataset.row, column: slot.dataset.column };
+					overlay.querySelectorAll('[data-row][data-column]').forEach(function (other) {
+						other.classList.toggle('is-active', other === slot);
+					});
+				}
+			}
+		}
+
+		/** The arrow keys move the element in focus: along its row, or to the row above or below. */
+		function handleKeydown(event) {
+			const item = event.target;
+			const module = item.dataset ? item.dataset.zolaItem : '';
+			if (!module || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) {
 				return;
 			}
+			event.preventDefault();
+			const slot = item.closest('[data-row][data-column]');
+			const modules = layout[builderDevice()].rows[slot.dataset.row][slot.dataset.column];
+			const at = modules.indexOf(module);
+			const rowAt = rowKeys.indexOf(slot.dataset.row);
+			const columnAt = columnKeys.indexOf(slot.dataset.column);
+			if ('ArrowUp' === event.key || 'ArrowDown' === event.key) {
+				const row = rowKeys[rowAt + ('ArrowUp' === event.key ? -1 : 1)];
+				if (row) {
+					place(module, row, slot.dataset.column);
+				}
+			} else {
+				const back = ('ArrowLeft' === event.key) !== isRtl;
+				if (back && at > 0) {
+					place(module, slot.dataset.row, slot.dataset.column, modules[at - 1]);
+				} else if (!back && at < modules.length - 1) {
+					place(module, slot.dataset.row, slot.dataset.column, modules[at + 2]);
+				} else {
+					const column = columnKeys[columnAt + (back ? -1 : 1)];
+					if (column) {
+						place(module, slot.dataset.row, column, back ? undefined : layout[builderDevice()].rows[slot.dataset.row][column][0]);
+					}
+				}
+			}
+			focusItem(module);
+		}
 
-			const slot = event.target.closest('[data-row][data-column]');
+		/** The element in a position that one dropped here goes before, or null for the end. */
+		function dropBefore(slot, event) {
+			return Array.from(slot.querySelectorAll('[data-zola-item]')).find(function (item) {
+				const box = item.getBoundingClientRect();
+				const middle = box.left + box.width / 2;
+				return event.clientY < box.top || (event.clientY <= box.bottom && (isRtl ? event.clientX > middle : event.clientX < middle));
+			}) || null;
+		}
+
+		function markDrop(slot, before) {
+			overlay.querySelectorAll('.is-drop-target, .is-drop-before').forEach(function (item) {
+				item.classList.remove('is-drop-target', 'is-drop-before');
+			});
 			if (slot) {
-				activePosition = { row: slot.dataset.row, column: slot.dataset.column };
-				render();
+				slot.classList.add('is-drop-target');
+			}
+			if (before) {
+				before.classList.add('is-drop-before');
 			}
 		}
 
 		function handleDragStart(event) {
-			const item = event.target.closest('[data-zola-item]');
+			const item = event.target.closest('[data-zola-item], [data-zola-add]');
 			if (item) {
-				draggedModule = item.dataset.zolaItem;
+				draggedModule = item.dataset.zolaItem || item.dataset.zolaAdd;
 				event.dataTransfer.effectAllowed = 'move';
 				event.dataTransfer.setData('text/plain', draggedModule);
 			}
@@ -577,36 +587,70 @@
 
 		function handleDragOver(event) {
 			const slot = event.target.closest('[data-row][data-column]');
-			if (slot) {
+			if (slot && draggedModule) {
 				event.preventDefault();
-				slot.classList.add('is-drop-target');
+				markDrop(slot, dropBefore(slot, event));
 			}
 		}
 
 		function handleDragLeave(event) {
-			const slot = event.target.closest('[data-row][data-column]');
-			if (slot && !slot.contains(event.relatedTarget)) {
-				slot.classList.remove('is-drop-target');
+			if (!event.relatedTarget || !event.relatedTarget.closest || !event.relatedTarget.closest('[data-row][data-column]')) {
+				markDrop(null);
 			}
 		}
 
 		function handleDrop(event) {
 			const slot = event.target.closest('[data-row][data-column]');
-			if (!slot) {
+			if (!slot || !draggedModule) {
 				return;
 			}
 			event.preventDefault();
-			slot.classList.remove('is-drop-target');
-			const module = event.dataTransfer.getData('text/plain') || draggedModule;
-			if (!moduleNames[module]) {
+			const before = dropBefore(slot, event);
+			place(draggedModule, slot.dataset.row, slot.dataset.column, before ? before.dataset.zolaItem : undefined);
+			markDrop(null);
+		}
+
+		function handleDragEnd() {
+			draggedModule = '';
+			markDrop(null);
+		}
+
+		/** Whether the Header panel, or one of its sections, is open. */
+		function isHeaderOpen() {
+			const section = wp.customize.state('expandedSection').get();
+			const panel = wp.customize.state('expandedPanel').get();
+			return section ? 'zola_header_panel' === section.panel() : Boolean(panel) && 'zola_header_panel' === panel.id;
+		}
+
+		function update() {
+			const isOpen = isHeaderOpen();
+			const section = wp.customize.state('expandedSection').get();
+			if (section && 'zola_header_presets' === section.id && isClosed) {
+				isClosed = false;
+				render();
+			}
+			if (isOpen === Boolean(overlay)) {
 				return;
 			}
-			removeModule(layout, module, activeDevice);
-			layout[activeDevice].rows[slot.dataset.row][slot.dataset.column].push(module);
-			activePosition = { row: slot.dataset.row, column: slot.dataset.column };
-			draggedModule = '';
+			document.body.classList.toggle('zola-header-builder-is-open', isOpen);
+			if (!isOpen) {
+				overlay.remove();
+				overlay = null;
+				return;
+			}
+			overlay = document.createElement('section');
+			overlay.className = 'zola-header-builder__overlay';
+			overlay.setAttribute('aria-label', strings.builderTitle);
+			overlay.addEventListener('click', handleClick);
+			overlay.addEventListener('keydown', handleKeydown);
+			overlay.addEventListener('dragstart', handleDragStart);
+			overlay.addEventListener('dragover', handleDragOver);
+			overlay.addEventListener('dragleave', handleDragLeave);
+			overlay.addEventListener('drop', handleDrop);
+			overlay.addEventListener('dragend', handleDragEnd);
+			document.body.appendChild(overlay);
 			render();
-			save();
+			keepRoom(overlay);
 		}
 
 		layoutSetting.bind(function (value) {
@@ -616,66 +660,26 @@
 				render();
 			}
 		});
-		document.addEventListener('zola-header-builder-device-change', function (event) {
-			if (event.detail && ['desktop', 'mobile'].includes(event.detail.device) && activeDevice !== event.detail.device) {
-				activeDevice = event.detail.device;
-				if (overlay) {
-					render();
-				}
-			}
-		});
-
-		const builderSections = ['zola_header_presets', 'zola_header']
-			.map(function (sectionId) { return wp.customize.section(sectionId); })
-			.filter(function (section) { return section && section.expanded && typeof section.expanded.bind === 'function'; });
-		const headerPanel = wp.customize.panel('zola_header_panel');
-		const expandedSectionState = wp.customize.state('expandedSection');
-
-		function isHeaderPanelSection(section) {
-			return Boolean(
-				section
-				&& typeof section.panel === 'function'
-				&& 'zola_header_panel' === section.panel()
-			);
-		}
-
-		function syncBuilderOverlay() {
-			const expandedSection = expandedSectionState ? expandedSectionState.get() : false;
-			if (expandedSection) {
-				if (builderSections.includes(expandedSection) || isHeaderPanelSection(expandedSection)) {
-					openOverlay(document.activeElement);
-				} else if (overlay) {
-					closeOverlay(false);
-				}
-				return;
-			}
-
-			if (headerPanel && headerPanel.expanded()) {
-				openOverlay(document.activeElement);
-			} else if (overlay) {
-				closeOverlay(false);
-			}
-		}
-
-		builderSections.forEach(function (section) {
-			section.expanded.bind(function (isExpanded) {
-				if (isExpanded) {
-					openOverlay(document.activeElement);
-					return;
-				}
-				window.requestAnimationFrame(syncBuilderOverlay);
+		// An element that had nothing to show may have something now.
+		Object.keys(moduleNeeds).forEach(function (module) {
+			moduleNeeds[module].forEach(function (id) {
+				wp.customize(id, function (setting) {
+					setting.bind(function (value, before) {
+						if (Boolean(value) !== Boolean(before)) {
+							render();
+						}
+					});
+				});
 			});
 		});
-
-		if (expandedSectionState && typeof expandedSectionState.bind === 'function') {
-			expandedSectionState.bind(syncBuilderOverlay);
-		}
-		if (headerPanel && headerPanel.expanded && typeof headerPanel.expanded.bind === 'function') {
-			headerPanel.expanded.bind(function () {
-				window.requestAnimationFrame(syncBuilderOverlay);
+		wp.customize.previewedDevice.bind(render);
+		// The section and the panel change one after the other: look once both have.
+		['expandedSection', 'expandedPanel'].forEach(function (name) {
+			wp.customize.state(name).bind(function () {
+				window.requestAnimationFrame(update);
 			});
-		}
-		syncBuilderOverlay();
+		});
+		update();
 	}
 
 	function updateBuilderAccent(value) {
@@ -778,7 +782,7 @@
 				const reset = document.createElement('button');
 				reset.type = 'button';
 				reset.className = 'zola-header-range-reset';
-				reset.setAttribute('aria-label', (strings.resetRange || 'Reset to default') + ': ' + (title ? title.textContent.trim() : settingId));
+				reset.setAttribute('aria-label', strings.resetRange + ': ' + (title ? title.textContent.trim() : settingId));
 				reset.title = reset.getAttribute('aria-label');
 				const icon = document.createElement('span');
 				icon.className = 'dashicons dashicons-image-rotate';
@@ -813,49 +817,6 @@
 		});
 	}
 
-	function setupTypographyCacheControl() {
-		document.addEventListener('click', function (event) {
-			const button = event.target.closest('[data-zola-clear-typography-cache]');
-			if (!button) {
-				return;
-			}
-			event.preventDefault();
-			const config = strings.typographyCache || {};
-			const status = button.parentElement.querySelector('[data-zola-typography-cache-status]');
-			button.disabled = true;
-			if (status) {
-				status.textContent = config.working || '';
-			}
-			const body = new URLSearchParams({
-				action: 'zola_clear_typography_cache',
-				nonce: config.nonce || ''
-			});
-			fetch(config.ajaxUrl || window.ajaxurl, {
-				method: 'POST',
-				credentials: 'same-origin',
-				headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
-				body: body.toString()
-			})
-				.then(function (response) { return response.json(); })
-				.then(function (result) {
-					if (!result || !result.success) {
-						throw new Error((result && result.data && result.data.message) || config.error || 'Error');
-					}
-					if (status) {
-						status.textContent = result.data.message || '';
-					}
-				})
-				.catch(function () {
-					if (status) {
-						status.textContent = config.error || '';
-					}
-				})
-				.finally(function () {
-					button.disabled = false;
-				});
-		});
-	}
-
 	function setupMobileMenuElementsControl(control) {
 		const container = control && control.container ? control.container[0] : null;
 		const fieldset = container ? container.querySelector('[data-zola-mobile-menu-elements]') : null;
@@ -869,10 +830,17 @@
 			items.set(item.dataset.zolaMobileElement, item);
 		});
 		let draggedElement = null;
-		const mobileStrings = strings.mobileMenu || {};
-		const formatLabel = function (template, name, fallback) {
-			return (template || fallback).replace('%s', name);
-		};
+		const labels = strings.mobileMenu;
+
+		/** Shows an element as listed in the menu or left out of it. */
+		function setVisible(item, isVisible) {
+			const button = item.querySelector('[data-zola-mobile-visibility]');
+			item.classList.toggle('is-visible', isVisible);
+			item.classList.toggle('is-hidden', !isVisible);
+			button.textContent = isVisible ? labels.shown : labels.hidden;
+			button.setAttribute('aria-pressed', String(isVisible));
+			button.setAttribute('aria-label', (isVisible ? labels.hide : labels.show).replace('%s', item.querySelector('.zola-mobile-menu-elements__name').textContent));
+		}
 
 		function normalize(value) {
 			const available = Array.from(items.keys());
@@ -903,21 +871,8 @@
 		function render(value) {
 			const state = normalize(value);
 			state.order.forEach(function (id) {
-				const item = items.get(id);
-				if (!item) {
-					return;
-				}
-				const button = item.querySelector('[data-zola-mobile-visibility]');
-				const name = item.querySelector('.zola-mobile-menu-elements__name');
-				const isVisible = state.visible[id];
-				item.classList.toggle('is-visible', isVisible);
-				item.classList.toggle('is-hidden', !isVisible);
-				if (button) {
-					button.textContent = isVisible ? (mobileStrings.shown || 'Shown') : (mobileStrings.hidden || 'Hidden');
-					button.setAttribute('aria-pressed', String(isVisible));
-					button.setAttribute('aria-label', formatLabel(isVisible ? mobileStrings.hide : mobileStrings.show, name ? name.textContent : id, isVisible ? 'Hide %s' : 'Show %s'));
-				}
-				list.appendChild(item);
+				setVisible(items.get(id), state.visible[id]);
+				list.appendChild(items.get(id));
 			});
 		}
 
@@ -938,16 +893,7 @@
 			if (!button) {
 				return;
 			}
-			const isVisible = 'true' !== button.getAttribute('aria-pressed');
-			const item = button.closest('[data-zola-mobile-element]');
-			const name = item ? item.querySelector('.zola-mobile-menu-elements__name') : null;
-			button.setAttribute('aria-pressed', String(isVisible));
-			button.textContent = isVisible ? (mobileStrings.shown || 'Shown') : (mobileStrings.hidden || 'Hidden');
-			button.setAttribute('aria-label', formatLabel(isVisible ? mobileStrings.hide : mobileStrings.show, name ? name.textContent : 'menu element', isVisible ? 'Hide %s' : 'Show %s'));
-			if (item) {
-				item.classList.toggle('is-visible', isVisible);
-				item.classList.toggle('is-hidden', !isVisible);
-			}
+			setVisible(button.closest('[data-zola-mobile-element]'), 'true' !== button.getAttribute('aria-pressed'));
 			save();
 		});
 
@@ -1015,6 +961,13 @@
 		document.documentElement.style.setProperty('--zola-builder-sidebar-width', Math.max(0, Math.ceil(sidebarWidth)) + 'px');
 	}
 
+	/** End the preview above the Header Builder, so it covers nothing of the page. */
+	function keepRoom(overlay) {
+		new window.ResizeObserver(function () {
+			document.documentElement.style.setProperty('--zola-header-builder-height', overlay.offsetHeight + 'px');
+		}).observe(overlay);
+	}
+
 	function observeBuilderOverlayOffset() {
 		updateBuilderOverlayOffset();
 		window.addEventListener('resize', updateBuilderOverlayOffset);
@@ -1034,7 +987,6 @@
 		observeBuilderOverlayOffset();
 		setupHeaderVisualChoices();
 		setupHeaderRangeOutputs();
-		setupTypographyCacheControl();
 
 		const accentSetting = wp.customize('zola_accent_color');
 		if (accentSetting) {
@@ -1045,7 +997,7 @@
 		const presetsControl = wp.customize.control('zola_header_presets_control');
 		if (presetsControl) {
 			setupPresetsControl(presetsControl);
-			setupControl(presetsControl);
+			setupBuilder(presetsControl);
 		}
 		const mobileMenuElementsControl = wp.customize.control('zola_mobile_menu_elements_control');
 		if (mobileMenuElementsControl) {

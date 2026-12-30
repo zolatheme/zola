@@ -269,6 +269,44 @@ function zola_header_button_icon_svg( string $icon ): string {
 	return '<svg class="site-header__cta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' . $paths[ $icon ] . '</svg>';
 }
 
+/** The profiles the header can link to: key => name, icon and brand color. "Copy link" is only for sharing a page. */
+function zola_header_networks(): array {
+	return array_diff_key( zola_builder_social_networks(), array( 'copy' => true ) );
+}
+
+/** What a small header link shows: its icon, its words or both. */
+function zola_sanitize_header_link_style( mixed $value ): string {
+	return in_array( $value, array( 'icon', 'text', 'both' ), true ) ? $value : 'icon';
+}
+
+/** The inside of a small header link. Without its words shown, screen readers still get them. */
+function zola_header_link_content( string $icon, string $words, string $style ): string {
+	return ( 'text' === $style ? '' : zola_icon( $icon, array( 'class' => 'site-header__icon' ) ) )
+		. '<span' . ( 'icon' === $style ? ' class="screen-reader-text"' : '' ) . '>' . esc_html( $words ) . '</span>';
+}
+
+/** The icons the cart in a header can have. */
+function zola_cart_icons(): array {
+	return array(
+		'shopping-cart' => __( 'Cart', 'zola' ),
+		'shopping-bag'  => __( 'Bag', 'zola' ),
+		'basket'        => __( 'Basket', 'zola' ),
+	);
+}
+
+/** How the header's search shows: "form", the box itself, or "icon", a button that opens it. */
+function zola_header_search_style(): string {
+	return 'icon' === get_theme_mod( 'zola_header_search_style', 'form' ) ? 'icon' : 'form';
+}
+
+/** The search that opens from an icon is the builder's Search element: its styles go into the head. */
+function zola_header_search_assets(): void {
+	if ( 'icon' === zola_header_search_style() && ! zola_site_header_in_use() && str_contains( (string) wp_json_encode( zola_get_header_builder_layout() ), '"search"' ) ) {
+		zola_builder_enqueue_used( '[zola_search]' );
+	}
+}
+add_action( 'wp_enqueue_scripts', 'zola_header_search_assets', 11 );
+
 /** Render one supported element in the native header builder. */
 function zola_render_header_module( string $module, string $device = 'desktop' ): void {
 	switch ( $module ) {
@@ -310,6 +348,23 @@ function zola_render_header_module( string $module, string $device = 'desktop' )
 			<?php
 			break;
 
+		case 'menu_top':
+		case 'menu_secondary':
+			// The menus of the Top Bar and Secondary places. The mobile menu lists them itself (Menu elements).
+			$location = 'menu_top' === $module ? 'top_bar' : 'secondary';
+			if ( has_nav_menu( $location ) ) {
+				echo '<nav class="site-nav" aria-label="' . esc_attr( 'menu_top' === $module ? __( 'Top Bar navigation', 'zola' ) : __( 'Secondary navigation', 'zola' ) ) . '">';
+				wp_nav_menu( array(
+					'theme_location' => $location,
+					'container'      => false,
+					'menu_class'     => 'menu',
+					'fallback_cb'    => false,
+					'depth'          => 3,
+				) );
+				echo '</nav>';
+			}
+			break;
+
 		case 'button':
 		case 'button_2':
 			$button_number = 'button_2' === $module ? 2 : 1;
@@ -322,7 +377,7 @@ function zola_render_header_module( string $module, string $device = 'desktop' )
 				break;
 			}
 
-			$button_case  = zola_sanitize_header_button_case( get_theme_mod( $button_prefix . 'case', 'uppercase' ) );
+			$button_case  = zola_sanitize_header_button_case( get_theme_mod( $button_prefix . 'case', 'normal' ) );
 			$button_color = zola_sanitize_header_button_color( get_theme_mod( $button_prefix . 'color', 'primary' ) );
 			$button_style = zola_sanitize_header_button_style( get_theme_mod( $button_prefix . 'style', 'default' ) );
 			$button_size  = zola_sanitize_header_button_size( get_theme_mod( $button_prefix . 'size', 'l' ) );
@@ -345,6 +400,7 @@ function zola_render_header_module( string $module, string $device = 'desktop' )
 			$button_classes = array(
 				'button',
 				'site-header__cta',
+				'site-header__cta--' . $button_number,
 				'site-header__cta--color-' . $button_color,
 				'site-header__cta--style-' . $button_style,
 				'site-header__cta--size-' . $button_size,
@@ -366,23 +422,24 @@ function zola_render_header_module( string $module, string $device = 'desktop' )
 			break;
 
 		case 'search':
+			if ( 'icon' === zola_header_search_style() ) {
+				echo do_shortcode( '[zola_search]' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The builder's Search element escapes its own output.
+				break;
+			}
 			echo get_search_form( array( 'echo' => false ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- WordPress generates and escapes the search form.
 			break;
 
 		case 'social':
-			$networks = array(
-				'facebook'  => 'Facebook',
-				'instagram' => 'Instagram',
-				'linkedin'  => 'LinkedIn',
-				'youtube'   => 'YouTube',
-				'x'         => 'X',
-			);
+			$style = zola_sanitize_header_link_style( get_theme_mod( 'zola_header_social_style', 'icon' ) );
 			$links = array();
-			foreach ( $networks as $network => $label ) {
-				$url = esc_url( get_theme_mod( 'zola_header_social_' . $network, '' ) );
-				if ( $url ) {
-					$links[] = '<a href="' . $url . '" aria-label="' . esc_attr( $label ) . '" rel="me noopener">' . esc_html( $label ) . '</a>';
+			foreach ( zola_header_networks() as $network => $info ) {
+				$url = trim( (string) get_theme_mod( 'zola_header_social_' . $network, '' ) );
+				if ( '' === $url ) {
+					continue;
 				}
+				// An address against spam robots: escaped as text, since it arrives scrambled.
+				$url     = 'email' === $network ? 'mailto:' . esc_attr( antispambot( $url ) ) : esc_url( $url );
+				$links[] = '<a href="' . $url . '"' . ( 'email' === $network ? '' : ' rel="me noopener"' ) . '>' . zola_header_link_content( $info[1], $info[0], $style ) . '</a>';
 			}
 			if ( $links ) {
 				echo '<nav class="site-header-social" aria-label="' . esc_attr__( 'Social links', 'zola' ) . '">' . implode( '', $links ) . '</nav>';
@@ -401,27 +458,30 @@ function zola_render_header_module( string $module, string $device = 'desktop' )
 				$custom_html = get_theme_mod( 'zola_header_custom_html', '' );
 			}
 			if ( is_string( $custom_html ) && '' !== trim( $custom_html ) ) {
-				echo '<div class="site-header-html">' . do_shortcode( wp_kses_post( $custom_html ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized HTML and registered shortcodes are intentionally rendered.
+				echo '<div class="site-header-html site-header-html--' . $block_number . '">' . do_shortcode( wp_kses_post( $custom_html ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized HTML and registered shortcodes are intentionally rendered.
 			}
 			break;
 
 		case 'account':
 			$account_url = function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'myaccount' ) : wp_login_url();
 			if ( $account_url ) {
-				echo '<a class="site-header__account" href="' . esc_url( $account_url ) . '">' . esc_html__( 'Account', 'zola' ) . '</a>';
+				$label = trim( (string) get_theme_mod( 'zola_header_account_label', '' ) );
+				$style = 'mobile-overlay' === $device ? 'text' : zola_sanitize_header_link_style( get_theme_mod( 'zola_header_account_style', 'icon' ) );
+				echo '<a class="site-header__account" href="' . esc_url( $account_url ) . '">' . zola_header_link_content( 'user', '' === $label ? __( 'Account', 'zola' ) : $label, $style ) . '</a>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- zola_header_link_content() escapes the words.
 			}
 			break;
 
 		case 'cart':
 			if ( function_exists( 'zola_header_cart' ) ) {
-				zola_header_cart();
+				zola_header_cart( 'mobile-overlay' === $device ? 'text' : zola_sanitize_header_link_style( get_theme_mod( 'zola_header_cart_style', 'icon' ) ) );
 			}
 			break;
 	}
 }
 
-function zola_fallback_menu(): void {
-	echo '<ul class="menu">';
+/** The site's pages where no menu is chosen yet, with the class the menu would have. */
+function zola_fallback_menu( array $args ): void {
+	echo '<ul class="' . esc_attr( $args['menu_class'] ) . '">';
 	wp_list_pages( array(
 		'title_li' => '',
 		'depth'    => 1,

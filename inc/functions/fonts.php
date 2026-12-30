@@ -86,7 +86,7 @@ add_action( 'wp_footer', 'zola_print_used_fonts', 20 );
 
 /** The CSS that names a font an element chose: one of the site's by its job, or one from the list. */
 function zola_font_css( string $font ): string {
-	$jobs = array( 'text' => 'var(--zola-font)', 'heading' => 'var(--zola-headings-font,var(--zola-font))', 'menu' => 'var(--zola-navigation-font,var(--zola-font))' );
+	$jobs = array( 'text' => 'var(--zola-font)', 'heading' => 'var(--zola-headings-font,var(--zola-font))', 'menu' => 'var(--zola-navigation-font,var(--zola-font))', 'alt' => 'var(--zola-alt-font,var(--zola-font))' );
 	if ( isset( $jobs[ $font ] ) ) {
 		return $jobs[ $font ];
 	}
@@ -106,6 +106,7 @@ function zola_font_choices_for_elements(): array {
 			'text'    => __( 'The text font', 'zola' ),
 			'heading' => __( 'The heading font', 'zola' ),
 			'menu'    => __( 'The menu font', 'zola' ),
+			'alt'     => __( 'The alt font', 'zola' ),
 		) + array_column( array_map( static fn( string $key, array $font ): array => array( $key, $font['label'] ), array_keys( $fonts ), $fonts ), 1, 0 );
 	}
 	return $choices[ $locale ];
@@ -218,7 +219,7 @@ function zola_typography_inline_css( array $settings ): string {
 	$css = zola_typography_css_variables( $settings );
 	$css .= 'body{font-size:var(--zola-base-font-size,16px);font-weight:var(--zola-base-font-weight,400);}';
 	$css .= ':root body :is(h1,h2,h3,h4,h5,h6,.entry-title,.page-title,.section-title,.widget-title){font-family:var(--zola-headings-font,var(--zola-font));}';
-	$css .= ':root body :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.mobile-menu a){font-family:var(--zola-navigation-font,var(--zola-font));}';
+	$css .= ':root body :is(.site-header .site-nav,.site-header .site-nav a){font-family:var(--zola-navigation-font,var(--zola-font));}';
 	$css .= ':root body .alt-font{font-family:var(--zola-alt-font,var(--zola-font));}';
 	$heading_weight = zola_typography_weight_value( $settings['headings_weight'] );
 	if ( $heading_weight ) {
@@ -226,16 +227,16 @@ function zola_typography_inline_css( array $settings ): string {
 	}
 	$navigation_weight = zola_typography_weight_value( $settings['navigation_weight'] );
 	if ( $navigation_weight ) {
-		$css .= ':root body :is(.site-header-builder .site-nav,.site-header-builder .site-nav a,.mobile-menu a){font-weight:' . $navigation_weight . ';}';
+		$css .= ':root body :is(.site-header .site-nav,.site-header .site-nav a){font-weight:' . $navigation_weight . ';}';
 	}
 	$alt_weight = zola_typography_weight_value( $settings['alt_weight'] );
 	if ( $alt_weight ) {
 		$css .= ':root body .alt-font{font-weight:' . $alt_weight . ';}';
 	}
-	$css .= ':root body :is(.breadcrumb,.breadcrumbs,.woocommerce-breadcrumb){text-transform:var(--zola-transform-breadcrumbs,none);}';
-	$css .= ':root body :is(button,input[type=submit],.button,.wp-block-button__link,.site-header-builder__button){text-transform:var(--zola-transform-buttons,none);}';
-	$css .= ':root body :is(.site-header-builder .site-nav a,.mobile-menu a,.nav-tabs a,.tabs a,.woocommerce-tabs .tabs a){text-transform:var(--zola-transform-navigation,none);}';
-	$css .= ':root body :is(.section-title,.page-title,.entry-title){text-transform:var(--zola-transform-sections,none);}';
+	$css .= ':root body :is(.zola-breadcrumbs,.breadcrumb,.woocommerce-breadcrumb){text-transform:var(--zola-transform-breadcrumbs,none);}';
+	$css .= ':root body :is(button,input[type=submit],.button,.wp-block-button__link){text-transform:var(--zola-transform-buttons,none);}';
+	$css .= ':root body :is(.site-header .site-nav a,.woocommerce-tabs .tabs a){text-transform:var(--zola-transform-navigation,none);}';
+	$css .= ':root body :is(.page-intro h1,.single-article__header h1,.page-title,.entry-title,.section-title,.zola-el-section-title__heading){text-transform:var(--zola-transform-sections,none);}';
 	$css .= ':root body :is(.widget-title,.widget__title,.widget_block .wp-block-heading){text-transform:var(--zola-transform-widgets,none);}';
 	$css .= '@media(max-width:782px){body{font-size:' . zola_typography_scale_css( $settings['mobile_base_size'] ) . ';}}';
 

@@ -14,12 +14,13 @@
 #customize-control-zola_top_bar_navigation_group,
 #customize-control-zola_header_button_1_group,
 #customize-control-zola_header_button_2_group,
+#customize-control-zola_blog_list_group,
+#customize-control-zola_blog_single_group,
 #customize-control-zola_dropdown_all_group,
 #customize-control-zola_dropdown_default_group,
 #customize-control-zola_style_colors_main_group,
 #customize-control-zola_style_colors_type_group,
 #customize-control-zola_style_colors_links_group,
-#customize-control-zola_style_colors_tooltip_group,
 #customize-control-zola_style_typography_base_group,
 #customize-control-zola_style_typography_headlines_group,
 #customize-control-zola_style_typography_navigation_group,
@@ -76,8 +77,7 @@
 
 #sub-accordion-section-colors #customize-control-zola_style_colors_main_group,
 #sub-accordion-section-colors #customize-control-zola_style_colors_type_group,
-#sub-accordion-section-colors #customize-control-zola_style_colors_links_group,
-#sub-accordion-section-colors #customize-control-zola_style_colors_tooltip_group {
+#sub-accordion-section-colors #customize-control-zola_style_colors_links_group {
 	margin: 0 -12px 12px;
 	padding: 0;
 	border-bottom: 0;
@@ -95,31 +95,6 @@
 
 #sub-accordion-section-zola_style_typography .zola-header-visual-choice--scale .zola-header-visual-choice__segment {
 	min-height: 34px;
-}
-
-#customize-control-zola_typography_cache_control {
-	padding-block: 14px;
-}
-
-.zola-typography-cache__button {
-	min-height: 40px;
-	padding: 0 18px;
-	border-color: #d14336;
-	border-radius: 3px;
-	background: #d14336;
-	color: #fff;
-	font-weight: 600;
-}
-
-.zola-typography-cache__button:hover,
-.zola-typography-cache__button:focus-visible {
-	border-color: #b83227;
-	background: #b83227;
-	color: #fff;
-}
-
-.zola-typography-cache__status:empty {
-	display: none;
 }
 
 .zola-typography-subheading {
@@ -242,10 +217,10 @@
 	padding: 0;
 }
 
-.zola-header-visual-choice--mobile-overlay .zola-header-visual-choice__options {
-	grid-template-columns: repeat(3, max-content);
-	justify-content: start;
-	gap: 16px;
+.zola-header-visual-choice--mobile-overlay .zola-header-visual-choice__sample {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 6px;
 }
 
 .zola-header-visual-choice--menu-icon-style .zola-header-visual-choice__label,
@@ -401,7 +376,8 @@
 .zola-mobile-overlay-preview {
 	position: relative;
 	display: block;
-	width: 74px;
+	width: 100%;
+	max-width: 74px;
 	height: 48px;
 	overflow: hidden;
 	border: 1px solid #83b9df;
@@ -1275,8 +1251,11 @@
 	min-height: 58px;
 }
 
-body.zola-header-builder-is-open {
-	overflow: hidden;
+/* The preview ends where the builder begins. */
+.zola-header-builder-is-open .wp-full-overlay-main {
+	bottom: var(--zola-header-builder-height, 0px);
+	height: auto;
+	max-height: calc(100% - var(--zola-header-builder-height, 0px));
 }
 
 .zola-header-builder__overlay {
@@ -1285,9 +1264,7 @@ body.zola-header-builder-is-open {
 	inset-inline: var(--zola-builder-sidebar-width, 300px) 0;
 	bottom: 0;
 	display: flex;
-	height: min(32vh, 300px);
-	min-height: 240px;
-	max-height: 60vh;
+	max-height: 50vh;
 	flex-direction: column;
 	background: #08090b;
 	color: #f5f6f7;
@@ -1297,6 +1274,27 @@ body.zola-header-builder-is-open {
 
 .zola-header-builder__overlay * {
 	box-sizing: border-box;
+}
+
+/* Closed, a tab stays to open it again. */
+.zola-header-builder__overlay.is-closed {
+	inset-inline-start: auto;
+	inset-inline-end: 16px;
+	background: none;
+	box-shadow: none;
+}
+
+.zola-header-builder__open {
+	min-height: 38px;
+	padding: 0 18px;
+	border: 0;
+	border-radius: 6px 6px 0 0;
+	background: var(--zola-builder-accent);
+	color: var(--zola-builder-accent-contrast);
+	cursor: pointer;
+	font: inherit;
+	font-weight: 600;
+	box-shadow: 0 -4px 14px rgba(0, 0, 0, .2);
 }
 
 .zola-header-builder__toolbar {
@@ -1698,7 +1696,6 @@ body.zola-header-builder-is-open {
 	display: grid;
 	min-height: 0;
 	flex: 1 1 auto;
-	grid-template-rows: repeat(3, minmax(36px, 1fr));
 	gap: 4px;
 	overflow-y: auto;
 	padding: 8px 12px 6px;
@@ -1786,6 +1783,27 @@ body.zola-header-builder-is-open {
 
 .zola-header-builder__item:active {
 	cursor: grabbing;
+}
+
+/* Where a dropped element goes: before this one. */
+.zola-header-builder__item.is-drop-before {
+	box-shadow: -4px 0 0 #fff;
+}
+
+[dir="rtl"] .zola-header-builder__item.is-drop-before {
+	box-shadow: 4px 0 0 #fff;
+}
+
+/* It shows nothing until it is filled in. */
+.zola-header-builder__item.is-empty {
+	border-style: dashed;
+	background: transparent;
+	color: #c6c9ce;
+}
+
+.zola-header-builder__item:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 2px;
 }
 
 .zola-header-builder__item-label {
@@ -1921,10 +1939,6 @@ body.zola-header-builder-is-open {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
-	.zola-header-builder__rows {
-		grid-template-rows: repeat(3, minmax(42px, 1fr));
-	}
-
 	.zola-header-builder__row {
 		min-height: 42px;
 	}
@@ -1936,8 +1950,6 @@ body.zola-header-builder-is-open {
 
 @media (max-width: 700px) {
 	.zola-header-builder__overlay {
-		height: min(36vh, 310px);
-		min-height: 290px;
 		max-height: 65vh;
 	}
 
@@ -1967,8 +1979,6 @@ body.zola-header-builder-is-open {
 	}
 
 	.zola-header-builder__rows {
-		grid-template-rows: repeat(3, minmax(44px, 1fr));
-		gap: 4px;
 		padding: 6px 8px 4px;
 	}
 

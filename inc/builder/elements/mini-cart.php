@@ -20,7 +20,7 @@ function zola_builder_register_mini_cart_element(): void {
 		'styles'  => array( 'zola-builder-nav' ),
 		'help'    => __( 'Needs WooCommerce.', 'zola' ),
 		'options' => array(
-			'icon'  => array( 'type' => 'select', 'label' => __( 'Icon', 'zola' ), 'default' => 'shopping-cart', 'choices' => array( 'shopping-cart' => __( 'Cart', 'zola' ), 'shopping-bag' => __( 'Bag', 'zola' ), 'basket' => __( 'Basket', 'zola' ) ), 'control' => 'buttons' ),
+			'icon'  => array( 'type' => 'select', 'label' => __( 'Icon', 'zola' ), 'default' => 'shopping-cart', 'choices' => zola_cart_icons(), 'control' => 'buttons' ),
 			'total' => array( 'type' => 'toggle', 'label' => __( 'Show the total beside it', 'zola' ) ),
 		),
 		'render'  => 'zola_builder_render_mini_cart',
@@ -37,7 +37,7 @@ function zola_builder_render_mini_cart( array $atts ): string {
 		return '<div class="zola-el-mini-cart" hidden></div>';
 	}
 	$count = WC()->cart ? zola_cart_count_html() : '<span class="zola-cart__count">0</span>';
-	$total = '' !== $atts['total'] && WC()->cart ? '<span class="zola-el-mini-cart__total">' . wp_kses_post( WC()->cart->get_cart_subtotal() ) . '</span>' : '';
+	$total = '' !== $atts['total'] && WC()->cart ? zola_cart_total_html() : '';
 	// The cart and checkout pages show the cart already, the editor has no cart to show, and the side cart opens instead.
 	$side = zola_side_cart_on();
 	if ( $side || zola_builder_is_preview() || is_cart() || is_checkout() ) {

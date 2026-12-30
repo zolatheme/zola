@@ -1051,7 +1051,7 @@ a.zola-el-nav-card:hover {
 	line-height: 1;
 }
 
-.zola-el-mini-cart__total {
+.zola-el-mini-cart .zola-cart__total {
 	margin-inline-start: 6px;
 	font-weight: 600;
 }

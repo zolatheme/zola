@@ -10,6 +10,7 @@ function zola_polylang_theme_strings(): array {
 	return array(
 		'zola_header_cta_label'          => array( 'Header button 1 text', false ),
 		'zola_header_button_2_text'      => array( 'Header button 2 text', false ),
+		'zola_header_account_label'      => array( 'Header account link text', false ),
 		'zola_footer_copyright'          => array( 'Footer copyright text', false ),
 		'zola_page_title_eyebrow'        => array( 'Page title label', false ),
 		'zola_portfolio_archive_title'   => array( 'Portfolio archive label', false ),

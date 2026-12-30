@@ -114,7 +114,7 @@ $undo();
 $undo = $opt_mod( 'zola_maintenance', 'maintenance' );
 wp_set_current_user( 0 );
 $applies_visitor = zola_maintenance_applies();
-$page            = zola_maintenance_page();
+$option_page     = zola_maintenance_page();
 remove_filter( 'wp_robots', 'wp_robots_no_robots' );
 remove_filter( 'pre_get_document_title', 'zola_maintenance_title' );
 $admins = get_users( array( 'role' => 'administrator', 'number' => 1, 'fields' => 'ID' ) );
@@ -123,8 +123,8 @@ $applies_admin = zola_maintenance_applies();
 wp_set_current_user( $opt_user );
 $undo();
 zola_check( 'maintenance: visitors get the page, editors the site', $applies_visitor && ! $applies_admin );
-zola_check( 'maintenance: the page has its heading, a title and asks not to be indexed', str_contains( $page, '<h1>We will be back soon</h1>' ) || str_contains( $page, '<h1>' . esc_html__( 'We will be back soon', 'zola' ) . '</h1>' ) );
-zola_check( 'maintenance: noindex and one main heading', (bool) preg_match( '~<meta name=.robots. content=.[^"\']*noindex~', $page ) && 1 === substr_count( $page, '<h1' ) && str_contains( $page, '<meta name="description"' ), substr( $page, 0, 1500 ) );
+zola_check( 'maintenance: the page has its heading, a title and asks not to be indexed', str_contains( $option_page, '<h1>We will be back soon</h1>' ) || str_contains( $option_page, '<h1>' . esc_html__( 'We will be back soon', 'zola' ) . '</h1>' ) );
+zola_check( 'maintenance: noindex and one main heading', (bool) preg_match( '~<meta name=.robots. content=.[^"\']*noindex~', $option_page ) && 1 === substr_count( $option_page, '<h1' ) && str_contains( $option_page, '<meta name="description"' ), substr( $option_page, 0, 1500 ) );
 zola_check( 'maintenance: runs before templates', 1 === has_action( 'template_redirect', 'zola_maintenance_redirect' ) );
 
 /* ---------- WordPress extras ---------- */

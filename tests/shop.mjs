@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { launch, check, finish, dir } from './lib.mjs';
 import checkAi from './shop/ai.mjs';
+import checkCustomizer from './shop/customizer.mjs';
 import checkEditing from './shop/editing.mjs';
 import checkRules from './shop/rules.mjs';
 import checkStyles from './shop/styles.mjs';
@@ -12,7 +13,7 @@ const browser = await launch();
 try {
 	// ONLY=swatches (or other parts' names below, with commas between) runs those alone.
 	if ( process.env.ONLY ) {
-		const parts = { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, builtHeader, starterSites, setupScreen, checkoutPage, cartPage, accountPage, settingsScreen, notices, shopRules: () => checkRules( browser ), siteStyles: () => checkStyles( browser ), aiApps: () => checkAi( browser ), editing: () => checkEditing( browser ) };
+		const parts = { shopElements, loadMore, themeOptions, swatches, stickyCart, shopFilters, catalog, popups, megaMenu, builtHeader, starterSites, setupScreen, checkoutPage, cartPage, accountPage, settingsScreen, notices, shopRules: () => checkRules( browser ), siteStyles: () => checkStyles( browser ), customizer: () => checkCustomizer( browser ), aiApps: () => checkAi( browser ), editing: () => checkEditing( browser ) };
 		for ( const name of process.env.ONLY.split( ',' ) ) {
 			await parts[ name ]();
 		}
@@ -65,6 +66,7 @@ try {
 	await settingsScreen();
 	await checkRules( browser );
 	await checkStyles( browser );
+	await checkCustomizer( browser );
 	await checkAi( browser );
 	await checkEditing( browser );
 } catch ( error ) {
