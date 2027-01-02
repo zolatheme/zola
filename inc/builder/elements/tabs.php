@@ -32,7 +32,7 @@ function zola_builder_register_tabs_element(): void {
 			'align'     => array( 'type' => 'select', 'label' => __( 'Align the tabs', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons', 'needs' => $top ),
 			'stretch'   => array( 'type' => 'toggle', 'label' => __( 'Fill the whole width', 'zola' ), 'needs' => $top ),
 			'phone'     => array( 'type' => 'select', 'label' => __( 'On a phone, more titles than fit', 'zola' ), 'choices' => array( '' => __( 'Go on below', 'zola' ), 'scroll' => __( 'Stay in one line to swipe', 'zola' ) ) ),
-			'icon_at'   => array( 'type' => 'select', 'label' => __( 'Icons of the tabs', 'zola' ), 'choices' => array( '' => __( 'Before the title', 'zola' ), 'top' => __( 'Above the title', 'zola' ) ), 'control' => 'buttons' ),
+			'icon_at'   => array( 'type' => 'select', 'label' => __( 'Icons of the tabs', 'zola' ), 'choices' => array( '' => __( 'Before the title', 'zola' ), 'top' => __( 'Above the title', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'arrow-bar-to-left', 'top' => 'arrow-bar-to-up' ) ),
 			'gap'       => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'placeholder' => '4px' ),
 			'size'      => array( 'type' => 'length', 'label' => __( 'Text size of the titles', 'zola' ) ),
 			'on_color'  => array( 'type' => 'color', 'label' => __( 'Color of the open tab', 'zola' ) ),

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Register the Price Table element. */
 function zola_builder_register_price_table_element(): void {
-	$align  = array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => array( 'left' => __( 'Left', 'zola' ), 'center' => __( 'Center', 'zola' ) ), 'control' => 'buttons' );
+	$align  = array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' );
 	$level  = array( 'type' => 'select', 'label' => __( 'Title level', 'zola' ), 'default' => '3', 'choices' => zola_builder_choices( 'level' ) );
 	$assets = zola_builder_extra_assets();
 

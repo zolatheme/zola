@@ -6,15 +6,27 @@
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
-	height: 100%;
 	padding: 32px;
 	border: 1px solid var(--zola-line, rgba(32, 33, 36, .14));
 	border-radius: 12px;
 	background-color: var(--zola-paper, #fff);
 }
 
+/* Plans side by side are as tall as each other; one that shares its column would push the rest out of it. */
+.zola-el-price:only-child {
+	height: 100%;
+}
+
+.zola-el-price--left {
+	text-align: start;
+}
+
 .zola-el-price--center {
 	text-align: center;
+}
+
+.zola-el-price--right {
+	text-align: end;
 }
 
 .zola-el-price.is-featured {
@@ -40,6 +52,10 @@
 	align-self: center;
 }
 
+.zola-el-price--right .zola-el-price__badge {
+	align-self: flex-end;
+}
+
 .zola-el-price__title {
 	font-size: 1.25rem;
 }
@@ -53,6 +69,10 @@
 
 .zola-el-price--center .zola-el-price__amount {
 	justify-content: center;
+}
+
+.zola-el-price--right .zola-el-price__amount {
+	justify-content: flex-end;
 }
 
 .zola-el-price__value {
@@ -117,9 +137,18 @@
 	gap: 6px;
 }
 
+.zola-el-team--left {
+	text-align: start;
+}
+
 .zola-el-team--center {
 	align-items: center;
 	text-align: center;
+}
+
+.zola-el-team--right {
+	align-items: flex-end;
+	text-align: end;
 }
 
 .zola-el-team > * {
@@ -172,6 +201,10 @@
 	justify-content: center;
 }
 
+.zola-el-team--right .zola-el-team__links {
+	justify-content: flex-end;
+}
+
 .zola-el-team__links a {
 	display: inline-block;
 	padding: 6px 12px;
@@ -203,8 +236,16 @@
 }
 
 /* ---------- Countdown ---------- */
+.zola-el-countdown--left {
+	text-align: start;
+}
+
 .zola-el-countdown--center {
 	text-align: center;
+}
+
+.zola-el-countdown--right {
+	text-align: end;
 }
 
 .zola-el-countdown__units {
@@ -215,6 +256,10 @@
 
 .zola-el-countdown--center .zola-el-countdown__units {
 	justify-content: center;
+}
+
+.zola-el-countdown--right .zola-el-countdown__units {
+	justify-content: flex-end;
 }
 
 .zola-el-countdown__unit {

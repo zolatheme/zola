@@ -120,6 +120,9 @@ function zola_render_header_builder(): void {
 			if ( 'main' === $row_name ) {
 				$inner_class .= ' site-header__inner';
 			}
+			if ( array( 'logo' ) === ( $row['center'] ?? null ) ) {
+				$inner_class .= ' site-header-builder__inner--logo-center';
+			}
 			printf(
 				'<div class="%1$s"><div class="%2$s">%3$s</div></div>',
 				esc_attr( $row_class ),
@@ -288,7 +291,7 @@ function zola_header_link_content( string $icon, string $words, string $style ):
 /** The icons the cart in a header can have. */
 function zola_cart_icons(): array {
 	return array(
-		'shopping-cart' => __( 'Cart', 'zola' ),
+		'shopping-cart' => _x( 'Cart', 'icon', 'zola' ),
 		'shopping-bag'  => __( 'Bag', 'zola' ),
 		'basket'        => __( 'Basket', 'zola' ),
 	);
@@ -506,8 +509,7 @@ function zola_site_brand( bool $footer = false ): void {
 		}
 		$brand_class = 'site-brand site-brand--footer';
 	} else {
-		$logo_position = zola_sanitize_logo_position( get_theme_mod( 'zola_logo_position', 'left' ) );
-		$brand_class   = 'site-brand site-brand--header site-brand--position-' . $logo_position;
+		$brand_class = 'site-brand site-brand--header';
 	}
 
 	if ( ! $footer && has_custom_logo() ) {

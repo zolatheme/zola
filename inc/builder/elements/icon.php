@@ -19,7 +19,7 @@ function zola_builder_register_icon_element(): void {
 			'icon'  => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ), 'default' => 'star' ),
 			'size'  => array( 'type' => 'length', 'label' => __( 'Size', 'zola' ), 'default' => '48px', 'responsive' => true ),
 			'color' => array( 'type' => 'color', 'label' => __( 'Icon color', 'zola' ) ),
-			'shape' => array( 'type' => 'select', 'label' => __( 'Shape behind it', 'zola' ), 'choices' => array( '' => __( 'None', 'zola' ), 'circle' => __( 'Circle', 'zola' ), 'square' => __( 'Rounded square', 'zola' ) ), 'control' => 'buttons' ),
+			'shape' => array( 'type' => 'select', 'label' => __( 'Shape behind it', 'zola' ), 'choices' => array( '' => __( 'None', 'zola' ), 'circle' => __( 'Circle', 'zola' ), 'square' => __( 'Rounded square', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'x', 'circle' => 'circle', 'square' => 'square-rounded' ) ),
 			'bg'    => array( 'type' => 'color', 'label' => __( 'Shape color', 'zola' ) ),
 			'align' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 			'link'  => array( 'type' => 'url', 'label' => __( 'Link', 'zola' ) ),

@@ -22,10 +22,10 @@ function zola_builder_register_product_quick_view_element(): void {
 		'styles'  => array( 'zola-builder-shop' ),
 		'help'    => __( 'What the window shows can be made in Zola Builder too: Zola > Site Builder > Quick view.', 'zola' ),
 		'options' => array(
-			'show'  => array( 'type' => 'select', 'label' => __( 'Show', 'zola' ), 'default' => 'text', 'choices' => array( 'text' => __( 'Words', 'zola' ), 'icon' => __( 'Icon', 'zola' ), 'both' => __( 'Both', 'zola' ) ), 'control' => 'buttons' ),
+			'show'  => array( 'type' => 'select', 'label' => __( 'Show', 'zola' ), 'default' => 'text', 'choices' => array( 'text' => __( 'Words', 'zola' ), 'icon' => __( 'Icon', 'zola' ), 'both' => __( 'Both', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'text' => 'letter-t', 'icon' => 'icons', 'both' => 'text-caption' ) ),
 			'text'  => array( 'type' => 'text', 'label' => __( 'Button text', 'zola' ), 'default' => __( 'Quick view', 'zola' ), 'needs' => array( 'show' => array( 'text', 'both' ) ) ),
 			'icon'  => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ), 'default' => 'eye', 'needs' => array( 'show' => array( 'icon', 'both' ) ) ),
-			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'outline', 'choices' => array( 'solid' => __( 'Solid', 'zola' ), 'outline' => __( 'Outline', 'zola' ), 'link' => __( 'Link', 'zola' ) ), 'control' => 'buttons' ),
+			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'outline', 'choices' => array( 'solid' => _x( 'Solid', 'look of a button', 'zola' ), 'outline' => __( 'Outline', 'zola' ), 'link' => __( 'Link', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'solid' => 'bucket-droplet', 'outline' => 'rectangle', 'link' => 'link' ) ),
 			'full'  => array( 'type' => 'toggle', 'label' => __( 'As wide as the space', 'zola' ) ),
 			'hover' => array( 'type' => 'toggle', 'label' => __( 'Show it only when the product is pointed at', 'zola' ) ),
 		),

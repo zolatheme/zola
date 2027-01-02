@@ -28,7 +28,7 @@ function zola_builder_register_cookie_notice_element(): void {
 			// The notice's background is a variable the theme's own notice reads, which takes a color only.
 			'bg'      => array( 'gradient' => false ),
 			'look'    => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'bar', 'choices' => array( 'bar' => __( 'A bar along the bottom', 'zola' ), 'box' => __( 'A box in a corner', 'zola' ), 'inline' => __( 'A panel in the page that stays', 'zola' ) ) ),
-			'place'   => array( 'type' => 'select', 'label' => __( 'Corner', 'zola' ), 'default' => 'left', 'choices' => array( 'left' => __( 'Bottom left', 'zola' ), 'right' => __( 'Bottom right', 'zola' ) ), 'control' => 'buttons' ),
+			'place'   => array( 'type' => 'select', 'label' => __( 'Corner', 'zola' ), 'default' => 'left', 'choices' => array( 'left' => __( 'Bottom left', 'zola' ), 'right' => __( 'Bottom right', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'left' => 'box-align-bottom-left', 'right' => 'box-align-bottom-right' ) ),
 			'accept'  => array( 'type' => 'text', 'label' => __( 'Accept button', 'zola' ), 'default' => __( 'Accept', 'zola' ) ),
 			'reject'  => array( 'type' => 'text', 'label' => __( 'Reject button', 'zola' ), 'default' => __( 'Reject', 'zola' ) ),
 			'privacy' => array( 'type' => 'url', 'label' => __( 'Privacy policy link (the site\'s privacy page if empty)', 'zola' ) ),

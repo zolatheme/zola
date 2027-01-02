@@ -310,4 +310,28 @@ export default async function ( ui, check ) {
 	check( 'as the device: light or dark as it is set', WHITE === byDay && DARK === byNight, [ byDay, byNight ] );
 	await look( 'light' ).click();
 	await page.keyboard.press( 'Escape' );
+
+	// Choices shown as buttons have an icon each, for a tablet and a phone too, and so do those of the color picker.
+	const drawn = ( buttons ) => buttons.evaluateAll( ( all ) => [ all.length, all.filter( ( button ) => button.querySelector( '.zb-ui-icon svg' ) ).length ].join() );
+	await ui.add( 'zola_paragraph' );
+	const sizes = [];
+	for ( const size of [ 'desktop', 'tablet', 'mobile' ] ) {
+		await ui.device( size ).click();
+		sizes.push( await drawn( ui.field( 'align' ).locator( '.zb-choice' ) ) );
+	}
+	check( 'the choices of Align have icons on every screen size', '4,4 4,4 4,4' === sizes.join( ' ' ), sizes );
+	await ui.device( 'desktop' ).click();
+	await ui.add( 'zola_section' );
+	await page.locator( '.zb-inspector [data-field="bg"] .zb-color' ).evaluate( ( button ) => button.click() );
+	await page.locator( '.zb-picker__kind .zb-choice' ).nth( 1 ).click();
+	const picker = await drawn( page.locator( '.zb-picker .zb-choice' ) );
+	check( 'so do the kinds of color and of gradient', '4,4' === picker, picker );
+	await page.keyboard.press( 'Escape' );
+	if ( shopOn ) {
+		await ui.add( 'zola_product_title' );
+		const level = ui.field( 'level' ).locator( '.zb-choice' );
+		const lines = await level.evaluateAll( ( all ) => new Set( all.map( ( button ) => Math.round( button.getBoundingClientRect().top ) ) ).size );
+		const named = await ui.field( 'level' ).getByRole( 'button', { name: 'H2', exact: true } ).count();
+		check( 'H1 to H4 are icons alone, on one line with Paragraph, and keep their names', 1 === lines && 1 === named && 4 === await ui.field( 'level' ).locator( '.zb-choice--sign' ).count() && '5,5' === await drawn( level ), { lines, named } );
+	}
 }

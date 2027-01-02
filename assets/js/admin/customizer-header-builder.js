@@ -102,6 +102,61 @@
 		});
 	}
 
+	/** The row and the position a layout has the logo in; no position without a logo. */
+	function findLogo(rows) {
+		for (const row of rowKeys) {
+			for (const column of columnKeys) {
+				if (rows[row][column].includes('logo')) {
+					return { row: row, column: column };
+				}
+			}
+		}
+		return { row: 'main', column: '' };
+	}
+
+	/** Take the logo to another position of its row. What was there goes where the logo was. */
+	function moveLogo(layoutSetting, device, column) {
+		const layout = normalizeLayout(layoutSetting.get());
+		const at = findLogo(layout[device].rows);
+		const row = layout[device].rows[at.row];
+		if (column === at.column) {
+			return;
+		}
+		if (at.column) {
+			row[at.column].splice(row[at.column].indexOf('logo'), 1, ...row[column]);
+			row[column] = ['logo'];
+		} else {
+			row[column].unshift('logo');
+		}
+		layoutSetting.set(JSON.stringify(layout));
+	}
+
+	/** Logo position: shows where the layout has the logo, and moves it there. */
+	function setupLogoPosition(control) {
+		const fieldset = control.container.find('[data-zola-visual-choice]').get(0);
+
+		function show() {
+			const at = findLogo(normalizeLayout(control.setting.get()).desktop.rows);
+			fieldset.querySelectorAll('[data-zola-visual-choice-input]').forEach(function (input) {
+				input.checked = input.value === at.column;
+			});
+		}
+
+		fieldset.addEventListener('change', function (event) {
+			moveLogo(control.setting, 'desktop', event.target.value);
+		});
+		control.setting.bind(show);
+		show();
+		// On phones Center lays the logo over the middle wherever it is, so only the way back has to move it.
+		wp.customize('zola_mobile_logo_position', function (setting) {
+			setting.bind(function (value) {
+				if ('left' === value) {
+					moveLogo(control.setting, 'mobile', 'left');
+				}
+			});
+		});
+	}
+
 	function createPresetPreview(preset, device) {
 		const preview = document.createElement('div');
 		preview.className = 'zola-header-preset__preview zola-header-preset__preview--' + device + ' zola-header-preset__preview--' + preset.id;
@@ -164,16 +219,6 @@
 		function render() {
 			const device = builderDevice();
 			const layout = normalizeLayout(layoutSetting.get());
-			root.replaceChildren();
-			const devices = document.createElement('div');
-			devices.className = 'zola-header-presets-control__devices';
-			['desktop', 'mobile'].forEach(function (name) {
-				const button = makeButton(strings.devices[name], 'button ' + (device === name ? 'button-primary' : 'button-secondary'), { 'data-zola-preset-device': name });
-				button.setAttribute('aria-pressed', String(device === name));
-				devices.appendChild(button);
-			});
-			root.appendChild(devices);
-
 			const gallery = document.createElement('div');
 			gallery.className = 'zola-header-presets-control__grid';
 			headerPresets.forEach(function (preset) {
@@ -184,15 +229,10 @@
 				card.appendChild(createPresetPreview(preset, device));
 				gallery.appendChild(card);
 			});
-			root.appendChild(gallery);
+			root.replaceChildren(gallery);
 		}
 
 		root.addEventListener('click', function (event) {
-			const deviceButton = event.target.closest('[data-zola-preset-device]');
-			if (deviceButton) {
-				wp.customize.previewedDevice.set(deviceButton.dataset.zolaPresetDevice);
-				return;
-			}
 			const presetButton = event.target.closest('[data-zola-apply-preset]');
 			const preset = presetButton && headerPresets.find(function (item) { return item.id === presetButton.dataset.zolaApplyPreset; });
 			if (preset) {
@@ -716,7 +756,7 @@
 			const container = control.container && control.container[0];
 			const fieldset = container ? container.querySelector('[data-zola-visual-choice]') : null;
 			const setting = control.setting;
-			if (!fieldset || !setting) {
+			if (!fieldset || !setting || 'zola_logo_position_control' === control.id) {
 				return;
 			}
 
@@ -998,6 +1038,10 @@
 		if (presetsControl) {
 			setupPresetsControl(presetsControl);
 			setupBuilder(presetsControl);
+		}
+		const logoPositionControl = wp.customize.control('zola_logo_position_control');
+		if (logoPositionControl) {
+			setupLogoPosition(logoPositionControl);
 		}
 		const mobileMenuElementsControl = wp.customize.control('zola_mobile_menu_elements_control');
 		if (mobileMenuElementsControl) {

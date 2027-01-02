@@ -21,7 +21,7 @@ function zola_builder_register_product_title_element(): void {
 		'styles'  => array( 'zola-builder-shop' ),
 		'bundles' => array( 'typography' ),
 		'options' => array(
-			'level' => array( 'type' => 'select', 'label' => __( 'Level', 'zola' ), 'default' => '1', 'choices' => array( '1' => 'H1', '2' => 'H2', '3' => 'H3', '4' => 'H4', 'p' => __( 'Paragraph', 'zola' ) ), 'control' => 'buttons' ),
+			'level' => array( 'type' => 'select', 'label' => __( 'Level', 'zola' ), 'default' => '1', 'choices' => array( '1' => 'H1', '2' => 'H2', '3' => 'H3', '4' => 'H4', 'p' => __( 'Paragraph', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '1' => 'h-1', '2' => 'h-2', '3' => 'h-3', '4' => 'h-4', 'p' => 'pilcrow' ) ),
 			'link'  => array( 'type' => 'select', 'label' => __( 'Link to the product', 'zola' ), 'default' => 'list', 'choices' => array( 'list' => __( 'In a list only', 'zola' ), 'always' => __( 'Always', 'zola' ), 'never' => __( 'Never', 'zola' ) ) ),
 		),
 		'render'  => 'zola_builder_render_product_title',

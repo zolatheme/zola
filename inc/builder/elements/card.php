@@ -29,7 +29,7 @@ function zola_builder_register_card_element(): void {
 		'bundles'    => array( 'background', 'spacing', 'box' ),
 		'var_prefix' => 'card',
 		'options'    => array(
-			'hover'      => array( 'type' => 'select', 'label' => __( 'On hover', 'zola' ), 'choices' => array( '' => __( 'Stay still', 'zola' ), 'lift' => __( 'Lift up', 'zola' ) ), 'control' => 'buttons' ),
+			'hover'      => array( 'type' => 'select', 'label' => __( 'On hover', 'zola' ), 'choices' => array( '' => __( 'Stay still', 'zola' ), 'lift' => __( 'Lift up', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'hand-stop', 'lift' => 'arrow-up' ) ),
 			'link'       => array( 'type' => 'url', 'label' => __( 'Link for the whole card', 'zola' ) ),
 			'link_label' => array( 'type' => 'text', 'label' => __( 'Where the link goes, for screen readers (the card\'s heading if empty)', 'zola' ) ),
 		),

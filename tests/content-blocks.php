@@ -26,16 +26,22 @@ foreach ( zola_builder_get_elements() as $tag => $element ) {
 }
 zola_check( 'blocks: every element has a group the panel shows and an icon from the set', ! $lost && array( 'layout', 'content', 'media', 'interactive', 'navigation', 'dynamic', 'shop' ) === $groups, implode( ', ', $lost ) );
 $lost = array();
+// The editor is given the set, not the whole library.
+$drawn = zola_icon_set()['icons'];
 foreach ( zola_builder_get_elements() as $tag => $element ) {
 	foreach ( $element['options'] as $key => $field ) {
 		foreach ( $field['choice_icons'] ?? array() as $value => $icon ) {
-			if ( ! isset( $field['choices'][ $value ] ) || ! zola_icon_exists( $icon ) ) {
+			if ( ! isset( $field['choices'][ $value ] ) || ! isset( $drawn[ $icon ] ) || str_ends_with( $icon, '-filled' ) ) {
 				$lost[] = "$tag $key $value";
 			}
 		}
+		// The icons of the shared names are in editor.js.
+		if ( 'buttons' === ( $field['control'] ?? '' ) && ! preg_match( '/^(align|valign|side|shadow)(_[tm])?$/', $key ) && array_diff_key( $field['choices'], array( '' => 1 ), $field['choice_icons'] ?? array() ) ) {
+			$lost[] = "$tag $key has choices without an icon";
+		}
 	}
 }
-zola_check( 'blocks: the icons of an option\'s choices are in the set and belong to a choice', ! $lost, implode( ', ', $lost ) );
+zola_check( 'blocks: every choice shown as a button has an icon, one of the set drawn with a line', ! $lost, implode( ', ', $lost ) );
 $ui = array_column( zola_builder_registry_for_ui(), 'svg', 'tag' );
 zola_check( 'blocks: the panel gets each element\'s icon name', 'section' === ( $ui['zola_section'] ?? '' ) && 'tooltip' === ( $ui['zola_popover'] ?? '' ) );
 

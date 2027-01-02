@@ -16,7 +16,7 @@ function zola_builder_register_message_box_element(): void {
 		'title'   => __( 'Message Box', 'zola' ),
 		'icon'    => 'info-square-rounded',
 		'options' => array(
-			'kind'  => array( 'type' => 'select', 'label' => __( 'Kind', 'zola' ), 'default' => 'info', 'choices' => array( 'info' => __( 'Information', 'zola' ), 'success' => __( 'Success', 'zola' ), 'warning' => __( 'Warning', 'zola' ), 'error' => __( 'Problem', 'zola' ) ), 'control' => 'buttons' ),
+			'kind'  => array( 'type' => 'select', 'label' => __( 'Kind', 'zola' ), 'default' => 'info', 'choices' => array( 'info' => __( 'Information', 'zola' ), 'success' => __( 'Success', 'zola' ), 'warning' => __( 'Warning', 'zola' ), 'error' => __( 'Problem', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'info' => 'info-circle', 'success' => 'circle-check', 'warning' => 'alert-triangle', 'error' => 'circle-x' ) ),
 			'icon'  => array( 'type' => 'icon', 'label' => __( 'Icon (the kind\'s own if empty)', 'zola' ) ),
 			'title' => array( 'type' => 'text', 'label' => __( 'Title', 'zola' ) ),
 		),

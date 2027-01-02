@@ -19,7 +19,7 @@ function zola_builder_register_post_date_element(): void {
 		'bundles' => array( 'typography' ),
 		'styles'  => array( 'zola-builder-loop' ),
 		'options' => array(
-			'which'  => array( 'type' => 'select', 'label' => __( 'Which date', 'zola' ), 'default' => 'published', 'choices' => array( 'published' => __( 'Published', 'zola' ), 'modified' => __( 'Last updated', 'zola' ) ), 'control' => 'buttons' ),
+			'which'  => array( 'type' => 'select', 'label' => __( 'Which date', 'zola' ), 'default' => 'published', 'choices' => array( 'published' => __( 'Published', 'zola' ), 'modified' => __( 'Last updated', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'published' => 'calendar', 'modified' => 'refresh' ) ),
 			'format' => array( 'type' => 'text', 'label' => __( 'Date format (empty for the site\'s, as in Settings > General)', 'zola' ) ),
 			'before' => array( 'type' => 'text', 'label' => __( 'Text before the date', 'zola' ) ),
 			'icon'   => array( 'type' => 'toggle', 'label' => __( 'Show a calendar icon', 'zola' ) ),

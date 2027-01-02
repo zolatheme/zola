@@ -22,7 +22,7 @@ function zola_builder_register_product_offers_element(): void {
 		'help'    => __( 'Offers such as "Buy 2, get 1 free" are set in Zola > Shop rules > Discounts.', 'zola' ),
 		'options' => array(
 			'title' => array( 'type' => 'text', 'label' => __( 'Title', 'zola' ) ),
-			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'boxed', 'choices' => array( 'boxed' => __( 'In a box', 'zola' ), 'plain' => __( 'Plain', 'zola' ) ), 'control' => 'buttons' ),
+			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'boxed', 'choices' => array( 'boxed' => __( 'In a box', 'zola' ), 'plain' => __( 'Plain', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'boxed' => 'article', 'plain' => 'menu-2' ) ),
 		),
 		'render'  => 'zola_builder_render_product_offers',
 	) );

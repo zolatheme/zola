@@ -21,7 +21,7 @@ function zola_builder_register_product_view_element(): void {
 		'styles'  => array( 'zola-builder-shop' ),
 		'options' => array(
 			'text' => array( 'type' => 'text', 'label' => __( 'Button text', 'zola' ), 'default' => __( 'View product', 'zola' ) ),
-			'look' => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'outline', 'choices' => array( 'solid' => __( 'Solid', 'zola' ), 'outline' => __( 'Outline', 'zola' ), 'link' => __( 'Link', 'zola' ) ), 'control' => 'buttons' ),
+			'look' => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'outline', 'choices' => array( 'solid' => _x( 'Solid', 'look of a button', 'zola' ), 'outline' => __( 'Outline', 'zola' ), 'link' => __( 'Link', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'solid' => 'bucket-droplet', 'outline' => 'rectangle', 'link' => 'link' ) ),
 			'full' => array( 'type' => 'toggle', 'label' => __( 'As wide as the space', 'zola' ) ),
 		),
 		'render'  => 'zola_builder_render_product_view',

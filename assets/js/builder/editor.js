@@ -3420,21 +3420,25 @@
 		] );
 	}
 
-	// The options with these names show where things go: each choice has an icon before its label. An option can name its own in choice_icons.
+	// Each choice has an icon before its label: the options of these names, which several elements have, get theirs here; the others name their own in choice_icons.
 	var CHOICE_ICONS = {
 		align: { left: 'align-left', center: 'align-center', right: 'align-right', 'flex-start': 'align-left', 'flex-end': 'align-right' },
 		valign: { top: 'layout-align-top', center: 'layout-align-middle', bottom: 'layout-align-bottom' },
+		side: { left: 'layout-sidebar', right: 'layout-sidebar-right' },
+		shadow: { '': 'x', soft: 'antenna-bars-2', medium: 'antenna-bars-3', strong: 'antenna-bars-5' },
 	};
 
 	/** A few choices as buttons in a row: quicker to read and to hit than a dropdown. */
 	function choicesField( node, field, value, choices ) {
-		var known = field.choice_icons || CHOICE_ICONS[ field.key ];
+		// The value for a tablet or a phone is an option of its own, such as align_t.
+		var shared = CHOICE_ICONS[ field.key.replace( /_[tm]$/, '' ) ];
 		// '' is the default, or the same as on larger screens.
-		var icons = known ? Object.assign( { '': 'circle-dashed' }, CHOICE_ICONS[ field.key ], field.choice_icons ) : {};
+		var icons = shared || field.choice_icons ? Object.assign( { '': 'circle-dashed' }, shared, field.choice_icons ) : {};
 		var buttons = choices.map( function ( choice ) {
 			return el( 'button', {
 				type: 'button',
-				class: 'zb-choice',
+				// An icon that is the label itself, such as H1, stands alone; the label is for the pointer and screen readers.
+				class: 'zb-choice' + ( /^h-\d$/.test( icons[ choice.value ] ) ? ' zb-choice--sign' : '' ),
 				title: choice.label,
 				'aria-pressed': String( choice.value === value ),
 				click: function () {
@@ -4049,11 +4053,11 @@
 				moved();
 			}, change: settle } );
 			angle.value = String( gradient.angle );
-			var types = el( 'div', { class: 'zb-choices' }, [ [ 'linear', t.gradientLinear ], [ 'radial', t.gradientRadial ] ].map( function ( type ) {
-				return el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( gradient.type === type[ 0 ] ), text: type[ 1 ], click: function () {
+			var types = el( 'div', { class: 'zb-choices' }, [ [ 'linear', t.gradientLinear, 'arrow-right' ], [ 'radial', t.gradientRadial, 'circle-dot' ] ].map( function ( type ) {
+				return el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( gradient.type === type[ 0 ] ), click: function () {
 					gradient.type = type[ 0 ];
 					restart( gradientText( gradient ) );
-				} } );
+				} }, [ icon( type[ 2 ] ), el( 'span', { text: type[ 1 ] } ) ] );
 			} ) );
 			drawStops();
 			return [
@@ -4080,16 +4084,16 @@
 		var panel = el( 'div', { class: 'zb-picker', popover: 'auto', role: 'dialog', 'aria-label': settings.label }, [
 			el( 'strong', { class: 'zb-picker__title', text: settings.label } ),
 			true === settings.gradient ? el( 'div', { class: 'zb-choices zb-picker__kind' }, [
-				el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( ! gradient ), text: t.colorPlain, click: function () {
+				el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( ! gradient ), click: function () {
 					if ( gradient ) {
 						restart( gradient.stops[ 0 ].color );
 					}
-				} } ),
-				el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( !! gradient ), text: t.gradient, click: function () {
+				} }, [ icon( 'droplet' ), el( 'span', { text: t.colorPlain } ) ] ),
+				el( 'button', { type: 'button', class: 'zb-choice', 'aria-pressed': String( !! gradient ), click: function () {
 					if ( ! gradient ) {
 						restart( gradientText( { type: 'linear', angle: 135, stops: [ { color: color || 'global:accent', at: 0 }, { color: 'global:secondary', at: 100 } ] } ) );
 					}
-				} } ),
+				} }, [ icon( 'square-half' ), el( 'span', { text: t.gradient } ) ] ),
 			] ) : null,
 		].concat( gradient ? gradientFields() : [], [
 			swatches.length ? el( 'span', { class: 'zb-picker__heading', text: t.siteColors } ) : null,

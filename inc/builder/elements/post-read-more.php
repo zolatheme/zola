@@ -20,7 +20,7 @@ function zola_builder_register_post_read_more_element(): void {
 		'styles'  => array( 'zola-builder-loop' ),
 		'options' => array(
 			'text' => array( 'type' => 'text', 'label' => __( 'Link text', 'zola' ), 'default' => __( 'Continue reading', 'zola' ) ),
-			'look' => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'link', 'choices' => array( 'link' => __( 'Link', 'zola' ), 'primary' => __( 'Button', 'zola' ), 'secondary' => __( 'Outline button', 'zola' ) ), 'control' => 'buttons' ),
+			'look' => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'link', 'choices' => array( 'link' => __( 'Link', 'zola' ), 'primary' => __( 'Button', 'zola' ), 'secondary' => __( 'Outline button', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'link' => 'link', 'primary' => 'hand-click', 'secondary' => 'rectangle' ) ),
 			'icon' => array( 'type' => 'toggle', 'label' => __( 'Show an arrow', 'zola' ), 'default' => '1' ),
 		),
 		'render'  => 'zola_builder_render_post_read_more',

@@ -19,7 +19,7 @@ function zola_builder_register_image_element(): void {
 		'group'   => 'media',
 		'styles'  => array( 'zola-builder-image' ),
 		'options' => array(
-			'source'       => array( 'type' => 'select', 'label' => __( 'Picture', 'zola' ), 'default' => '', 'choices' => array( '' => __( 'The one chosen here', 'zola' ), 'featured' => __( 'The featured image of the post shown', 'zola' ) ), 'control' => 'buttons' ),
+			'source'       => array( 'type' => 'select', 'label' => __( 'Picture', 'zola' ), 'default' => '', 'choices' => array( '' => __( 'The one chosen here', 'zola' ), 'featured' => __( 'The featured image of the post shown', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'photo', 'featured' => 'photo-star' ) ),
 			'id'           => array( 'type' => 'image', 'label' => __( 'Image', 'zola' ), 'responsive' => true, 'needs' => $own ),
 			'src'          => array( 'type' => 'url', 'label' => __( 'Or image URL', 'zola' ), 'needs' => $own ),
 			'alt'          => array( 'type' => 'text', 'label' => __( 'Alt text', 'zola' ), 'needs' => $own ),

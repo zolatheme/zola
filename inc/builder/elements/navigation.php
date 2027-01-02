@@ -26,7 +26,7 @@ function zola_builder_register_navigation_element(): void {
 			'menu'        => array( 'type' => 'select', 'label' => __( 'Menu', 'zola' ), 'default' => '', 'choices' => zola_builder_menu_choices(), 'control' => 'menu' ),
 			'direction'   => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'choices' => array( '' => __( 'A bar', 'zola' ), 'upright' => __( 'Upright, opening beside it', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'layout-columns', 'upright' => 'layout-rows' ) ),
 			'depth'       => array( 'type' => 'number', 'label' => __( 'Levels', 'zola' ), 'default' => '3', 'min' => 1, 'max' => 4 ),
-			'look'        => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'plain', 'choices' => array( 'plain' => __( 'Plain', 'zola' ), 'underline' => __( 'Underline', 'zola' ), 'pills' => __( 'Pills', 'zola' ) ), 'control' => 'buttons' ),
+			'look'        => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'plain', 'choices' => array( 'plain' => __( 'Plain', 'zola' ), 'underline' => __( 'Underline', 'zola' ), 'pills' => __( 'Pills', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'plain' => 'letter-t', 'underline' => 'underline', 'pills' => 'capsule-horizontal' ) ),
 			'size'        => array( 'type' => 'length', 'label' => __( 'Text size', 'zola' ) ),
 			'gap'         => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '8px' ),
 			'collapse'    => array( 'type' => 'select', 'label' => __( 'Becomes a menu button', 'zola' ), 'default' => 'tablet', 'choices' => array( 'tablet' => __( 'On tablets and phones', 'zola' ), 'mobile' => __( 'On phones', 'zola' ), 'never' => __( 'Never', 'zola' ) ), 'needs' => $bar ),

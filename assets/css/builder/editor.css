@@ -1860,6 +1860,17 @@ button.zb-layer__toggle:hover {
 	color: #fff;
 }
 
+/* The icon is the label itself, such as H1. */
+.zb-choice--sign {
+	position: relative;
+}
+
+.zb-choices > .zb-choice--sign > .zb-ui-icon {
+	width: 20px;
+	height: 20px;
+	color: inherit;
+}
+
 /* Nine spots on a small picture of the container. */
 .zb-choices--spots {
 	display: grid;
@@ -1895,7 +1906,8 @@ button.zb-layer__toggle:hover {
 	opacity: 1;
 }
 
-.zb-choices--spots > .zb-choice > span {
+.zb-choices--spots > .zb-choice > span,
+.zb-choice--sign > span:not(.zb-ui-icon) {
 	position: absolute;
 	width: 1px;
 	height: 1px;

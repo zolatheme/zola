@@ -1169,23 +1169,6 @@
 	cursor: grab;
 }
 
-.zola-header-presets-control__devices {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 6px;
-	margin: 8px 0 14px;
-}
-
-.zola-header-presets-control__devices .button.button-primary,
-.zola-header-presets-control__devices .button.button-secondary {
-	min-height: 30px;
-	height: 30px;
-	margin: 0;
-	padding: 0 10px;
-	font-size: 12px;
-	line-height: 28px;
-}
-
 .zola-header-presets-control__grid {
 	display: grid;
 	gap: 16px;

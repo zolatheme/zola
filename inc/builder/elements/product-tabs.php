@@ -22,7 +22,7 @@ function zola_builder_register_product_tabs_element(): void {
 		'styles'  => array( 'zola-builder-tabs', 'zola-builder-shop' ),
 		'scripts' => array( 'zola-builder-tabs' ),
 		'options' => array(
-			'align' => array( 'type' => 'select', 'label' => __( 'Tabs', 'zola' ), 'default' => 'left', 'choices' => array( 'left' => __( 'Left', 'zola' ), 'center' => __( 'Center', 'zola' ) ), 'control' => 'buttons' ),
+			'align' => array( 'type' => 'select', 'label' => __( 'Tabs', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 		),
 		'render'  => 'zola_builder_render_product_tabs',
 	) );
@@ -47,6 +47,5 @@ function zola_builder_render_product_tabs( array $atts ): string {
 		$panels  .= '<div class="zola-el-tab' . ( 0 === $index ? ' is-active' : '' ) . '" id="tab-' . esc_attr( $key ) . '"><p class="zola-el-tab__title">' . esc_html( $tab['title'] ) . '</p>' . $tab['html'] . '</div>';
 		++$index;
 	}
-	$align = 'center' === $atts['align'] ? 'center' : 'left';
-	return '<div class="zola-el-tabs zola-el-product-tabs woocommerce-tabs"><div class="zola-el-tabs__list zola-el-tabs__list--' . $align . '">' . $buttons . '</div>' . $panels . '</div>'; // Tab contents come from the shop plugin's templates, which escape them.
+	return '<div class="zola-el-tabs zola-el-product-tabs woocommerce-tabs"><div class="zola-el-tabs__list zola-el-tabs__list--' . esc_attr( $atts['align'] ) . '">' . $buttons . '</div>' . $panels . '</div>'; // Tab contents come from the shop plugin's templates, which escape them.
 }

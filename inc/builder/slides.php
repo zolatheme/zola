@@ -29,7 +29,7 @@ add_action( 'wp_enqueue_scripts', 'zola_builder_register_slider_assets', 5 );
 function zola_builder_slider_motion_options(): array {
 	return array(
 		'peek'     => array( 'type' => 'length', 'label' => __( 'Show this much of the next one', 'zola' ), 'placeholder' => '0px', 'responsive' => true ),
-		'peek_at'  => array( 'type' => 'select', 'label' => __( 'Shown', 'zola' ), 'choices' => array( '' => __( 'After it', 'zola' ), 'both' => __( 'On both sides', 'zola' ) ), 'control' => 'buttons' ),
+		'peek_at'  => array( 'type' => 'select', 'label' => __( 'Shown', 'zola' ), 'choices' => array( '' => __( 'After it', 'zola' ), 'both' => __( 'On both sides', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'arrow-right', 'both' => 'arrows-horizontal' ) ),
 		'loop'     => array( 'type' => 'toggle', 'label' => __( 'Start again after the last slide', 'zola' ), 'default' => '1' ),
 		'autoplay' => array( 'type' => 'toggle', 'label' => __( 'Move on its own', 'zola' ) ),
 		'interval' => array( 'type' => 'number', 'label' => __( 'Seconds between slides', 'zola' ), 'default' => '5', 'min' => 2, 'max' => 30, 'control' => 'range', 'needs' => array( 'autoplay' => array( '1' ) ) ),
@@ -47,13 +47,13 @@ function zola_builder_slider_button_options( string $group ): array {
 		'arrows_style' => array( 'type' => 'select', 'label' => __( 'Arrows', 'zola' ), 'choices' => array( '' => __( 'In a circle', 'zola' ), 'square' => __( 'In a square', 'zola' ), 'outline' => __( 'In a ring', 'zola' ), 'plain' => __( 'Only the arrow', 'zola' ), 'bar' => __( 'As tall as the slider', 'zola' ) ), 'needs' => $arrows ),
 		'arrows_icon'  => array( 'type' => 'select', 'label' => __( 'Arrow', 'zola' ), 'choices' => array( '' => __( 'Angle', 'zola' ), 'arrow' => __( 'With a line', 'zola' ), 'narrow' => __( 'Long and thin', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'chevron-right', 'arrow' => 'arrow-right', 'narrow' => 'arrow-narrow-right' ), 'needs' => $arrows ),
 		'arrows_place' => array( 'type' => 'select', 'label' => __( 'Where the arrows are', 'zola' ), 'choices' => array( '' => __( 'Over the edges', 'zola' ), 'beside' => __( 'Beside the slides', 'zola' ), 'top' => __( 'Above, at the end', 'zola' ), 'under' => __( 'Below, with the dots between them', 'zola' ), 'corner' => __( 'Together in the bottom corner', 'zola' ) ), 'needs' => $arrows ),
-		'arrows_show'  => array( 'type' => 'select', 'label' => __( 'The arrows show', 'zola' ), 'choices' => array( '' => __( 'Always', 'zola' ), 'hover' => __( 'With the pointer on it', 'zola' ) ), 'control' => 'buttons', 'needs' => $arrows ),
+		'arrows_show'  => array( 'type' => 'select', 'label' => __( 'The arrows show', 'zola' ), 'choices' => array( '' => __( 'Always', 'zola' ), 'hover' => __( 'With the pointer on it', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'eye', 'hover' => 'pointer' ), 'needs' => $arrows ),
 		'arrows_size'  => array( 'type' => 'length', 'label' => __( 'Arrow button size', 'zola' ), 'placeholder' => '40px', 'needs' => $arrows ),
 		'arrows_color' => array( 'type' => 'color', 'label' => __( 'Arrow color', 'zola' ), 'needs' => $arrows ),
 		'arrows_bg'    => array( 'type' => 'color', 'label' => __( 'Color behind the arrows', 'zola' ), 'needs' => array( 'arrows' => array( '1' ), 'arrows_style' => array( '', 'square', 'bar' ) ) ),
 		'dots'         => array( 'type' => 'toggle', 'label' => __( 'Show the dots', 'zola' ), 'default' => '1' ),
 		'dots_style'   => array( 'type' => 'select', 'label' => __( 'Dots', 'zola' ), 'choices' => array( '' => __( 'Dots', 'zola' ), 'pill' => __( 'Dots, the current one longer', 'zola' ), 'lines' => __( 'Short lines', 'zola' ), 'bar' => __( 'One line that fills', 'zola' ), 'numbers' => __( 'Numbers', 'zola' ), 'count' => __( 'Which of how many (2 / 5)', 'zola' ) ), 'needs' => $dots ),
-		'dots_place'   => array( 'type' => 'select', 'label' => __( 'Where the dots are', 'zola' ), 'choices' => array( '' => __( 'Below the slides', 'zola' ), 'over' => __( 'Over the slides', 'zola' ) ), 'control' => 'buttons', 'needs' => $dots ),
+		'dots_place'   => array( 'type' => 'select', 'label' => __( 'Where the dots are', 'zola' ), 'choices' => array( '' => __( 'Below the slides', 'zola' ), 'over' => __( 'Over the slides', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'layout-bottombar', 'over' => 'stack-2' ), 'needs' => $dots ),
 		'dots_color'   => array( 'type' => 'color', 'label' => __( 'Color of the current one', 'zola' ), 'needs' => $dots ),
 		'dots_rest'    => array( 'type' => 'color', 'label' => __( 'Color of the others', 'zola' ), 'needs' => $dots ),
 	) );

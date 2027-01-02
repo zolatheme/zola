@@ -32,7 +32,7 @@ function zola_builder_register_banner_element(): void {
 			'position'        => array( 'type' => 'select', 'label' => __( 'Where the text sits', 'zola' ), 'default' => 'middle-center', 'choices' => zola_builder_banner_positions(), 'responsive' => true ),
 			'width'           => array( 'type' => 'length', 'label' => __( 'Width of the text', 'zola' ), 'default' => '560px' ),
 			'padding'         => array( 'type' => 'sides', 'label' => __( 'Padding', 'zola' ), 'default' => '32px', 'responsive' => true ),
-			'hover'           => array( 'type' => 'select', 'label' => __( 'On hover', 'zola' ), 'default' => '', 'choices' => array( '' => __( 'Stay still', 'zola' ), 'zoom' => __( 'Zoom the picture', 'zola' ), 'darken' => __( 'Darken the picture', 'zola' ) ), 'control' => 'buttons' ),
+			'hover'           => array( 'type' => 'select', 'label' => __( 'On hover', 'zola' ), 'default' => '', 'choices' => array( '' => __( 'Stay still', 'zola' ), 'zoom' => __( 'Zoom the picture', 'zola' ), 'darken' => __( 'Darken the picture', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'hand-stop', 'zoom' => 'zoom-in', 'darken' => 'moon' ) ),
 			'link'            => array( 'type' => 'url', 'label' => __( 'Link for the whole banner', 'zola' ) ),
 			'link_label'      => array( 'type' => 'text', 'label' => __( 'Where the link goes, for screen readers (the banner\'s heading if empty)', 'zola' ) ),
 		),

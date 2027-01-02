@@ -20,7 +20,7 @@ function zola_builder_register_post_terms_element(): void {
 		'styles'  => array( 'zola-builder-loop' ),
 		'options' => array(
 			'taxonomy' => array( 'type' => 'select', 'label' => __( 'Which kind', 'zola' ), 'default' => 'category', 'choices' => zola_builder_taxonomy_choices() ),
-			'look'     => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'badges', 'choices' => array( 'badges' => __( 'Badges', 'zola' ), 'plain' => __( 'Plain text', 'zola' ) ), 'control' => 'buttons' ),
+			'look'     => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'badges', 'choices' => array( 'badges' => __( 'Badges', 'zola' ), 'plain' => __( 'Plain text', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'badges' => 'tags', 'plain' => 'letter-t' ) ),
 			'limit'    => array( 'type' => 'number', 'label' => __( 'At most (0 for all)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 20 ),
 			'link'     => array( 'type' => 'toggle', 'label' => __( 'Link to each one\'s page', 'zola' ), 'default' => '1' ),
 		),

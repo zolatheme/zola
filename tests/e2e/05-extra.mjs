@@ -20,6 +20,9 @@ export default async function ( ui, check ) {
 	check( 'the new elements load their own stylesheet and script', 1 === await live.locator( 'link#zola-builder-extra-css' ).count() && 1 === await live.locator( 'script#zola-builder-extra-js' ).count() );
 	check( 'price tables and a team member show', 2 === await box.locator( '.zola-el-price' ).count() && 1 === await box.locator( '.zola-el-price.is-featured' ).count() && 1 === await box.locator( '.zola-el-team__photo' ).count() );
 
+	const tall = await box.locator( '.zola-el-price' ).evaluateAll( ( tables ) => tables.map( ( table ) => Math.round( table.getBoundingClientRect().height ) ) );
+	check( 'price tables side by side are as tall as each other', tall[ 0 ] === tall[ 1 ], tall );
+
 	const seconds = box.locator( '.zola-el-countdown [data-unit="seconds"]' );
 	const first = await seconds.textContent();
 	const ticked = await live.waitForFunction( ( was ) => was !== document.querySelector( '#extra-test .zola-el-countdown [data-unit="seconds"]' ).textContent, first, { timeout: 4000 } ).then( () => true, () => false );
@@ -36,6 +39,35 @@ export default async function ( ui, check ) {
 	const before = live.url();
 	await start.click();
 	check( 'a click loads the map in place', 'about:blank' === await map.locator( 'iframe' ).getAttribute( 'src' ) && before === live.url() );
+
+	// Left, center and right, in a column whose own text is centered.
+	const sides = [ 'left', 'center', 'right' ];
+	const aligned = JSON.parse( fixture( 'page', 'Align test', '<!-- wp:shortcode -->\n[zola_section]' + sides.map( ( side ) => `[zola_row][zola_col align="center"][zola_countdown align="${ side }" date="${ soon }"]Started[/zola_countdown][zola_price_table align="${ side }" title="Plan" price="490" badge="New"][/zola_price_table][zola_team align="${ side }" id="${ site.image }" name="Ann" email="ann@example.com"][/zola_team][/zola_col][/zola_row]` ).join( '' ) + '[/zola_section]\n<!-- /wp:shortcode -->' ) );
+	const other = await ui.context.newPage();
+	await other.goto( aligned.url );
+	const places = await other.evaluate( () => {
+		// Where a part lies in its element: at the start, in the middle or at the end.
+		const place = ( part, holder ) => {
+			const range = document.createRange();
+			range.selectNodeContents( part );
+			const a = 'IMG' === part.tagName ? part.getBoundingClientRect() : range.getBoundingClientRect();
+			const b = holder.getBoundingClientRect();
+			const before = a.left - b.left;
+			const after = b.right - a.right;
+			return Math.abs( before - after ) < 2 ? 'center' : before < after ? 'left' : 'right';
+		};
+		const all = {};
+		for ( const [ name, holder, parts ] of [ [ 'countdown', '.zola-el-countdown', [ '.zola-el-countdown__units' ] ], [ 'price', '.zola-el-price', [ '.zola-el-price__badge', '.zola-el-price__title', '.zola-el-price__amount' ] ], [ 'team', '.zola-el-team', [ '.zola-el-team__photo', '.zola-el-team__name', '.zola-el-team__links' ] ] ] ) {
+			all[ name ] = [ ...document.querySelectorAll( holder ) ].map( ( node ) => [ ...new Set( parts.map( ( part ) => place( node.querySelector( part ), node ) ) ) ].join( '+' ) ).join();
+		}
+		return all;
+	} );
+	check( 'a countdown, a price table and a team member go left, center and right', Object.values( places ).every( ( found ) => sides.join() === found ), places );
+	const held = await other.evaluate( () => [ ...document.querySelectorAll( '.zola-el-team' ) ].every( ( team ) => team.getBoundingClientRect().bottom <= team.closest( '.zola-el-col' ).getBoundingClientRect().bottom + 1 ) );
+	check( 'a price table leaves room for what is under it in its column', held );
+	await other.setViewportSize( { width: 1100, height: 1000 } );
+	await other.screenshot( { path: path.join( output, 'extra-align.png' ), fullPage: true } );
+	await other.close();
 
 	const points = box.locator( '.zola-el-hotspot__point' );
 	await points.nth( 0 ).locator( 'summary' ).click();

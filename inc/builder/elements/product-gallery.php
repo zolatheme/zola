@@ -23,7 +23,7 @@ function zola_builder_register_product_gallery_element(): void {
 		'styles'  => array( 'zola-builder-shop' ),
 		'scripts' => array( 'zola-builder-shop' ),
 		'options' => array(
-			'thumbs'   => array( 'type' => 'select', 'label' => __( 'Thumbnails', 'zola' ), 'default' => 'below', 'choices' => array( 'below' => __( 'Below', 'zola' ), 'left' => __( 'On the left', 'zola' ), 'none' => __( 'None (dots)', 'zola' ) ), 'control' => 'buttons' ),
+			'thumbs'   => array( 'type' => 'select', 'label' => __( 'Thumbnails', 'zola' ), 'default' => 'below', 'choices' => array( 'below' => __( 'Below', 'zola' ), 'left' => __( 'On the left', 'zola' ), 'none' => __( 'None (dots)', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'below' => 'layout-bottombar', 'left' => 'layout-sidebar', 'none' => 'dots' ) ),
 			'ratio'    => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'default' => '1/1', 'choices' => array( '' => __( 'As uploaded', 'zola' ), '1/1' => __( 'Square', 'zola' ), '3/4' => __( 'Portrait', 'zola' ), '4/3' => __( 'Landscape', 'zola' ) ) ),
 			'lightbox' => array( 'type' => 'toggle', 'label' => __( 'Open larger in a lightbox', 'zola' ), 'default' => '1' ),
 			'badge'    => array( 'type' => 'toggle', 'label' => __( 'Show the badges (sale, new, sold out …)', 'zola' ), 'default' => '1' ),

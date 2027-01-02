@@ -761,7 +761,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 	$sections = array(
 		'zola_header_presets' => array(
 			'title'       => esc_html__( 'Presets', 'zola' ),
-			'description' => esc_html__( 'Choose a layout for desktop or mobile, then arrange its elements in Header Builder.', 'zola' ),
+			'description' => esc_html__( 'Choose a layout for the screen the preview shows, then arrange its elements in the Header Builder.', 'zola' ),
 			'panel'       => 'zola_header_panel',
 			'priority'    => 5,
 		),
@@ -957,7 +957,7 @@ function zola_customize_register( WP_Customize_Manager $wp_customize ): void {
 					<div class="zola-header-visual-choice__options">
 						<?php foreach ( $this->choices as $value => $label ) : ?>
 							<label class="zola-header-visual-choice__option zola-header-visual-choice__option--<?php echo esc_attr( sanitize_html_class( $value ) ); ?>" title="<?php echo esc_attr( $label ); ?>">
-								<input type="radio" name="<?php echo esc_attr( $this->id ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( $current_value, $value ); ?> data-customize-setting-link="<?php echo esc_attr( $setting_id ); ?>" data-zola-visual-choice-input>
+								<input type="radio" name="<?php echo esc_attr( $this->id ); ?>" value="<?php echo esc_attr( $value ); ?>" <?php checked( $current_value, $value ); ?><?php if ( 'logo-position' !== $this->visual_type ) : ?> data-customize-setting-link="<?php echo esc_attr( $setting_id ); ?>"<?php endif; ?> data-zola-visual-choice-input>
 								<?php if ( 'scale' === $this->visual_type ) : ?>
 									<span class="zola-header-visual-choice__segment"><?php echo esc_html( $label ); ?></span>
 								<?php else : ?>
@@ -2526,18 +2526,19 @@ function zola_customize_register_logo_identity_controls( WP_Customize_Manager $w
 		'priority'    => 25,
 	) );
 
-	zola_add_header_visual_control( $wp_customize, 'zola_logo_position', array(
+	// Not a setting of its own: it reads and moves the logo in the Header Builder's layout (customizer-header-builder.js).
+	$wp_customize->add_control( new Zola_Header_Visual_Customize_Control( $wp_customize, 'zola_logo_position_control', array(
+		'settings'    => 'zola_header_builder_layout',
+		'section'     => 'title_tagline',
 		'label'       => esc_html__( 'Logo position', 'zola' ),
-		'default'     => 'left',
-		'sanitize'    => 'zola_sanitize_logo_position',
+		'description' => esc_html__( 'Moves the logo in the Header Builder. What was there takes its place.', 'zola' ),
 		'visual_type' => 'logo-position',
 		'choices'     => array(
 			'left'   => esc_html__( 'Left', 'zola' ),
 			'center' => esc_html__( 'Center', 'zola' ),
 		),
 		'priority'    => 30,
-		'section'     => 'title_tagline',
-	) );
+	) ) );
 
 	$wp_customize->add_setting( 'zola_logo_light_image', array(
 		'default'           => 0,

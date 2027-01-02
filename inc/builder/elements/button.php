@@ -25,7 +25,7 @@ function zola_builder_register_button_element(): void {
 			'align'   => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'choices' => array( '' => __( 'In line', 'zola' ) ) + zola_builder_choices( 'align' ) + array( 'full' => __( 'Full width', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'layout-columns', 'full' => 'arrows-horizontal' ) ),
 			'new_tab' => array( 'type' => 'toggle', 'label' => __( 'Open in a new tab', 'zola' ) ),
 			'icon'    => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ) ),
-			'icon_at' => array( 'type' => 'select', 'label' => __( 'Icon side', 'zola' ), 'default' => 'before', 'choices' => array( 'before' => __( 'Before the label', 'zola' ), 'after' => __( 'After the label', 'zola' ) ), 'control' => 'buttons' ),
+			'icon_at' => array( 'type' => 'select', 'label' => __( 'Icon side', 'zola' ), 'default' => 'before', 'choices' => array( 'before' => __( 'Before the label', 'zola' ), 'after' => __( 'After the label', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'before' => 'arrow-bar-to-left', 'after' => 'arrow-bar-to-right' ) ),
 		),
 		'content' => array( 'type' => 'text', 'label' => __( 'Label', 'zola' ), 'target' => 'zola-el-button', 'link' => 'link' ),
 		'preset'  => array( 'atts' => array( 'link' => '#' ), 'content' => __( 'Button', 'zola' ) ),

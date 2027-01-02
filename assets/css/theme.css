@@ -376,6 +376,11 @@ body.admin-bar .site-header--sticky {
 	margin-inline: auto;
 }
 
+/* A logo alone in the middle is as large as at the side, and leaves the rest to both sides. */
+.site-header-builder__device--desktop .site-header-builder__inner--logo-center {
+	grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr);
+}
+
 .site-header-builder__row--main .site-header-builder__inner {
 	min-height: var(--zola-header-height);
 }
@@ -484,14 +489,13 @@ body.admin-bar .site-header--sticky {
 	padding: var(--zola-logo-padding, 0px);
 }
 
-.site-brand--position-center {
-	margin-inline: auto;
+/* The logo sits at the side of the position it is in. */
+.site-header-builder__slot--center > .site-brand--header {
 	align-items: center;
 }
 
-.site-brand--position-left {
-	margin-inline: 0;
-	align-items: flex-start;
+.site-header-builder__slot--right > .site-brand--header {
+	align-items: flex-end;
 }
 
 .site-brand__logos {
@@ -514,8 +518,18 @@ body.admin-bar .site-header--sticky {
 	object-position: right center;
 }
 
-.site-brand--position-center .custom-logo {
+.site-header-builder__slot--center > .site-brand--header .custom-logo {
+	margin-inline: auto;
 	object-position: center;
+}
+
+.site-header-builder__slot--right > .site-brand--header .custom-logo {
+	margin-inline-start: auto;
+	object-position: right center;
+}
+
+[dir="rtl"] .site-header-builder__slot--right > .site-brand--header .custom-logo {
+	object-position: left center;
 }
 
 /* On a dark page (inc/functions/palette.php) these two change places. */
@@ -548,7 +562,7 @@ body.admin-bar .site-header--sticky {
 	display: none;
 }
 
-.site-brand--position-center .site-brand__copy--below {
+.site-header-builder__slot--center .site-brand__copy--below {
 	text-align: center;
 }
 

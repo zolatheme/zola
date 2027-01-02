@@ -19,9 +19,9 @@ function zola_builder_register_badge_element(): void {
 		'styles'  => array( 'zola-builder-badge' ),
 		'help'    => __( 'To lay it over a picture or a card, open Position and choose "Over what is around it".', 'zola' ),
 		'options' => array(
-			'look'   => array( 'type' => 'select', 'label' => __( 'Style', 'zola' ), 'choices' => array( '' => __( 'Filled', 'zola' ), 'soft' => __( 'Soft', 'zola' ), 'outline' => __( 'Outline', 'zola' ) ), 'control' => 'buttons' ),
-			'shape'  => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'choices' => array( '' => __( 'Pill', 'zola' ), 'round' => __( 'Round corners', 'zola' ), 'square' => __( 'Square corners', 'zola' ) ), 'control' => 'buttons' ),
-			'size'   => array( 'type' => 'select', 'label' => __( 'Size', 'zola' ), 'choices' => array( 'small' => __( 'Small', 'zola' ), '' => __( 'Medium', 'zola' ), 'large' => __( 'Large', 'zola' ) ), 'control' => 'buttons' ),
+			'look'   => array( 'type' => 'select', 'label' => __( 'Style', 'zola' ), 'choices' => array( '' => __( 'Filled', 'zola' ), 'soft' => __( 'Soft', 'zola' ), 'outline' => __( 'Outline', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'bucket-droplet', 'soft' => 'square-half', 'outline' => 'rectangle' ) ),
+			'shape'  => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'choices' => array( '' => __( 'Pill', 'zola' ), 'round' => __( 'Round corners', 'zola' ), 'square' => __( 'Square corners', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'capsule-horizontal', 'round' => 'square-rounded', 'square' => 'square' ) ),
+			'size'   => array( 'type' => 'select', 'label' => __( 'Size', 'zola' ), 'choices' => array( 'small' => __( 'Small', 'zola' ), '' => __( 'Medium', 'zola' ), 'large' => __( 'Large', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'small' => 'letter-s', '' => 'letter-m', 'large' => 'letter-l' ) ),
 			'bg'     => array( 'type' => 'color', 'label' => __( 'Color', 'zola' ) ),
 			'color'  => array( 'type' => 'color', 'label' => __( 'Text color', 'zola' ) ),
 			'icon'   => array( 'type' => 'icon', 'label' => __( 'Icon', 'zola' ) ),

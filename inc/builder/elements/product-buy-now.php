@@ -24,7 +24,7 @@ function zola_builder_register_product_buy_now_element(): void {
 		'scripts' => array( 'zola-builder-shop' ),
 		'options' => array(
 			'text' => array( 'type' => 'text', 'label' => __( 'Button text', 'zola' ), 'default' => __( 'Buy now', 'zola' ) ),
-			'look' => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'solid', 'choices' => array( 'solid' => __( 'Solid', 'zola' ), 'outline' => __( 'Outline', 'zola' ) ), 'control' => 'buttons' ),
+			'look' => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'solid', 'choices' => array( 'solid' => _x( 'Solid', 'look of a button', 'zola' ), 'outline' => __( 'Outline', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'solid' => 'bucket-droplet', 'outline' => 'rectangle' ) ),
 			'full' => array( 'type' => 'toggle', 'label' => __( 'As wide as the space', 'zola' ), 'default' => '1' ),
 		),
 		'render'  => 'zola_builder_render_product_buy_now',

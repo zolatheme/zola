@@ -38,8 +38,8 @@ function zola_builder_social_networks(): array {
 function zola_builder_social_look_options(): array {
 	return array(
 		'names'  => array( 'type' => 'toggle', 'label' => __( 'Show the names next to the icons', 'zola' ) ),
-		'shape'  => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'square' => __( 'Rounded square', 'zola' ), 'plain' => __( 'Icon only', 'zola' ) ), 'control' => 'buttons' ),
-		'colors' => array( 'type' => 'select', 'label' => __( 'Colors', 'zola' ), 'default' => 'mono', 'choices' => array( 'mono' => __( 'Text color', 'zola' ), 'brand' => __( 'Each brand\'s own', 'zola' ) ), 'control' => 'buttons' ),
+		'shape'  => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'square' => __( 'Rounded square', 'zola' ), 'plain' => __( 'Icon only', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'circle' => 'circle', 'square' => 'square-rounded', 'plain' => 'icons' ) ),
+		'colors' => array( 'type' => 'select', 'label' => __( 'Colors', 'zola' ), 'default' => 'mono', 'choices' => array( 'mono' => __( 'Text color', 'zola' ), 'brand' => __( 'Each brand\'s own', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'mono' => 'letter-t', 'brand' => 'palette' ) ),
 		'size'   => array( 'type' => 'length', 'label' => __( 'Size', 'zola' ), 'default' => '40px' ),
 		'align'  => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),
 	);

@@ -19,7 +19,7 @@ function zola_builder_register_products_element(): void {
 		'listed'  => class_exists( 'WooCommerce' ),
 		'needs'   => 'shop',
 		'options' => array(
-			'show'       => array( 'type' => 'select', 'label' => __( 'Which products', 'zola' ), 'default' => 'all', 'choices' => array( 'all' => __( 'All', 'zola' ), 'featured' => __( 'Featured', 'zola' ), 'sale' => __( 'On sale', 'zola' ) ), 'control' => 'buttons' ),
+			'show'       => array( 'type' => 'select', 'label' => __( 'Which products', 'zola' ), 'default' => 'all', 'choices' => array( 'all' => __( 'All', 'zola' ), 'featured' => __( 'Featured', 'zola' ), 'sale' => __( 'On sale', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'all' => 'layout-grid', 'featured' => 'star', 'sale' => 'discount' ) ),
 			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these product categories or tags (slugs, separated by commas)', 'zola' ) ),
 			'count'      => array( 'type' => 'number', 'label' => __( 'How many at a time', 'zola' ), 'default' => '8', 'min' => 1, 'max' => 24, 'control' => 'range' ),
 			'columns'    => array( 'type' => 'number', 'label' => __( 'Columns', 'zola' ), 'default' => '4', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '2' ),

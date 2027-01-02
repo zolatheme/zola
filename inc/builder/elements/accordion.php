@@ -31,7 +31,7 @@ function zola_builder_register_accordion_element(): void {
 			'color'      => array( 'type' => 'color', 'label' => __( 'Title color', 'zola' ) ),
 			'on_color'   => array( 'type' => 'color', 'label' => __( 'Title color of an open one', 'zola' ) ),
 			'mark'       => array( 'type' => 'select', 'label' => __( 'Sign that it opens', 'zola' ), 'choices' => array( '' => __( 'Angle', 'zola' ), 'plus' => __( 'Plus', 'zola' ), 'caret' => __( 'Triangle', 'zola' ), 'none' => __( 'None', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'chevron-down', 'plus' => 'plus', 'caret' => 'player-play', 'none' => 'x' ) ),
-			'mark_at'    => array( 'type' => 'select', 'label' => __( 'Where the sign is', 'zola' ), 'choices' => array( '' => __( 'At the end', 'zola' ), 'start' => __( 'Before the title', 'zola' ) ), 'control' => 'buttons', 'needs' => $mark ),
+			'mark_at'    => array( 'type' => 'select', 'label' => __( 'Where the sign is', 'zola' ), 'choices' => array( '' => __( 'At the end', 'zola' ), 'start' => __( 'Before the title', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'arrow-bar-to-right', 'start' => 'arrow-bar-to-left' ), 'needs' => $mark ),
 			'mark_size'  => array( 'type' => 'length', 'label' => __( 'Size of the sign', 'zola' ), 'needs' => $mark ),
 			'mark_color' => array( 'type' => 'color', 'label' => __( 'Color of the sign', 'zola' ), 'needs' => $mark ),
 		),

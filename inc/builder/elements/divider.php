@@ -18,7 +18,7 @@ function zola_builder_register_divider_element(): void {
 		'icon'    => 'separator-horizontal',
 		'group'   => 'layout',
 		'options' => array(
-			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'choices' => array( '' => __( 'Across', 'zola' ), 'upright' => __( 'Upright', 'zola' ) ), 'control' => 'buttons' ),
+			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'choices' => array( '' => __( 'Across', 'zola' ), 'upright' => __( 'Upright', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'separator-horizontal', 'upright' => 'separator-vertical' ) ),
 			'style'     => array( 'type' => 'select', 'label' => __( 'Style', 'zola' ), 'default' => 'solid', 'choices' => array( 'solid' => __( 'Solid', 'zola' ), 'dashed' => __( 'Dashed', 'zola' ), 'dotted' => __( 'Dotted', 'zola' ) ) ),
 			'color'     => array( 'type' => 'color', 'label' => __( 'Color', 'zola' ) ),
 			'thickness' => array( 'type' => 'length', 'label' => __( 'Thickness', 'zola' ), 'default' => '1px' ),

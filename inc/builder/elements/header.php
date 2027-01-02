@@ -31,7 +31,7 @@ function zola_builder_register_header_element(): void {
 		'scripts'    => array( 'zola-builder-header' ),
 		'help'       => __( 'One row of the header. For a top bar or a second row, add another Header above or below it.', 'zola' ),
 		'options'    => array(
-			'width'       => array( 'type' => 'select', 'label' => __( 'Width', 'zola' ), 'default' => 'wrap', 'choices' => array( 'wrap' => __( 'The site\'s width', 'zola' ), 'full' => __( 'The whole screen', 'zola' ) ), 'control' => 'buttons' ),
+			'width'       => array( 'type' => 'select', 'label' => __( 'Width', 'zola' ), 'default' => 'wrap', 'choices' => array( 'wrap' => __( 'The site\'s width', 'zola' ), 'full' => __( 'The whole screen', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'wrap' => 'viewport-narrow', 'full' => 'viewport-wide' ) ),
 			'justify'     => array( 'type' => 'select', 'label' => __( 'Spread', 'zola' ), 'default' => 'space-between', 'choices' => zola_builder_flex_choices( 'justify' ), 'responsive' => true ),
 			'gap'         => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '24px', 'responsive' => true ),
 			'border'      => array( 'type' => 'toggle', 'label' => __( 'A line under it', 'zola' ), 'default' => '1' ),
@@ -64,7 +64,7 @@ function zola_builder_register_header_element(): void {
 		'parents'   => array( 'zola_header' ),
 		'styles'    => array( 'zola-builder-nav' ),
 		'options'   => array(
-			'grow'    => array( 'type' => 'select', 'label' => __( 'Width', 'zola' ), 'choices' => array( '' => __( 'An equal share', 'zola' ), 'fit' => __( 'What is in it', 'zola' ), 'more' => __( 'All that is left', 'zola' ) ), 'control' => 'buttons' ),
+			'grow'    => array( 'type' => 'select', 'label' => __( 'Width', 'zola' ), 'choices' => array( '' => __( 'An equal share', 'zola' ), 'fit' => __( 'What is in it', 'zola' ), 'more' => __( 'All that is left', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'columns-3', 'fit' => 'arrow-autofit-content', 'more' => 'arrow-autofit-width' ) ),
 			'justify' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'flex-start', 'choices' => array( 'flex-start' => __( 'Left', 'zola' ), 'center' => __( 'Center', 'zola' ), 'flex-end' => __( 'Right', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'flex-start' => 'align-left', 'center' => 'align-center', 'flex-end' => 'align-right' ), 'responsive' => true ),
 			'gap'     => array( 'type' => 'length', 'label' => __( 'Space between', 'zola' ), 'default' => '16px', 'responsive' => true ),
 		),

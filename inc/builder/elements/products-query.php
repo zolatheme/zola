@@ -27,7 +27,7 @@ function zola_builder_register_products_query_element(): void {
 		'help'      => __( 'Design the first item with Product Image, Product Title, Product Price, Add to Cart …; every product in the list gets the same design.', 'zola' ),
 		'options'   => array(
 			'source'     => array( 'type' => 'select', 'label' => __( 'Which products', 'zola' ), 'default' => 'custom', 'choices' => array( 'custom' => __( 'The ones chosen below', 'zola' ), 'main' => __( 'The ones the page is listing (shop template)', 'zola' ) ) ),
-			'show'       => array( 'type' => 'select', 'label' => __( 'Show', 'zola' ), 'default' => 'all', 'choices' => array( 'all' => __( 'All', 'zola' ), 'featured' => __( 'Featured', 'zola' ), 'sale' => __( 'On sale', 'zola' ) ), 'control' => 'buttons' ),
+			'show'       => array( 'type' => 'select', 'label' => __( 'Show', 'zola' ), 'default' => 'all', 'choices' => array( 'all' => __( 'All', 'zola' ), 'featured' => __( 'Featured', 'zola' ), 'sale' => __( 'On sale', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'all' => 'layout-grid', 'featured' => 'star', 'sale' => 'discount' ) ),
 			'terms'      => array( 'type' => 'text', 'label' => __( 'Only these product categories or tags (slugs, separated by commas)', 'zola' ) ),
 			'count'      => array( 'type' => 'number', 'label' => __( 'How many at a time', 'zola' ), 'default' => '8', 'min' => 1, 'max' => 24, 'control' => 'range' ),
 			'order'      => zola_builder_products_order_option(),

@@ -135,6 +135,31 @@ export default async function ( browser ) {
 		} );
 		check( 'customizer: a row of choices is filled and nothing stands out of the panel', 0 === odd.length, odd );
 
+		// The presets are for the screen shown.
+		await expand( 'zola_header_presets' );
+		const preset = ( device ) => page.locator( `.zola-header-preset-picker .zola-header-preset__preview--${ device }` );
+		check( 'customizer: Presets shows those of the desktop', 10 === await preset( 'desktop' ).count() && 0 === await preset( 'mobile' ).count() );
+		await page.locator( '.preview-mobile' ).click();
+		check( 'customizer: and those of a phone with the phone', 10 === await preset( 'mobile' ).count() && 0 === await preset( 'desktop' ).count() );
+		await page.locator( '.preview-desktop' ).click();
+
+		// Logo position and the Header Builder are one thing.
+		await expand( 'title_tagline' );
+		const logoAt = ( where ) => page.locator( `#customize-control-zola_logo_position_control input[value="${ where }"]` );
+		const inMiddle = () => until( () => {
+			const box = document.querySelector( '.site-header-builder__device--desktop .site-header-builder__row--main .site-brand .custom-logo, .site-header-builder__device--desktop .site-header-builder__row--main .site-brand__copy' ).getBoundingClientRect();
+			return Math.abs( box.left + box.width / 2 - document.documentElement.clientWidth / 2 ) < 3;
+		} );
+		check( 'customizer: Logo position tells where the builder has the logo', await logoAt( 'left' ).isChecked() && ! await inMiddle() );
+		await page.locator( '#customize-control-zola_logo_position_control .zola-header-visual-choice__option--center' ).click();
+		check( 'customizer: Center moves the logo there, and the menu where it was', 'menu' === await inRow( 'main', 'left' ) && 'logo' === await inRow( 'main', 'center' ), [ await inRow( 'main', 'left' ), await inRow( 'main', 'center' ) ] );
+		check( 'customizer: the logo is in the middle of the page', await inMiddle() );
+		await builder.locator( '[data-zola-item="logo"]' ).focus();
+		await page.keyboard.press( 'ArrowLeft' );
+		check( 'customizer: moved in the builder, Logo position follows', await logoAt( 'left' ).isChecked() && 'menu,logo' === await inRow( 'main', 'left' ), await inRow( 'main', 'left' ) );
+		await builder.locator( '[data-zola-item="menu"]' ).dragTo( builder.locator( '[data-row="main"][data-column="center"]' ) );
+		check( 'customizer: and the header is as it was', 'logo' === await inRow( 'main', 'left' ) && 'menu' === await inRow( 'main', 'center' ) );
+
 		// Sections show what they are about.
 		await expand( 'zola_header_dropdown' );
 		check( 'customizer: Dropdown Style keeps a dropdown open', await until( () => {

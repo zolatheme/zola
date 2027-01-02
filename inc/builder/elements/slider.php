@@ -20,7 +20,7 @@ function zola_builder_register_slider_element(): void {
 		'group'     => 'media',
 		'container' => true,
 		'options'   => array(
-			'effect'    => array( 'type' => 'select', 'label' => __( 'From one slide to the next', 'zola' ), 'choices' => array( '' => __( 'Slide', 'zola' ), 'fade' => __( 'Fade', 'zola' ) ), 'control' => 'buttons' ),
+			'effect'    => array( 'type' => 'select', 'label' => __( 'From one slide to the next', 'zola' ), 'choices' => array( '' => __( 'Slide', 'zola' ), 'fade' => __( 'Fade', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'transition-right', 'fade' => 'layers-intersect' ) ),
 			'direction' => array( 'type' => 'select', 'label' => __( 'Direction', 'zola' ), 'choices' => array( '' => __( 'Sideways', 'zola' ), 'vertical' => __( 'Up and down', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'arrows-horizontal', 'vertical' => 'arrows-vertical' ), 'needs' => $slides ),
 			'height'    => array( 'type' => 'length', 'label' => __( 'Height of the slider', 'zola' ), 'placeholder' => '420px', 'responsive' => true, 'needs' => $slides + array( 'direction' => array( 'vertical' ) ) ),
 			'per_view'  => array( 'type' => 'number', 'label' => __( 'Slides at a time', 'zola' ), 'default' => '1', 'min' => 1, 'max' => 6, 'responsive' => true, 'mobile' => '1', 'needs' => $slides ),

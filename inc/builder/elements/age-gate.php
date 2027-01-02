@@ -22,7 +22,7 @@ function zola_builder_register_age_gate_element(): void {
 		'group'   => 'interactive',
 		'bundles' => array( 'background' ),
 		'options' => array(
-			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'box', 'choices' => array( 'box' => __( 'A box over the dimmed page', 'zola' ), 'cover' => __( 'The whole screen', 'zola' ) ), 'control' => 'buttons' ),
+			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'box', 'choices' => array( 'box' => __( 'A box over the dimmed page', 'zola' ), 'cover' => __( 'The whole screen', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'box' => 'app-window', 'cover' => 'maximize' ) ),
 			'logo'  => array( 'type' => 'toggle', 'label' => __( 'Show the site’s logo', 'zola' ) ),
 			'age'   => array( 'type' => 'number', 'label' => __( 'Lowest age', 'zola' ), 'default' => '20', 'min' => 1, 'max' => 99 ),
 			'title' => array( 'type' => 'text', 'label' => __( 'Title', 'zola' ), 'default' => __( 'Are you old enough to visit?', 'zola' ) ),

@@ -100,7 +100,7 @@ function zola_customize_header_settings(): array {
 		'zola_header_social_style', 'zola_header_account_style', 'zola_header_account_label', 'zola_header_cart_style', 'zola_header_cart_icon', 'zola_header_cart_total', 'zola_shop_mini_cart',
 		'zola_mobile_logo_position', 'zola_mobile_menu_icon_style', 'zola_mobile_menu_show_title', 'zola_mobile_menu_overlay', 'zola_mobile_submenu_behavior', 'zola_mobile_overlay_top_content', 'zola_mobile_menu_elements', 'zola_mobile_overlay_text_mode',
 		'zola_sticky_top_bar', 'zola_sticky_header_main', 'zola_sticky_header_bottom', 'zola_sticky_style', 'zola_sticky_hide_on_scroll_down', 'zola_sticky_logo_image',
-		'zola_logo_show_site_info', 'zola_logo_position', 'zola_logo_light_image', 'zola_logo_darken', 'zola_logo_container_width', 'zola_logo_max_width', 'zola_logo_padding', 'zola_logo_link',
+		'zola_logo_show_site_info', 'zola_logo_light_image', 'zola_logo_darken', 'zola_logo_container_width', 'zola_logo_max_width', 'zola_logo_padding', 'zola_logo_link',
 		'zola_header_cta_label', 'zola_header_cta_url', 'zola_header_button_2_text', 'zola_header_button_2_link',
 		'custom_logo', 'blogname', 'blogdescription',
 	);

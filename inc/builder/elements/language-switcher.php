@@ -20,8 +20,8 @@ function zola_builder_register_language_switcher_element(): void {
 		'styles'  => array( 'zola-builder-nav' ),
 		'help'    => __( 'Needs the Polylang plugin.', 'zola' ),
 		'options' => array(
-			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'list', 'choices' => array( 'list' => __( 'Side by side', 'zola' ), 'dropdown' => __( 'A drop-down list', 'zola' ) ), 'control' => 'buttons' ),
-			'names' => array( 'type' => 'select', 'label' => __( 'Names', 'zola' ), 'default' => 'code', 'choices' => array( 'code' => __( 'Short (EN)', 'zola' ), 'name' => __( 'Full (English)', 'zola' ) ), 'control' => 'buttons' ),
+			'look'  => array( 'type' => 'select', 'label' => __( 'Look', 'zola' ), 'default' => 'list', 'choices' => array( 'list' => __( 'Side by side', 'zola' ), 'dropdown' => __( 'A drop-down list', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'list' => 'layout-columns', 'dropdown' => 'select' ) ),
+			'names' => array( 'type' => 'select', 'label' => __( 'Names', 'zola' ), 'default' => 'code', 'choices' => array( 'code' => __( 'Short (EN)', 'zola' ), 'name' => __( 'Full (English)', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'code' => 'abc', 'name' => 'language' ) ),
 			'flags' => array( 'type' => 'toggle', 'label' => __( 'Show flags', 'zola' ) ),
 			'hide'  => array( 'type' => 'toggle', 'label' => __( 'Hide languages the page has no translation in', 'zola' ) ),
 		),

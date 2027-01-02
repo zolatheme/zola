@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** Register the Team Member element. */
 function zola_builder_register_team_member_element(): void {
-	$align  = array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => array( 'left' => __( 'Left', 'zola' ), 'center' => __( 'Center', 'zola' ) ), 'control' => 'buttons' );
+	$align  = array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'center', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' );
 	$level  = array( 'type' => 'select', 'label' => __( 'Title level', 'zola' ), 'default' => '3', 'choices' => zola_builder_choices( 'level' ) );
 	$assets = zola_builder_extra_assets();
 
@@ -28,9 +28,9 @@ function zola_builder_register_team_member_element(): void {
 			'name'       => array( 'type' => 'text', 'label' => __( 'Name', 'zola' ) ),
 			'role'       => array( 'type' => 'text', 'label' => __( 'Role', 'zola' ) ),
 			'level'      => $level,
-			'shape'      => array( 'type' => 'select', 'label' => __( 'Photo shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'rounded' => __( 'Rounded', 'zola' ), 'square' => __( 'Square', 'zola' ) ), 'control' => 'buttons' ),
+			'shape'      => array( 'type' => 'select', 'label' => __( 'Photo shape', 'zola' ), 'default' => 'circle', 'choices' => array( 'circle' => __( 'Circle', 'zola' ), 'rounded' => __( 'Rounded', 'zola' ), 'square' => __( 'Square', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'circle' => 'circle', 'rounded' => 'square-rounded', 'square' => 'square' ) ),
 			'align'      => $align,
-			'link_style' => array( 'type' => 'select', 'label' => __( 'Show links as', 'zola' ), 'default' => 'text', 'choices' => array( 'text' => __( 'Names', 'zola' ), 'icons' => __( 'Icons', 'zola' ) ), 'control' => 'buttons', 'group' => 'links' ),
+			'link_style' => array( 'type' => 'select', 'label' => __( 'Show links as', 'zola' ), 'default' => 'text', 'choices' => array( 'text' => __( 'Names', 'zola' ), 'icons' => __( 'Icons', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'text' => 'letter-t', 'icons' => 'icons' ), 'group' => 'links' ),
 			'email'      => array( 'type' => 'email', 'label' => __( 'Email', 'zola' ), 'group' => 'links' ),
 		) + $links,
 		'content' => array( 'type' => 'rich', 'label' => __( 'About', 'zola' ), 'target' => 'zola-el-team__bio' ),

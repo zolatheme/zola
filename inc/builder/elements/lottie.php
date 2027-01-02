@@ -22,7 +22,7 @@ function zola_builder_register_lottie_element(): void {
 		'help'    => __( 'Use a Lottie JSON file from your own site (administrators can upload .json files to the media library).', 'zola' ),
 		'options' => array(
 			'src'   => array( 'type' => 'url', 'label' => __( 'Animation file (.json)', 'zola' ), 'library' => 'any' ),
-			'play'  => array( 'type' => 'select', 'label' => __( 'Plays', 'zola' ), 'default' => 'view', 'choices' => array( 'view' => __( 'When it scrolls into view', 'zola' ), 'hover' => __( 'When pointed at', 'zola' ) ), 'control' => 'buttons' ),
+			'play'  => array( 'type' => 'select', 'label' => __( 'Plays', 'zola' ), 'default' => 'view', 'choices' => array( 'view' => __( 'When it scrolls into view', 'zola' ), 'hover' => __( 'When pointed at', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'view' => 'eye', 'hover' => 'pointer' ) ),
 			'loop'  => array( 'type' => 'toggle', 'label' => __( 'Play again and again', 'zola' ), 'default' => '1' ),
 			'speed' => array( 'type' => 'number', 'label' => __( 'Speed (%)', 'zola' ), 'default' => '100', 'min' => 25, 'max' => 300, 'control' => 'range' ),
 			'ratio' => array( 'type' => 'select', 'label' => __( 'Shape', 'zola' ), 'default' => '1/1', 'choices' => array( '1/1' => __( 'Square', 'zola' ), '4/3' => '4:3', '16/9' => '16:9', '3/4' => __( 'Portrait', 'zola' ) ) ),

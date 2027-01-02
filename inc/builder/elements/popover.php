@@ -24,7 +24,7 @@ function zola_builder_register_popover_element(): void {
 		'options'   => array(
 			'label' => array( 'type' => 'text', 'label' => __( 'Button text', 'zola' ), 'default' => __( 'Size guide', 'zola' ) ),
 			'icon'  => array( 'type' => 'icon', 'label' => __( 'Button icon', 'zola' ), 'default' => 'info-circle' ),
-			'look'  => array( 'type' => 'select', 'label' => __( 'Button look', 'zola' ), 'default' => 'link', 'choices' => array( 'link' => __( 'Underlined text', 'zola' ), 'button' => __( 'Button', 'zola' ), 'outline' => __( 'Outlined button', 'zola' ) ), 'control' => 'buttons' ),
+			'look'  => array( 'type' => 'select', 'label' => __( 'Button look', 'zola' ), 'default' => 'link', 'choices' => array( 'link' => __( 'Underlined text', 'zola' ), 'button' => __( 'Button', 'zola' ), 'outline' => __( 'Outlined button', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( 'link' => 'underline', 'button' => 'hand-click', 'outline' => 'rectangle' ) ),
 			'title' => array( 'type' => 'text', 'label' => __( 'Title in the panel', 'zola' ) ),
 			'width' => array( 'type' => 'length', 'label' => __( 'Panel width', 'zola' ), 'default' => '480px' ),
 			'align' => array( 'type' => 'select', 'label' => __( 'Align', 'zola' ), 'default' => 'left', 'choices' => zola_builder_choices( 'align' ), 'control' => 'buttons' ),

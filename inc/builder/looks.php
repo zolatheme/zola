@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function zola_builder_background_options(): array {
 	return array_map( static fn( array $field ): array => $field + array( 'group' => 'background' ), array(
 		'bg_image'        => array( 'type' => 'image', 'label' => __( 'Background image', 'zola' ) ),
-		'bg_size'         => array( 'type' => 'select', 'label' => __( 'Picture size', 'zola' ), 'choices' => array( '' => __( 'Fill', 'zola' ), 'contain' => __( 'Whole picture', 'zola' ), 'tile' => __( 'Repeat', 'zola' ) ), 'control' => 'buttons' ),
+		'bg_size'         => array( 'type' => 'select', 'label' => __( 'Picture size', 'zola' ), 'choices' => array( '' => _x( 'Fill', 'size of a picture', 'zola' ), 'contain' => __( 'Whole picture', 'zola' ), 'tile' => __( 'Repeat', 'zola' ) ), 'control' => 'buttons', 'choice_icons' => array( '' => 'arrows-maximize', 'contain' => 'photo', 'tile' => 'layout-grid' ) ),
 		'bg_position'     => array( 'type' => 'select', 'label' => __( 'Keep in view when cropped', 'zola' ), 'choices' => array( '' => __( 'The middle', 'zola' ), 'top' => __( 'The top', 'zola' ), 'bottom' => __( 'The bottom', 'zola' ), 'left' => __( 'The left', 'zola' ), 'right' => __( 'The right', 'zola' ) ) ),
 		'bg_fixed'        => array( 'type' => 'toggle', 'label' => __( 'The picture stays still while the page scrolls', 'zola' ) ),
 		'bg_blur'         => array( 'type' => 'number', 'label' => __( 'Blur (px)', 'zola' ), 'default' => '0', 'min' => 0, 'max' => 40, 'control' => 'range' ),
